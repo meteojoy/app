@@ -23,3 +23,11 @@ coverage/
 Thumbs.db
 npm-debug.log*
 __screenshots__/
+
+# Helyi fejlesztői eszközök beállításai
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.claude/
+.mcp.json
+lefthook-local.yml

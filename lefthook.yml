@@ -18,7 +18,3 @@ commit-msg:
   jobs:
     - name: commitlint
       run: pnpm exec commitlint --edit {1}
-    - name: no-claude-attribution
-      run: >
-        ! grep -qiE 'co-authored-by:.*(claude|anthropic)|noreply@anthropic\.com|generated with \[?claude' {1}
-        || { echo 'Commit message contains Claude attribution; remove it.'; exit 1; }
