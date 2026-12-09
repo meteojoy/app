@@ -34,4 +34,4 @@ pnpm --filter api start:dev    # http://localhost:3000/health
 - Teljesítmény: a funkciók lazy-loadoltak (route vagy `@defer`); a kezdeti JS tömörítve 200 kB alatt marad.
 - Az API-ban funkciónként egy modul; a request- és response-típusok a `packages/contracts`-ból jönnek.
 - Commit: Conventional Commits (a commitlint ellenőrzi), angolul. Claude-attribúció (`Co-Authored-By`, „Generated with Claude Code”) nem kerülhet sem a commitba, sem a PR-be.
-- Kis PR-ek, squash merge, zöld CI nélkül nincs merge.
+- Munkamód az MVP-ig: közvetlenül a mainre commitolunk, ág és PR nélkül. A kapu a lefthook: pre-commit (formázás, lint, typecheck, teszt) és commit-msg (Conventional Commits, Claude-attribúció tiltása); `--no-verify` tilos. Az MVP után PR-alapú munka jön (kis PR-ek, squash merge, zöld CI).

@@ -1,3 +1,4 @@
+# MVP-ig közvetlenül a mainre commitolunk, ezért a hook a kapu: ami itt nem megy át, nem kerül be.
 pre-commit:
   parallel: true
   jobs:
@@ -5,8 +6,19 @@ pre-commit:
       glob: '*.{ts,js,mjs,json,html,scss,css,md,yml,yaml}'
       run: pnpm exec prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
+    - name: lint
+      glob: '*.{ts,js,mjs,html}'
+      run: pnpm -s lint
+    # a contracts buildje kell az API typecheckjéhez és tesztjéhez
+    - name: typecheck-and-test
+      glob: '*.{ts,js,mjs,json,html,scss}'
+      run: pnpm -s --filter @theweatheronmaps/contracts build && pnpm -s typecheck && pnpm -s test
 
 commit-msg:
   jobs:
     - name: commitlint
       run: pnpm exec commitlint --edit {1}
+    - name: no-claude-attribution
+      run: >
+        ! grep -qiE 'co-authored-by:.*(claude|anthropic)|noreply@anthropic\.com|generated with \[?claude' {1}
+        || { echo 'Commit message contains Claude attribution; remove it.'; exit 1; }
