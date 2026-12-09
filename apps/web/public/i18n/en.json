@@ -2,8 +2,27 @@
   "app": {
     "name": "The Weather on Maps"
   },
-  "home": {
-    "title": "Where will the weather be right for what you want to do?",
-    "lead": "A weather index for each activity, on a map, validated by meteorologists. Coming soon."
+  "map": {
+    "label": "Map of the weather index",
+    "activity": "Activity",
+    "updated": "Updated {{ ago }}",
+    "loading": "Loading the forecast…",
+    "error": "The forecast could not be loaded. Please try again later.",
+    "premium": "Premium",
+    "data": "Forecast data:",
+    "pause": "Pause",
+    "time": "Time",
+    "view": {
+      "label": "Time resolution",
+      "day": "Daily",
+      "hour": "Hourly"
+    },
+    "legend": {
+      "title": "{{ activity }} index",
+      "poor": "poor",
+      "good": "ideal"
+    },
+    "basemap": "Map:",
+    "play": "Play"
   }
 }

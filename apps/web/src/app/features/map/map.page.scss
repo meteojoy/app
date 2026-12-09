@@ -1,0 +1,114 @@
+// Mobile first: a térkép kitölti a képernyőt, a vezérlők felül és a hüvelykujj-zónában alul lebegnek.
+:host {
+  position: relative;
+  display: block;
+  min-block-size: 0;
+  grid-area: 1 / 1; // a <main> rácsában a <router-outlet> cellájába
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+.panel {
+  position: absolute;
+  inset-inline: var(--twom-space-2);
+  margin: 0;
+  padding: var(--twom-space-3);
+  border-radius: var(--twom-radius-m);
+  background: var(--twom-surface-raised);
+  box-shadow: var(--twom-shadow-1);
+}
+
+.top {
+  top: var(--twom-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--twom-space-2) var(--twom-space-4);
+}
+
+.bottom {
+  bottom: max(var(--twom-space-6), env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--twom-space-2);
+}
+
+@media (min-width: 48rem) {
+  .panel {
+    inset-inline: var(--twom-space-4) auto;
+    inline-size: 26rem;
+  }
+}
+
+select,
+.views button {
+  min-block-size: var(--twom-touch-target);
+  padding-inline: var(--twom-space-3);
+  border: 1px solid var(--twom-text-muted);
+  border-radius: var(--twom-radius-s);
+  background: var(--twom-surface-raised);
+  color: var(--twom-text);
+  font: var(--twom-font-body);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.views {
+  display: flex;
+
+  button {
+    cursor: pointer;
+  }
+  button:first-child {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  button:last-child {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-inline-start: 0;
+  }
+  button[aria-pressed='true'] {
+    background: var(--twom-accent);
+    border-color: var(--twom-accent);
+    color: var(--twom-surface-raised);
+  }
+}
+
+.premium {
+  padding: var(--twom-space-1) var(--twom-space-3);
+  border-radius: var(--twom-radius-full);
+  background: var(--twom-accent);
+  color: var(--twom-surface-raised);
+  font-weight: 600;
+}
+
+.updated,
+.attribution {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--twom-text-muted);
+}
+
+.attribution a {
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.attribution a + a {
+  margin-inline-start: 0.25em;
+}

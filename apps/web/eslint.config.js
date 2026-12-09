@@ -40,7 +40,14 @@ module.exports = defineConfig([
       // Beégetett felületi szöveg nem lehet: minden szöveg fordítási kulcsból (Transloco) jön.
       '@angular-eslint/template/i18n': [
         'error',
-        { checkId: false, checkText: true, checkAttributes: true, requireDescription: false },
+        {
+          checkId: false,
+          checkText: true,
+          checkAttributes: true,
+          requireDescription: false,
+          // nem felületi szöveg: SVG-útvonal, linkkapcsolat, csúszka lépésköze
+          ignoreAttributes: ['d', 'rel', 'step'],
+        },
       ],
     },
   },

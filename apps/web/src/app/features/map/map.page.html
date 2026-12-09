@@ -1,0 +1,52 @@
+<ng-container *transloco="let t; prefix: 'map'">
+  <div #map class="map" role="region" [attr.aria-label]="t('label')"></div>
+
+  @if (manifest(); as manifest) {
+    <div class="panel top">
+      <label class="activity">
+        <span class="visually-hidden">{{ t('activity') }}</span>
+        <select [value]="activity()" (change)="setActivity($event)">
+          @for (a of activities(); track a.id) {
+            <option [value]="a.id">{{ a.name }}</option>
+          }
+        </select>
+      </label>
+      <twom-legend [activity]="activityName()" />
+      <p class="updated">{{ t('updated', { ago: updatedAgo() }) }}</p>
+    </div>
+
+    <div class="panel bottom">
+      <div class="row">
+        <div class="views" role="group" [attr.aria-label]="t('view.label')">
+          <button type="button" [attr.aria-pressed]="view() === 'day'" (click)="setView('day')">
+            {{ t('view.day') }}
+          </button>
+          <button type="button" [attr.aria-pressed]="view() === 'hour'" (click)="setView('hour')">
+            {{ t('view.hour') }}
+          </button>
+        </div>
+        @if (premium()) {
+          <span class="premium">{{ t('premium') }}</span>
+        }
+      </div>
+      @if (frames().length > 1) {
+        <twom-time-slider [labels]="labels()" [(position)]="position" [(playing)]="playing" />
+      }
+      <p class="attribution">
+        {{ t('data') }}
+        @for (source of manifest.attribution; track source.url) {
+          <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
+          ({{ source.license }})
+        }
+        · {{ t('basemap') }}
+        @for (source of basemapAttribution; track source.url) {
+          <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
+        }
+      </p>
+    </div>
+  } @else if (run.error()) {
+    <p class="panel top" role="alert">{{ t('error') }}</p>
+  } @else {
+    <p class="panel top" role="status">{{ t('loading') }}</p>
+  }
+</ng-container>

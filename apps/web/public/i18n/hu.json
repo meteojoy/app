@@ -2,8 +2,27 @@
   "app": {
     "name": "The Weather on Maps"
   },
-  "home": {
-    "title": "Hol lesz jó idő ahhoz, amit csinálni szeretnél?",
-    "lead": "Tevékenységenkénti időjárás-index térképen, meteorológusok által validálva. Hamarosan."
+  "map": {
+    "label": "Az időjárás-index térképe",
+    "activity": "Tevékenység",
+    "updated": "Frissítve: {{ ago }}",
+    "loading": "Az előrejelzés betöltése…",
+    "error": "Az előrejelzést nem sikerült betölteni. Próbáld újra később.",
+    "premium": "Premium",
+    "data": "Előrejelzési adatok:",
+    "pause": "Szünet",
+    "time": "Időpont",
+    "view": {
+      "label": "Időfelbontás",
+      "day": "Napi",
+      "hour": "Órás"
+    },
+    "legend": {
+      "title": "{{ activity }} index",
+      "poor": "rossz",
+      "good": "ideális"
+    },
+    "basemap": "Térkép:",
+    "play": "Lejátszás"
   }
 }

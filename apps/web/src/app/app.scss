@@ -17,3 +17,12 @@
 .brand {
   font: var(--twom-font-title);
 }
+
+// Az oldal kitölti a helyet; a <router-outlet> is rácselem, ezért az oldal (:host { grid-area }) vele egy cellába kerül.
+main {
+  display: grid;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
