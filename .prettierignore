@@ -3,3 +3,6 @@ dist/
 coverage/
 .angular/
 CHANGELOG.md
+
+# a pipeline generálja (sample-run/README.md)
+sample-run/
