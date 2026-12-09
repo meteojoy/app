@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "run": {
+    "id": "2026120900",
+    "model": "ifs",
+    "time": "2026-12-09T00:00:00Z",
+    "published_at": "2026-12-09T08:41:12Z",
+    "fallback": null
+  },
+  "attribution": [
+    {
+      "name": "ECMWF open data",
+      "license": "CC-BY-4.0",
+      "url": "https://www.ecmwf.int/en/forecasts/datasets/open-data"
+    }
+  ],
+  "tiles": {
+    "format": "png",
+    "size": 257,
+    "sampling": "corners",
+    "min_zoom": 0,
+    "max_zoom": 4,
+    "bounds": [-25, 33, 45, 72]
+  },
+  "activities": [{ "id": "hiking", "version": 1, "name": { "hu": "Túrázás", "en": "Hiking" } }],
+  "layers": [
+    {
+      "id": "hiking/day/2026-12-10",
+      "kind": "index",
+      "activity": "hiking",
+      "model": "ifs",
+      "time": { "type": "day", "date": "2026-12-10" },
+      "access": "free",
+      "path": "free/runs/2026120900/hiking/day/2026-12-10.pmtiles",
+      "encoding": { "scale": 1, "offset": 0, "nodata": 255, "unit": "index" }
+    },
+    {
+      "id": "hiking/hour/2026-12-16T12",
+      "kind": "index",
+      "activity": "hiking",
+      "model": "ifs",
+      "time": { "type": "hour", "valid": "2026-12-16T12:00:00Z" },
+      "access": "premium",
+      "path": "premium/runs/2026120900/hiking/hour/2026-12-16T12.pmtiles",
+      "encoding": { "scale": 1, "offset": 0, "nodata": 255, "unit": "index" }
+    }
+  ]
+}
