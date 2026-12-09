@@ -1,0 +1,71 @@
+# Egy szerver, két környezet: a staging és az éles külön API-t és adatbázist kap, a Caddy közös.
+# A szerveren: /opt/twom/{compose.yml,Caddyfile,deploy.sh,.env,certs/}
+# A .env mintája: infra/.env.example
+
+x-api: &api
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  environment: &api-env
+    PORT: '3000'
+  healthcheck:
+    test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/health']
+    interval: 30s
+    timeout: 3s
+
+x-db: &db
+  image: postgis/postgis:18-3.6-alpine
+  restart: unless-stopped
+  healthcheck:
+    test: ['CMD-SHELL', 'pg_isready -U twom']
+    interval: 10s
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['443:443']
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy-data:/data
+
+  api-staging:
+    <<: *api
+    image: ghcr.io/${GITHUB_OWNER}/theweatheronmaps-api:${STAGING_TAG:-main}
+    environment:
+      <<: *api-env
+      APP_VERSION: ${STAGING_TAG:-main}
+      DATABASE_URL: postgres://twom:${STAGING_DB_PASSWORD}@db-staging:5432/twom
+    depends_on: { db-staging: { condition: service_healthy } }
+
+  db-staging:
+    <<: *db
+    environment:
+      POSTGRES_USER: twom
+      POSTGRES_DB: twom
+      POSTGRES_PASSWORD: ${STAGING_DB_PASSWORD}
+    volumes: [db-staging:/var/lib/postgresql]
+
+  api-prod:
+    <<: *api
+    image: ghcr.io/${GITHUB_OWNER}/theweatheronmaps-api:${PROD_TAG:-main}
+    environment:
+      <<: *api-env
+      APP_VERSION: ${PROD_TAG:-main}
+      DATABASE_URL: postgres://twom:${PROD_DB_PASSWORD}@db-prod:5432/twom
+    depends_on: { db-prod: { condition: service_healthy } }
+
+  db-prod:
+    <<: *db
+    environment:
+      POSTGRES_USER: twom
+      POSTGRES_DB: twom
+      POSTGRES_PASSWORD: ${PROD_DB_PASSWORD}
+    volumes: [db-prod:/var/lib/postgresql]
+
+volumes:
+  caddy-data:
+  db-staging:
+  db-prod:

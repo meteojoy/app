@@ -1,0 +1,25 @@
+# Függőségek és build-kimenet
+node_modules/
+dist/
+out-tsc/
+coverage/
+*.tsbuildinfo
+.angular/
+
+# Környezet és titkok
+.env
+.env.*
+!.env.example
+
+# Szerkesztők és helyi eszközök
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.sonar/
+.history/
+
+# Rendszerfájlok
+.DS_Store
+Thumbs.db
+npm-debug.log*
+__screenshots__/

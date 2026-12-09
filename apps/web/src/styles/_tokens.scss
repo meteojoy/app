@@ -1,0 +1,52 @@
+// Design tokenek: minden szín, térköz és betű innen jön, komponensben nincs nyers érték.
+// Mobile first: az alapértékek telefonra szólnak, a nagyobb képernyő csak bővít.
+
+:root {
+  color-scheme: light dark;
+
+  // Térközök (4 px-es rács)
+  --twom-space-1: 0.25rem;
+  --twom-space-2: 0.5rem;
+  --twom-space-3: 0.75rem;
+  --twom-space-4: 1rem;
+  --twom-space-6: 1.5rem;
+  --twom-space-8: 2rem;
+
+  // Érintés: a gyakori műveletek legalább 44 px-esek (rendszerterv, hüvelykujj-zóna)
+  --twom-touch-target: 44px;
+
+  // Formák
+  --twom-radius-s: 8px;
+  --twom-radius-m: 16px;
+  --twom-radius-full: 999px;
+
+  // Tipográfia
+  --twom-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --twom-font-body: 400 1rem/1.5 var(--twom-font-family);
+  --twom-font-title: 600 1.125rem/1.3 var(--twom-font-family);
+  --twom-font-headline: 700 clamp(1.5rem, 5vw, 2.25rem) / 1.2 var(--twom-font-family);
+
+  // Felületek és szöveg (light-dark(): világos, sötét)
+  --twom-surface: light-dark(#f7f8fa, #0f1419);
+  --twom-surface-raised: light-dark(#ffffff, #1a2027);
+  --twom-text: light-dark(#14181d, #e8ecf0);
+  --twom-text-muted: light-dark(#4a5560, #a3afba);
+  --twom-accent: light-dark(#0b6bcb, #6cb4ff);
+  --twom-shadow-1: 0 1px 3px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 50%));
+
+  // Indexskála 0–100: alapból színvak-barát, perceptuálisan egyenletes (viridis-alapú).
+  // Javaslat, a meteorológusokkal véglegesítjük; a térkép shadere ebből generál textúrát.
+  --twom-index-0: #440154;
+  --twom-index-25: #3b528b;
+  --twom-index-50: #21918c;
+  --twom-index-75: #5ec962;
+  --twom-index-100: #fde725;
+}
+
+// Kézi témaváltás (a beállításokból) felülírja a rendszerét.
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

@@ -1,0 +1,9 @@
+{
+  "app": {
+    "name": "The Weather on Maps"
+  },
+  "home": {
+    "title": "Hol lesz jó idő ahhoz, amit csinálni szeretnél?",
+    "lead": "Tevékenységenkénti időjárás-index térképen, meteorológusok által validálva. Hamarosan."
+  }
+}

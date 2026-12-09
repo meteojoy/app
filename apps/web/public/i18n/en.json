@@ -1,0 +1,9 @@
+{
+  "app": {
+    "name": "The Weather on Maps"
+  },
+  "home": {
+    "title": "Where will the weather be right for what you want to do?",
+    "lead": "A weather index for each activity, on a map, validated by meteorologists. Coming soon."
+  }
+}

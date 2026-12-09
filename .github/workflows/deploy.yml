@@ -1,0 +1,60 @@
+name: Deploy
+
+# main → staging; release-please kiadás (v* címke) → éles.
+# Csak akkor fut, ha a DEPLOY_HOST repóváltozó és a DEPLOY_SSH_KEY titok be van állítva.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+concurrency:
+  group: deploy-${{ github.ref }}
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/theweatheronmaps-api
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Környezet és címke
+        id: target
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "env=prod" >> "$GITHUB_OUTPUT"; echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "env=staging" >> "$GITHUB_OUTPUT"; echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          tags: ${{ env.IMAGE }}:${{ steps.target.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Telepítés a szerverre
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          install -m 600 /dev/null ~/.ssh_key && echo "$SSH_KEY" > ~/.ssh_key
+          ssh_cmd="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose.yml infra/Caddyfile infra/deploy.sh "deploy@$HOST:/opt/twom/"
+          $ssh_cmd "chmod +x /opt/twom/deploy.sh && /opt/twom/deploy.sh ${{ steps.target.outputs.env }} ${{ steps.target.outputs.tag }}"
