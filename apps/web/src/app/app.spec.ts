@@ -6,7 +6,7 @@ import hu from '../../public/i18n/hu.json';
 import { App } from './app';
 
 describe('App', () => {
-  it('a márkanevet fordításból jeleníti meg', async () => {
+  it('renders the brand name from translations', async () => {
     TestBed.configureTestingModule({
       imports: [
         App,
@@ -26,13 +26,13 @@ describe('App', () => {
   });
 });
 
-describe('fordítási fájlok', () => {
+describe('translation files', () => {
   const keys = (obj: object, prefix = ''): string[] =>
     Object.entries(obj).flatMap(([k, v]) =>
       typeof v === 'object' && v !== null ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`],
     );
 
-  it('az en és a hu kulcsai egyeznek', () => {
+  it('en and hu have the same keys', () => {
     expect(keys(en).sort()).toEqual(keys(hu).sort());
   });
 });

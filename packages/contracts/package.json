@@ -2,7 +2,7 @@
   "name": "@theweatheronmaps/contracts",
   "version": "0.0.0",
   "private": true,
-  "description": "A frontend, az API és a pipeline közös szerződései (Zod-sémák és JSON Schema).",
+  "description": "Contracts shared by the frontend, the API and the pipeline (Zod schemas and JSON Schema).",
   "type": "module",
   "exports": {
     ".": {

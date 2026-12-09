@@ -9,7 +9,7 @@
     {
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^0/",
-      "groupName": "minor és patch frissítések"
+      "groupName": "minor and patch updates"
     }
   ]
 }
