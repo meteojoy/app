@@ -14,5 +14,5 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@v4
         with:
-          # Saját tokennel, hogy a létrehozott v* címke elindítsa a Deploy workflow-t.
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          # Saját tokennel (PAT) a létrehozott v* címke elindítja a Deploy workflow-t; a GITHUB_TOKEN-nel nem.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
