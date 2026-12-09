@@ -16,7 +16,7 @@ describe('GET /health', () => {
 
   afterAll(() => app.close());
 
-  it('a szerződés szerinti választ adja', async () => {
+  it('returns the contract response', async () => {
     const res = await request(app.getHttpServer()).get('/health').expect(200);
     expect(HealthResponse.parse(res.body).status).toBe('ok');
   });

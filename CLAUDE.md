@@ -27,10 +27,11 @@ pnpm --filter api start:dev    # http://localhost:3000/health
 
 ## Szabályok
 
+- Nyelv: a kód angol (azonosítók, string literálok, tesztnevek, workflow-lépések, csomagleírások). Magyar lehet: komment, dokumentáció (`.md`), fordítás (`apps/web/public/i18n/hu.json`).
 - Mobile first: minden képernyő először telefonra készül; az érintési felület legalább 44 px (`--twom-touch-target`).
 - i18n: felületi szöveg csak fordítási kulcsból jöhet (`apps/web/public/i18n/{hu,en}.json`, Transloco). A lint a beégetett szöveget hibának jelzi, a teszt az en/hu kulcsok egyezését ellenőrzi.
 - Stílus: csak design tokenek (`apps/web/src/styles/_tokens.scss`, `--twom-*`), komponensben nincs nyers szín vagy térköz.
 - Teljesítmény: a funkciók lazy-loadoltak (route vagy `@defer`); a kezdeti JS tömörítve 200 kB alatt marad.
 - Az API-ban funkciónként egy modul; a request- és response-típusok a `packages/contracts`-ból jönnek.
 - Commit: Conventional Commits (a commitlint ellenőrzi), angolul. Claude-attribúció (`Co-Authored-By`, „Generated with Claude Code”) nem kerülhet sem a commitba, sem a PR-be.
-- Kis PR-ek, zöld CI nélkül nincs merge.
+- Kis PR-ek, squash merge, zöld CI nélkül nincs merge.

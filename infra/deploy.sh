@@ -9,7 +9,7 @@ env="$1" tag="$2"
 case "$env" in
   staging) var=STAGING_TAG ;;
   prod) var=PROD_TAG ;;
-  *) echo "Ismeretlen környezet: $env" >&2; exit 2 ;;
+  *) echo "Unknown environment: $env" >&2; exit 2 ;;
 esac
 service="api-$env"
 previous=$(grep "^$var=" .env | cut -d= -f2)
@@ -19,9 +19,9 @@ start() { docker compose pull "$service" && docker compose up -d --wait --wait-t
 
 set_tag "$tag"
 if start; then
-  echo "$service: $tag fut."
+  echo "$service: running $tag"
 else
-  echo "$service: a(z) $tag nem lett egészséges, visszaállás: $previous" >&2
+  echo "$service: $tag did not become healthy, rolling back to $previous" >&2
   set_tag "$previous"
   start
   exit 1
