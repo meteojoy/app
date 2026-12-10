@@ -4,7 +4,17 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # a deck.gl 9.4 a MapLibre 6-tal nem működik (map.transform megszűnt)
+      - dependency-name: maplibre-gl
+        update-types: [version-update:semver-major]
+      # a .nvmrc Node-verzióját követi
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
     groups:
+      # a vis.gl-csomagok csak együtt frissíthetők (a deck.gl rögzíti a luma.gl verzióját)
+      vis-gl:
+        patterns: ['@deck.gl/*', '@luma.gl/*', '@loaders.gl/*']
       minor-and-patch:
         update-types: [minor, patch]
     commit-message:
