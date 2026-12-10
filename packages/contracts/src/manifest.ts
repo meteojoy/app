@@ -73,6 +73,67 @@ export const Layer = z.discriminatedUnion('kind', [
 ]);
 export type Layer = z.infer<typeof Layer>;
 
+export const PointField = z
+  .object({
+    id: z.string().min(1),
+    kind: z.enum([
+      'variable',
+      'index',
+      'score',
+      'cutoff',
+      'day_mean',
+      'best_window',
+      'best_window_start',
+    ]),
+    variable: z.string().min(1).optional().describe('For variable and score fields.'),
+    activity: z.string().min(1).optional().describe('For every field except variables.'),
+    factor: z.string().min(1).optional().describe('For score fields.'),
+    type: z.enum(['i16', 'u8']).describe('Little-endian.'),
+    scale: z.number().positive(),
+    offset: z.number(),
+    nodata: z.int(),
+    unit: z.string().min(1),
+    time: z.enum(['step', 'day']).describe('Values per pack step or per pack day.'),
+    interpolation: z
+      .enum(['bilinear', 'nearest'])
+      .describe('nearest: take the cell with the largest weight (flags, hours).'),
+  })
+  .describe('value = raw * scale + offset; raw == nodata has no value.');
+export type PointField = z.infer<typeof PointField>;
+
+export const PointPack = z.object({
+  access: z.enum(['free', 'premium']),
+  path: FilePath,
+  steps: z.array(z.iso.datetime()).describe('Valid times of the step fields.'),
+  days: z.array(z.iso.date()).describe('UTC days of the day fields.'),
+});
+export type PointPack = z.infer<typeof PointPack>;
+
+export const Points = z
+  .object({
+    grid: z
+      .object({
+        north: z.number(),
+        west: z.number(),
+        step: z.number().positive(),
+        rows: z.int().min(2),
+        cols: z.int().min(2),
+      })
+      .describe('Cell (i, j) lies at lat = north - i * step, lon = west + j * step.'),
+    block: z.int().min(1),
+    zoom: z.int().min(0),
+    fields: z.array(PointField).min(1),
+    packs: z.array(PointPack).min(1),
+  })
+  .describe(
+    'Full-precision time series per grid cell, in PMTiles archives. Tile (zoom, x, y) holds the ' +
+      '(block + 1)² cells from row y * block and column x * block (edges shared, so a bilinear ' +
+      'quad always fits one tile), gzip-compressed. Payload: the fields in order, each a ' +
+      '(time, cell) array, cells row-major; cells outside the grid are nodata. A tile with no ' +
+      'land is missing.',
+  );
+export type Points = z.infer<typeof Points>;
+
 export const Activity = z.object({
   id: z.string().regex(/^[a-z][a-z0-9_]*$/),
   version: z.int().min(1),
@@ -92,6 +153,7 @@ export const Manifest = z.object({
   tiles: TileSet,
   activities: z.array(Activity).min(1),
   layers: z.array(Layer).min(1),
+  points: Points.optional(),
 });
 export type Manifest = z.infer<typeof Manifest>;
 

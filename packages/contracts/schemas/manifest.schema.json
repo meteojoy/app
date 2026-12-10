@@ -429,6 +429,169 @@
           }
         ]
       }
+    },
+    "points": {
+      "type": "object",
+      "properties": {
+        "grid": {
+          "type": "object",
+          "properties": {
+            "north": {
+              "type": "number"
+            },
+            "west": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 9007199254740991
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": ["north", "west", "step", "rows", "cols"],
+          "description": "Cell (i, j) lies at lat = north - i * step, lon = west + j * step."
+        },
+        "block": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "zoom": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "fields": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "variable",
+                  "index",
+                  "score",
+                  "cutoff",
+                  "day_mean",
+                  "best_window",
+                  "best_window_start"
+                ]
+              },
+              "variable": {
+                "description": "For variable and score fields.",
+                "type": "string",
+                "minLength": 1
+              },
+              "activity": {
+                "description": "For every field except variables.",
+                "type": "string",
+                "minLength": 1
+              },
+              "factor": {
+                "description": "For score fields.",
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "enum": ["i16", "u8"],
+                "description": "Little-endian."
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "offset": {
+                "type": "number"
+              },
+              "nodata": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "time": {
+                "type": "string",
+                "enum": ["step", "day"],
+                "description": "Values per pack step or per pack day."
+              },
+              "interpolation": {
+                "type": "string",
+                "enum": ["bilinear", "nearest"],
+                "description": "nearest: take the cell with the largest weight (flags, hours)."
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "type",
+              "scale",
+              "offset",
+              "nodata",
+              "unit",
+              "time",
+              "interpolation"
+            ],
+            "description": "value = raw * scale + offset; raw == nodata has no value."
+          }
+        },
+        "packs": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "access": {
+                "type": "string",
+                "enum": ["free", "premium"]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^(free|premium)\\/[A-Za-z0-9_\\-./]+$"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "description": "Valid times of the step fields."
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "description": "UTC days of the day fields."
+              }
+            },
+            "required": ["access", "path", "steps", "days"]
+          }
+        }
+      },
+      "required": ["grid", "block", "zoom", "fields", "packs"],
+      "description": "Full-precision time series per grid cell, in PMTiles archives. Tile (zoom, x, y) holds the (block + 1)² cells from row y * block and column x * block (edges shared, so a bilinear quad always fits one tile), gzip-compressed. Payload: the fields in order, each a (time, cell) array, cells row-major; cells outside the grid are nodata. A tile with no land is missing."
     }
   },
   "required": ["schema_version", "run", "attribution", "tiles", "activities", "layers"]
