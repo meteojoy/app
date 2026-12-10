@@ -23,6 +23,8 @@ coverage/
 Thumbs.db
 npm-debug.log*
 __screenshots__/
+# az e2e vizuális alapképei viszont a repóba tartoznak
+!apps/web/e2e/__screenshots__/
 
 # Helyi fejlesztői eszközök beállításai
 CLAUDE.md
