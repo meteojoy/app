@@ -2,6 +2,7 @@
   "name": "@meteojoy/contracts",
   "version": "0.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Contracts shared by the frontend, the API and the pipeline (Zod schemas and JSON Schema).",
   "type": "module",
   "exports": {

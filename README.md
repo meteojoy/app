@@ -25,6 +25,10 @@ pnpm --filter api start:dev    # http://localhost:3000/health
 
 Az időjárás-adatot egy külön adatpipeline állítja elő; az app egy verziózott fájlszerződésen keresztül olvassa.
 
-## Licenc és források
+## Licenc
+
+Minden jog fenntartva, lásd: [LICENSE](LICENSE). A kód csak megtekinthető, nem nyílt forráskódú: engedély nélkül nem másolható, nem módosítható, nem terjeszthető és semmilyen célra nem használható fel.
+
+## Források
 
 Időjárás-adat: ECMWF (CC BY 4.0), DWD. Térkép: © OpenStreetMap-közreműködők, OpenFreeMap.
