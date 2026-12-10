@@ -87,6 +87,15 @@
       "beach": "Beach",
       "sightseeing": "Sightseeing",
       "sailing": "Sailing"
+    },
+    "search": {
+      "label": "Search places",
+      "placeholder": "Search a place or peak",
+      "results": "Places",
+      "error": "The search is not available right now.",
+      "none": "No places found.",
+      "count": "{{ count }} places found.",
+      "attribution": "Search:"
     }
   }
 }

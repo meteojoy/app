@@ -5,6 +5,13 @@
     <p class="panel top" role="alert">{{ t('unsupported') }}</p>
   } @else if (manifest(); as manifest) {
     <div #toolbar class="toolbar">
+      <mj-place-search
+        class="search"
+        [near]="searchNear()"
+        [bounds]="searchBounds()"
+        [lang]="lang()"
+        (picked)="goTo($event)"
+      />
       <div class="chips" role="group" [attr.aria-label]="t('activity')">
         @for (a of activities(); track a.id) {
           <button
@@ -21,7 +28,8 @@
           </button>
         }
       </div>
-      <div class="card">
+      <!-- mobilon a kiválasztott pontnál a buborék értékel, a jelmagyarázat helyet ad a térképnek -->
+      <div class="card" [hidden]="!!selected() && !desktop()">
         <mj-legend [activity]="activityName()" />
         <mj-layer-selector [layers]="mapLayers" [(visible)]="visibleLayers" />
         <p class="updated">{{ t('updated', { ago: updatedAgo() }) }}</p>
@@ -94,6 +102,8 @@
             <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
             ({{ source.license }})
           }
+          · {{ t('search.attribution') }}
+          <a [href]="searchSource.url" target="_blank" rel="noopener">{{ searchSource.name }}</a>
           · {{ t('basemap') }}
           @for (source of basemapAttribution; track source.url) {
             <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>

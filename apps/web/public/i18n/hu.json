@@ -87,6 +87,15 @@
       "beach": "Strand",
       "sightseeing": "Városnézés",
       "sailing": "Vitorlázás"
+    },
+    "search": {
+      "label": "Helykeresés",
+      "placeholder": "Település vagy csúcs keresése",
+      "results": "Helyek",
+      "error": "A kereső most nem érhető el.",
+      "none": "Nincs találat.",
+      "count": "{{ count }} találat.",
+      "attribution": "Kereső:"
     }
   }
 }

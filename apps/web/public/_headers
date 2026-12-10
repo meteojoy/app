@@ -3,9 +3,9 @@
 # - script-src 'self': nincs inline szkript (az angular.json kikapcsolja a beasties inline szkriptjét)
 # - style-src 'unsafe-inline': az Angular komponensstílusai <style> elemként kerülnek be
 # - worker-src blob: a MapLibre workere Blob URL-ből indul
-# - connect-src: az R2 adat és az OpenFreeMap alaptérkép (stílus, csempe, betű, sprite)
+# - connect-src: az R2 adat és az OpenFreeMap alaptérkép (stílus, csempe, betű, sprite), a Photon helykereső
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://data.meteojoy.com https://tiles.openfreemap.org; worker-src blob:; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://data.meteojoy.com https://tiles.openfreemap.org https://photon.komoot.io; worker-src blob:; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

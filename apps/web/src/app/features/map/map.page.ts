@@ -2,6 +2,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   afterNextRender,
   computed,
   effect,
@@ -22,6 +23,8 @@ import { RunService } from '../../core/data/run.service';
 import type { Lang } from '../../core/i18n/i18n';
 import { type LatLon, PointPanel } from '../point/point-panel';
 import { PointSummary } from '../point/point-summary';
+import type { Place } from '@meteojoy/contracts';
+import { PlaceSearch } from '../search/place-search';
 import { DayStrip } from './day-strip';
 import { type View, blendAt, frameIndex, frameKey, framesOf } from './frames';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
@@ -34,6 +37,7 @@ import { TimeSlider } from './time-slider';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/';
 /** Az alaptérkép kötelező forrásmegjelölése; a MapLibre saját vezérlője helyett az alsó panelben. */
+const SEARCH_SOURCE = { name: 'Photon', url: 'https://photon.komoot.io' };
 const BASEMAP_ATTRIBUTION = [
   { name: 'OpenFreeMap', url: 'https://openfreemap.org' },
   { name: '© OpenMapTiles', url: 'https://www.openmaptiles.org/' },
@@ -41,6 +45,8 @@ const BASEMAP_ATTRIBUTION = [
 ];
 /** Tervezett tevékenységek: a chipsorban „hamarosan” jelöléssel, amíg nincs adatuk. */
 const PLANNED_ACTIVITIES = ['cycling', 'beach', 'sightseeing', 'sailing'];
+const SEARCH_ZOOM = 8; // a keresési találatra legalább eddig közelít
+const REVEAL_MARGIN = 24; // ennyire a szabad rész szélétől már takartnak számít a pont
 const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockáról a másikra
 
 /** Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=`. */
@@ -48,6 +54,7 @@ const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockár�
   selector: 'mj-map-page',
   imports: [
     TranslocoDirective,
+    PlaceSearch,
     DayStrip,
     LayerSelector,
     Legend,
@@ -155,6 +162,13 @@ export default class MapPage {
       this.run.pointReader.at(points, pack, lat, lon),
   });
   protected readonly basemapAttribution = BASEMAP_ATTRIBUTION;
+  protected readonly searchSource = SEARCH_SOURCE;
+  /** A keresés a térkép közepe felé súlyoz, a térkép keretén belül. */
+  protected readonly searchNear = computed(() => this.center() ?? { lat: 47.5, lon: 15 });
+  protected readonly searchBounds = computed(() => {
+    const [w = -180, s = -90, e = 180, n = 90] = this.manifest()?.tiles.bounds ?? [];
+    return [w, s, e, n] as const;
+  });
   protected readonly mapLayers = MAP_LAYERS;
   protected readonly visibleLayers = signal(defaultVisibleLayers());
   /** Nincs WebGL: a térkép nem jeleníthető meg. */
@@ -216,6 +230,8 @@ export default class MapPage {
   private readonly cache = new TileCache(this.run.baseUrl);
   private readonly shown = new Map<string, [ImageBitmap | null, ImageBitmap | null]>();
   private colormap?: HTMLCanvasElement;
+  /** A következő igazítás ráközelít (keresési találat). */
+  private flyZoom?: number;
 
   constructor() {
     afterNextRender(() => this.createMap());
@@ -259,16 +275,26 @@ export default class MapPage {
       // a mozgatott elem elveszti a fókuszt, ezért a helyén kapja meg
       summary?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
     });
-    // a kinyitott részletek ne takarják a pontot
+    // a buborék, a részletek és a vezérlők ne takarják a pontot: a kirajzolás után igazít
+    const injector = inject(Injector);
     effect(() => {
-      const details = this.details()?.nativeElement;
-      if (details) untracked(() => this.reveal(details));
+      // betöltés után: a buborék a végleges méretével takar
+      if (!this.selected() || !this.map() || this.series.isLoading()) return;
+      this.expanded();
+      this.desktop();
+      afterNextRender(() => this.reveal(), { injector });
     });
     effect((onCleanup) => {
       if (!this.playing()) return;
       const id = this.animate();
       onCleanup(() => cancelAnimationFrame(id()));
     });
+  }
+
+  /** Keresési találat: a pont a buborékkal, a térkép odarepül. */
+  protected goTo(place: Place): void {
+    this.flyZoom = Math.max(this.map()?.getZoom() ?? 0, SEARCH_ZOOM);
+    this.selected.set({ lat: round3(place.lat), lon: round3(place.lon), name: place.name });
   }
 
   protected setView(view: View): void {
@@ -287,20 +313,46 @@ export default class MapPage {
     );
   }
 
-  /** Ha a panel takarja a pontot, a térkép a szabadon maradt rész közepére viszi (a felső sáv alatt). */
-  private reveal(panel: HTMLElement): void {
+  /**
+   * A térkép szabadon látszó része (a konténer koordinátáiban): a felső sáv alatt, a dokk fölött,
+   * asztalon a részletek kártyától balra.
+   */
+  private freeArea(map: MapLibre) {
+    const box = map.getContainer().getBoundingClientRect();
+    const rect = (e: Element | null | undefined) => e?.getBoundingClientRect();
+    const top = (rect(this.toolbar()?.nativeElement)?.bottom ?? box.top) - box.top;
+    // asztalon a buborék a térképen van, a dokkban a részletek kártya mellett az idősáv a határ
+    const below = this.desktop()
+      ? this.dock()?.nativeElement.querySelector('.bottom')
+      : this.dock()?.nativeElement.firstElementChild;
+    const bottom = (rect(below)?.top ?? box.bottom) - box.top;
+    const details = this.desktop() ? rect(this.details()?.nativeElement) : undefined;
+    const right = (details?.left ?? box.right) - box.left;
+    return { left: 0, top, right, bottom, width: box.width, height: box.height };
+  }
+
+  /** Ha a pont nem látszik, a térkép a szabad rész közepére viszi; keresés után oda is repül. */
+  private reveal(): void {
     const map = this.map();
     const point = this.selected();
     if (!map || !point) return;
-    const box = map.getContainer().getBoundingClientRect();
-    const covered = panel.getBoundingClientRect();
-    const at = map.project([point.lon, point.lat]);
-    const left = covered.left - box.left;
-    const top = covered.top - box.top;
-    if (at.x < left || at.y < top) return; // a panel a jobb alsó sarokban van
-    const free =
-      (this.toolbar()?.nativeElement.getBoundingClientRect().bottom ?? box.top) - box.top;
-    map.panBy(this.desktop() ? [at.x - left / 2, 0] : [0, at.y - (free + top) / 2]);
+    const area = this.freeArea(map);
+    const center = [(area.left + area.right) / 2, (area.top + area.bottom) / 2] as const;
+    const offset: [number, number] = [center[0] - area.width / 2, center[1] - area.height / 2];
+    const lngLat: [number, number] = [point.lon, point.lat];
+    if (this.flyZoom !== undefined) {
+      map.flyTo({ center: lngLat, zoom: this.flyZoom, offset });
+      this.flyZoom = undefined;
+      return;
+    }
+    const at = map.project(lngLat);
+    const margin = REVEAL_MARGIN;
+    const visible =
+      at.x >= area.left + margin &&
+      at.x <= area.right - margin &&
+      at.y >= area.top + margin &&
+      at.y <= area.bottom - margin;
+    if (!visible) map.easeTo({ center: lngLat, offset });
   }
 
   private createMap(): void {

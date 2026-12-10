@@ -39,6 +39,14 @@
   > * {
     pointer-events: auto;
   }
+
+  // a chipsor üres része (a chipek között és után) is a térképé
+  > .chips {
+    pointer-events: none;
+  }
+  .chips button {
+    pointer-events: auto;
+  }
 }
 
 .card {
@@ -101,6 +109,15 @@
     flex-wrap: nowrap;
   }
 
+  .toolbar .search {
+    flex: 0 0 18rem;
+  }
+
+  // a kártya nem törik meg, inkább a chipsor görget
+  .toolbar .card {
+    flex: none;
+  }
+
   .chips {
     flex: 1 1 auto;
     min-inline-size: 0;
@@ -145,10 +162,15 @@
   }
 }
 
+.search {
+  flex: 1 1 100%;
+}
+
 .chips {
   display: flex;
   flex: 1 1 100%;
   gap: var(--mj-space-2);
+
   padding: var(--mj-space-1); // az árnyék ne vágódjon le
   overflow-x: auto;
   scrollbar-width: none;

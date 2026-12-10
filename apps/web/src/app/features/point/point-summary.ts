@@ -22,7 +22,12 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
       <header>
-        <h2 tabindex="-1">{{ coordinates() }}</h2>
+        <h2 tabindex="-1">
+          @if (point().name; as name) {
+            <strong>{{ name }}</strong>
+          }
+          {{ coordinates() }}
+        </h2>
         <button type="button" class="close" [attr.aria-label]="t('close')" (click)="closed.emit()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
@@ -129,6 +134,11 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
       color: var(--mj-text-muted);
       font-size: 0.75rem;
       font-weight: 400;
+    }
+    h2 strong {
+      display: block;
+      color: var(--mj-text);
+      font: var(--mj-font-title);
     }
     h2:focus {
       outline: none;

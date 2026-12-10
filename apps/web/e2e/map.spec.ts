@@ -204,3 +204,50 @@ test('opens the details with the meteogram and keeps them for the next point', a
   await expect(page.locator('mj-point-panel')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('finds a place and opens its popup', async ({ page }) => {
+  await page.route('https://photon.komoot.io/**', (route) =>
+    route.fulfill({
+      json: {
+        features: [
+          {
+            geometry: { coordinates: [20.008, 47.873] },
+            properties: {
+              osm_type: 'N',
+              osm_id: 1,
+              osm_key: 'natural',
+              osm_value: 'peak',
+              name: 'Kékes',
+              city: 'Gyöngyös',
+              country: 'Magyarország',
+            },
+          },
+        ],
+      },
+    }),
+  );
+  const errors = await open(page);
+  const search = page.getByRole('combobox', { name: 'Search places' });
+  await search.fill('kkees');
+  await expect(page.getByRole('option')).toHaveText([/Kékes\s*Gyöngyös, Magyarország/]);
+  await search.press('ArrowDown');
+  await expect(search).toHaveAttribute('aria-activedescendant', /-0$/);
+  await search.press('Enter');
+  await expect(page).toHaveURL(/[?&]p=47\.873,20\.008/);
+  await expect(page.locator('mj-point-summary h2')).toContainText('Kékes');
+  expect(errors).toEqual([]);
+});
+
+test('the empty part of the toolbar lets clicks through to the map', async ({ page }) => {
+  await open(page);
+  const chip = await page.locator('.chips button').last().boundingBox();
+  if (!chip) throw new Error('No activity chip');
+  const target = await page.evaluate(
+    ([x, y]) => {
+      const e = document.elementFromPoint(x!, y!);
+      return e?.tagName === 'CANVAS' ? 'CANVAS' : `${e?.tagName}.${e?.className}`;
+    },
+    [chip.x + chip.width + 16, chip.y + chip.height / 2],
+  );
+  expect(target).toBe('CANVAS');
+});

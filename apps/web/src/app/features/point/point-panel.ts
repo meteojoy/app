@@ -20,6 +20,8 @@ import { sunTimes } from './sun';
 export interface LatLon {
   lat: number;
   lon: number;
+  /** A helykeresőből választott pont neve. */
+  name?: string;
 }
 
 /** A kattintott pont panelje: minden tevékenység indexe a térkép kockájára, a legjobb ablak, a „miért” és a nap. */
@@ -31,7 +33,7 @@ export interface LatLon {
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
       <header>
         <h2 #heading tabindex="-1">
-          {{ t('title') }} <small>{{ coordinates() }}</small>
+          {{ point().name ?? t('title') }} <small>{{ coordinates() }}</small>
         </h2>
         <button type="button" class="close" [attr.aria-label]="t('close')" (click)="closed.emit()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
