@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/theweatheronmaps/theweatheronmaps-app/compare/theweatheronmaps-app-v0.2.0...theweatheronmaps-app-v0.3.0) (2026-12-10)
+
+
+### Features
+
+* **web:** layer selector, WebGL1 fallback and map e2e tests ([7198d60](https://github.com/theweatheronmaps/theweatheronmaps-app/commit/7198d60721f106f7dc1af4990683795e036bebb2))
+
 ## [0.2.0](https://github.com/theweatheronmaps/theweatheronmaps-app/compare/theweatheronmaps-app-v0.1.0...theweatheronmaps-app-v0.2.0) (2026-12-09)
 
 
