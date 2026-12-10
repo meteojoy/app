@@ -1,12 +1,14 @@
 import { httpResource } from '@angular/common/http';
-import { InjectionToken, Service, inject } from '@angular/core';
+import { InjectionToken, Service, inject, isDevMode } from '@angular/core';
 import type { Latest, Manifest } from '@meteojoy/contracts';
 
 /**
  * A pipeline kimenetének gyökere (a bucket `free/` és `premium/` mappái alatta vannak).
- * Fejlesztéskor a `sample-run` mappa szolgálja ki `data/` néven (angular.json).
+ * Fejlesztéskor a `sample-run` mappa szolgálja ki `data/` néven (angular.json), élesben az R2.
  */
-export const DATA_URL = new InjectionToken<string>('DATA_URL', { factory: () => 'data/' });
+export const DATA_URL = new InjectionToken<string>('DATA_URL', {
+  factory: () => (isDevMode() ? 'data/' : 'https://data.meteojoy.com/'),
+});
 
 /** Ezt a szerződésverziót érti az app (`MANIFEST_SCHEMA_VERSION`). */
 const SCHEMA_VERSION = 1;

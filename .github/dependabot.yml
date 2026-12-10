@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: npm # a pnpm-lock.yaml-t is kezeli
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build(deps)
+
+  - package-ecosystem: github-actions # a SHA-ra rögzített actionöket is frissíti
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci(deps)

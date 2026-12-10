@@ -8,3 +8,8 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
   lefthook: true
+
+# Biztonsági javítások tranzitív függőségekre (a @loaders.gl/3d-tiles ágon; a bundle-be nem kerülnek).
+overrides:
+  fflate@>=0.7.0 <0.7.5: 0.7.5
+  image-size@<2.0.3: ^2.0.3
