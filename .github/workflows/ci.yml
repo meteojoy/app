@@ -77,9 +77,9 @@ jobs:
 
   # Cloudflare Pages: a tesztelt build, csak a mainről és csak zöld ellenőrzések után.
   # A token a `production` környezet titka (csak a main érheti el), és csak Pages-jogú.
-  # Csak akkor fut, ha a CLOUDFLARE_PAGES_PROJECT repóváltozó be van állítva.
+  # A projekt neve a környezet CLOUDFLARE_PAGES_PROJECT változója.
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_PAGES_PROJECT != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [check, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 10
