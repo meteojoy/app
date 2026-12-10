@@ -1,6 +1,6 @@
 # 5. A helykereső a Photonnal indul, a saját API később jön
 
-Állapot: elfogadva
+Állapot: elfogadva; felülvizsgálva 2026-12-11 (lásd lent)
 
 ## Kontextus
 
@@ -17,3 +17,7 @@ A terv szerint a helykereső a saját API első végpontja: Postgres, `place` t�
 - A beírt keresőszöveg egy külső szolgáltatóhoz kerül (komoot, Németország); ezt az adatvédelmi tájékoztatónak tartalmaznia kell.
 - A nyilvános Photon csak mérsékelt forgalomra való. Ha a forgalom nő, vagy a Photon nem elérhető, a saját API-t előbbre kell hozni (vagy saját Photon-példányt futtatni).
 - A CSP `connect-src` része bővül a `https://photon.komoot.io` címmel; az átállásnál ez kikerül, ha a Photon nem marad tartalék.
+
+## Felülvizsgálat (2026-12-11)
+
+Az első napon a nyilvános Photon a böngészőből érkező (Referer-es) kérésekre 403-at adott, utána semmilyen kérésre nem válaszolt. Nem vállal rendelkezésre állást, és terhelésre tilt, ezért élő funkció nem épülhet rá. A saját API-s kereső lesz az elsődleges forrás; a Photon legfeljebb tartalék. Addig a kereső a „nem érhető el” üzenetet mutatja.
