@@ -1,3 +1,4 @@
+@use 'styles/fonts';
 @use 'styles/tokens';
 
 *,
@@ -14,6 +15,7 @@ html {
 body {
   margin: 0;
   font: var(--mj-font-body);
+  font-variant-numeric: tabular-nums; // adatapp: a számok oszlopba rendeződnek
   color: var(--mj-text);
   background: var(--mj-surface);
   -webkit-tap-highlight-color: transparent;
