@@ -7,7 +7,7 @@ import { inflateSync } from 'node:zlib';
 import { PMTiles, type RangeResponse, type Source } from 'pmtiles';
 
 const WEB = join(__dirname, '..');
-const SAMPLE = join(WEB, 'sample-run');
+export const SAMPLE = join(WEB, 'sample-run');
 
 export interface Image {
   width: number;
@@ -61,7 +61,7 @@ export function decodePng(png: Uint8Array): Image {
   return { width, height, channels, data };
 }
 
-class FileSource implements Source {
+export class FileSource implements Source {
   constructor(private readonly path: string) {}
   getKey(): string {
     return this.path;

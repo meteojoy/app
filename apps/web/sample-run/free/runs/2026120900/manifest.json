@@ -4,7 +4,7 @@
   "id": "2026120900",
   "model": "ifs",
   "time": "2026-12-09T00:00:00Z",
-  "published_at": "2026-12-09T20:51:45Z",
+  "published_at": "2026-12-10T15:45:08Z",
   "fallback": null
  },
  "attribution": [
@@ -380,5 +380,247 @@
     "unit": "index"
    }
   }
- ]
+ ],
+ "points": {
+  "grid": {
+   "north": 48.7,
+   "west": 16.0,
+   "step": 0.1,
+   "rows": 32,
+   "cols": 71
+  },
+  "block": 4,
+  "zoom": 5,
+  "fields": [
+   {
+    "id": "t2m",
+    "kind": "variable",
+    "variable": "t2m",
+    "unit": "°C",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.01,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "td2m",
+    "kind": "variable",
+    "variable": "td2m",
+    "unit": "°C",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.01,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "wind10m",
+    "kind": "variable",
+    "variable": "wind10m",
+    "unit": "km/h",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.1,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "gust10m",
+    "kind": "variable",
+    "variable": "gust10m",
+    "unit": "km/h",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.1,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "precip",
+    "kind": "variable",
+    "variable": "precip",
+    "unit": "mm/h",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.01,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "cloud",
+    "kind": "variable",
+    "variable": "cloud",
+    "unit": "%",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.1,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "cape",
+    "kind": "variable",
+    "variable": "cape",
+    "unit": "J/kg",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "hiking/index",
+    "kind": "index",
+    "unit": "index",
+    "interpolation": "bilinear",
+    "time": "step",
+    "activity": "hiking",
+    "type": "i16",
+    "scale": 0.01,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "hiking/score/temperature",
+    "kind": "score",
+    "factor": "temperature",
+    "unit": "1",
+    "time": "step",
+    "activity": "hiking",
+    "variable": "t2m",
+    "interpolation": "bilinear",
+    "type": "u8",
+    "scale": 0.003937007874015748,
+    "offset": 0.0,
+    "nodata": 255
+   },
+   {
+    "id": "hiking/score/precipitation",
+    "kind": "score",
+    "factor": "precipitation",
+    "unit": "1",
+    "time": "step",
+    "activity": "hiking",
+    "variable": "precip",
+    "interpolation": "bilinear",
+    "type": "u8",
+    "scale": 0.003937007874015748,
+    "offset": 0.0,
+    "nodata": 255
+   },
+   {
+    "id": "hiking/score/gust",
+    "kind": "score",
+    "factor": "gust",
+    "unit": "1",
+    "time": "step",
+    "activity": "hiking",
+    "variable": "gust10m",
+    "interpolation": "bilinear",
+    "type": "u8",
+    "scale": 0.003937007874015748,
+    "offset": 0.0,
+    "nodata": 255
+   },
+   {
+    "id": "hiking/score/cloud",
+    "kind": "score",
+    "factor": "cloud",
+    "unit": "1",
+    "time": "step",
+    "activity": "hiking",
+    "variable": "cloud",
+    "interpolation": "bilinear",
+    "type": "u8",
+    "scale": 0.003937007874015748,
+    "offset": 0.0,
+    "nodata": 255
+   },
+   {
+    "id": "hiking/cutoff",
+    "kind": "cutoff",
+    "unit": "bool",
+    "interpolation": "nearest",
+    "time": "step",
+    "activity": "hiking",
+    "type": "u8",
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255
+   },
+   {
+    "id": "hiking/day_mean",
+    "kind": "day_mean",
+    "unit": "index",
+    "time": "day",
+    "activity": "hiking",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.01,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "hiking/best_window",
+    "kind": "best_window",
+    "unit": "index",
+    "time": "day",
+    "activity": "hiking",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.01,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "hiking/best_window_start",
+    "kind": "best_window_start",
+    "unit": "h",
+    "time": "day",
+    "activity": "hiking",
+    "interpolation": "nearest",
+    "type": "i16",
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": -32768
+   }
+  ],
+  "packs": [
+   {
+    "access": "free",
+    "path": "free/runs/2026120900/points.pmtiles",
+    "steps": [
+     "2026-12-09T00:00:00Z",
+     "2026-12-09T03:00:00Z",
+     "2026-12-09T06:00:00Z",
+     "2026-12-09T09:00:00Z",
+     "2026-12-09T12:00:00Z",
+     "2026-12-09T15:00:00Z",
+     "2026-12-09T18:00:00Z",
+     "2026-12-09T21:00:00Z",
+     "2026-12-10T00:00:00Z",
+     "2026-12-10T03:00:00Z",
+     "2026-12-10T06:00:00Z",
+     "2026-12-10T09:00:00Z",
+     "2026-12-10T12:00:00Z",
+     "2026-12-10T15:00:00Z",
+     "2026-12-10T18:00:00Z",
+     "2026-12-10T21:00:00Z",
+     "2026-12-11T00:00:00Z"
+    ],
+    "days": [
+     "2026-12-09",
+     "2026-12-10"
+    ]
+   }
+  ]
+ }
 }
