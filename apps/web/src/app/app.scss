@@ -7,15 +7,15 @@
 .bar {
   display: flex;
   align-items: center;
-  min-height: var(--twom-touch-target);
-  padding: var(--twom-space-2) var(--twom-space-4);
-  padding-top: max(var(--twom-space-2), env(safe-area-inset-top));
-  background: var(--twom-surface-raised);
-  box-shadow: var(--twom-shadow-1);
+  min-height: var(--mj-touch-target);
+  padding: var(--mj-space-2) var(--mj-space-4);
+  padding-top: max(var(--mj-space-2), env(safe-area-inset-top));
+  background: var(--mj-surface-raised);
+  box-shadow: var(--mj-shadow-1);
 }
 
 .brand {
-  font: var(--twom-font-title);
+  font: var(--mj-font-title);
 }
 
 // Az oldal kitölti a helyet; a <router-outlet> is rácselem, ezért az oldal (:host { grid-area }) vele egy cellába kerül.

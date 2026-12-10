@@ -1,4 +1,4 @@
-import type { Manifest } from '@theweatheronmaps/contracts';
+import type { Manifest } from '@meteojoy/contracts';
 import sample from '../../../../sample-run/free/runs/2026120900/manifest.json';
 import { blendAt, frameIndex, frameKey, framesOf } from './frames';
 

@@ -105,10 +105,10 @@ export async function indexAt(layerPath: string, lon: number, lat: number, z = 4
   return sum / weight;
 }
 
-/** A színskála (`--twom-index-*` tokenek) színe egy indexértékre, a 256 elemű textúra szerint. */
+/** A színskála (`--mj-index-*` tokenek) színe egy indexértékre, a 256 elemű textúra szerint. */
 export async function indexColor(value: number): Promise<[number, number, number]> {
   const tokens = await readFile(join(WEB, 'src/styles/_tokens.scss'), 'utf8');
-  const stops = [...tokens.matchAll(/--twom-index-(\d+): #([0-9a-f]{6});/g)].map(([, at, hex]) => ({
+  const stops = [...tokens.matchAll(/--mj-index-(\d+): #([0-9a-f]{6});/g)].map(([, at, hex]) => ({
     at: +at / 100,
     rgb: [0, 2, 4].map((k) => parseInt(hex.slice(k, k + 2), 16)),
   }));

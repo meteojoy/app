@@ -3,7 +3,7 @@
   "packages": {
     ".": {
       "release-type": "node",
-      "package-name": "theweatheronmaps-app",
+      "package-name": "meteojoy-app",
       "bump-minor-pre-major": true,
       "initial-version": "0.1.0"
     }

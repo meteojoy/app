@@ -12,7 +12,7 @@ pre-commit:
     # a contracts buildje kell az API typecheckjéhez és tesztjéhez
     - name: typecheck-and-test
       glob: '*.{ts,js,mjs,json,html,scss}'
-      run: pnpm -s --filter @theweatheronmaps/contracts build && pnpm -s typecheck && pnpm -s test
+      run: pnpm -s --filter @meteojoy/contracts build && pnpm -s typecheck && pnpm -s test
 
 commit-msg:
   jobs:

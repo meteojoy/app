@@ -8,8 +8,8 @@ A pipeline tartalmazza az index-számítást, amelyet zártan akarunk tartani. A
 
 ## Döntés
 
-- `theweatheronmaps-app` (publikus): frontend, API, infrastruktúra, és a pipeline-szerződés (`packages/contracts`).
-- `theweatheronmaps-pipeline` (privát): letöltés, indexmotor, tevékenység-YAML-ok, export.
+- `meteojoy/app` (publikus): frontend, API, infrastruktúra, és a pipeline-szerződés (`packages/contracts`).
+- `meteojoy/pipeline` (privát): letöltés, indexmotor, tevékenység-YAML-ok, export.
 - A szerződés egyetlen forrása a publikus repó. A pipeline CI-je egy rögzített címkénél (`contracts-vN`) tölti le a sémát, és ellene validálja a kimenetét.
 - A pipeline `sample` parancsa egy kis minta-futást készít az app `sample-run/` mappájába a helyi fejlesztéshez és a szerződésteszthez.
 

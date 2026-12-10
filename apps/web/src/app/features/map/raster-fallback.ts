@@ -1,4 +1,4 @@
-import type { Manifest } from '@theweatheronmaps/contracts';
+import type { Manifest } from '@meteojoy/contracts';
 import {
   type Map as MapLibre,
   type RasterTileSource,
@@ -11,7 +11,7 @@ import type { TileCache } from './tile-cache';
 
 type Encoding = IndexLayer['encoding'];
 
-const PROTOCOL = 'twom-index';
+const PROTOCOL = 'mj-index';
 const ID = 'index-fallback';
 const SIZE = 256;
 
@@ -105,7 +105,7 @@ export class RasterIndexFallback {
   }
 
   private async tile(url: string): Promise<ArrayBuffer> {
-    const match = /^twom-index:\/\/(.+)\/(\d+)\/(\d+)\/(\d+)$/.exec(url);
+    const match = /^mj-index:\/\/(.+)\/(\d+)\/(\d+)\/(\d+)$/.exec(url);
     if (!match || !this.encoding) throw new Error(`Invalid tile URL: ${url}`);
     const [, path, z, x, y] = match;
     const bitmap = await this.cache.load(path, +z, +x, +y);

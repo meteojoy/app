@@ -1,5 +1,5 @@
 import { TileLayer, type TileLayerProps } from '@deck.gl/geo-layers';
-import type { Manifest } from '@theweatheronmaps/contracts';
+import type { Manifest } from '@meteojoy/contracts';
 import type { Blend } from './frames';
 import { IndexBitmapLayer } from './index-bitmap-layer';
 import type { TileCache } from './tile-cache';
@@ -85,7 +85,7 @@ export function indexTileLayer(o: IndexTileLayerOptions) {
   return new TileLayer<TileIndex>(props);
 }
 
-/** A színskála textúrája a CSS-tokenekből (`--twom-index-0` … `--twom-index-100`), 256 × 1 px. */
+/** A színskála textúrája a CSS-tokenekből (`--mj-index-0` … `--mj-index-100`), 256 × 1 px. */
 export function colormapCanvas(stops: readonly string[]): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = 256;

@@ -1,4 +1,4 @@
-# The Weather on Maps
+# MeteoJoy
 
 Hol és mikor lesz jó idő ahhoz, amit csinálni szeretnél? Tevékenységenkénti (túra, bringa, strand, városnézés, vitorlázás) 0–100-as időjárás-index térképen, meteorológusok által validálva.
 

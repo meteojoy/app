@@ -56,7 +56,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @theweatheronmaps/contracts build
+      - run: pnpm --filter @meteojoy/contracts build
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: pnpm --filter web e2e
       - if: failure()

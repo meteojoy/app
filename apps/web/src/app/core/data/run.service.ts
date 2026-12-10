@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { InjectionToken, Service, inject } from '@angular/core';
-import type { Latest, Manifest } from '@theweatheronmaps/contracts';
+import type { Latest, Manifest } from '@meteojoy/contracts';
 
 /**
  * A pipeline kimenetének gyökere (a bucket `free/` és `premium/` mappái alatta vannak).

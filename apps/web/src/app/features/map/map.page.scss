@@ -13,44 +13,44 @@
 
 .panel {
   position: absolute;
-  inset-inline: var(--twom-space-2);
+  inset-inline: var(--mj-space-2);
   margin: 0;
-  padding: var(--twom-space-3);
-  border-radius: var(--twom-radius-m);
-  background: var(--twom-surface-raised);
-  box-shadow: var(--twom-shadow-1);
+  padding: var(--mj-space-3);
+  border-radius: var(--mj-radius-m);
+  background: var(--mj-surface-raised);
+  box-shadow: var(--mj-shadow-1);
 }
 
 .top {
-  top: var(--twom-space-2);
+  top: var(--mj-space-2);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--twom-space-2) var(--twom-space-4);
+  gap: var(--mj-space-2) var(--mj-space-4);
 }
 
 .bottom {
-  bottom: max(var(--twom-space-6), env(safe-area-inset-bottom));
+  bottom: max(var(--mj-space-6), env(safe-area-inset-bottom));
   display: grid;
-  gap: var(--twom-space-2);
+  gap: var(--mj-space-2);
 }
 
 @media (min-width: 48rem) {
   .panel {
-    inset-inline: var(--twom-space-4) auto;
+    inset-inline: var(--mj-space-4) auto;
     inline-size: 26rem;
   }
 }
 
 select,
 .views button {
-  min-block-size: var(--twom-touch-target);
-  padding-inline: var(--twom-space-3);
-  border: 1px solid var(--twom-text-muted);
-  border-radius: var(--twom-radius-s);
-  background: var(--twom-surface-raised);
-  color: var(--twom-text);
-  font: var(--twom-font-body);
+  min-block-size: var(--mj-touch-target);
+  padding-inline: var(--mj-space-3);
+  border: 1px solid var(--mj-text-muted);
+  border-radius: var(--mj-radius-s);
+  background: var(--mj-surface-raised);
+  color: var(--mj-text);
+  font: var(--mj-font-body);
 }
 
 .row {
@@ -75,17 +75,17 @@ select,
     border-inline-start: 0;
   }
   button[aria-pressed='true'] {
-    background: var(--twom-accent);
-    border-color: var(--twom-accent);
-    color: var(--twom-surface-raised);
+    background: var(--mj-accent);
+    border-color: var(--mj-accent);
+    color: var(--mj-surface-raised);
   }
 }
 
 .premium {
-  padding: var(--twom-space-1) var(--twom-space-3);
-  border-radius: var(--twom-radius-full);
-  background: var(--twom-accent);
-  color: var(--twom-surface-raised);
+  padding: var(--mj-space-1) var(--mj-space-3);
+  border-radius: var(--mj-radius-full);
+  background: var(--mj-accent);
+  color: var(--mj-surface-raised);
   font-weight: 600;
 }
 
@@ -93,7 +93,7 @@ select,
 .attribution {
   margin: 0;
   font-size: 0.75rem;
-  color: var(--twom-text-muted);
+  color: var(--mj-text-muted);
 }
 
 .attribution a {

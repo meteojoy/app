@@ -13,8 +13,8 @@
           }
         </select>
       </label>
-      <twom-legend [activity]="activityName()" />
-      <twom-layer-selector [layers]="mapLayers" [(visible)]="visibleLayers" />
+      <mj-legend [activity]="activityName()" />
+      <mj-layer-selector [layers]="mapLayers" [(visible)]="visibleLayers" />
       <p class="updated">{{ t('updated', { ago: updatedAgo() }) }}</p>
     </div>
 
@@ -33,7 +33,7 @@
         }
       </div>
       @if (frames().length > 1) {
-        <twom-time-slider [labels]="labels()" [(position)]="position" [(playing)]="playing" />
+        <mj-time-slider [labels]="labels()" [(position)]="position" [(playing)]="playing" />
       }
       <p class="attribution">
         {{ t('data') }}

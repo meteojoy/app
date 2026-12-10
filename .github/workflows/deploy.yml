@@ -15,7 +15,7 @@ permissions:
   packages: write
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/theweatheronmaps-api
+  IMAGE: ghcr.io/${{ github.repository_owner }}/meteojoy-api
 
 jobs:
   deploy:
@@ -56,5 +56,5 @@ jobs:
         run: |
           install -m 600 /dev/null ~/.ssh_key && echo "$SSH_KEY" > ~/.ssh_key
           ssh_cmd="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
-          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose.yml infra/Caddyfile infra/deploy.sh "deploy@$HOST:/opt/twom/"
-          $ssh_cmd "chmod +x /opt/twom/deploy.sh && /opt/twom/deploy.sh ${{ steps.target.outputs.env }} ${{ steps.target.outputs.tag }}"
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose.yml infra/Caddyfile infra/deploy.sh "deploy@$HOST:/opt/meteojoy/"
+          $ssh_cmd "chmod +x /opt/meteojoy/deploy.sh && /opt/meteojoy/deploy.sh ${{ steps.target.outputs.env }} ${{ steps.target.outputs.tag }}"

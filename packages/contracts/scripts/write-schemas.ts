@@ -1,4 +1,4 @@
-// A JSON Schema fájlok újragenerálása a Zod-sémákból: pnpm --filter @theweatheronmaps/contracts schemas
+// A JSON Schema fájlok újragenerálása a Zod-sémákból: pnpm --filter @meteojoy/contracts schemas
 import { writeFileSync } from 'node:fs';
 import { latestJsonSchema, manifestJsonSchema } from '../src/manifest.ts';
 

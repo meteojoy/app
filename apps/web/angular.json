@@ -16,7 +16,7 @@
       },
       "root": "",
       "sourceRoot": "src",
-      "prefix": "twom",
+      "prefix": "mj",
       "architect": {
         "build": {
           "builder": "@angular/build:application",

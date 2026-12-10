@@ -3,7 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
-  selector: 'twom-root',
+  selector: 'mj-root',
   imports: [RouterOutlet, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">

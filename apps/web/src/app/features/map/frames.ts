@@ -1,4 +1,4 @@
-import type { Layer, Manifest } from '@theweatheronmaps/contracts';
+import type { Layer, Manifest } from '@meteojoy/contracts';
 
 export type IndexLayer = Extract<Layer, { kind: 'index' }>;
 export type View = IndexLayer['time']['type'];

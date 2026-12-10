@@ -200,6 +200,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@meteojoy/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@nestjs/common':
         specifier: ^12.6.3
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -209,9 +212,6 @@ importers:
       '@nestjs/platform-node':
         specifier: ^12.6.3
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(reflect-metadata@0.2.2)(rxjs@7.8.2))(rxjs@7.8.2)(supports-color@8.1.1)
-      '@theweatheronmaps/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -303,7 +303,7 @@ importers:
       '@luma.gl/engine':
         specifier: ~9.4.3
         version: 9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))
-      '@theweatheronmaps/contracts':
+      '@meteojoy/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       maplibre-gl:

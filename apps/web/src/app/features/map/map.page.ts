@@ -39,7 +39,7 @@ const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockár�
 
 /** Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=`. */
 @Component({
-  selector: 'twom-map-page',
+  selector: 'mj-map-page',
   imports: [TranslocoDirective, LayerSelector, Legend, TimeSlider],
   templateUrl: './map.page.html',
   styleUrl: './map.page.scss',
@@ -174,7 +174,7 @@ export default class MapPage {
   private createMap(): void {
     const root = getComputedStyle(document.documentElement);
     this.colormap = colormapCanvas(
-      [0, 25, 50, 75, 100].map((v) => root.getPropertyValue(`--twom-index-${v}`).trim()),
+      [0, 25, 50, 75, 100].map((v) => root.getPropertyValue(`--mj-index-${v}`).trim()),
     );
     const dark = matchMedia('(prefers-color-scheme: dark)').matches;
     const number = (value: string | undefined, fallback: number) =>

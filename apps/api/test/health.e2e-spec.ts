@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
-import { HealthResponse } from '@theweatheronmaps/contracts';
+import { HealthResponse } from '@meteojoy/contracts';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 

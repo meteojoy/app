@@ -13,14 +13,14 @@ html {
 
 body {
   margin: 0;
-  font: var(--twom-font-body);
-  color: var(--twom-text);
-  background: var(--twom-surface);
+  font: var(--mj-font-body);
+  color: var(--mj-text);
+  background: var(--mj-surface);
   -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
-  outline: 3px solid var(--twom-accent);
+  outline: 3px solid var(--mj-accent);
   outline-offset: 2px;
 }
 

@@ -1,5 +1,5 @@
 # Egy szerver, két környezet: a staging és az éles külön API-t és adatbázist kap, a Caddy közös.
-# A szerveren: /opt/twom/{compose.yml,Caddyfile,deploy.sh,.env,certs/}
+# A szerveren: /opt/meteojoy/{compose.yml,Caddyfile,deploy.sh,.env,certs/}
 # A .env mintája: infra/.env.example
 
 x-api: &api
@@ -17,7 +17,7 @@ x-db: &db
   image: postgis/postgis:18-3.6-alpine
   restart: unless-stopped
   healthcheck:
-    test: ['CMD-SHELL', 'pg_isready -U twom']
+    test: ['CMD-SHELL', 'pg_isready -U meteojoy']
     interval: 10s
 
 services:
@@ -33,35 +33,35 @@ services:
 
   api-staging:
     <<: *api
-    image: ghcr.io/${GITHUB_OWNER}/theweatheronmaps-api:${STAGING_TAG:-main}
+    image: ghcr.io/${GITHUB_OWNER}/meteojoy-api:${STAGING_TAG:-main}
     environment:
       <<: *api-env
       APP_VERSION: ${STAGING_TAG:-main}
-      DATABASE_URL: postgres://twom:${STAGING_DB_PASSWORD}@db-staging:5432/twom
+      DATABASE_URL: postgres://meteojoy:${STAGING_DB_PASSWORD}@db-staging:5432/meteojoy
     depends_on: { db-staging: { condition: service_healthy } }
 
   db-staging:
     <<: *db
     environment:
-      POSTGRES_USER: twom
-      POSTGRES_DB: twom
+      POSTGRES_USER: meteojoy
+      POSTGRES_DB: meteojoy
       POSTGRES_PASSWORD: ${STAGING_DB_PASSWORD}
     volumes: [db-staging:/var/lib/postgresql]
 
   api-prod:
     <<: *api
-    image: ghcr.io/${GITHUB_OWNER}/theweatheronmaps-api:${PROD_TAG:-main}
+    image: ghcr.io/${GITHUB_OWNER}/meteojoy-api:${PROD_TAG:-main}
     environment:
       <<: *api-env
       APP_VERSION: ${PROD_TAG:-main}
-      DATABASE_URL: postgres://twom:${PROD_DB_PASSWORD}@db-prod:5432/twom
+      DATABASE_URL: postgres://meteojoy:${PROD_DB_PASSWORD}@db-prod:5432/meteojoy
     depends_on: { db-prod: { condition: service_healthy } }
 
   db-prod:
     <<: *db
     environment:
-      POSTGRES_USER: twom
-      POSTGRES_DB: twom
+      POSTGRES_USER: meteojoy
+      POSTGRES_DB: meteojoy
       POSTGRES_PASSWORD: ${PROD_DB_PASSWORD}
     volumes: [db-prod:/var/lib/postgresql]
 

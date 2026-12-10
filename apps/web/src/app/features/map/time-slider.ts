@@ -3,7 +3,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 
 /** Időcsúszka: húzás közben folytonos (a térkép áttűnik), elengedéskor a legközelebbi kockára ugrik. */
 @Component({
-  selector: 'twom-time-slider',
+  selector: 'mj-time-slider',
   imports: [TranslocoDirective],
   template: `
     <div class="slider" *transloco="let t; prefix: 'map'">
@@ -38,19 +38,19 @@ import { TranslocoDirective } from '@jsverse/transloco';
   styles: `
     .slider {
       display: grid;
-      grid-template-columns: var(--twom-touch-target) 1fr;
+      grid-template-columns: var(--mj-touch-target) 1fr;
       grid-template-rows: auto auto;
       align-items: center;
-      column-gap: var(--twom-space-2);
+      column-gap: var(--mj-space-2);
     }
     .play {
       grid-row: span 2;
-      inline-size: var(--twom-touch-target);
-      block-size: var(--twom-touch-target);
+      inline-size: var(--mj-touch-target);
+      block-size: var(--mj-touch-target);
       border: 0;
-      border-radius: var(--twom-radius-full);
-      background: var(--twom-accent);
-      color: var(--twom-surface-raised);
+      border-radius: var(--mj-radius-full);
+      background: var(--mj-accent);
+      color: var(--mj-surface-raised);
       cursor: pointer;
     }
     svg {
@@ -60,12 +60,12 @@ import { TranslocoDirective } from '@jsverse/transloco';
     }
     input {
       inline-size: 100%;
-      min-block-size: var(--twom-touch-target);
-      accent-color: var(--twom-accent);
+      min-block-size: var(--mj-touch-target);
+      accent-color: var(--mj-accent);
       margin: 0;
     }
     output {
-      font: var(--twom-font-title);
+      font: var(--mj-font-title);
     }
   `,
 })
