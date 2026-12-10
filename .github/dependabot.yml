@@ -11,6 +11,9 @@ updates:
       # a .nvmrc Node-verzióját követi
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
+      # az Angular által támogatott tartományt követi (most >=6.0 <6.1); az `ng update` emeli
+      - dependency-name: typescript
+        update-types: [version-update:semver-major, version-update:semver-minor]
     groups:
       # a vis.gl-csomagok csak együtt frissíthetők (a deck.gl rögzíti a luma.gl verzióját)
       vis-gl:
