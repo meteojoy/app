@@ -1,34 +1,24 @@
 import {
   Component,
   type ElementRef,
+  type Resource,
   afterNextRender,
   computed,
-  inject,
   input,
   output,
-  resource,
   viewChild,
 } from '@angular/core';
 import type { Manifest } from '@meteojoy/contracts';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { RunService } from '../../core/data/run.service';
+import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
+import { indexColor } from '../map/legend';
 import { pointView } from './point-view';
 import { sunTimes } from './sun';
 
 export interface LatLon {
   lat: number;
   lon: number;
-}
-
-const STOPS = [0, 25, 50, 75, 100];
-
-/** Az index színe ugyanabból a tokenskálából, amiből a térkép színtextúrája készül (sRGB-ben keverve). */
-export function indexColor(value: number): string {
-  const v = Math.min(Math.max(value, 0), 100);
-  const i = Math.min(Math.floor(v / 25), 3);
-  const t = (v - STOPS[i]!) / 25;
-  return `color-mix(in srgb, var(--mj-index-${STOPS[i]}) ${Math.round((1 - t) * 100)}%, var(--mj-index-${STOPS[i + 1]}))`;
 }
 
 /** A kattintott pont panelje: minden tevékenység indexe a térkép kockájára, a legjobb ablak, a „miért” és a nap. */
@@ -49,9 +39,9 @@ export function indexColor(value: number): string {
         </button>
       </header>
 
-      @if (series.error()) {
+      @if (series().error()) {
         <p role="alert">{{ t('error') }}</p>
-      } @else if (series.isLoading()) {
+      } @else if (series().isLoading()) {
         <p role="status">{{ t('loading') }}</p>
       } @else if (!view()) {
         <p>{{ t('noData') }}</p>
@@ -186,28 +176,18 @@ export function indexColor(value: number): string {
 export class PointPanel {
   readonly manifest = input.required<Manifest>();
   readonly point = input.required<LatLon>();
+  /** A pont idősorai (a térképoldal tölti, a naptár is ebből dolgozik); `null`: tenger. */
+  readonly series = input.required<Resource<PointSeries | null | undefined>>();
   readonly frame = input.required<IndexLayer>();
   readonly activity = input.required<string>();
   readonly activities = input.required<readonly { id: string; name: string }[]>();
   readonly lang = input.required<string>();
   readonly closed = output();
 
-  private readonly run = inject(RunService);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
-  /** Csak az ingyenes csomagot kérjük; a premium kockákon a nézet jelzi, hogy nincs benne. */
-  protected readonly series = resource({
-    params: () => {
-      const points = this.manifest().points;
-      const pack = points?.packs.find((p) => p.access === 'free');
-      return points && pack ? { points, pack, ...this.point() } : undefined;
-    },
-    loader: ({ params: { points, pack, lat, lon } }) =>
-      this.run.pointReader.at(points, pack, lat, lon),
-  });
-
   protected readonly view = computed(() => {
-    const series = this.series.value();
+    const series = this.series().value();
     return series ? pointView(this.manifest(), series, this.frame(), this.activity()) : null;
   });
 

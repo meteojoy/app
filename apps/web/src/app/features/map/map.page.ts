@@ -8,6 +8,7 @@ import {
   inject,
   input,
   linkedSignal,
+  resource,
   signal,
   untracked,
   viewChild,
@@ -20,6 +21,7 @@ import { Map as MapLibre, Marker, type IControl } from 'maplibre-gl';
 import { RunService } from '../../core/data/run.service';
 import type { Lang } from '../../core/i18n/i18n';
 import { type LatLon, PointPanel } from '../point/point-panel';
+import { DayStrip } from './day-strip';
 import { type View, blendAt, frameIndex, frameKey, framesOf } from './frames';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
@@ -41,7 +43,7 @@ const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockár�
 /** Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=`. */
 @Component({
   selector: 'mj-map-page',
-  imports: [TranslocoDirective, LayerSelector, Legend, PointPanel, TimeSlider],
+  imports: [TranslocoDirective, DayStrip, LayerSelector, Legend, PointPanel, TimeSlider],
   templateUrl: './map.page.html',
   styleUrl: './map.page.scss',
 })
@@ -93,6 +95,41 @@ export default class MapPage {
   /** A pontpanel helye; csak a kezdőértéke jön az URL-ből. */
   protected readonly selected = linkedSignal<LatLon | null>(() => parsePoint(untracked(this.p)));
   protected readonly frame = computed(() => this.frames()[Math.round(this.position())]);
+  protected readonly dayFrames = computed(() => {
+    const manifest = this.manifest();
+    const activity = this.activity();
+    return manifest && activity ? framesOf(manifest, activity, 'day') : [];
+  });
+  protected readonly currentDay = computed(() => {
+    const frame = this.frame();
+    return frame && frameKey(frame).slice(0, 10);
+  });
+
+  /** A naptár és a pontpanel pontja: a kiválasztott pont, különben a térkép közepe (0,01°-ra). */
+  private readonly target = computed<LatLon | undefined>(
+    () => {
+      const center = this.center();
+      return (
+        this.selected() ??
+        (center && {
+          lat: Math.round(center.lat * 100) / 100,
+          lon: Math.round(center.lon * 100) / 100,
+        })
+      );
+    },
+    { equal: (a, b) => a?.lat === b?.lat && a?.lon === b?.lon },
+  );
+  /** A pont idősorai az ingyenes csomagból; a premium napokon a nézet jelzi, hogy nincs benne. */
+  protected readonly series = resource({
+    params: () => {
+      const points = this.manifest()?.points;
+      const pack = points?.packs.find((p) => p.access === 'free');
+      const target = this.target();
+      return points && pack && target ? { points, pack, ...target } : undefined;
+    },
+    loader: ({ params: { points, pack, lat, lon } }) =>
+      this.run.pointReader.at(points, pack, lat, lon),
+  });
   protected readonly basemapAttribution = BASEMAP_ATTRIBUTION;
   protected readonly mapLayers = MAP_LAYERS;
   protected readonly visibleLayers = signal(defaultVisibleLayers());
@@ -184,8 +221,15 @@ export default class MapPage {
     this.view.set(view);
   }
 
-  protected setActivity(event: Event): void {
-    this.activity.set((event.target as HTMLSelectElement).value);
+  /** Naptárnap: a nézet első kockája azon a napon. */
+  protected pickDay(date: string): void {
+    this.playing.set(false);
+    this.position.set(
+      Math.max(
+        this.frames().findIndex((f) => frameKey(f).startsWith(date)),
+        0,
+      ),
+    );
   }
 
   private createMap(): void {

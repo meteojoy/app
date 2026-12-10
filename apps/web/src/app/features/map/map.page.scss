@@ -66,7 +66,27 @@
   }
 }
 
-select,
+.chips {
+  display: flex;
+  flex: 1 1 100%;
+  gap: var(--mj-space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  button {
+    flex-shrink: 0;
+    border-radius: var(--mj-radius-full);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button[aria-pressed='true'] {
+    background: var(--mj-accent);
+    border-color: var(--mj-accent);
+    color: var(--mj-surface-raised);
+  }
+}
+
+.chips button,
 .views button {
   min-block-size: var(--mj-touch-target);
   padding-inline: var(--mj-space-3);

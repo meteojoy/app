@@ -49,6 +49,11 @@
       "sunset": "Sunset",
       "polarDay": "The sun does not set.",
       "polarNight": "The sun does not rise."
+    },
+    "days": {
+      "label": "Days",
+      "index": "{{ day }}: index {{ value }}",
+      "premium": "{{ day }}: Premium"
     }
   }
 }

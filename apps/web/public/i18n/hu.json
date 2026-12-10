@@ -49,6 +49,11 @@
       "sunset": "Napnyugta",
       "polarDay": "A nap nem nyugszik le.",
       "polarNight": "A nap nem kel fel."
+    },
+    "days": {
+      "label": "Napok",
+      "index": "{{ day }}: {{ value }}-es index",
+      "premium": "{{ day }}: Premium"
     }
   }
 }

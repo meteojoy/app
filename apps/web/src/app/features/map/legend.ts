@@ -47,3 +47,13 @@ import { TranslocoDirective } from '@jsverse/transloco';
 export class Legend {
   readonly activity = input.required<string>();
 }
+
+const STOPS = [0, 25, 50, 75, 100];
+
+/** Az index színe ugyanabból a tokenskálából, amiből a térkép színtextúrája készül (sRGB-ben keverve). */
+export function indexColor(value: number): string {
+  const v = Math.min(Math.max(value, 0), 100);
+  const i = Math.min(Math.floor(v / 25), 3);
+  const t = (v - STOPS[i]!) / 25;
+  return `color-mix(in srgb, var(--mj-index-${STOPS[i]}) ${Math.round((1 - t) * 100)}%, var(--mj-index-${STOPS[i + 1]}))`;
+}

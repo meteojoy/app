@@ -108,6 +108,8 @@ function bilinear(values: (number | null)[], weights: number[]): number | null {
 /** A pontcsomag-archívumok olvasója; a PMTiles-fejlécet és -könyvtárat archívumonként gyorsítótárazza. */
 export class PointReader {
   private readonly archives = new Map<string, PMTiles>();
+  // ponytail: a munkamenet összes kért blokkja megmarad (~9 kB/blokk); LRU, ha valaha sok lesz
+  private readonly blocks = new Map<string, Promise<ArrayBuffer | undefined>>();
 
   constructor(private readonly baseUrl: string) {}
 
@@ -120,7 +122,14 @@ export class PointReader {
       archive = new PMTiles(this.baseUrl + pack.path);
       this.archives.set(pack.path, archive);
     }
-    const tile = await archive.getZxy(points.zoom, location.x, location.y);
-    return tile ? readPoint(points, pack, tile.data, location) : null;
+    const key = `${pack.path}/${location.x}/${location.y}`;
+    let block = this.blocks.get(key);
+    if (!block) {
+      block = archive.getZxy(points.zoom, location.x, location.y).then((t) => t?.data);
+      block.catch(() => this.blocks.delete(key)); // hiba után újrapróbálható
+      this.blocks.set(key, block);
+    }
+    const data = await block;
+    return data ? readPoint(points, pack, data, location) : null;
   }
 }

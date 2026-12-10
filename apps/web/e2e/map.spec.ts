@@ -171,3 +171,13 @@ test('restores and closes the point panel from the URL', async ({ page }) => {
   await expect(panel).toHaveCount(0);
   await expect(page).not.toHaveURL(/[?&]p=/);
 });
+
+test('the day strip shows the day index and switches the day', async ({ page }) => {
+  await open(page);
+  const days = page.getByRole('group', { name: 'Days' }).getByRole('button');
+  await expect(days.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(days.first()).toHaveAttribute('aria-label', /: index \d+$/);
+  await days.nth(1).click();
+  await expect(page).toHaveURL(/d=2026-12-10/);
+  await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
+});
