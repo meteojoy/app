@@ -1,14 +1,15 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { Logo } from './core/brand/logo';
 
 @Component({
   selector: 'mj-root',
-  imports: [RouterOutlet, TranslocoDirective],
+  imports: [RouterOutlet, TranslocoDirective, Logo],
   template: `
     <ng-container *transloco="let t">
       <header class="bar">
-        <span class="brand">{{ t('app.name') }}</span>
+        <mj-logo class="brand" [label]="t('app.name')" />
       </header>
       <main>
         <router-outlet />

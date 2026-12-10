@@ -6,7 +6,7 @@ import hu from '../../public/i18n/hu.json';
 import { App } from './app';
 
 describe('App', () => {
-  it('renders the brand name from translations', async () => {
+  it('labels the logo with the brand name from translations', async () => {
     TestBed.configureTestingModule({
       imports: [
         App,
@@ -20,9 +20,11 @@ describe('App', () => {
     });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).querySelector('.brand')?.textContent).toBe(
-      hu.app.name,
-    );
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('.brand svg')
+        ?.getAttribute('aria-label'),
+    ).toBe(hu.app.name);
   });
 });
 

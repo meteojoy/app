@@ -15,7 +15,8 @@
 }
 
 .brand {
-  font: var(--mj-font-title);
+  height: var(--mj-logo-height);
+  color: var(--mj-text);
 }
 
 // Az oldal kitölti a helyet; a <router-outlet> is rácselem, ezért az oldal (:host { grid-area }) vele egy cellába kerül.

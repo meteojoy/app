@@ -34,6 +34,13 @@
   --mj-accent: light-dark(#0b6bcb, #6cb4ff);
   --mj-shadow-1: 0 1px 3px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 50%));
 
+  // Márka: logó (az indexív sárgája világos háttéren egy árnyalattal sötétebb, különben eltűnik)
+  --mj-logo-height: 1.75rem;
+  --mj-brand-green: light-dark(#006837, #66bd63);
+  --mj-brand-sun: #f2a71b;
+  --mj-brand-gauge-mid: light-dark(#fdd35c, #fee08b);
+  --mj-brand-gauge-end: light-dark(#006837, #1a9850);
+
   // Meteogram-vonalak
   --mj-chart-temp: light-dark(#c2410c, #fb923c);
   --mj-chart-dew: light-dark(#0e7490, #67e8f9);
