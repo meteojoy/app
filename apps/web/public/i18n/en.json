@@ -9,7 +9,6 @@
     "loading": "Loading the forecast…",
     "error": "The forecast could not be loaded. Please try again later.",
     "premium": "Premium",
-    "data": "Forecast data:",
     "pause": "Pause",
     "time": "Time",
     "view": {
@@ -22,7 +21,6 @@
       "poor": "poor",
       "good": "ideal"
     },
-    "basemap": "Map:",
     "play": "Play",
     "unsupported": "Your browser cannot display the map (WebGL is not available). Please try a current version of Chrome, Edge, Firefox or Safari.",
     "layers": {
@@ -94,8 +92,7 @@
       "results": "Places",
       "error": "The search is not available right now.",
       "none": "No places found.",
-      "count": "{{ count }} places found.",
-      "attribution": "Search:"
+      "count": "{{ count }} places found."
     }
   }
 }

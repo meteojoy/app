@@ -78,8 +78,9 @@ test('colours the map from the index data (golden pixels)', async ({ page }) => 
 
 test('blends two days by value, not by colour', async ({ page }) => {
   await open(page);
+  // a csúszka a naptári órát adja: az első nap közepe 12, a másodiké 36, félúton 24
   await page.getByRole('slider').evaluate((el: HTMLInputElement) => {
-    el.value = '0.5';
+    el.value = '24';
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await page.waitForTimeout(500);
@@ -138,7 +139,7 @@ test('looks the same as the approved image (visual regression)', async ({ page }
   await open(page);
   await mapPixels(page);
   await expect(page.locator('.map')).toHaveScreenshot('hiking-2026-12-09.png', {
-    mask: [page.locator('.toolbar'), page.locator('.dock .bottom')],
+    mask: [page.locator('.toolbar'), page.locator('.dock .bottom'), page.locator('.attribution')],
     maxDiffPixelRatio: 0.01,
   });
 });

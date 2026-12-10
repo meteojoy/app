@@ -72,7 +72,8 @@
       }
       <!-- mobilon a kinyitott részletek átveszik az idősáv helyét -->
       <div class="panel bottom" [hidden]="expanded() && !desktop()">
-        <div class="row">
+        <!-- egy sorban: nézetváltó, lejátszás és a naptár, a felső élén az idővonallal -->
+        <div class="controls">
           <div class="views" role="group" [attr.aria-label]="t('view.label')">
             <button type="button" [attr.aria-pressed]="view() === 'day'" (click)="setView('day')">
               {{ t('view.day') }}
@@ -81,36 +82,47 @@
               {{ t('view.hour') }}
             </button>
           </div>
-          @if (premium()) {
-            <span class="premium">{{ t('premium') }}</span>
-          }
+          <button
+            type="button"
+            class="play"
+            [attr.aria-label]="playing() ? t('pause') : t('play')"
+            (click)="playing.set(!playing())"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              @if (playing()) {
+                <path d="M7 5h3v14H7zM14 5h3v14h-3z" />
+              } @else {
+                <path d="M8 5v14l11-7z" />
+              }
+            </svg>
+          </button>
+          <mj-day-strip
+            [frames]="dayFrames()"
+            [steps]="frames()"
+            [view]="view()"
+            [labels]="labels()"
+            [(position)]="position"
+            [(playing)]="playing"
+            [series]="series.hasValue() ? series.value() : null"
+            [activity]="activity() ?? ''"
+            [current]="currentDay()"
+            [lang]="lang()"
+            (picked)="pickDay($event)"
+          />
         </div>
-        @if (frames().length > 1) {
-          <mj-time-slider [labels]="labels()" [(position)]="position" [(playing)]="playing" />
-        }
-        <mj-day-strip
-          [frames]="dayFrames()"
-          [series]="series.hasValue() ? series.value() : null"
-          [activity]="activity() ?? ''"
-          [current]="currentDay()"
-          [lang]="lang()"
-          (picked)="pickDay($event)"
-        />
-        <p class="attribution">
-          {{ t('data') }}
-          @for (source of manifest.attribution; track source.url) {
-            <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
-            ({{ source.license }})
-          }
-          · {{ t('search.attribution') }}
-          <a [href]="searchSource.url" target="_blank" rel="noopener">{{ searchSource.name }}</a>
-          · {{ t('basemap') }}
-          @for (source of basemapAttribution; track source.url) {
-            <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
-          }
-        </p>
       </div>
     </div>
+    <!-- kötelező forrásmegjelölés, a lehető legszerényebben -->
+    <p class="attribution">
+      @for (source of manifest.attribution; track source.url) {
+        <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
+        ({{ source.license }}) ·
+      }
+      <a [href]="searchSource.url" target="_blank" rel="noopener">{{ searchSource.name }}</a> ·
+      @for (source of basemapAttribution; track source.url) {
+        <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
+      }
+    </p>
   } @else if (run.error()) {
     <p class="panel top" role="alert">{{ t('error') }}</p>
   } @else {

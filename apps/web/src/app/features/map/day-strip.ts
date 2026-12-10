@@ -1,94 +1,226 @@
-import { Component, computed, input, output } from '@angular/core';
+import {
+  Component,
+  type ElementRef,
+  computed,
+  effect,
+  input,
+  model,
+  output,
+  viewChild,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { PointSeries } from '../../core/data/points';
-import { type IndexLayer, frameKey } from './frames';
+import {
+  type IndexLayer,
+  type View,
+  frameHours,
+  frameKey,
+  hoursToPosition,
+  positionToHours,
+} from './frames';
 import { indexColor } from './legend';
 
-/** Alsó naptár: minden nap egy gomb, háttere a pont napi indexének színe félig áttetszően. */
+/** Ennyire a sáv szélétől görget a naptár, hogy a fogantyú látsszon. */
+const SCROLL_MARGIN = 24;
+
+/**
+ * Alsó naptár az idővonallal: minden nap egy gomb (háttere a pont napi indexének színe félig
+ * áttetszően), a felső élén a csúszka, amely a naptári időt követi: napi nézetben a nap közepén,
+ * órásban a nap órájánál áll. Húzás közben folytonos, elengedéskor a legközelebbi kockára ugrik.
+ */
 @Component({
   selector: 'mj-day-strip',
   imports: [TranslocoDirective],
   template: `
-    <div
-      class="days"
-      role="group"
-      *transloco="let t; prefix: 'map.days'"
-      [attr.aria-label]="t('label')"
-    >
-      @for (day of days(); track day.date) {
-        <button
-          type="button"
-          [attr.aria-pressed]="day.date === current()"
-          [attr.aria-label]="
-            day.premium
-              ? t('premium', { day: day.long })
-              : day.value === null
-                ? day.long
-                : t('index', { day: day.long, value: day.value })
-          "
-          [style.--tint]="day.tint"
-          (click)="picked.emit(day.date)"
-        >
-          <span class="weekday">{{ day.weekday }}</span>
-          @if (day.premium) {
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M3.5 7.5h9V14h-9zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5" />
-            </svg>
-          } @else {
-            <span class="number">{{ day.number }}</span>
+    <div #scroller class="scroller" *transloco="let t; prefix: 'map'">
+      <div class="track" [style.--f]="fill()">
+        <input
+          #range
+          type="range"
+          class="time"
+          min="0"
+          step="any"
+          [max]="span()"
+          [value]="hours()"
+          [attr.aria-label]="t('time')"
+          [attr.aria-valuetext]="valueText()"
+          (input)="drag(range.valueAsNumber)"
+          (change)="snap()"
+        />
+        @if (tipHour() || tipPremium()) {
+          <span class="tip" aria-hidden="true">
+            {{ tipHour() }}{{ tipHour() && tipPremium() ? ' · ' : ''
+            }}{{ tipPremium() ? t('premium') : '' }}
+          </span>
+        }
+        <div class="days" role="group" [attr.aria-label]="t('days.label')">
+          @for (day of days(); track day.date) {
+            <button
+              type="button"
+              [attr.aria-pressed]="day.date === current()"
+              [attr.aria-label]="
+                day.premium
+                  ? t('days.premium', { day: day.long })
+                  : day.value === null
+                    ? day.long
+                    : t('days.index', { day: day.long, value: day.value })
+              "
+              [style.--tint]="day.tint"
+              (click)="picked.emit(day.date)"
+            >
+              <span class="weekday">{{ day.weekday }}</span>
+              @if (day.premium) {
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3.5 7.5h9V14h-9zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5" />
+                </svg>
+              } @else {
+                <span class="number">{{ day.number }}</span>
+              }
+            </button>
           }
-        </button>
-      }
+        </div>
+      </div>
     </div>
   `,
   styles: `
     :host {
+      --thumb: 1rem;
+      --line: 0.25rem;
+      --tip-space: 1.75rem;
       display: block;
       min-inline-size: 0;
     }
-    .days {
-      display: flex;
-      gap: var(--mj-space-1);
+    /* a felső sáv a buboréknak és a fogantyú felének kell; a panel fölé lóghat, ott a térképé */
+    .scroller {
+      margin-block-start: calc(-1 * var(--tip-space));
+      padding: var(--tip-space) calc(var(--thumb) / 2) 0;
       overflow-x: auto;
       scrollbar-width: none;
+      pointer-events: none;
+    }
+    .track {
+      position: relative;
+      inline-size: max-content;
+      min-inline-size: 100%;
+      pointer-events: auto;
+    }
+    .days {
+      display: flex;
+      gap: 2px;
     }
     button {
       display: grid;
+      flex: 1 0 2.75rem;
       place-items: center;
-      flex-shrink: 0;
-      min-inline-size: calc(var(--mj-touch-target) + var(--mj-space-2));
-      min-block-size: calc(var(--mj-touch-target) + var(--mj-space-2));
+      align-content: center;
+      block-size: 2.5rem;
       padding: 0;
       border: 1px solid var(--mj-text-muted);
       border-radius: var(--mj-radius-s);
       background: color-mix(in srgb, var(--tint) 50%, var(--mj-surface-raised));
       color: var(--mj-text);
       font: var(--mj-font-body);
+      line-height: 1.1;
       cursor: pointer;
     }
     button[aria-pressed='true'] {
-      outline: 3px solid var(--mj-text);
-      outline-offset: -3px;
+      outline: 2px solid var(--mj-text);
+      outline-offset: -2px;
     }
     .weekday {
-      font-size: 0.75rem;
+      font-size: 0.6875rem;
       font-weight: 600;
     }
     .number {
+      font-size: 0.875rem;
       font-weight: 700;
-      line-height: 1;
     }
     svg {
-      inline-size: var(--mj-space-4);
+      inline-size: 0.875rem;
       fill: none;
       stroke: currentColor;
       stroke-width: 1.5;
     }
+
+    /* a csúszka a napok felső élén; a fogantyú közepe pontosan a naptári időnél áll */
+    .time {
+      --fill: calc(var(--thumb) / 2 + var(--f) * (100% - var(--thumb)));
+      position: absolute;
+      inset-block-start: -0.75rem;
+      inset-inline: calc(var(--thumb) / -2);
+      z-index: 1;
+      block-size: 1.5rem;
+      margin: 0;
+      background: none;
+      appearance: none;
+      cursor: pointer;
+    }
+    .time::-webkit-slider-runnable-track {
+      block-size: var(--line);
+      border-radius: var(--mj-radius-full);
+      /* a vonal csak a napok fölött: a két szélén a fogantyú fél szélessége üres */
+      background: linear-gradient(
+        to right,
+        transparent calc(var(--thumb) / 2),
+        var(--mj-accent) calc(var(--thumb) / 2) var(--fill),
+        var(--mj-chart-grid) var(--fill) calc(100% - var(--thumb) / 2),
+        transparent calc(100% - var(--thumb) / 2)
+      );
+    }
+    .time::-moz-range-track {
+      block-size: var(--line);
+      border-radius: var(--mj-radius-full);
+      background: var(--mj-chart-grid);
+    }
+    .time::-moz-range-progress {
+      block-size: var(--line);
+      border-radius: var(--mj-radius-full);
+      background: var(--mj-accent);
+    }
+    .time::-webkit-slider-thumb {
+      inline-size: var(--thumb);
+      block-size: var(--thumb);
+      margin-block-start: calc((var(--line) - var(--thumb)) / 2);
+      border: 2px solid var(--mj-surface-raised);
+      border-radius: var(--mj-radius-full);
+      background: var(--mj-accent);
+      appearance: none;
+    }
+    .time::-moz-range-thumb {
+      inline-size: var(--thumb);
+      block-size: var(--thumb);
+      box-sizing: border-box;
+      border: 2px solid var(--mj-surface-raised);
+      border-radius: var(--mj-radius-full);
+      background: var(--mj-accent);
+    }
+    .tip {
+      position: absolute;
+      inset-block-end: calc(100% + var(--thumb) / 2 + 2px);
+      inset-inline-start: calc(var(--f) * 100%);
+      translate: -50% 0;
+      padding: 0 var(--mj-space-2);
+      border-radius: var(--mj-radius-s);
+      background: var(--mj-accent);
+      color: var(--mj-surface-raised);
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.5;
+      white-space: nowrap;
+      pointer-events: none;
+    }
   `,
 })
 export class DayStrip {
-  /** A tevékenység napi kockái, időrendben. */
+  /** A tevékenység napi kockái, időrendben: ezek a naptár napjai. */
   readonly frames = input.required<readonly IndexLayer[]>();
+  /** A nézet kockái (napi vagy órás): a csúszka pozíciója ezek indexe. */
+  readonly steps = input.required<readonly IndexLayer[]>();
+  readonly view = input.required<View>();
+  /** A kockák felolvasható neve (`aria-valuetext`). */
+  readonly labels = input.required<readonly string[]>();
+  readonly position = model.required<number>();
+  readonly playing = model(false);
   /** A naptár pontjának idősorai; ha nincs, a napok színezetlenek. */
   readonly series = input<PointSeries | null>();
   readonly activity = input.required<string>();
@@ -96,6 +228,8 @@ export class DayStrip {
   readonly current = input<string>();
   readonly lang = input.required<string>();
   readonly picked = output<string>();
+
+  private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
   protected readonly days = computed(() => {
     const series = this.series();
@@ -123,4 +257,50 @@ export class DayStrip {
       };
     });
   });
+
+  /** A csúszka tartománya órában: a naptár napjai. */
+  protected readonly span = computed(() => Math.max(this.frames().length * 24, 1));
+  // ponytail: a napok közti 2 px-es rés miatt a fogantyú legfeljebb 2 px-et téved; ha zavar, rés nélkül
+  private readonly stepHours = computed(() => {
+    const origin = this.frames()[0];
+    return origin ? this.steps().map((f) => frameHours(f, frameKey(origin))) : [];
+  });
+  protected readonly hours = computed(() => positionToHours(this.stepHours(), this.position()));
+  protected readonly fill = computed(() => Math.min(Math.max(this.hours() / this.span(), 0), 1));
+  private readonly step = computed(() => this.steps()[Math.round(this.position())]);
+  protected readonly valueText = computed(() => this.labels()[Math.round(this.position())] ?? '');
+
+  private readonly hourFormat = computed(
+    () => new Intl.DateTimeFormat(this.lang(), { hour: '2-digit', minute: '2-digit' }),
+  );
+  /** A buborék: órás nézetben az óra, Premium kockán a címke. */
+  protected readonly tipHour = computed(() => {
+    const time = this.step()?.time;
+    return this.view() === 'hour' && time?.type === 'hour'
+      ? this.hourFormat().format(new Date(time.valid))
+      : '';
+  });
+  protected readonly tipPremium = computed(() => this.step()?.access === 'premium');
+
+  constructor() {
+    // lejátszáskor és napváltáskor a fogantyú a látható részen marad
+    effect(() => {
+      const fill = this.fill();
+      const el = this.scroller()?.nativeElement;
+      if (!el || el.scrollWidth <= el.clientWidth) return;
+      const x = fill * el.scrollWidth;
+      if (x < el.scrollLeft + SCROLL_MARGIN || x > el.scrollLeft + el.clientWidth - SCROLL_MARGIN) {
+        el.scrollTo({ left: x - el.clientWidth / 2 });
+      }
+    });
+  }
+
+  protected drag(hours: number): void {
+    this.playing.set(false);
+    this.position.set(hoursToPosition(this.stepHours(), hours));
+  }
+
+  protected snap(): void {
+    this.position.set(Math.round(this.position()));
+  }
 }

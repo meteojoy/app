@@ -33,7 +33,6 @@ import { Legend } from './legend';
 import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
 import { RasterIndexFallback } from './raster-fallback';
 import { TileCache } from './tile-cache';
-import { TimeSlider } from './time-slider';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/';
 /** Az alaptérkép kötelező forrásmegjelölése; a MapLibre saját vezérlője helyett az alsó panelben. */
@@ -60,7 +59,6 @@ const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockár�
     Legend,
     PointPanel,
     PointSummary,
-    TimeSlider,
   ],
   templateUrl: './map.page.html',
   styleUrl: './map.page.scss',

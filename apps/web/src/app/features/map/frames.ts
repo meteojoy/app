@@ -38,3 +38,27 @@ export const frameIndex = (frames: readonly IndexLayer[], key: string | undefine
     frames.findIndex((f) => frameKey(f) === key),
     0,
   );
+
+/** A kocka ideje órában a naptár első napjának éjfélétől (UTC); a napi kocka a nap közepe. */
+export function frameHours(frame: IndexLayer, origin: string): number {
+  const time = frame.time.type === 'day' ? `${frame.time.date}T12:00:00Z` : frame.time.valid;
+  return (Date.parse(time) - Date.parse(`${origin}T00:00:00Z`)) / 3_600_000;
+}
+
+/** Csúszka-pozíció (kockaindex, tört) → óra: a két szomszédos kocka között lineárisan. */
+export function positionToHours(hours: readonly number[], position: number): number {
+  if (hours.length === 0) return 0;
+  const p = Math.min(Math.max(position, 0), hours.length - 1);
+  const i = Math.floor(p);
+  const j = Math.min(i + 1, hours.length - 1);
+  return hours[i]! + (p - i) * (hours[j]! - hours[i]!);
+}
+
+/** Óra → csúszka-pozíció; az első kocka előtt és az utolsó után a szélső kocka. */
+export function hoursToPosition(hours: readonly number[], at: number): number {
+  const last = hours.length - 1;
+  if (last < 0 || at <= hours[0]!) return 0;
+  if (at >= hours[last]!) return last;
+  const j = hours.findIndex((h) => h > at);
+  return j - 1 + (at - hours[j - 1]!) / (hours[j]! - hours[j - 1]!);
+}

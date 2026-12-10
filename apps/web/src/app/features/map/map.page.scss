@@ -64,7 +64,7 @@
 .dock {
   position: absolute;
   inset-inline: var(--mj-space-2);
-  bottom: max(var(--mj-space-6), env(safe-area-inset-bottom));
+  bottom: max(2.5rem, env(safe-area-inset-bottom)); // alatta a kétsoros forrásmegjelölés
   display: flex;
   flex-direction: column;
   gap: var(--mj-space-2);
@@ -81,7 +81,7 @@
 
 .bottom {
   display: grid;
-  grid-template-columns: minmax(0, 1fr); // a csúszka és a naptár ne tolja szét a panelt
+  grid-template-columns: minmax(0, 1fr); // a naptár ne tolja szét a panelt
   gap: var(--mj-space-2);
 }
 
@@ -127,6 +127,16 @@
     inline-size: auto;
   }
 
+  .dock {
+    bottom: max(var(--mj-space-6), env(safe-area-inset-bottom)); // egysoros forrásmegjelölés
+  }
+
+  // az idővonal a szélesség kétharmada, középen
+  .dock .bottom {
+    align-self: center;
+    inline-size: calc(100% * 2 / 3);
+  }
+
   // a dokk a felső sáv alatt kezdődik: a részletek kártya a teljes szabad magasságot kitöltheti
   .dock {
     top: 7rem;
@@ -143,22 +153,6 @@
 
   .bottom {
     flex-shrink: 0;
-  }
-}
-
-// széles képernyőn az idővezérlő egy sorban: nézetváltó és csúszka, alatta a naptár
-@media (min-width: 64rem) {
-  .bottom {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--mj-space-4);
-    align-items: center;
-
-    mj-day-strip {
-      grid-column: 2;
-    }
-    .attribution {
-      grid-column: 1 / -1;
-    }
   }
 }
 
@@ -205,10 +199,55 @@
   font: var(--mj-font-body);
 }
 
-.row {
+// nézetváltó, lejátszás és naptár egy sorban, alul egy vonalban
+.controls {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--mj-space-2);
+
+  mj-day-strip {
+    flex: 1 1 auto;
+  }
+}
+
+// 20%-kal kisebb gombok; a láthatatlan ráhagyással az érintési felület marad 44 px
+.views button,
+.play {
+  position: relative;
+  min-block-size: calc(var(--mj-touch-target) * 0.8);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--mj-touch-target) * -0.1) 0;
+  }
+}
+
+.views button {
+  padding-inline: var(--mj-space-2);
+  font-size: 0.875rem;
+}
+
+.play {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: calc(var(--mj-touch-target) * 0.8);
+  padding: 0;
+  border: 0;
+  border-radius: var(--mj-radius-full);
+  background: var(--mj-accent);
+  color: var(--mj-surface-raised);
+  cursor: pointer;
+
+  &::after {
+    inset: calc(var(--mj-touch-target) * -0.1);
+  }
+
+  svg {
+    inline-size: 60%;
+    fill: currentColor;
+  }
 }
 
 .views {
@@ -233,23 +272,29 @@
   }
 }
 
-.premium {
-  padding: var(--mj-space-1) var(--mj-space-3);
-  border-radius: var(--mj-radius-full);
-  background: var(--mj-accent);
-  color: var(--mj-surface-raised);
-  font-weight: 600;
-}
-
-.updated,
-.attribution {
+.updated {
   margin: 0;
   font-size: 0.75rem;
   color: var(--mj-text-muted);
 }
 
-.attribution a {
-  color: inherit;
+// a térkép jobb alsó sarkában, háttér nélkül; a halvány körvonal csak az olvashatóságért kell
+.attribution {
+  position: absolute;
+  inset-inline-end: var(--mj-space-2);
+  bottom: var(--mj-space-1);
+  max-inline-size: calc(100% - var(--mj-space-4));
+  margin: 0;
+  color: var(--mj-text-muted);
+  font-size: 0.6875rem;
+  text-align: end;
+  text-shadow:
+    0 0 2px var(--mj-surface),
+    0 0 2px var(--mj-surface);
+
+  a {
+    color: inherit;
+  }
 }
 
 .visually-hidden {

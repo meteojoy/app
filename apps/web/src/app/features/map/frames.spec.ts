@@ -1,6 +1,14 @@
 import type { Manifest } from '@meteojoy/contracts';
 import sample from '../../../../sample-run/free/runs/2026120900/manifest.json';
-import { blendAt, frameIndex, frameKey, framesOf } from './frames';
+import {
+  blendAt,
+  frameHours,
+  frameIndex,
+  frameKey,
+  framesOf,
+  hoursToPosition,
+  positionToHours,
+} from './frames';
 
 const manifest = sample as Manifest;
 
@@ -25,5 +33,23 @@ describe('frames', () => {
     const days = framesOf(manifest, 'hiking', 'day');
     expect(frameIndex(days, '2026-12-10')).toBe(1);
     expect(frameIndex(days, 'unknown')).toBe(0);
+  });
+
+  it('places frames on the calendar: days at noon, hours at their time', () => {
+    const [day0, day1] = framesOf(manifest, 'hiking', 'day');
+    expect(frameHours(day0!, '2026-12-09')).toBe(12);
+    expect(frameHours(day1!, '2026-12-09')).toBe(36);
+    const hour = framesOf(manifest, 'hiking', 'hour').find((f) => frameKey(f) === '2026-12-10T06');
+    expect(frameHours(hour!, '2026-12-09')).toBe(30);
+  });
+
+  it('converts between slider positions and calendar hours', () => {
+    const hours = [0, 1, 2, 6]; // a lépésköz nőhet (órás, majd 3-6 órás)
+    expect(positionToHours(hours, 2.5)).toBe(4);
+    expect(hoursToPosition(hours, 4)).toBe(2.5);
+    expect(hoursToPosition(hours, -3)).toBe(0);
+    expect(hoursToPosition(hours, 99)).toBe(3);
+    expect(positionToHours(hours, 9)).toBe(6);
+    expect(hoursToPosition([], 5)).toBe(0);
   });
 });

@@ -9,7 +9,6 @@
     "loading": "Az előrejelzés betöltése…",
     "error": "Az előrejelzést nem sikerült betölteni. Próbáld újra később.",
     "premium": "Premium",
-    "data": "Előrejelzési adatok:",
     "pause": "Szünet",
     "time": "Időpont",
     "view": {
@@ -22,7 +21,6 @@
       "poor": "rossz",
       "good": "ideális"
     },
-    "basemap": "Térkép:",
     "play": "Lejátszás",
     "unsupported": "A böngésződ nem tudja megjeleníteni a térképet (nem érhető el a WebGL). Próbáld a Chrome, az Edge, a Firefox vagy a Safari friss verziójával.",
     "layers": {
@@ -94,8 +92,7 @@
       "results": "Helyek",
       "error": "A kereső most nem érhető el.",
       "none": "Nincs találat.",
-      "count": "{{ count }} találat.",
-      "attribution": "Kereső:"
+      "count": "{{ count }} találat."
     }
   }
 }
