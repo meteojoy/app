@@ -5,7 +5,7 @@ import { IndexBitmapLayer } from './index-bitmap-layer';
 import type { TileCache } from './tile-cache';
 
 /** Az index-réteg átlátszósága: az alaptérkép (utak, települések) alatta is látszik. */
-const INDEX_OPACITY = 0.8;
+export const INDEX_OPACITY = 0.8;
 
 interface TileIndex {
   x: number;
@@ -70,6 +70,7 @@ export function indexTileLayer(o: IndexTileLayerOptions) {
       const { west, south, east, north } = sub.tile.bbox as Bbox;
       return new IndexBitmapLayer({
         id: `${sub.id}-bitmap`,
+        opacity: sub.opacity, // a TileLayer nem adja tovább magától
         image,
         nextImage,
         colormap: o.colormap,

@@ -23,6 +23,11 @@
       "good": "ideal"
     },
     "basemap": "Map:",
-    "play": "Play"
+    "play": "Play",
+    "unsupported": "Your browser cannot display the map (WebGL is not available). Please try a current version of Chrome, Edge, Firefox or Safari.",
+    "layers": {
+      "title": "Layers",
+      "index": "Weather index"
+    }
   }
 }

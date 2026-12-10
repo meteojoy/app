@@ -21,7 +21,10 @@ import { RunService } from '../../core/data/run.service';
 import type { Lang } from '../../core/i18n/i18n';
 import { type View, blendAt, frameIndex, frameKey, framesOf } from './frames';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
+import { LayerSelector } from './layer-selector';
 import { Legend } from './legend';
+import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
+import { RasterIndexFallback } from './raster-fallback';
 import { TileCache } from './tile-cache';
 import { TimeSlider } from './time-slider';
 
@@ -37,7 +40,7 @@ const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockár�
 /** Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=`. */
 @Component({
   selector: 'twom-map-page',
-  imports: [TranslocoDirective, Legend, TimeSlider],
+  imports: [TranslocoDirective, LayerSelector, Legend, TimeSlider],
   templateUrl: './map.page.html',
   styleUrl: './map.page.scss',
 })
@@ -85,6 +88,10 @@ export default class MapPage {
   });
   protected readonly playing = signal(false);
   protected readonly basemapAttribution = BASEMAP_ATTRIBUTION;
+  protected readonly mapLayers = MAP_LAYERS;
+  protected readonly visibleLayers = signal(defaultVisibleLayers());
+  /** Nincs WebGL: a térkép nem jeleníthető meg. */
+  protected readonly unsupported = signal(false);
 
   protected readonly blend = computed(() => blendAt(this.frames(), this.position()));
   protected readonly premium = computed(() => {
@@ -130,7 +137,9 @@ export default class MapPage {
 
   private readonly map = signal<MapLibre | undefined>(undefined);
   private readonly overlay = signal<MapboxOverlay | undefined>(undefined);
-  private readonly beforeId = signal<string | undefined>(undefined);
+  /** Az alaptérkép első feliratrétege; `null`, ha nincs ilyen, `undefined`, amíg a stílus töltődik. */
+  private readonly beforeId = signal<string | null | undefined>(undefined);
+  private fallback?: RasterIndexFallback;
   private readonly center = signal<{ lat: number; lon: number; z: number } | undefined>(undefined);
   private readonly tileLoads = signal(0);
   private readonly cache = new TileCache(this.run.baseUrl);
@@ -139,7 +148,10 @@ export default class MapPage {
 
   constructor() {
     afterNextRender(() => this.createMap());
-    inject(DestroyRef).onDestroy(() => this.map()?.remove());
+    inject(DestroyRef).onDestroy(() => {
+      this.fallback?.destroy();
+      this.map()?.remove();
+    });
 
     effect(() => this.renderLayers());
     effect(() => this.syncUrl());
@@ -167,21 +179,33 @@ export default class MapPage {
     const dark = matchMedia('(prefers-color-scheme: dark)').matches;
     const number = (value: string | undefined, fallback: number) =>
       value !== undefined && Number.isFinite(Number(value)) ? Number(value) : fallback;
-    const map = new MapLibre({
-      container: this.mapElement().nativeElement,
-      style: STYLE_URL + (dark ? 'dark' : 'positron'),
-      center: [number(this.lon(), 15), number(this.lat(), 47.5)],
-      zoom: number(this.z(), 4),
-      maxPitch: 0,
-      attributionControl: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-    });
+    let map: MapLibre;
+    try {
+      map = new MapLibre({
+        container: this.mapElement().nativeElement,
+        style: STYLE_URL + (dark ? 'dark' : 'positron'),
+        center: [number(this.lon(), 15), number(this.lat(), 47.5)],
+        zoom: number(this.z(), 4),
+        maxPitch: 0,
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+      });
+    } catch {
+      this.unsupported.set(true); // a MapLibre WebGL nélkül nem indul
+      return;
+    }
     map.touchZoomRotate.disableRotation();
-    const overlay = new MapboxOverlay({ interleaved: true, layers: [] });
-    map.addControl(overlay as unknown as IControl);
+    if (supportsWebGL2()) {
+      const overlay = new MapboxOverlay({ interleaved: true, layers: [] });
+      map.addControl(overlay as unknown as IControl);
+      this.overlay.set(overlay);
+    } else {
+      const ramp = this.colormap.getContext('2d')?.getImageData(0, 0, 256, 1).data;
+      if (ramp) this.fallback = new RasterIndexFallback(map, this.cache, ramp);
+    }
     map.once('load', () =>
-      this.beforeId.set(map.getStyle().layers.find((l) => l.type === 'symbol')?.id),
+      this.beforeId.set(map.getStyle().layers.find((l) => l.type === 'symbol')?.id ?? null),
     );
     const updateCenter = () => {
       const { lat, lng } = map.getCenter();
@@ -190,18 +214,24 @@ export default class MapPage {
     map.on('moveend', updateCenter);
     updateCenter();
     this.map.set(map);
-    this.overlay.set(overlay);
   }
 
   private renderLayers(): void {
     const overlay = this.overlay();
     const manifest = this.manifest();
     const blend = this.blend();
-    const beforeId = this.beforeId();
+    const beforeId = this.beforeId() ?? undefined;
     const loaded = this.tileLoads();
-    if (!overlay || !manifest || !blend || !this.colormap || !beforeId) return;
+    if (!manifest || !blend || !this.colormap || this.beforeId() === undefined) return;
     const frames = this.frames();
-    const layers = this.premium()
+    const showIndex = this.visibleLayers().has('index') && !this.premium();
+    if (this.fallback) {
+      const frame = frames[Math.round(this.position())];
+      this.fallback.show(manifest.tiles, showIndex ? frame : undefined, beforeId);
+      return;
+    }
+    if (!overlay) return;
+    const layers = !showIndex
       ? []
       : [
           indexTileLayer({
@@ -254,4 +284,10 @@ export default class MapPage {
     };
     void untracked(() => this.router.navigate([], { queryParams, replaceUrl: true }));
   }
+}
+
+function supportsWebGL2(): boolean {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  gl?.getExtension('WEBGL_lose_context')?.loseContext(); // a próba-kontextus ne foglaljon helyet
+  return !!gl;
 }

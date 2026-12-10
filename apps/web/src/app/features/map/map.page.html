@@ -1,7 +1,9 @@
 <ng-container *transloco="let t; prefix: 'map'">
   <div #map class="map" role="region" [attr.aria-label]="t('label')"></div>
 
-  @if (manifest(); as manifest) {
+  @if (unsupported()) {
+    <p class="panel top" role="alert">{{ t('unsupported') }}</p>
+  } @else if (manifest(); as manifest) {
     <div class="panel top">
       <label class="activity">
         <span class="visually-hidden">{{ t('activity') }}</span>
@@ -12,6 +14,7 @@
         </select>
       </label>
       <twom-legend [activity]="activityName()" />
+      <twom-layer-selector [layers]="mapLayers" [(visible)]="visibleLayers" />
       <p class="updated">{{ t('updated', { ago: updatedAgo() }) }}</p>
     </div>
 

@@ -31,3 +31,7 @@ AGENTS.md
 .claude/
 .mcp.json
 lefthook-local.yml
+
+# Playwright
+test-results/
+playwright-report/
