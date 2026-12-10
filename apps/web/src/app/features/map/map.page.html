@@ -4,7 +4,7 @@
   @if (unsupported()) {
     <p class="panel top" role="alert">{{ t('unsupported') }}</p>
   } @else if (manifest(); as manifest) {
-    <div class="toolbar">
+    <div #toolbar class="toolbar">
       <div class="chips" role="group" [attr.aria-label]="t('activity')">
         @for (a of activities(); track a.id) {
           <button
@@ -28,23 +28,42 @@
       </div>
     </div>
 
-    <div class="dock">
+    <div #dock class="dock">
       @if (selected(); as point) {
         @if (frame(); as frame) {
-          <mj-point-panel
-            class="panel point"
-            [manifest]="manifest"
-            [point]="point"
-            [series]="series"
-            [frame]="frame"
-            [activity]="activity() ?? ''"
-            [activities]="activities()"
-            [lang]="lang()"
-            (closed)="selected.set(null)"
-          />
+          @if (desktop() || !expanded()) {
+            <mj-point-summary
+              #summary
+              [manifest]="manifest"
+              [point]="point"
+              [series]="series"
+              [frame]="frame"
+              [activity]="activity() ?? ''"
+              [activities]="activities()"
+              [lang]="lang()"
+              [expanded]="expanded()"
+              (closed)="selected.set(null)"
+              (toggled)="expanded.set(!expanded())"
+            />
+          }
+          @if (expanded()) {
+            <mj-point-panel
+              #details
+              class="panel details"
+              [manifest]="manifest"
+              [point]="point"
+              [series]="series"
+              [frame]="frame"
+              [activity]="activity() ?? ''"
+              [activities]="activities()"
+              [lang]="lang()"
+              (closed)="expanded.set(false)"
+            />
+          }
         }
       }
-      <div class="panel bottom">
+      <!-- mobilon a kinyitott részletek átveszik az idősáv helyét -->
+      <div class="panel bottom" [hidden]="expanded() && !desktop()">
         <div class="row">
           <div class="views" role="group" [attr.aria-label]="t('view.label')">
             <button type="button" [attr.aria-pressed]="view() === 'day'" (click)="setView('day')">

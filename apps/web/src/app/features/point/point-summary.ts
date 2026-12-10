@@ -1,0 +1,304 @@
+import { Component, type Resource, computed, input, output } from '@angular/core';
+import type { Manifest } from '@meteojoy/contracts';
+import { TranslocoDirective } from '@jsverse/transloco';
+import type { PointSeries } from '../../core/data/points';
+import type { IndexLayer } from '../map/frames';
+import { indexColor } from '../map/legend';
+import type { LatLon } from './point-panel';
+import { pointView } from './point-view';
+import { sunTimes } from './sun';
+
+/** Értékelés az index ötödei szerint (a jelmagyarázat színsávjaihoz igazodva). */
+export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(value / 20)));
+
+/**
+ * A kattintott pont buboréka: a kiválasztott tevékenység indexe értékeléssel, a legjobb ablak,
+ * a nap görbéje és a napkelte. A részletek (meteogram, „miért”) a pontpanelen vannak.
+ */
+@Component({
+  selector: 'mj-point-summary',
+  imports: [TranslocoDirective],
+  host: { '(keydown.escape)': 'closed.emit()' },
+  template: `
+    <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
+      <header>
+        <h2 tabindex="-1">{{ coordinates() }}</h2>
+        <button type="button" class="close" [attr.aria-label]="t('close')" (click)="closed.emit()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </header>
+
+      @if (!manifest().points) {
+        <p>{{ t('noPoints') }}</p>
+      } @else if (series().error()) {
+        <p role="alert">{{ t('error') }}</p>
+      } @else if (series().isLoading()) {
+        <p role="status">{{ t('loading') }}</p>
+      } @else if (!view()) {
+        <p>{{ t('noData') }}</p>
+      } @else if (view()?.premium) {
+        <p>{{ t('premium') }}</p>
+      } @else if (score(); as score) {
+        <div class="score">
+          <div class="ring">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle class="track" cx="18" cy="18" r="16" />
+              <circle
+                cx="18"
+                cy="18"
+                r="16"
+                pathLength="100"
+                [attr.stroke-dasharray]="(score.value ?? 0) + ' 100'"
+                [style.stroke]="score.color"
+              />
+            </svg>
+            <strong class="value">{{ format(score.value) }}</strong>
+          </div>
+          <div>
+            <p class="activity">{{ score.name }}</p>
+            @if (score.verdict !== null) {
+              <p class="verdict">{{ t('verdict.' + score.verdict) }}</p>
+            }
+          </div>
+        </div>
+        @if (view()?.best; as best) {
+          <p>{{ t('best', { time: time(best.start), value: format(best.value) }) }}</p>
+        }
+        @if (trend(); as trend) {
+          <svg
+            class="trend"
+            role="img"
+            [attr.aria-label]="t('trend', { min: format(trend.min), max: format(trend.max) })"
+            [attr.viewBox]="'0 0 ' + trend.width + ' 100'"
+            [attr.preserveAspectRatio]="'none'"
+          >
+            @if (trend.now >= 0) {
+              <line class="now" [attr.x1]="trend.now" [attr.x2]="trend.now" y1="0" y2="100" />
+            }
+            <path [attr.d]="trend.path" [style.stroke]="score.color" />
+          </svg>
+        }
+      }
+
+      <p class="sun">
+        @if (sun(); as sun) {
+          @if (sun.sunrise || sun.sunset) {
+            {{ t('sunrise') }} {{ time(sun.sunrise) }} · {{ t('sunset') }} {{ time(sun.sunset) }}
+          } @else {
+            {{ sun.daylightMinutes > 0 ? t('polarDay') : t('polarNight') }}
+          }
+        }
+      </p>
+      @if (view()) {
+        <button
+          type="button"
+          class="details"
+          [attr.aria-expanded]="expanded()"
+          (click)="toggled.emit()"
+        >
+          {{ t('details') }}
+        </button>
+      }
+    </section>
+  `,
+  styles: `
+    :host {
+      display: block;
+      padding: var(--mj-space-3);
+      border-radius: var(--mj-radius-m);
+      background: var(--mj-surface-raised);
+      box-shadow: var(--mj-shadow-1);
+      color: var(--mj-text);
+      font: var(--mj-font-body);
+    }
+    section {
+      display: grid;
+      gap: var(--mj-space-2);
+      min-inline-size: 15rem;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-block: calc(-1 * var(--mj-space-2));
+    }
+    h2 {
+      margin: 0;
+      color: var(--mj-text-muted);
+      font-size: 0.75rem;
+      font-weight: 400;
+    }
+    h2:focus {
+      outline: none;
+    }
+    p {
+      margin: 0;
+    }
+    .close {
+      inline-size: var(--mj-touch-target);
+      block-size: var(--mj-touch-target);
+      margin-inline-end: calc(-1 * var(--mj-space-2));
+      padding: var(--mj-space-3);
+      border: 0;
+      background: none;
+      color: var(--mj-text);
+      cursor: pointer;
+    }
+    svg {
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    .score {
+      display: flex;
+      align-items: center;
+      gap: var(--mj-space-3);
+    }
+    .ring {
+      display: grid;
+      place-items: center;
+      inline-size: 3.5rem;
+      block-size: 3.5rem;
+
+      > * {
+        grid-area: 1 / 1;
+      }
+      svg {
+        inline-size: 100%;
+        block-size: 100%;
+        rotate: -90deg;
+        stroke-width: 3.5;
+      }
+    }
+    .track {
+      stroke: var(--mj-chart-grid);
+    }
+    .value {
+      font: var(--mj-font-title);
+    }
+    .activity {
+      color: var(--mj-text-muted);
+      font-size: 0.875rem;
+    }
+    .verdict {
+      font: var(--mj-font-title);
+    }
+    .trend {
+      inline-size: 100%;
+      block-size: 2.5rem;
+
+      path,
+      line {
+        vector-effect: non-scaling-stroke;
+      }
+    }
+    .now {
+      stroke: var(--mj-text-muted);
+      stroke-width: 1;
+      stroke-dasharray: 2 2;
+    }
+    .sun {
+      color: var(--mj-text-muted);
+      font-size: 0.75rem;
+    }
+    .details {
+      min-block-size: var(--mj-touch-target);
+      border: 1px solid var(--mj-accent);
+      border-radius: var(--mj-radius-s);
+      background: none;
+      color: var(--mj-accent);
+      font: var(--mj-font-body);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .details[aria-expanded='true'] {
+      background: var(--mj-accent);
+      color: var(--mj-surface-raised);
+    }
+  `,
+})
+export class PointSummary {
+  readonly manifest = input.required<Manifest>();
+  readonly point = input.required<LatLon>();
+  readonly series = input.required<Resource<PointSeries | null | undefined>>();
+  readonly frame = input.required<IndexLayer>();
+  readonly activity = input.required<string>();
+  readonly activities = input.required<readonly { id: string; name: string }[]>();
+  readonly lang = input.required<string>();
+  /** A részletes panel nyitva van (a gomb `aria-expanded` állapota). */
+  readonly expanded = input(false);
+  readonly closed = output();
+  readonly toggled = output();
+
+  protected readonly view = computed(() => {
+    const series = this.series().value();
+    return series ? pointView(this.manifest(), series, this.frame(), this.activity()) : null;
+  });
+
+  protected readonly score = computed(() => {
+    const id = this.activity();
+    const value = this.view()?.activities.find((a) => a.id === id)?.value ?? null;
+    return {
+      value,
+      name: this.activities().find((a) => a.id === id)?.name ?? id,
+      verdict: value === null ? null : verdict(value),
+      color: value === null ? 'var(--mj-text-muted)' : indexColor(value),
+    };
+  });
+
+  /** A nap órás indexe SVG-útvonalként (y: 100 − index); a hiányzó óra megszakítja a vonalat. */
+  protected readonly trend = computed(() => {
+    const hours = this.view()?.hours ?? [];
+    const values = hours.map((h) => h.value).filter((v) => v !== null);
+    if (values.length < 2) return null;
+    let path = '';
+    let pen = 'M';
+    hours.forEach(({ value }, x) => {
+      if (value === null) {
+        pen = 'M';
+        return;
+      }
+      path += `${pen}${x} ${100 - value}`;
+      pen = 'L';
+    });
+    const { time } = this.frame();
+    const now =
+      time.type === 'hour' ? hours.findIndex((h) => h.at.toISOString() === iso(time.valid)) : -1;
+    return {
+      path,
+      width: hours.length - 1,
+      now,
+      min: Math.min(...values),
+      max: Math.max(...values),
+    };
+  });
+
+  protected readonly sun = computed(() => {
+    const { time } = this.frame();
+    const day = time.type === 'day' ? time.date : time.valid.slice(0, 10);
+    return sunTimes(day, this.point().lat, this.point().lon);
+  });
+
+  protected readonly coordinates = computed(() => {
+    const { lat, lon } = this.point();
+    return `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+  });
+
+  private readonly timeFormat = computed(
+    () => new Intl.DateTimeFormat(this.lang(), { hour: '2-digit', minute: '2-digit' }),
+  );
+
+  protected format(value: number | null): string {
+    return value === null ? '–' : value.toLocaleString(this.lang(), { maximumFractionDigits: 0 });
+  }
+
+  protected time(date: Date | null): string {
+    return date ? this.timeFormat().format(date) : '–';
+  }
+}
+
+const iso = (value: string) => new Date(value).toISOString();

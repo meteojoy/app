@@ -138,12 +138,12 @@ test('looks the same as the approved image (visual regression)', async ({ page }
   await open(page);
   await mapPixels(page);
   await expect(page.locator('.map')).toHaveScreenshot('hiking-2026-12-09.png', {
-    mask: [page.locator('.toolbar'), page.locator('.dock')],
+    mask: [page.locator('.toolbar'), page.locator('.dock .bottom')],
     maxDiffPixelRatio: 0.01,
   });
 });
 
-test('the point panel shows the same index as the map', async ({ page }) => {
+test('the point popup shows the same index as the map', async ({ page }) => {
   const errors = await open(page);
   await mapPixels(page); // a térkép kész, a kattintás már a végleges nézetre megy
   const box = await page.locator('.map').boundingBox();
@@ -152,23 +152,23 @@ test('the point panel shows the same index as the map', async ({ page }) => {
   const [x, y] = project(lon, lat, { ...VIEW, width: box.width, height: box.height });
   await page.locator('.map').click({ position: { x, y } });
 
-  const value = page.locator('mj-point-panel .current strong');
+  const value = page.locator('.mj-popup mj-point-summary .value');
   await expect(value).toHaveText(/^\d+$/, { timeout: 15_000 });
   const expected = await indexAt(DAY0, lon, lat);
   expect(Math.abs(Number(await value.textContent()) - expected)).toBeLessThanOrEqual(2);
   await expect(page).toHaveURL(/[?&]p=47\.\d*,20\.\d*/);
-  await expect(page.locator('mj-point-panel h2')).toBeFocused();
+  await expect(page.locator('mj-point-summary h2')).toBeFocused();
   expect(errors).toEqual([]);
 });
 
-test('restores and closes the point panel from the URL', async ({ page }) => {
+test('restores and closes the point popup from the URL', async ({ page }) => {
   await page.goto(
     `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
   );
-  const panel = page.locator('mj-point-panel');
-  await expect(panel.locator('.current strong')).toHaveText(/^\d+$/, { timeout: 30_000 });
-  await panel.getByRole('button').first().click();
-  await expect(panel).toHaveCount(0);
+  const summary = page.locator('mj-point-summary');
+  await expect(summary.locator('.value')).toHaveText(/^\d+$/, { timeout: 30_000 });
+  await summary.getByRole('button', { name: 'Close' }).click();
+  await expect(summary).toHaveCount(0);
   await expect(page).not.toHaveURL(/[?&]p=/);
 });
 
@@ -182,16 +182,25 @@ test('the day strip shows the day index and switches the day', async ({ page }) 
   await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('draws the meteogram with a text alternative', async ({ page }) => {
+test('opens the details with the meteogram and keeps them for the next point', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto(
     `/?a=hiking&d=2026-12-09T12&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
   );
+  const details = page.getByRole('button', { name: 'Details' });
+  await details.click({ timeout: 30_000 });
+  await expect(details).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('mj-point-panel h2')).toBeFocused();
   const charts = page.locator('mj-meteogram [role="img"]');
   await charts.first().scrollIntoViewIfNeeded({ timeout: 30_000 });
   await expect(charts).toHaveCount(3);
   await expect(charts.nth(1)).toHaveAttribute('aria-label', /^Temperature from -?\d+ to -?\d+ °C/);
   await expect(page.locator('mj-meteogram canvas')).toHaveCount(3);
+
+  // új pont a térkép bal felén: a részletek nyitva maradnak, az új pontra
+  await page.locator('.map').click({ position: { x: 150, y: 450 } });
+  await expect(page).not.toHaveURL(/p=47\.5,20\.3/);
+  await expect(page.locator('mj-point-panel')).toHaveCount(1);
   expect(errors).toEqual([]);
 });

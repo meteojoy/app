@@ -19,6 +19,11 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+// a komponensek display-szabálya ne írja felül
+[hidden] {
+  display: none !important;
+}
+
 :focus-visible {
   outline: 3px solid var(--mj-accent);
   outline-offset: 2px;
@@ -30,5 +35,31 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+// A pont buboréka (MapLibre Popup): a doboz a komponensé, a MapLibre csak a csúcsot rajzolja.
+.mj-popup {
+  mj-point-summary {
+    inline-size: 18rem;
+  }
+
+  .maplibregl-popup-content {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  &[class*='anchor-top'] .maplibregl-popup-tip {
+    border-bottom-color: var(--mj-surface-raised);
+  }
+  &[class*='anchor-bottom'] .maplibregl-popup-tip {
+    border-top-color: var(--mj-surface-raised);
+  }
+  &.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+    border-right-color: var(--mj-surface-raised);
+  }
+  &.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+    border-left-color: var(--mj-surface-raised);
   }
 }

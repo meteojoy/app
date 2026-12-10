@@ -20,6 +20,8 @@ export interface PointView {
   activities: { id: string; value: number | null }[];
   /** Napi nézetben a kiválasztott tevékenység legjobb ablaka. */
   best: { start: Date; value: number | null } | null;
+  /** A kiválasztott tevékenység órás indexe a kocka UTC-napján (a buborék kis görbéje). */
+  hours: { at: Date; value: number | null }[];
   /** A „miért”: a kiválasztott tevékenység részpontszámai, a leggyengébb elöl. */
   why: { at: Date; cutoff: boolean; factors: FactorView[] } | null;
 }
@@ -41,6 +43,7 @@ export function pointView(
     day,
     activities: manifest.activities.map((a) => ({ id: a.id, value: null })),
     best: null,
+    hours: [],
     why: null,
   };
 
@@ -79,5 +82,8 @@ export function pointView(
     step < 0
       ? null
       : { at: new Date(pack.steps[step]!), cutoff: at(`${activity}/cutoff`, step) === 1, factors };
-  return { premium: false, day, activities, best, why };
+  const hours = pack.steps.flatMap((s, k) =>
+    s.startsWith(day) ? [{ at: new Date(s), value: at(`${activity}/index`, k) }] : [],
+  );
+  return { premium: false, day, activities, best, hours, why };
 }

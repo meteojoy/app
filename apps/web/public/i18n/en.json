@@ -50,7 +50,16 @@
       "polarDay": "The sun does not set.",
       "polarNight": "The sun does not rise.",
       "noPoints": "Point details are not available for this forecast run yet.",
-      "chartLoading": "Loading the chart…"
+      "chartLoading": "Loading the chart…",
+      "details": "Details",
+      "trend": "Index through the day: {{ min }}–{{ max }}",
+      "verdict": {
+        "0": "Bad",
+        "1": "Poor",
+        "2": "Fair",
+        "3": "Good",
+        "4": "Excellent"
+      }
     },
     "days": {
       "label": "Days",

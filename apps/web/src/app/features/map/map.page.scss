@@ -60,6 +60,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--mj-space-2);
+  pointer-events: none; // a dokk üres része a térképé
+
+  > * {
+    pointer-events: auto;
+  }
 
   .panel {
     position: static;
@@ -72,9 +77,11 @@
   gap: var(--mj-space-2);
 }
 
-.point {
+// részletek: mobilon alsó lap (fix magasság, hogy a térkép a pontot a maradék részre vihesse),
+// asztalon jobb oldali kártya, mellette a térkép kattintható marad
+.details {
   display: block;
-  max-block-size: 38dvh; // mobilon a chipek és a jelmagyarázat látszódjon fölötte
+  block-size: 55dvh;
   overflow-y: auto;
 }
 
@@ -103,8 +110,22 @@
     inline-size: auto;
   }
 
-  .point {
-    max-block-size: 50dvh;
+  // a dokk a felső sáv alatt kezdődik: a részletek kártya a teljes szabad magasságot kitöltheti
+  .dock {
+    top: 7rem;
+    justify-content: flex-end;
+  }
+
+  .dock .details {
+    flex: 0 1 auto;
+    align-self: flex-end;
+    inline-size: min(34rem, 100%);
+    block-size: auto;
+    min-block-size: 0;
+  }
+
+  .bottom {
+    flex-shrink: 0;
   }
 }
 

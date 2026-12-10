@@ -160,12 +160,6 @@ export interface LatLon {
       gap: var(--mj-space-2);
       align-content: start;
     }
-    @media (min-width: 64rem) {
-      .body {
-        grid-template-columns: minmax(18rem, 1fr) 2fr;
-        gap: var(--mj-space-6);
-      }
-    }
     .close {
       inline-size: var(--mj-touch-target);
       block-size: var(--mj-touch-target);

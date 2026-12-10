@@ -88,6 +88,7 @@ describe('pointView', () => {
     expect(view.best).toBeNull();
     expect(view.why?.cutoff).toBe(true);
     expect(view.day).toBe('2026-12-09');
+    expect(view.hours.map((h) => h.value)).toEqual([60, 70, 40]);
   });
 
   it('marks frames beyond the free pack as premium', () => {

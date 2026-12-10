@@ -50,7 +50,16 @@
       "polarDay": "A nap nem nyugszik le.",
       "polarNight": "A nap nem kel fel.",
       "noPoints": "Ehhez az előrejelzési futáshoz még nincs pontrészlet.",
-      "chartLoading": "A grafikon betöltése…"
+      "chartLoading": "A grafikon betöltése…",
+      "details": "Részletek",
+      "trend": "Az index a nap folyamán: {{ min }}–{{ max }}",
+      "verdict": {
+        "0": "Rossz",
+        "1": "Gyenge",
+        "2": "Közepes",
+        "3": "Jó",
+        "4": "Kiváló"
+      }
     },
     "days": {
       "label": "Napok",

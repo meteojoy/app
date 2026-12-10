@@ -1,7 +1,7 @@
 import {
   Component,
   DestroyRef,
-  type ElementRef,
+  ElementRef,
   afterNextRender,
   computed,
   effect,
@@ -17,10 +17,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { MapboxOverlay } from '@deck.gl/mapbox';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Map as MapLibre, Marker, type IControl } from 'maplibre-gl';
+import { Map as MapLibre, Marker, Popup, type IControl } from 'maplibre-gl';
 import { RunService } from '../../core/data/run.service';
 import type { Lang } from '../../core/i18n/i18n';
 import { type LatLon, PointPanel } from '../point/point-panel';
+import { PointSummary } from '../point/point-summary';
 import { DayStrip } from './day-strip';
 import { type View, blendAt, frameIndex, frameKey, framesOf } from './frames';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
@@ -45,7 +46,15 @@ const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockár�
 /** Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=`. */
 @Component({
   selector: 'mj-map-page',
-  imports: [TranslocoDirective, DayStrip, LayerSelector, Legend, PointPanel, TimeSlider],
+  imports: [
+    TranslocoDirective,
+    DayStrip,
+    LayerSelector,
+    Legend,
+    PointPanel,
+    PointSummary,
+    TimeSlider,
+  ],
   templateUrl: './map.page.html',
   styleUrl: './map.page.scss',
 })
@@ -62,6 +71,14 @@ export default class MapPage {
   protected readonly run = inject(RunService);
   private readonly router = inject(Router);
   private readonly mapElement = viewChild.required<ElementRef<HTMLElement>>('map');
+  private readonly dock = viewChild<ElementRef<HTMLElement>>('dock');
+  private readonly toolbar = viewChild<ElementRef<HTMLElement>>('toolbar');
+  private readonly summary = viewChild<string, ElementRef<HTMLElement>>('summary', {
+    read: ElementRef,
+  });
+  private readonly details = viewChild<string, ElementRef<HTMLElement>>('details', {
+    read: ElementRef,
+  });
   protected readonly lang = toSignal(inject(TranslocoService).langChanges$, {
     initialValue: 'en',
   });
@@ -96,6 +113,11 @@ export default class MapPage {
   protected readonly playing = signal(false);
   /** A pontpanel helye; csak a kezdőértéke jön az URL-ből. */
   protected readonly selected = linkedSignal<LatLon | null>(() => parsePoint(untracked(this.p)));
+  private readonly hasPoint = computed(() => !!this.selected());
+  /** A részletes pontpanel (meteogram, „miért”); új pont kiválasztásakor nyitva marad. */
+  protected readonly expanded = linkedSignal({ source: this.hasPoint, computation: () => false });
+  /** Asztalon a pont buborékja a térképen lebeg, mobilon az alsó dokkban van. */
+  protected readonly desktop = mediaQuery('(min-width: 48rem)');
   protected readonly frame = computed(() => this.frames()[Math.round(this.position())]);
   protected readonly dayFrames = computed(() => {
     const manifest = this.manifest();
@@ -205,15 +227,42 @@ export default class MapPage {
     effect(() => this.renderLayers());
     effect(() => this.syncUrl());
     let marker: Marker | undefined;
+    const popup = new Popup({
+      closeButton: false,
+      closeOnClick: false,
+      focusAfterOpen: false,
+      maxWidth: 'none',
+      className: 'mj-popup',
+    });
     effect(() => {
       const map = this.map();
       const point = this.selected();
+      const summary = this.summary()?.nativeElement;
+      const desktop = this.desktop();
       if (!map || !point) {
         marker?.remove();
+        popup.remove();
         return;
       }
-      marker ??= new Marker();
-      marker.setLngLat([point.lon, point.lat]).addTo(map);
+      if (desktop && summary) {
+        marker?.remove(); // a buborék csúcsa jelöli a pontot
+        popup.setLngLat([point.lon, point.lat]).setDOMContent(summary).addTo(map);
+      } else {
+        popup.remove();
+        // a buborékból visszakerül a dokk elejére
+        if (summary && summary.parentElement !== this.dock()?.nativeElement) {
+          this.dock()?.nativeElement.prepend(summary);
+        }
+        marker ??= new Marker();
+        marker.setLngLat([point.lon, point.lat]).addTo(map);
+      }
+      // a mozgatott elem elveszti a fókuszt, ezért a helyén kapja meg
+      summary?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+    });
+    // a kinyitott részletek ne takarják a pontot
+    effect(() => {
+      const details = this.details()?.nativeElement;
+      if (details) untracked(() => this.reveal(details));
     });
     effect((onCleanup) => {
       if (!this.playing()) return;
@@ -236,6 +285,22 @@ export default class MapPage {
         0,
       ),
     );
+  }
+
+  /** Ha a panel takarja a pontot, a térkép a szabadon maradt rész közepére viszi (a felső sáv alatt). */
+  private reveal(panel: HTMLElement): void {
+    const map = this.map();
+    const point = this.selected();
+    if (!map || !point) return;
+    const box = map.getContainer().getBoundingClientRect();
+    const covered = panel.getBoundingClientRect();
+    const at = map.project([point.lon, point.lat]);
+    const left = covered.left - box.left;
+    const top = covered.top - box.top;
+    if (at.x < left || at.y < top) return; // a panel a jobb alsó sarokban van
+    const free =
+      (this.toolbar()?.nativeElement.getBoundingClientRect().bottom ?? box.top) - box.top;
+    map.panBy(this.desktop() ? [at.x - left / 2, 0] : [0, at.y - (free + top) / 2]);
   }
 
   private createMap(): void {
@@ -366,6 +431,14 @@ function parsePoint(value: string | undefined): LatLon | null {
   return value && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat!) <= 90
     ? { lat: lat!, lon: lon! }
     : null;
+}
+
+/** Egy CSS-médiafeltétel jelként. */
+function mediaQuery(query: string) {
+  const list = matchMedia(query);
+  const matches = signal(list.matches);
+  list.addEventListener('change', (e) => matches.set(e.matches));
+  return matches.asReadonly();
 }
 
 function supportsWebGL2(): boolean {
