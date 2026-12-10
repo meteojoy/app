@@ -29,16 +29,40 @@
   gap: var(--mj-space-2) var(--mj-space-4);
 }
 
-.bottom {
+// alsó dokk: a pontpanel az idővezérlő fölött, a hüvelykujj-zónában
+.dock {
+  position: absolute;
+  inset-inline: var(--mj-space-2);
   bottom: max(var(--mj-space-6), env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-2);
+
+  .panel {
+    position: static;
+  }
+}
+
+.bottom {
   display: grid;
   gap: var(--mj-space-2);
 }
 
+.point {
+  display: block;
+  max-block-size: 45dvh;
+  overflow-y: auto;
+}
+
 @media (min-width: 48rem) {
-  .panel {
+  .panel,
+  .dock {
     inset-inline: var(--mj-space-4) auto;
     inline-size: 26rem;
+  }
+
+  .dock .panel {
+    inline-size: auto;
   }
 }
 

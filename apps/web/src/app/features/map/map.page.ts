@@ -16,9 +16,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { MapboxOverlay } from '@deck.gl/mapbox';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Map as MapLibre, type IControl } from 'maplibre-gl';
+import { Map as MapLibre, Marker, type IControl } from 'maplibre-gl';
 import { RunService } from '../../core/data/run.service';
 import type { Lang } from '../../core/i18n/i18n';
+import { type LatLon, PointPanel } from '../point/point-panel';
 import { type View, blendAt, frameIndex, frameKey, framesOf } from './frames';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
@@ -37,10 +38,10 @@ const BASEMAP_ATTRIBUTION = [
 ];
 const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockáról a másikra
 
-/** Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=`. */
+/** Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=`. */
 @Component({
   selector: 'mj-map-page',
-  imports: [TranslocoDirective, LayerSelector, Legend, TimeSlider],
+  imports: [TranslocoDirective, LayerSelector, Legend, PointPanel, TimeSlider],
   templateUrl: './map.page.html',
   styleUrl: './map.page.scss',
 })
@@ -51,6 +52,8 @@ export default class MapPage {
   readonly lat = input<string>();
   readonly lon = input<string>();
   readonly z = input<string>();
+  /** A kiválasztott pont: `lat,lon`. */
+  readonly p = input<string>();
 
   protected readonly run = inject(RunService);
   private readonly router = inject(Router);
@@ -87,6 +90,9 @@ export default class MapPage {
     },
   });
   protected readonly playing = signal(false);
+  /** A pontpanel helye; csak a kezdőértéke jön az URL-ből. */
+  protected readonly selected = linkedSignal<LatLon | null>(() => parsePoint(untracked(this.p)));
+  protected readonly frame = computed(() => this.frames()[Math.round(this.position())]);
   protected readonly basemapAttribution = BASEMAP_ATTRIBUTION;
   protected readonly mapLayers = MAP_LAYERS;
   protected readonly visibleLayers = signal(defaultVisibleLayers());
@@ -155,6 +161,17 @@ export default class MapPage {
 
     effect(() => this.renderLayers());
     effect(() => this.syncUrl());
+    let marker: Marker | undefined;
+    effect(() => {
+      const map = this.map();
+      const point = this.selected();
+      if (!map || !point) {
+        marker?.remove();
+        return;
+      }
+      marker ??= new Marker();
+      marker.setLngLat([point.lon, point.lat]).addTo(map);
+    });
     effect((onCleanup) => {
       if (!this.playing()) return;
       const id = this.animate();
@@ -212,6 +229,10 @@ export default class MapPage {
       this.center.set({ lat, lon: lng, z: map.getZoom() });
     };
     map.on('moveend', updateCenter);
+    // kerekítve, hogy az URL-ből visszaállított pont ugyanaz legyen
+    map.on('click', ({ lngLat }) =>
+      this.selected.set({ lat: round3(lngLat.lat), lon: round3(lngLat.lng) }),
+    );
     updateCenter();
     this.map.set(map);
   }
@@ -226,7 +247,7 @@ export default class MapPage {
     const frames = this.frames();
     const showIndex = this.visibleLayers().has('index') && !this.premium();
     if (this.fallback) {
-      const frame = frames[Math.round(this.position())];
+      const frame = this.frame();
       this.fallback.show(manifest.tiles, showIndex ? frame : undefined, beforeId);
       return;
     }
@@ -272,7 +293,8 @@ export default class MapPage {
   }
 
   private syncUrl(): void {
-    const frame = this.frames()[Math.round(this.position())];
+    const frame = this.frame();
+    const point = this.selected();
     const center = this.center();
     if (!frame || !center) return; // amíg a manifest vagy a térkép nincs kész, az URL marad
     const queryParams = {
@@ -281,9 +303,19 @@ export default class MapPage {
       lat: center.lat.toFixed(3),
       lon: center.lon.toFixed(3),
       z: center.z.toFixed(1),
+      p: point ? `${point.lat},${point.lon}` : undefined,
     };
     void untracked(() => this.router.navigate([], { queryParams, replaceUrl: true }));
   }
+}
+
+const round3 = (x: number) => Math.round(x * 1000) / 1000;
+
+function parsePoint(value: string | undefined): LatLon | null {
+  const [lat, lon] = (value ?? '').split(',').map(Number);
+  return value && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat!) <= 90
+    ? { lat: lat!, lon: lon! }
+    : null;
 }
 
 function supportsWebGL2(): boolean {

@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { InjectionToken, Service, inject, isDevMode } from '@angular/core';
 import type { Latest, Manifest } from '@meteojoy/contracts';
+import { PointReader } from './points';
 
 /**
  * A pipeline kimenetének gyökere (a bucket `free/` és `premium/` mappái alatta vannak).
@@ -27,6 +28,8 @@ function checked<T extends { schema_version: number }>(raw: unknown): T {
 @Service()
 export class RunService {
   readonly baseUrl = inject(DATA_URL);
+  /** A pontpanel olvasója; a pontcsomag-archívumok fejlécét a munkamenet idejére megjegyzi. */
+  readonly pointReader = new PointReader(this.baseUrl);
 
   private readonly latest = httpResource(() => `${this.baseUrl}free/latest.json`, {
     parse: checked<Latest>,

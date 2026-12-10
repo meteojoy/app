@@ -1,0 +1,98 @@
+import type { Manifest, PointField, PointPack } from '@meteojoy/contracts';
+import type { PointSeries } from '../../core/data/points';
+import type { IndexLayer } from '../map/frames';
+import { pointView } from './point-view';
+
+const field = (f: Partial<PointField> & Pick<PointField, 'id' | 'kind'>): PointField => ({
+  type: 'i16',
+  scale: 1,
+  offset: 0,
+  nodata: -32768,
+  unit: 'index',
+  time: 'step',
+  interpolation: 'bilinear',
+  ...f,
+});
+
+const manifest = {
+  activities: [
+    { id: 'hiking', version: 1, name: { hu: 'Túrázás', en: 'Hiking' } },
+    { id: 'cycling', version: 1, name: { hu: 'Kerékpár', en: 'Cycling' } },
+  ],
+  points: {
+    fields: [
+      field({ id: 'gust10m', kind: 'variable', variable: 'gust10m', unit: 'km/h' }),
+      field({ id: 'hiking/index', kind: 'index', activity: 'hiking' }),
+      field({
+        id: 'hiking/score/gust',
+        kind: 'score',
+        activity: 'hiking',
+        factor: 'gust',
+        variable: 'gust10m',
+      }),
+      field({
+        id: 'hiking/score/cloud',
+        kind: 'score',
+        activity: 'hiking',
+        factor: 'cloud',
+        variable: 'cloud',
+      }),
+      field({ id: 'hiking/cutoff', kind: 'cutoff', activity: 'hiking' }),
+    ],
+  },
+} as unknown as Manifest;
+
+const pack: PointPack = {
+  access: 'free',
+  path: 'free/runs/2026120900/points.pmtiles',
+  steps: ['2026-12-09T06:00:00Z', '2026-12-09T09:00:00Z', '2026-12-09T12:00:00Z'],
+  days: ['2026-12-09'],
+};
+const series: PointSeries = {
+  pack,
+  values: new Map<string, (number | null)[]>([
+    ['gust10m', [20, 35, 50]],
+    ['hiking/index', [60, 70, 40]],
+    ['hiking/score/gust', [0.9, 0.6, 0.3]],
+    ['hiking/score/cloud', [0.5, 0.8, 0.9]],
+    ['hiking/cutoff', [0, 0, 1]],
+    ['hiking/day_mean', [61.5]],
+    ['hiking/best_window', [68]],
+    ['hiking/best_window_start', [9]],
+    ['cycling/day_mean', [null]],
+  ]),
+};
+
+const day = (date: string) => ({ time: { type: 'day', date } }) as IndexLayer;
+const hour = (valid: string) => ({ time: { type: 'hour', valid } }) as IndexLayer;
+
+describe('pointView', () => {
+  it('shows the daily mean of every activity and explains the best window', () => {
+    const view = pointView(manifest, series, day('2026-12-09'), 'hiking');
+    expect(view.activities).toEqual([
+      { id: 'hiking', value: 61.5 },
+      { id: 'cycling', value: null },
+    ]);
+    expect(view.best).toEqual({ start: new Date('2026-12-09T09:00:00Z'), value: 68 });
+    expect(view.why?.at).toEqual(new Date('2026-12-09T09:00:00Z'));
+    // a leggyengébb tényező elöl, a változó értékével és mértékegységével
+    expect(view.why?.factors).toEqual([
+      { factor: 'gust', score: 0.6, value: 35, unit: 'km/h' },
+      { factor: 'cloud', score: 0.8, value: null, unit: '' },
+    ]);
+  });
+
+  it('uses the hourly index and the cutoff flag of the frame hour', () => {
+    const view = pointView(manifest, series, hour('2026-12-09T12:00:00Z'), 'hiking');
+    expect(view.activities[0]).toEqual({ id: 'hiking', value: 40 });
+    expect(view.best).toBeNull();
+    expect(view.why?.cutoff).toBe(true);
+    expect(view.day).toBe('2026-12-09');
+  });
+
+  it('marks frames beyond the free pack as premium', () => {
+    const view = pointView(manifest, series, day('2026-12-16'), 'hiking');
+    expect(view.premium).toBe(true);
+    expect(view.why).toBeNull();
+  });
+});

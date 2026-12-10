@@ -28,6 +28,27 @@
     "layers": {
       "title": "Rétegek",
       "index": "Időjárás-index"
+    },
+    "point": {
+      "title": "Kiválasztott pont",
+      "close": "Bezárás",
+      "loading": "A pont előrejelzésének betöltése…",
+      "error": "A pont előrejelzését nem sikerült betölteni.",
+      "noData": "Itt nincs előrejelzés (tenger vagy a térképen kívül).",
+      "premium": "Ez a nap a Premium része.",
+      "best": "A legjobb idősáv kezdete: {{ time }} (index: {{ value }})",
+      "why": "Miért? {{ activity }}, {{ time }}",
+      "cutoff": "Egy határérték túllépve, ezért az index korlátozva.",
+      "factors": {
+        "temperature": "Hőmérséklet",
+        "precipitation": "Csapadék",
+        "gust": "Széllökés",
+        "cloud": "Felhőzet"
+      },
+      "sunrise": "Napkelte",
+      "sunset": "Napnyugta",
+      "polarDay": "A nap nem nyugszik le.",
+      "polarNight": "A nap nem kel fel."
     }
   }
 }

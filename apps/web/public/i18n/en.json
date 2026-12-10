@@ -28,6 +28,27 @@
     "layers": {
       "title": "Layers",
       "index": "Weather index"
+    },
+    "point": {
+      "title": "Selected point",
+      "close": "Close",
+      "loading": "Loading the point forecast…",
+      "error": "The point forecast could not be loaded.",
+      "noData": "No forecast here (sea or outside the map area).",
+      "premium": "This day is part of Premium.",
+      "best": "Best window starts at {{ time }} (index {{ value }})",
+      "why": "Why? {{ activity }} at {{ time }}",
+      "cutoff": "A limit is exceeded, so the index is capped.",
+      "factors": {
+        "temperature": "Temperature",
+        "precipitation": "Precipitation",
+        "gust": "Wind gusts",
+        "cloud": "Cloud cover"
+      },
+      "sunrise": "Sunrise",
+      "sunset": "Sunset",
+      "polarDay": "The sun does not set.",
+      "polarNight": "The sun does not rise."
     }
   }
 }

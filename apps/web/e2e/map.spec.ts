@@ -142,3 +142,32 @@ test('looks the same as the approved image (visual regression)', async ({ page }
     maxDiffPixelRatio: 0.01,
   });
 });
+
+test('the point panel shows the same index as the map', async ({ page }) => {
+  const errors = await open(page);
+  await mapPixels(page); // a térkép kész, a kattintás már a végleges nézetre megy
+  const box = await page.locator('.map').boundingBox();
+  if (!box) throw new Error('Map is not visible');
+  const [lon, lat] = POINTS[0];
+  const [x, y] = project(lon, lat, { ...VIEW, width: box.width, height: box.height });
+  await page.locator('.map').click({ position: { x, y } });
+
+  const value = page.locator('mj-point-panel .current strong');
+  await expect(value).toHaveText(/^\d+$/, { timeout: 15_000 });
+  const expected = await indexAt(DAY0, lon, lat);
+  expect(Math.abs(Number(await value.textContent()) - expected)).toBeLessThanOrEqual(2);
+  await expect(page).toHaveURL(/[?&]p=47\.\d*,20\.\d*/);
+  await expect(page.locator('mj-point-panel h2')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('restores and closes the point panel from the URL', async ({ page }) => {
+  await page.goto(
+    `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+  );
+  const panel = page.locator('mj-point-panel');
+  await expect(panel.locator('.current strong')).toHaveText(/^\d+$/, { timeout: 30_000 });
+  await panel.getByRole('button').first().click();
+  await expect(panel).toHaveCount(0);
+  await expect(page).not.toHaveURL(/[?&]p=/);
+});
