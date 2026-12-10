@@ -38,6 +38,8 @@ const BASEMAP_ATTRIBUTION = [
   { name: '© OpenMapTiles', url: 'https://www.openmaptiles.org/' },
   { name: '© OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' },
 ];
+/** Tervezett tevékenységek: a chipsorban „hamarosan” jelöléssel, amíg nincs adatuk. */
+const PLANNED_ACTIVITIES = ['cycling', 'beach', 'sightseeing', 'sailing'];
 const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockáról a másikra
 
 /** Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=`. */
@@ -148,6 +150,10 @@ export default class MapPage {
       name: a.name[this.lang() as Lang],
     })),
   );
+  protected readonly planned = computed(() => {
+    const ids = new Set(this.activities().map((a) => a.id));
+    return PLANNED_ACTIVITIES.filter((id) => !ids.has(id));
+  });
   protected readonly activityName = computed(
     () => this.activities().find((a) => a.id === this.activity())?.name ?? '',
   );

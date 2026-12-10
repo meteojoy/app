@@ -138,7 +138,7 @@ test('looks the same as the approved image (visual regression)', async ({ page }
   await open(page);
   await mapPixels(page);
   await expect(page.locator('.map')).toHaveScreenshot('hiking-2026-12-09.png', {
-    mask: [page.locator('.panel')],
+    mask: [page.locator('.toolbar'), page.locator('.dock')],
     maxDiffPixelRatio: 0.01,
   });
 });
@@ -180,4 +180,18 @@ test('the day strip shows the day index and switches the day', async ({ page }) 
   await days.nth(1).click();
   await expect(page).toHaveURL(/d=2026-12-10/);
   await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('draws the meteogram with a text alternative', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto(
+    `/?a=hiking&d=2026-12-09T12&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+  );
+  const charts = page.locator('mj-meteogram [role="img"]');
+  await charts.first().scrollIntoViewIfNeeded({ timeout: 30_000 });
+  await expect(charts).toHaveCount(3);
+  await expect(charts.nth(1)).toHaveAttribute('aria-label', /^Temperature from -?\d+ to -?\d+ °C/);
+  await expect(page.locator('mj-meteogram canvas')).toHaveCount(3);
+  expect(errors).toEqual([]);
 });

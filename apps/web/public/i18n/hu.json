@@ -48,12 +48,36 @@
       "sunrise": "Napkelte",
       "sunset": "Napnyugta",
       "polarDay": "A nap nem nyugszik le.",
-      "polarNight": "A nap nem kel fel."
+      "polarNight": "A nap nem kel fel.",
+      "noPoints": "Ehhez az előrejelzési futáshoz még nincs pontrészlet.",
+      "chartLoading": "A grafikon betöltése…"
     },
     "days": {
       "label": "Napok",
       "index": "{{ day }}: {{ value }}-es index",
       "premium": "{{ day }}: Premium"
+    },
+    "meteogram": {
+      "title": "Előrejelzés ezen a ponton",
+      "index": "Index",
+      "temperature": "Hőmérséklet",
+      "dewpoint": "Harmatpont",
+      "precipitation": "Csapadék",
+      "wind": "Szél",
+      "gust": "Széllökés",
+      "cloud": "Felhőzet",
+      "summary": {
+        "index": "Az index {{ min }} és {{ max }} között",
+        "temperature": "Hőmérséklet {{ min }} és {{ max }} °C között, csapadék legfeljebb {{ precip }} mm/h",
+        "wind": "Széllökés legfeljebb {{ max }} km/h"
+      }
+    },
+    "soon": "Hamarosan",
+    "planned": {
+      "cycling": "Kerékpározás",
+      "beach": "Strand",
+      "sightseeing": "Városnézés",
+      "sailing": "Vitorlázás"
     }
   }
 }

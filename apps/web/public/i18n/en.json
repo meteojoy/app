@@ -48,12 +48,36 @@
       "sunrise": "Sunrise",
       "sunset": "Sunset",
       "polarDay": "The sun does not set.",
-      "polarNight": "The sun does not rise."
+      "polarNight": "The sun does not rise.",
+      "noPoints": "Point details are not available for this forecast run yet.",
+      "chartLoading": "Loading the chart…"
     },
     "days": {
       "label": "Days",
       "index": "{{ day }}: index {{ value }}",
       "premium": "{{ day }}: Premium"
+    },
+    "meteogram": {
+      "title": "Forecast at this point",
+      "index": "Index",
+      "temperature": "Temperature",
+      "dewpoint": "Dew point",
+      "precipitation": "Precipitation",
+      "wind": "Wind",
+      "gust": "Gusts",
+      "cloud": "Cloud cover",
+      "summary": {
+        "index": "Index between {{ min }} and {{ max }}",
+        "temperature": "Temperature from {{ min }} to {{ max }} °C, precipitation up to {{ precip }} mm/h",
+        "wind": "Wind gusts up to {{ max }} km/h"
+      }
+    },
+    "soon": "Coming soon",
+    "planned": {
+      "cycling": "Cycling",
+      "beach": "Beach",
+      "sightseeing": "Sightseeing",
+      "sailing": "Sailing"
     }
   }
 }

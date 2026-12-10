@@ -34,6 +34,15 @@
   --mj-accent: light-dark(#0b6bcb, #6cb4ff);
   --mj-shadow-1: 0 1px 3px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 50%));
 
+  // Meteogram-vonalak
+  --mj-chart-temp: light-dark(#c2410c, #fb923c);
+  --mj-chart-dew: light-dark(#0e7490, #67e8f9);
+  --mj-chart-precip: light-dark(#1d4ed8, #60a5fa);
+  --mj-chart-wind: light-dark(#4a5560, #a3afba);
+  --mj-chart-gust: light-dark(#7e22ce, #d8b4fe);
+  --mj-chart-cloud: light-dark(#94a3b8, #64748b);
+  --mj-chart-grid: light-dark(#e5e8ec, #2a323b);
+
   // Indexskála 0–100: pirostól (rossz) a sárgán (semleges) át a sötétzöldig (ideális),
   // ColorBrewer RdYlGn. A térkép shadere ebből generál textúrát.
   // ponytail: piros–zöld, színvakoknak nehéz; színvak-barát skála a beállításokba, ha kell

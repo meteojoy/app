@@ -42,6 +42,10 @@ import { indexColor } from './legend';
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+      min-inline-size: 0;
+    }
     .days {
       display: flex;
       gap: var(--mj-space-1);

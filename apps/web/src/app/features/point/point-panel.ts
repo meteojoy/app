@@ -13,6 +13,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
 import { indexColor } from '../map/legend';
+import { Meteogram } from './meteogram';
 import { pointView } from './point-view';
 import { sunTimes } from './sun';
 
@@ -24,7 +25,7 @@ export interface LatLon {
 /** A kattintott pont panelje: minden tevékenység indexe a térkép kockájára, a legjobb ablak, a „miért” és a nap. */
 @Component({
   selector: 'mj-point-panel',
-  imports: [TranslocoDirective],
+  imports: [TranslocoDirective, Meteogram],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -39,7 +40,9 @@ export interface LatLon {
         </button>
       </header>
 
-      @if (series().error()) {
+      @if (!manifest().points) {
+        <p>{{ t('noPoints') }}</p>
+      } @else if (series().error()) {
         <p role="alert">{{ t('error') }}</p>
       } @else if (series().isLoading()) {
         <p role="status">{{ t('loading') }}</p>
@@ -49,43 +52,64 @@ export interface LatLon {
         @if (view.premium) {
           <p>{{ t('premium') }}</p>
         } @else {
-          <ul class="activities">
-            @for (a of view.activities; track a.id) {
-              <li [class.current]="a.id === activity()">
-                <span class="swatch" aria-hidden="true" [style.background]="color(a.value)"></span>
-                <span>{{ name(a.id) }}</span>
-                <strong>{{ format(a.value, 0) }}</strong>
-              </li>
-            }
-          </ul>
-          @if (view.best; as best) {
-            <p>{{ t('best', { time: time(best.start), value: format(best.value, 0) }) }}</p>
-          }
-          @if (view.why; as why) {
-            <h3>{{ t('why', { activity: name(activity()), time: time(why.at) }) }}</h3>
-            @if (why.cutoff) {
-              <p>{{ t('cutoff') }}</p>
-            }
-            <ul class="factors">
-              @for (f of why.factors; track f.factor) {
-                <li>
-                  <span>{{ t('factors.' + f.factor) }}</span>
-                  <span>{{ format(f.value, f.unit === 'mm/h' ? 1 : 0) }} {{ f.unit }}</span>
-                  <meter
-                    [attr.aria-label]="t('factors.' + f.factor)"
-                    min="0"
-                    max="1"
-                    low="0.34"
-                    high="0.67"
-                    optimum="1"
-                    [value]="f.score ?? 0"
-                  >
-                    {{ format(f.score === null ? null : f.score * 100, 0) }}
-                  </meter>
-                </li>
+          <div class="body">
+            <div class="facts">
+              <ul class="activities">
+                @for (a of view.activities; track a.id) {
+                  <li [class.current]="a.id === activity()">
+                    <span
+                      class="swatch"
+                      aria-hidden="true"
+                      [style.background]="color(a.value)"
+                    ></span>
+                    <span>{{ name(a.id) }}</span>
+                    <strong>{{ format(a.value, 0) }}</strong>
+                  </li>
+                }
+              </ul>
+              @if (view.best; as best) {
+                <p>{{ t('best', { time: time(best.start), value: format(best.value, 0) }) }}</p>
               }
-            </ul>
-          }
+              @if (view.why; as why) {
+                <h3>{{ t('why', { activity: name(activity()), time: time(why.at) }) }}</h3>
+                @if (why.cutoff) {
+                  <p>{{ t('cutoff') }}</p>
+                }
+                <ul class="factors">
+                  @for (f of why.factors; track f.factor) {
+                    <li>
+                      <span>{{ t('factors.' + f.factor) }}</span>
+                      <span>{{ format(f.value, f.unit === 'mm/h' ? 1 : 0) }} {{ f.unit }}</span>
+                      <meter
+                        [attr.aria-label]="t('factors.' + f.factor)"
+                        min="0"
+                        max="1"
+                        low="0.34"
+                        high="0.67"
+                        optimum="1"
+                        [value]="f.score ?? 0"
+                      >
+                        {{ format(f.score === null ? null : f.score * 100, 0) }}
+                      </meter>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+            @if (series().value(); as data) {
+              @defer (on viewport) {
+                <mj-meteogram
+                  [series]="data"
+                  [fields]="manifest().points?.fields ?? []"
+                  [activity]="activity()"
+                  [frame]="frame()"
+                  [lang]="lang()"
+                />
+              } @placeholder {
+                <p>{{ t('chartLoading') }}</p>
+              }
+            }
+          </div>
         }
       }
 
@@ -129,6 +153,18 @@ export interface LatLon {
     }
     p {
       margin: 0;
+    }
+    .body,
+    .facts {
+      display: grid;
+      gap: var(--mj-space-2);
+      align-content: start;
+    }
+    @media (min-width: 64rem) {
+      .body {
+        grid-template-columns: minmax(18rem, 1fr) 2fr;
+        gap: var(--mj-space-6);
+      }
     }
     .close {
       inline-size: var(--mj-touch-target);

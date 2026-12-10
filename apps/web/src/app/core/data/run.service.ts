@@ -1,5 +1,12 @@
 import { httpResource } from '@angular/common/http';
-import { InjectionToken, Service, inject, isDevMode } from '@angular/core';
+import {
+  DestroyRef,
+  InjectionToken,
+  Service,
+  inject,
+  isDevMode,
+  linkedSignal,
+} from '@angular/core';
 import type { Latest, Manifest } from '@meteojoy/contracts';
 import { PointReader } from './points';
 
@@ -10,6 +17,9 @@ import { PointReader } from './points';
 export const DATA_URL = new InjectionToken<string>('DATA_URL', {
   factory: () => (isDevMode() ? 'data/' : 'https://data.meteojoy.com/'),
 });
+
+/** Ilyen gyakran nézi meg, van-e újabb futás (a nyitva hagyott lap se ragadjon a régin). */
+const REFRESH_MS = 10 * 60_000;
 
 /** Ezt a szerződésverziót érti az app (`MANIFEST_SCHEMA_VERSION`). */
 const SCHEMA_VERSION = 1;
@@ -35,13 +45,25 @@ export class RunService {
     parse: checked<Latest>,
   });
 
+  /** Az utolsó sikeresen betöltött `latest.json`: egy elbukott frissítés nem viszi el a futást. */
+  private readonly current = linkedSignal<Latest | undefined, Latest | undefined>({
+    source: () => (this.latest.hasValue() ? this.latest.value() : undefined),
+    computation: (latest, previous) => latest ?? previous?.value,
+  });
+
   readonly manifest = httpResource(
     () => {
-      const latest = this.latest.value();
+      const latest = this.current();
       return latest && `${this.baseUrl}${latest.manifest}`;
     },
     { parse: checked<Manifest> },
   );
 
-  readonly error = () => this.latest.error() ?? this.manifest.error();
+  readonly error = () =>
+    (this.current() ? undefined : this.latest.error()) ?? this.manifest.error();
+
+  constructor() {
+    const id = setInterval(() => this.latest.reload(), REFRESH_MS);
+    inject(DestroyRef).onDestroy(() => clearInterval(id));
+  }
 }

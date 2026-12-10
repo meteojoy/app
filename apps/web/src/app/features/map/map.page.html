@@ -4,7 +4,7 @@
   @if (unsupported()) {
     <p class="panel top" role="alert">{{ t('unsupported') }}</p>
   } @else if (manifest(); as manifest) {
-    <div class="panel top">
+    <div class="toolbar">
       <div class="chips" role="group" [attr.aria-label]="t('activity')">
         @for (a of activities(); track a.id) {
           <button
@@ -15,10 +15,17 @@
             {{ a.name }}
           </button>
         }
+        @for (id of planned(); track id) {
+          <button type="button" disabled [attr.title]="t('soon')">
+            {{ t('planned.' + id) }}
+          </button>
+        }
       </div>
-      <mj-legend [activity]="activityName()" />
-      <mj-layer-selector [layers]="mapLayers" [(visible)]="visibleLayers" />
-      <p class="updated">{{ t('updated', { ago: updatedAgo() }) }}</p>
+      <div class="card">
+        <mj-legend [activity]="activityName()" />
+        <mj-layer-selector [layers]="mapLayers" [(visible)]="visibleLayers" />
+        <p class="updated">{{ t('updated', { ago: updatedAgo() }) }}</p>
+      </div>
     </div>
 
     <div class="dock">
