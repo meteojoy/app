@@ -8,6 +8,11 @@ updates:
       # a deck.gl 9.4 a MapLibre 6-tal nem működik (map.transform megszűnt)
       - dependency-name: maplibre-gl
         update-types: [version-update:semver-major]
+      # a deck.gl igényét követik (peer: @loaders.gl/core ^4, @luma.gl ~9.4); a deck.gl-lel együtt emeljük
+      - dependency-name: '@luma.gl/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@loaders.gl/*'
+        update-types: [version-update:semver-major]
       # a .nvmrc Node-verzióját követi
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
