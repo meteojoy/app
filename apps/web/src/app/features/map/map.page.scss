@@ -60,7 +60,8 @@
   box-shadow: var(--mj-shadow-1);
 }
 
-// alsó dokk: a pontpanel az idővezérlő fölött, a hüvelykujj-zónában
+// alsó dokk: a pontpanel az idővezérlő fölött, a hüvelykujj-zónában; az idősávnak nincs doboza,
+// a vezérlők közvetlenül a térkép fölött lebegnek
 .dock {
   position: absolute;
   inset-inline: var(--mj-space-2);
@@ -127,13 +128,13 @@
     inline-size: auto;
   }
 
+  // az idősáv a legalján, a kereső bal élével egy vonalban; mellette jobbra a forrásmegjelölés
   .dock {
-    bottom: max(var(--mj-space-6), env(safe-area-inset-bottom)); // egysoros forrásmegjelölés
+    bottom: max(var(--mj-space-2), env(safe-area-inset-bottom));
   }
 
-  // az idővonal a szélesség kétharmada, középen
   .dock .bottom {
-    align-self: center;
+    align-self: flex-start;
     inline-size: calc(100% * 2 / 3);
   }
 
@@ -308,4 +309,11 @@
 
 .attribution a + a {
   margin-inline-start: 0.25em;
+}
+
+// asztalon a forrásmegjelölés az idősáv mellett, a jobb oldali harmadban (az alap szabály után, hogy felülírja)
+@media (min-width: 48rem) {
+  .attribution {
+    max-inline-size: calc((100% - 2 * var(--mj-space-4)) / 3 - var(--mj-space-4));
+  }
 }

@@ -157,7 +157,7 @@ const SCROLL_MARGIN = 24;
     }
     .time::-webkit-slider-runnable-track {
       block-size: var(--line);
-      border-radius: var(--mj-radius-full);
+      border-radius: 0;
       /* a vonal csak a napok fölött: a két szélén a fogantyú fél szélessége üres */
       background: linear-gradient(
         to right,
@@ -169,12 +169,12 @@ const SCROLL_MARGIN = 24;
     }
     .time::-moz-range-track {
       block-size: var(--line);
-      border-radius: var(--mj-radius-full);
+      border-radius: 0;
       background: var(--mj-chart-grid);
     }
     .time::-moz-range-progress {
       block-size: var(--line);
-      border-radius: var(--mj-radius-full);
+      border-radius: 0;
       background: var(--mj-accent);
     }
     .time::-webkit-slider-thumb {
@@ -182,7 +182,7 @@ const SCROLL_MARGIN = 24;
       block-size: var(--thumb);
       margin-block-start: calc((var(--line) - var(--thumb)) / 2);
       border: 2px solid var(--mj-surface-raised);
-      border-radius: var(--mj-radius-full);
+      border-radius: var(--mj-radius-s);
       background: var(--mj-accent);
       appearance: none;
     }
@@ -191,7 +191,7 @@ const SCROLL_MARGIN = 24;
       block-size: var(--thumb);
       box-sizing: border-box;
       border: 2px solid var(--mj-surface-raised);
-      border-radius: var(--mj-radius-full);
+      border-radius: var(--mj-radius-s);
       background: var(--mj-accent);
     }
     .tip {

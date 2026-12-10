@@ -92,7 +92,7 @@ const MIN_LENGTH = 2;
       min-block-size: var(--mj-touch-target);
       padding-inline: calc(var(--mj-space-3) * 2 + 1.25rem) var(--mj-space-3);
       border: 1px solid var(--mj-text-muted);
-      border-radius: var(--mj-radius-full);
+      border-radius: var(--mj-radius-s);
       background: var(--mj-surface-raised);
       box-shadow: var(--mj-shadow-1);
       color: var(--mj-text);
