@@ -1,0 +1,29 @@
+:host {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  min-height: var(--mj-touch-target);
+  padding: var(--mj-space-2) var(--mj-space-4);
+  padding-top: max(var(--mj-space-2), env(safe-area-inset-top));
+  background: var(--mj-surface-raised);
+  box-shadow: var(--mj-shadow-1);
+}
+
+.brand {
+  height: var(--mj-logo-height);
+  color: var(--mj-text);
+}
+
+// Az oldal kitölti a helyet; a <router-outlet> is rácselem, ezért az oldal (:host { grid-area }) vele egy cellába kerül.
+main {
+  display: grid;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}

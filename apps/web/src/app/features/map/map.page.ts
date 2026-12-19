@@ -1,0 +1,498 @@
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  resource,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { MapboxOverlay } from '@deck.gl/mapbox';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { Map as MapLibre, Marker, Popup, type IControl } from 'maplibre-gl';
+import { RunService } from '../../core/data/run.service';
+import type { Lang } from '../../core/i18n/i18n';
+import { type LatLon, PointPanel } from '../point/point-panel';
+import { PointSummary } from '../point/point-summary';
+import type { Place } from '@meteojoy/contracts';
+import { PlaceSearch } from '../search/place-search';
+import { DayStrip } from './day-strip';
+import { type View, blendAt, frameIndex, frameKey, framesOf } from './frames';
+import { colormapCanvas, indexTileLayer } from './index-tile-layer';
+import { LayerSelector } from './layer-selector';
+import { Legend } from './legend';
+import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
+import { RasterIndexFallback } from './raster-fallback';
+import { TileCache } from './tile-cache';
+
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/';
+/** Az alaptérkép kötelező forrásmegjelölése; a MapLibre saját vezérlője helyett az alsó panelben. */
+const SEARCH_SOURCE = { name: 'Photon', url: 'https://photon.komoot.io' };
+const BASEMAP_ATTRIBUTION = [
+  { name: 'OpenFreeMap', url: 'https://openfreemap.org' },
+  { name: '© OpenMapTiles', url: 'https://www.openmaptiles.org/' },
+  { name: '© OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' },
+];
+/** Tervezett tevékenységek: a chipsorban „hamarosan” jelöléssel, amíg nincs adatuk. */
+const PLANNED_ACTIVITIES = ['cycling', 'beach', 'sightseeing', 'sailing'];
+const SEARCH_ZOOM = 8; // a keresési találatra legalább eddig közelít
+const REVEAL_MARGIN = 24; // ennyire a szabad rész szélétől már takartnak számít a pont
+const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockáról a másikra
+
+/** Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=`. */
+@Component({
+  selector: 'mj-map-page',
+  imports: [
+    TranslocoDirective,
+    PlaceSearch,
+    DayStrip,
+    LayerSelector,
+    Legend,
+    PointPanel,
+    PointSummary,
+  ],
+  templateUrl: './map.page.html',
+  styleUrl: './map.page.scss',
+})
+export default class MapPage {
+  // URL-paraméterek (withComponentInputBinding); csak a kezdőállapotot adják
+  readonly a = input<string>();
+  readonly d = input<string>();
+  readonly lat = input<string>();
+  readonly lon = input<string>();
+  readonly z = input<string>();
+  /** A kiválasztott pont: `lat,lon`. */
+  readonly p = input<string>();
+
+  protected readonly run = inject(RunService);
+  private readonly router = inject(Router);
+  private readonly mapElement = viewChild.required<ElementRef<HTMLElement>>('map');
+  private readonly dock = viewChild<ElementRef<HTMLElement>>('dock');
+  private readonly toolbar = viewChild<ElementRef<HTMLElement>>('toolbar');
+  private readonly summary = viewChild<string, ElementRef<HTMLElement>>('summary', {
+    read: ElementRef,
+  });
+  private readonly details = viewChild<string, ElementRef<HTMLElement>>('details', {
+    read: ElementRef,
+  });
+  protected readonly lang = toSignal(inject(TranslocoService).langChanges$, {
+    initialValue: 'en',
+  });
+
+  protected readonly manifest = this.run.manifest.value;
+  protected readonly activity = linkedSignal(() => {
+    const ids = this.manifest()?.activities.map((a) => a.id) ?? [];
+    const wanted = untracked(this.a);
+    return wanted && ids.includes(wanted) ? wanted : ids[0];
+  });
+  protected readonly view = linkedSignal<View>(() => (this.d()?.includes('T') ? 'hour' : 'day'));
+
+  protected readonly frames = computed(() => {
+    const manifest = this.manifest();
+    const activity = this.activity();
+    return manifest && activity ? framesOf(manifest, activity, this.view()) : [];
+  });
+
+  /** Folytonos pozíció a kockák között. Nézet- vagy tevékenységváltáskor ugyanannál a napnál marad. */
+  protected readonly position = linkedSignal<ReturnType<typeof this.frames>, number>({
+    source: this.frames,
+    computation: (frames, previous) => {
+      const old = previous && previous.source[Math.round(previous.value)];
+      if (!old) return frameIndex(frames, untracked(this.d));
+      const day = frameKey(old).slice(0, 10);
+      return Math.max(
+        frames.findIndex((f) => frameKey(f).startsWith(day)),
+        0,
+      );
+    },
+  });
+  protected readonly playing = signal(false);
+  /** A pontpanel helye; csak a kezdőértéke jön az URL-ből. */
+  protected readonly selected = linkedSignal<LatLon | null>(() => parsePoint(untracked(this.p)));
+  private readonly hasPoint = computed(() => !!this.selected());
+  /** A részletes pontpanel (meteogram, „miért”); új pont kiválasztásakor nyitva marad. */
+  protected readonly expanded = linkedSignal({ source: this.hasPoint, computation: () => false });
+  /** Asztalon a pont buborékja a térképen lebeg, mobilon az alsó dokkban van. */
+  protected readonly desktop = mediaQuery('(min-width: 48rem)');
+  protected readonly frame = computed(() => this.frames()[Math.round(this.position())]);
+  protected readonly dayFrames = computed(() => {
+    const manifest = this.manifest();
+    const activity = this.activity();
+    return manifest && activity ? framesOf(manifest, activity, 'day') : [];
+  });
+  protected readonly currentDay = computed(() => {
+    const frame = this.frame();
+    return frame && frameKey(frame).slice(0, 10);
+  });
+
+  /** A naptár és a pontpanel pontja: a kiválasztott pont, különben a térkép közepe (0,01°-ra). */
+  private readonly target = computed<LatLon | undefined>(
+    () => {
+      const center = this.center();
+      return (
+        this.selected() ??
+        (center && {
+          lat: Math.round(center.lat * 100) / 100,
+          lon: Math.round(center.lon * 100) / 100,
+        })
+      );
+    },
+    { equal: (a, b) => a?.lat === b?.lat && a?.lon === b?.lon },
+  );
+  /** A pont idősorai az ingyenes csomagból; a premium napokon a nézet jelzi, hogy nincs benne. */
+  protected readonly series = resource({
+    params: () => {
+      const points = this.manifest()?.points;
+      const pack = points?.packs.find((p) => p.access === 'free');
+      const target = this.target();
+      return points && pack && target ? { points, pack, ...target } : undefined;
+    },
+    loader: ({ params: { points, pack, lat, lon } }) =>
+      this.run.pointReader.at(points, pack, lat, lon),
+  });
+  protected readonly basemapAttribution = BASEMAP_ATTRIBUTION;
+  protected readonly searchSource = SEARCH_SOURCE;
+  /** A keresés a térkép közepe felé súlyoz, a térkép keretén belül. */
+  protected readonly searchNear = computed(() => this.center() ?? { lat: 47.5, lon: 15 });
+  protected readonly searchBounds = computed(() => {
+    const [w = -180, s = -90, e = 180, n = 90] = this.manifest()?.tiles.bounds ?? [];
+    return [w, s, e, n] as const;
+  });
+  protected readonly mapLayers = MAP_LAYERS;
+  protected readonly visibleLayers = signal(defaultVisibleLayers());
+  /** Nincs WebGL: a térkép nem jeleníthető meg. */
+  protected readonly unsupported = signal(false);
+
+  protected readonly blend = computed(() => blendAt(this.frames(), this.position()));
+  protected readonly premium = computed(() => {
+    const blend = this.blend();
+    return !!blend && (blend.from.access === 'premium' || blend.to.access === 'premium');
+  });
+
+  protected readonly activities = computed(() =>
+    (this.manifest()?.activities ?? []).map((a) => ({
+      id: a.id,
+      name: a.name[this.lang() as Lang],
+    })),
+  );
+  protected readonly planned = computed(() => {
+    const ids = new Set(this.activities().map((a) => a.id));
+    return PLANNED_ACTIVITIES.filter((id) => !ids.has(id));
+  });
+  protected readonly activityName = computed(
+    () => this.activities().find((a) => a.id === this.activity())?.name ?? '',
+  );
+
+  protected readonly labels = computed(() => {
+    const format =
+      this.view() === 'day'
+        ? new Intl.DateTimeFormat(this.lang(), {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            timeZone: 'UTC',
+          })
+        : new Intl.DateTimeFormat(this.lang(), {
+            weekday: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+    return this.frames().map((f) =>
+      format.format(new Date(f.time.type === 'day' ? f.time.date : f.time.valid)),
+    );
+  });
+
+  protected readonly updatedAgo = computed(() => {
+    const published = this.manifest()?.run.published_at;
+    if (!published) return '';
+    const hours = Math.round((Date.parse(published) - Date.now()) / 3_600_000);
+    return new Intl.RelativeTimeFormat(this.lang(), { numeric: 'auto' }).format(hours, 'hour');
+  });
+
+  private readonly map = signal<MapLibre | undefined>(undefined);
+  private readonly overlay = signal<MapboxOverlay | undefined>(undefined);
+  /** Az alaptérkép első feliratrétege; `null`, ha nincs ilyen, `undefined`, amíg a stílus töltődik. */
+  private readonly beforeId = signal<string | null | undefined>(undefined);
+  private fallback?: RasterIndexFallback;
+  private readonly center = signal<{ lat: number; lon: number; z: number } | undefined>(undefined);
+  private readonly tileLoads = signal(0);
+  private readonly cache = new TileCache(this.run.baseUrl);
+  private readonly shown = new Map<string, [ImageBitmap | null, ImageBitmap | null]>();
+  private colormap?: HTMLCanvasElement;
+  /** A következő igazítás ráközelít (keresési találat). */
+  private flyZoom?: number;
+
+  constructor() {
+    afterNextRender(() => this.createMap());
+    inject(DestroyRef).onDestroy(() => {
+      this.fallback?.destroy();
+      this.map()?.remove();
+    });
+
+    effect(() => this.renderLayers());
+    effect(() => this.syncUrl());
+    let marker: Marker | undefined;
+    const popup = new Popup({
+      closeButton: false,
+      closeOnClick: false,
+      focusAfterOpen: false,
+      maxWidth: 'none',
+      className: 'mj-popup',
+    });
+    effect(() => {
+      const map = this.map();
+      const point = this.selected();
+      const summary = this.summary()?.nativeElement;
+      const desktop = this.desktop();
+      if (!map || !point) {
+        marker?.remove();
+        popup.remove();
+        return;
+      }
+      if (desktop && summary) {
+        marker?.remove(); // a buborék csúcsa jelöli a pontot
+        popup.setLngLat([point.lon, point.lat]).setDOMContent(summary).addTo(map);
+      } else {
+        popup.remove();
+        // a buborékból visszakerül a dokk elejére
+        if (summary && summary.parentElement !== this.dock()?.nativeElement) {
+          this.dock()?.nativeElement.prepend(summary);
+        }
+        marker ??= new Marker();
+        marker.setLngLat([point.lon, point.lat]).addTo(map);
+      }
+      // a mozgatott elem elveszti a fókuszt, ezért a helyén kapja meg
+      summary?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+    });
+    // a buborék, a részletek és a vezérlők ne takarják a pontot: a kirajzolás után igazít
+    const injector = inject(Injector);
+    effect(() => {
+      // betöltés után: a buborék a végleges méretével takar
+      if (!this.selected() || !this.map() || this.series.isLoading()) return;
+      this.expanded();
+      this.desktop();
+      afterNextRender(() => this.reveal(), { injector });
+    });
+    effect((onCleanup) => {
+      if (!this.playing()) return;
+      const id = this.animate();
+      onCleanup(() => cancelAnimationFrame(id()));
+    });
+  }
+
+  /** Keresési találat: a pont a buborékkal, a térkép odarepül. */
+  protected goTo(place: Place): void {
+    this.flyZoom = Math.max(this.map()?.getZoom() ?? 0, SEARCH_ZOOM);
+    this.selected.set({ lat: round3(place.lat), lon: round3(place.lon), name: place.name });
+  }
+
+  protected setView(view: View): void {
+    this.playing.set(false);
+    this.view.set(view);
+  }
+
+  /** Naptárnap: a nézet első kockája azon a napon. */
+  protected pickDay(date: string): void {
+    this.playing.set(false);
+    this.position.set(
+      Math.max(
+        this.frames().findIndex((f) => frameKey(f).startsWith(date)),
+        0,
+      ),
+    );
+  }
+
+  /**
+   * A térkép szabadon látszó része (a konténer koordinátáiban): a felső sáv alatt, a dokk fölött,
+   * asztalon a részletek kártyától balra.
+   */
+  private freeArea(map: MapLibre) {
+    const box = map.getContainer().getBoundingClientRect();
+    const rect = (e: Element | null | undefined) => e?.getBoundingClientRect();
+    const top = (rect(this.toolbar()?.nativeElement)?.bottom ?? box.top) - box.top;
+    // asztalon a buborék a térképen van, a dokkban a részletek kártya mellett az idősáv a határ
+    const below = this.desktop()
+      ? this.dock()?.nativeElement.querySelector('.bottom')
+      : this.dock()?.nativeElement.firstElementChild;
+    const bottom = (rect(below)?.top ?? box.bottom) - box.top;
+    const details = this.desktop() ? rect(this.details()?.nativeElement) : undefined;
+    const right = (details?.left ?? box.right) - box.left;
+    return { left: 0, top, right, bottom, width: box.width, height: box.height };
+  }
+
+  /** Ha a pont nem látszik, a térkép a szabad rész közepére viszi; keresés után oda is repül. */
+  private reveal(): void {
+    const map = this.map();
+    const point = this.selected();
+    if (!map || !point) return;
+    const area = this.freeArea(map);
+    const center = [(area.left + area.right) / 2, (area.top + area.bottom) / 2] as const;
+    const offset: [number, number] = [center[0] - area.width / 2, center[1] - area.height / 2];
+    const lngLat: [number, number] = [point.lon, point.lat];
+    if (this.flyZoom !== undefined) {
+      map.flyTo({ center: lngLat, zoom: this.flyZoom, offset });
+      this.flyZoom = undefined;
+      return;
+    }
+    const at = map.project(lngLat);
+    const margin = REVEAL_MARGIN;
+    const visible =
+      at.x >= area.left + margin &&
+      at.x <= area.right - margin &&
+      at.y >= area.top + margin &&
+      at.y <= area.bottom - margin;
+    if (!visible) map.easeTo({ center: lngLat, offset });
+  }
+
+  private createMap(): void {
+    const root = getComputedStyle(document.documentElement);
+    this.colormap = colormapCanvas(
+      [0, 25, 50, 75, 100].map((v) => root.getPropertyValue(`--mj-index-${v}`).trim()),
+    );
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const number = (value: string | undefined, fallback: number) =>
+      value !== undefined && Number.isFinite(Number(value)) ? Number(value) : fallback;
+    let map: MapLibre;
+    try {
+      map = new MapLibre({
+        container: this.mapElement().nativeElement,
+        style: STYLE_URL + (dark ? 'dark' : 'positron'),
+        center: [number(this.lon(), 15), number(this.lat(), 47.5)],
+        zoom: number(this.z(), 4),
+        maxPitch: 0,
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+      });
+    } catch {
+      this.unsupported.set(true); // a MapLibre WebGL nélkül nem indul
+      return;
+    }
+    map.touchZoomRotate.disableRotation();
+    if (supportsWebGL2()) {
+      const overlay = new MapboxOverlay({ interleaved: true, layers: [] });
+      map.addControl(overlay as unknown as IControl);
+      this.overlay.set(overlay);
+    } else {
+      const ramp = this.colormap.getContext('2d')?.getImageData(0, 0, 256, 1).data;
+      if (ramp) this.fallback = new RasterIndexFallback(map, this.cache, ramp);
+    }
+    map.once('load', () =>
+      this.beforeId.set(map.getStyle().layers.find((l) => l.type === 'symbol')?.id ?? null),
+    );
+    const updateCenter = () => {
+      const { lat, lng } = map.getCenter();
+      this.center.set({ lat, lon: lng, z: map.getZoom() });
+    };
+    map.on('moveend', updateCenter);
+    // kerekítve, hogy az URL-ből visszaállított pont ugyanaz legyen
+    map.on('click', ({ lngLat }) =>
+      this.selected.set({ lat: round3(lngLat.lat), lon: round3(lngLat.lng) }),
+    );
+    updateCenter();
+    this.map.set(map);
+  }
+
+  private renderLayers(): void {
+    const overlay = this.overlay();
+    const manifest = this.manifest();
+    const blend = this.blend();
+    const beforeId = this.beforeId() ?? undefined;
+    const loaded = this.tileLoads();
+    if (!manifest || !blend || !this.colormap || this.beforeId() === undefined) return;
+    const frames = this.frames();
+    const showIndex = this.visibleLayers().has('index') && !this.premium();
+    if (this.fallback) {
+      const frame = this.frame();
+      this.fallback.show(manifest.tiles, showIndex ? frame : undefined, beforeId);
+      return;
+    }
+    if (!overlay) return;
+    const layers = !showIndex
+      ? []
+      : [
+          indexTileLayer({
+            tiles: manifest.tiles,
+            blend,
+            prefetch: frames[Math.min(frames.indexOf(blend.to) + 1, frames.length - 1)],
+            cache: this.cache,
+            colormap: this.colormap,
+            shown: this.shown,
+            loaded,
+            beforeId,
+            onTileLoad: () => this.tileLoads.update((n) => n + 1),
+          }),
+        ];
+    overlay.setProps({ layers });
+    this.map()?.triggerRepaint();
+  }
+
+  /** Lejátszás: a pozíció folyamatosan nő, a végén megáll. */
+  private animate(): () => number {
+    let id = 0;
+    let last = performance.now();
+    const lastIndex = this.frames().length - 1;
+    if (untracked(this.position) >= lastIndex) this.position.set(0);
+    const step = (now: number) => {
+      const next = untracked(this.position) + (now - last) / FRAME_MS;
+      last = now;
+      if (next >= lastIndex) {
+        this.position.set(lastIndex);
+        this.playing.set(false);
+        return;
+      }
+      this.position.set(next);
+      id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    return () => id;
+  }
+
+  private syncUrl(): void {
+    const frame = this.frame();
+    const point = this.selected();
+    const center = this.center();
+    if (!frame || !center) return; // amíg a manifest vagy a térkép nincs kész, az URL marad
+    const queryParams = {
+      a: this.activity(),
+      d: frameKey(frame),
+      lat: center.lat.toFixed(3),
+      lon: center.lon.toFixed(3),
+      z: center.z.toFixed(1),
+      p: point ? `${point.lat},${point.lon}` : undefined,
+    };
+    void untracked(() => this.router.navigate([], { queryParams, replaceUrl: true }));
+  }
+}
+
+const round3 = (x: number) => Math.round(x * 1000) / 1000;
+
+function parsePoint(value: string | undefined): LatLon | null {
+  const [lat, lon] = (value ?? '').split(',').map(Number);
+  return value && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat!) <= 90
+    ? { lat: lat!, lon: lon! }
+    : null;
+}
+
+/** Egy CSS-médiafeltétel jelként. */
+function mediaQuery(query: string) {
+  const list = matchMedia(query);
+  const matches = signal(list.matches);
+  list.addEventListener('change', (e) => matches.set(e.matches));
+  return matches.asReadonly();
+}
+
+function supportsWebGL2(): boolean {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  gl?.getExtension('WEBGL_lose_context')?.loseContext(); // a próba-kontextus ne foglaljon helyet
+  return !!gl;
+}

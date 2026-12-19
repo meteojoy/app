@@ -1,0 +1,28 @@
+// Az uPlot saját stílusa csak ezzel a lazy komponenssel töltődik be.
+@use 'uplot/dist/uPlot.min';
+
+.mj-meteogram {
+  display: grid;
+  gap: var(--mj-space-1);
+  margin: 0;
+
+  figcaption {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .u-legend {
+    font-size: 0.75rem;
+    color: var(--mj-text-muted);
+    text-align: start;
+  }
+
+  .u-legend .u-marker {
+    border-radius: var(--mj-radius-full);
+  }
+}
+
+// az időt a tengely mutatja, a jelmagyarázatban csak a változók legyenek
+.mj-meteogram .u-legend .u-series:first-child {
+  display: none;
+}

@@ -1,0 +1,98 @@
+{
+  "app": {
+    "name": "MeteoJoy"
+  },
+  "map": {
+    "label": "Map of the weather index",
+    "activity": "Activity",
+    "updated": "Updated {{ ago }}",
+    "loading": "Loading the forecast…",
+    "error": "The forecast could not be loaded. Please try again later.",
+    "premium": "Premium",
+    "pause": "Pause",
+    "time": "Time",
+    "view": {
+      "label": "Time resolution",
+      "day": "Daily",
+      "hour": "Hourly"
+    },
+    "legend": {
+      "title": "{{ activity }} index",
+      "poor": "poor",
+      "good": "ideal"
+    },
+    "play": "Play",
+    "unsupported": "Your browser cannot display the map (WebGL is not available). Please try a current version of Chrome, Edge, Firefox or Safari.",
+    "layers": {
+      "title": "Layers",
+      "index": "Weather index"
+    },
+    "point": {
+      "title": "Selected point",
+      "close": "Close",
+      "loading": "Loading the point forecast…",
+      "error": "The point forecast could not be loaded.",
+      "noData": "No forecast here (sea or outside the map area).",
+      "premium": "This day is part of Premium.",
+      "best": "Best window starts at {{ time }} (index {{ value }})",
+      "why": "Why? {{ activity }} at {{ time }}",
+      "cutoff": "A limit is exceeded, so the index is capped.",
+      "factors": {
+        "temperature": "Temperature",
+        "precipitation": "Precipitation",
+        "gust": "Wind gusts",
+        "cloud": "Cloud cover"
+      },
+      "sunrise": "Sunrise",
+      "sunset": "Sunset",
+      "polarDay": "The sun does not set.",
+      "polarNight": "The sun does not rise.",
+      "noPoints": "Point details are not available for this forecast run yet.",
+      "chartLoading": "Loading the chart…",
+      "details": "Details",
+      "trend": "Index through the day: {{ min }}–{{ max }}",
+      "verdict": {
+        "0": "Bad",
+        "1": "Poor",
+        "2": "Fair",
+        "3": "Good",
+        "4": "Excellent"
+      }
+    },
+    "days": {
+      "label": "Days",
+      "index": "{{ day }}: index {{ value }}",
+      "premium": "{{ day }}: Premium"
+    },
+    "meteogram": {
+      "title": "Forecast at this point",
+      "index": "Index",
+      "temperature": "Temperature",
+      "dewpoint": "Dew point",
+      "precipitation": "Precipitation",
+      "wind": "Wind",
+      "gust": "Gusts",
+      "cloud": "Cloud cover",
+      "summary": {
+        "index": "Index between {{ min }} and {{ max }}",
+        "temperature": "Temperature from {{ min }} to {{ max }} °C, precipitation up to {{ precip }} mm/h",
+        "wind": "Wind gusts up to {{ max }} km/h"
+      }
+    },
+    "soon": "Coming soon",
+    "planned": {
+      "cycling": "Cycling",
+      "beach": "Beach",
+      "sightseeing": "Sightseeing",
+      "sailing": "Sailing"
+    },
+    "search": {
+      "label": "Search places",
+      "placeholder": "Search a place or peak",
+      "results": "Places",
+      "error": "The search is not available right now.",
+      "none": "No places found.",
+      "count": "{{ count }} places found."
+    }
+  }
+}

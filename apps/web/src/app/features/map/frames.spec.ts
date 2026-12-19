@@ -1,0 +1,55 @@
+import type { Manifest } from '@meteojoy/contracts';
+import sample from '../../../../sample-run/free/runs/2026120900/manifest.json';
+import {
+  blendAt,
+  frameHours,
+  frameIndex,
+  frameKey,
+  framesOf,
+  hoursToPosition,
+  positionToHours,
+} from './frames';
+
+const manifest = sample as Manifest;
+
+describe('frames', () => {
+  it('lists the daily and hourly index layers of an activity in time order', () => {
+    expect(framesOf(manifest, 'hiking', 'day').map(frameKey)).toEqual(['2026-12-09', '2026-12-10']);
+    const hours = framesOf(manifest, 'hiking', 'hour').map(frameKey);
+    expect(hours[0]).toBe('2026-12-09T00');
+    expect(hours).toEqual([...hours].sort());
+    expect(framesOf(manifest, 'cycling', 'day')).toEqual([]);
+  });
+
+  it('blends the two neighbouring frames of a slider position', () => {
+    const days = framesOf(manifest, 'hiking', 'day');
+    expect(blendAt(days, 0.25)).toEqual({ from: days[0], to: days[1], mix: 0.25 });
+    expect(blendAt(days, 1)).toEqual({ from: days[1], to: days[1], mix: 0 });
+    expect(blendAt(days, 7)).toEqual({ from: days[1], to: days[1], mix: 0 });
+    expect(blendAt([], 0)).toBeUndefined();
+  });
+
+  it('finds a frame by its URL key and falls back to the first one', () => {
+    const days = framesOf(manifest, 'hiking', 'day');
+    expect(frameIndex(days, '2026-12-10')).toBe(1);
+    expect(frameIndex(days, 'unknown')).toBe(0);
+  });
+
+  it('places frames on the calendar: days at noon, hours at their time', () => {
+    const [day0, day1] = framesOf(manifest, 'hiking', 'day');
+    expect(frameHours(day0!, '2026-12-09')).toBe(12);
+    expect(frameHours(day1!, '2026-12-09')).toBe(36);
+    const hour = framesOf(manifest, 'hiking', 'hour').find((f) => frameKey(f) === '2026-12-10T06');
+    expect(frameHours(hour!, '2026-12-09')).toBe(30);
+  });
+
+  it('converts between slider positions and calendar hours', () => {
+    const hours = [0, 1, 2, 6]; // a lépésköz nőhet (órás, majd 3-6 órás)
+    expect(positionToHours(hours, 2.5)).toBe(4);
+    expect(hoursToPosition(hours, 4)).toBe(2.5);
+    expect(hoursToPosition(hours, -3)).toBe(0);
+    expect(hoursToPosition(hours, 99)).toBe(3);
+    expect(positionToHours(hours, 9)).toBe(6);
+    expect(hoursToPosition([], 5)).toBe(0);
+  });
+});

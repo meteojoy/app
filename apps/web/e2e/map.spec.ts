@@ -1,0 +1,254 @@
+import { type Page, expect, test } from '@playwright/test';
+import { decodePng, indexAt, indexColor, overWhite, project } from './reference';
+
+const VIEW = { lon: 19.5, lat: 47.15, z: 6 };
+const DAY0 = 'free/runs/2026120900/hiking/day/2026-12-09.pmtiles';
+const DAY1 = 'free/runs/2026120900/hiking/day/2026-12-10.pmtiles';
+const OPACITY = 0.8 ** (1 / 2.2); // INDEX_OPACITY, a deck.gl gammakorrekciójával
+// Szárazföldi pontok a jobb oldalon, a panelektől távol.
+const POINTS: [number, number][] = [
+  [20.3, 47.5],
+  [21.2, 46.6],
+  [21.8, 48.0],
+  [19.9, 46.4],
+];
+
+/** Üres alaptérkép (fehér háttér, egy üres feliratréteg): az eredmény hálózat- és betűfüggetlen. */
+const BLANK_STYLE = {
+  version: 8,
+  sources: { empty: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+  layers: [
+    { id: 'background', type: 'background', paint: { 'background-color': '#ffffff' } },
+    { id: 'labels', type: 'symbol', source: 'empty' },
+  ],
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://tiles.openfreemap.org/**', (route) =>
+    route.fulfill({ json: BLANK_STYLE }),
+  );
+});
+
+async function open(page: Page, day = '2026-12-09') {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto(`/?a=hiking&d=${day}&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}`);
+  await expect(page.locator('.map canvas').first()).toBeVisible({ timeout: 30_000 });
+  return errors;
+}
+
+/** A térkép képe; addig vár, amíg az első pont már nem fehér (a csempék betöltődtek). */
+async function mapPixels(page: Page) {
+  const map = page.locator('.map');
+  const box = await map.boundingBox();
+  if (!box) throw new Error('Map is not visible');
+  const view = { ...VIEW, width: box.width, height: box.height };
+  let image = decodePng(await map.screenshot());
+  await expect
+    .poll(async () => {
+      image = decodePng(await map.screenshot());
+      return pixel(image, project(...POINTS[0], view))[0];
+    })
+    .toBeLessThan(250);
+  await page.waitForTimeout(300); // a többi csempe is
+  image = decodePng(await map.screenshot());
+  return (lon: number, lat: number) => pixel(image, project(lon, lat, view));
+}
+
+function pixel(image: ReturnType<typeof decodePng>, [x, y]: [number, number]): number[] {
+  // a képernyőkép eszközpixelben van (deviceScaleFactor 1)
+  const at = (y * image.width + x) * image.channels;
+  return [...image.data.subarray(at, at + 3)];
+}
+
+function expectColor(actual: number[], expected: number[], tolerance: number) {
+  actual.forEach((c, i) => expect(Math.abs(c - expected[i])).toBeLessThanOrEqual(tolerance));
+}
+
+test('colours the map from the index data (golden pixels)', async ({ page }) => {
+  const errors = await open(page);
+  const at = await mapPixels(page);
+  for (const [lon, lat] of POINTS) {
+    const expected = overWhite(await indexColor(await indexAt(DAY0, lon, lat)), OPACITY);
+    expectColor(at(lon, lat), expected, 4);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('blends two days by value, not by colour', async ({ page }) => {
+  await open(page);
+  // a csúszka a naptári órát adja: az első nap közepe 12, a másodiké 36, félúton 24
+  await page.getByRole('slider').evaluate((el: HTMLInputElement) => {
+    el.value = '24';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.waitForTimeout(500);
+  const at = await mapPixels(page);
+  for (const [lon, lat] of POINTS) {
+    const value = ((await indexAt(DAY0, lon, lat)) + (await indexAt(DAY1, lon, lat))) / 2;
+    expectColor(at(lon, lat), overWhite(await indexColor(value), OPACITY), 4);
+  }
+});
+
+test('hides the index from the layer selector', async ({ page }) => {
+  await open(page);
+  await mapPixels(page);
+  await page.locator('summary', { hasText: 'Layers' }).click();
+  await page.getByRole('checkbox', { name: 'Weather index' }).uncheck();
+  await page.waitForTimeout(500);
+  const image = decodePng(await page.locator('.map').screenshot());
+  const box = await page.locator('.map').boundingBox();
+  const [x, y] = project(...POINTS[0], { ...VIEW, width: box!.width, height: box!.height });
+  expect(pixel(image, [x, y])).toEqual([255, 255, 255]);
+});
+
+test('keeps the activity, the day and the view in the URL', async ({ page }) => {
+  await open(page, '2026-12-10');
+  await page.getByRole('button', { name: 'Hourly' }).click();
+  await expect(page).toHaveURL(/d=2026-12-10T00/);
+  await expect(page).toHaveURL(/a=hiking/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Hourly' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('falls back to CPU-coloured raster tiles without WebGL2', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...rest: unknown[]
+    ) {
+      return type === 'webgl2' ? null : getContext.call(this, type as '2d', ...(rest as []));
+    } as typeof getContext;
+  });
+  const errors = await open(page);
+  const at = await mapPixels(page);
+  for (const [lon, lat] of POINTS) {
+    const expected = overWhite(await indexColor(await indexAt(DAY0, lon, lat)), OPACITY);
+    expectColor(at(lon, lat), expected, 12); // raszteres átméretezés, fél pixeles eltolás
+  }
+  expect(errors).toEqual([]);
+});
+
+test('looks the same as the approved image (visual regression)', async ({ page }) => {
+  await open(page);
+  await mapPixels(page);
+  await expect(page.locator('.map')).toHaveScreenshot('hiking-2026-12-09.png', {
+    mask: [page.locator('.toolbar'), page.locator('.dock .bottom'), page.locator('.attribution')],
+    maxDiffPixelRatio: 0.01,
+  });
+});
+
+test('the point popup shows the same index as the map', async ({ page }) => {
+  const errors = await open(page);
+  await mapPixels(page); // a térkép kész, a kattintás már a végleges nézetre megy
+  const box = await page.locator('.map').boundingBox();
+  if (!box) throw new Error('Map is not visible');
+  const [lon, lat] = POINTS[0];
+  const [x, y] = project(lon, lat, { ...VIEW, width: box.width, height: box.height });
+  await page.locator('.map').click({ position: { x, y } });
+
+  const value = page.locator('.mj-popup mj-point-summary .value');
+  await expect(value).toHaveText(/^\d+$/, { timeout: 15_000 });
+  const expected = await indexAt(DAY0, lon, lat);
+  expect(Math.abs(Number(await value.textContent()) - expected)).toBeLessThanOrEqual(2);
+  await expect(page).toHaveURL(/[?&]p=47\.\d*,20\.\d*/);
+  await expect(page.locator('mj-point-summary h2')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('restores and closes the point popup from the URL', async ({ page }) => {
+  await page.goto(
+    `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+  );
+  const summary = page.locator('mj-point-summary');
+  await expect(summary.locator('.value')).toHaveText(/^\d+$/, { timeout: 30_000 });
+  await summary.getByRole('button', { name: 'Close' }).click();
+  await expect(summary).toHaveCount(0);
+  await expect(page).not.toHaveURL(/[?&]p=/);
+});
+
+test('the day strip shows the day index and switches the day', async ({ page }) => {
+  await open(page);
+  const days = page.getByRole('group', { name: 'Days' }).getByRole('button');
+  await expect(days.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(days.first()).toHaveAttribute('aria-label', /: index \d+$/);
+  await days.nth(1).click();
+  await expect(page).toHaveURL(/d=2026-12-10/);
+  await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('opens the details with the meteogram and keeps them for the next point', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto(
+    `/?a=hiking&d=2026-12-09T12&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+  );
+  const details = page.getByRole('button', { name: 'Details' });
+  await details.click({ timeout: 30_000 });
+  await expect(details).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('mj-point-panel h2')).toBeFocused();
+  const charts = page.locator('mj-meteogram [role="img"]');
+  await charts.first().scrollIntoViewIfNeeded({ timeout: 30_000 });
+  await expect(charts).toHaveCount(3);
+  await expect(charts.nth(1)).toHaveAttribute('aria-label', /^Temperature from -?\d+ to -?\d+ °C/);
+  await expect(page.locator('mj-meteogram canvas')).toHaveCount(3);
+
+  // új pont a térkép bal felén: a részletek nyitva maradnak, az új pontra
+  await page.locator('.map').click({ position: { x: 150, y: 450 } });
+  await expect(page).not.toHaveURL(/p=47\.5,20\.3/);
+  await expect(page.locator('mj-point-panel')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('finds a place and opens its popup', async ({ page }) => {
+  await page.route('https://photon.komoot.io/**', (route) =>
+    route.fulfill({
+      json: {
+        features: [
+          {
+            geometry: { coordinates: [20.008, 47.873] },
+            properties: {
+              osm_type: 'N',
+              osm_id: 1,
+              osm_key: 'natural',
+              osm_value: 'peak',
+              name: 'Kékes',
+              city: 'Gyöngyös',
+              country: 'Magyarország',
+            },
+          },
+        ],
+      },
+    }),
+  );
+  const errors = await open(page);
+  const search = page.getByRole('combobox', { name: 'Search places' });
+  await search.fill('kkees');
+  await expect(page.getByRole('option')).toHaveText([/Kékes\s*Gyöngyös, Magyarország/]);
+  await search.press('ArrowDown');
+  await expect(search).toHaveAttribute('aria-activedescendant', /-0$/);
+  await search.press('Enter');
+  await expect(page).toHaveURL(/[?&]p=47\.873,20\.008/);
+  await expect(page.locator('mj-point-summary h2')).toContainText('Kékes');
+  expect(errors).toEqual([]);
+});
+
+test('the empty part of the toolbar lets clicks through to the map', async ({ page }) => {
+  await open(page);
+  const chip = await page.locator('.chips button').last().boundingBox();
+  if (!chip) throw new Error('No activity chip');
+  const target = await page.evaluate(
+    ([x, y]) => {
+      const e = document.elementFromPoint(x!, y!);
+      return e?.tagName === 'CANVAS' ? 'CANVAS' : `${e?.tagName}.${e?.className}`;
+    },
+    [chip.x + chip.width + 16, chip.y + chip.height / 2],
+  );
+  expect(target).toBe('CANVAS');
+});

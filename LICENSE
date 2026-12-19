@@ -1,0 +1,25 @@
+MeteoJoy
+Copyright (c) 2026 Gregor Dávid (MeteoJoy). All rights reserved.
+
+This repository and everything in it, including the source code, documentation, configuration,
+data formats, designs and other materials (together, the "Software"), is the property of the
+copyright holder and is protected by copyright and other intellectual property laws.
+
+The Software is publicly visible for reference only. It is not open source. No licence or other
+right is granted, expressly or by implication, estoppel or otherwise, to use, run, copy, modify,
+merge, publish, distribute, sublicense, sell, host, deploy, create derivative works of, or use
+for training or evaluating machine-learning models, the Software or any part of it, without the
+prior written permission of the copyright holder.
+
+Viewing the Software on GitHub, and forking it within GitHub as the GitHub Terms of Service
+permit, grants none of the rights above.
+
+The MeteoJoy name and logo may not be used without the prior written permission of the copyright
+holder.
+
+Third-party components keep their own licences, as stated in their packages. Weather data:
+ECMWF (CC BY 4.0) and DWD. Map data: © OpenStreetMap contributors, OpenFreeMap.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT
+SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.

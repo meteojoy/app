@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+dist/
+coverage/
+.angular/
+CHANGELOG.md
+
+# a pipeline generálja (sample-run/README.md)
+apps/web/sample-run/
