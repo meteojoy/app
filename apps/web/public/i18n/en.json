@@ -38,7 +38,7 @@
       "why": "Why? {{ activity }} at {{ time }}",
       "cutoff": "A limit is exceeded, so the index is capped.",
       "factors": {
-        "temperature": "Temperature",
+        "temperature": "Feels like",
         "precipitation": "Precipitation",
         "gust": "Wind gusts",
         "cloud": "Cloud cover"

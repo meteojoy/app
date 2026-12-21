@@ -38,7 +38,7 @@
       "why": "Miért? {{ activity }}, {{ time }}",
       "cutoff": "Egy határérték túllépve, ezért az index korlátozva.",
       "factors": {
-        "temperature": "Hőmérséklet",
+        "temperature": "Hőérzet",
         "precipitation": "Csapadék",
         "gust": "Széllökés",
         "cloud": "Felhőzet"
