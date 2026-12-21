@@ -28,6 +28,12 @@
       "index": "Weather index",
       "peaks": "Peaks"
     },
+    "sun": {
+      "label": "Sun at the map centre: rises {{ sunrise }}, sets {{ sunset }}, highest {{ max }}.",
+      "now": "Now {{ elevation }}.",
+      "polarDay": "Sun at the map centre: it does not set.",
+      "polarNight": "Sun at the map centre: it does not rise."
+    },
     "point": {
       "title": "Selected point",
       "close": "Close",

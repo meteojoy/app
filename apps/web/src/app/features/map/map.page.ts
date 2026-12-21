@@ -34,6 +34,7 @@ import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
 import { addNightLayer, showNight } from './night';
 import { PEAKS_LAYER, addPeaksLayer, peakAt, peakLabel } from './peaks';
 import { RasterIndexFallback } from './raster-fallback';
+import { SunPath } from './sun-path';
 import { TileCache } from './tile-cache';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/';
@@ -61,6 +62,7 @@ const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockár�
     Legend,
     PointPanel,
     PointSummary,
+    SunPath,
   ],
   templateUrl: './map.page.html',
   styleUrl: './map.page.scss',
@@ -134,6 +136,22 @@ export default class MapPage {
   protected readonly currentDay = computed(() => {
     const frame = this.frame();
     return frame && frameKey(frame).slice(0, 10);
+  });
+  /** Órás nézetben a csúszka folytonos időpontja (a napjárás-jelző napja lejátszáskor siklik). */
+  protected readonly sliderTime = computed(() => {
+    const frames = this.frames();
+    const position = this.position();
+    const from = frames[Math.floor(position)]?.time;
+    const to = frames[Math.ceil(position)]?.time;
+    if (from?.type !== 'hour' || to?.type !== 'hour') return null;
+    const start = Date.parse(from.valid);
+    return new Date(start + (Date.parse(to.valid) - start) * (position % 1));
+  });
+  /** A napjárás-jelző helye és napja: a térkép közepe, a csúszka UTC-napja. */
+  protected readonly sunPlace = computed(() => {
+    const center = this.center();
+    const day = this.sliderTime()?.toISOString().slice(0, 10) ?? this.currentDay();
+    return center && day ? { day, lat: center.lat, lon: center.lon } : null;
   });
 
   /** A naptár és a pontpanel pontja: a kiválasztott pont, különben a térkép közepe (0,01°-ra). */

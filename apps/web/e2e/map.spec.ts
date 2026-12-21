@@ -206,6 +206,16 @@ test('the popup shows the best window as a range and marks night hours', async (
   await expect(summary).toContainText('not meaningful in the dark');
 });
 
+test('the sun path shows the sun at the map centre for the slider time', async ({ page }) => {
+  await page.goto(`/?a=hiking&d=2026-12-09T09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}`);
+  const sun = page.getByRole('img', { name: /^Sun at the map centre: rises .+, sets .+/ });
+  await expect(sun).toHaveAttribute('aria-label', /highest \d+°\. Now \d+°\.$/, {
+    timeout: 30_000,
+  });
+  await page.getByRole('button', { name: 'Daily' }).click();
+  await expect(sun).toHaveAttribute('aria-label', /highest \d+°\.$/);
+});
+
 test('the day strip shows the day index and switches the day', async ({ page }) => {
   await open(page);
   const days = page.getByRole('group', { name: 'Days' }).getByRole('button');

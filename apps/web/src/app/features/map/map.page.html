@@ -30,9 +30,17 @@
       </div>
       <!-- mobilon a kiválasztott pontnál a buborék értékel, a jelmagyarázat helyet ad a térképnek -->
       <div class="card" [hidden]="!!selected() && !desktop()">
+        @if (sunPlace(); as sun) {
+          <mj-sun-path
+            [day]="sun.day"
+            [lat]="sun.lat"
+            [lon]="sun.lon"
+            [time]="sliderTime()"
+            [lang]="lang()"
+          />
+        }
         <mj-legend [activity]="activityName()" />
         <mj-layer-selector [layers]="mapLayers" [(visible)]="visibleLayers" />
-        <p class="updated">{{ t('updated', { ago: updatedAgo() }) }}</p>
       </div>
     </div>
 
@@ -113,7 +121,9 @@
       </div>
     </div>
     <!-- kötelező forrásmegjelölés, a lehető legszerényebben -->
+    <!-- a frissesség az adatforrás mellett: így a felső kártyában a napjárás-jelzőnek is jut hely -->
     <p class="attribution">
+      {{ t('updated', { ago: updatedAgo() }) }} ·
       @for (source of manifest.attribution; track source.url) {
         <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
         ({{ source.license }}) ·

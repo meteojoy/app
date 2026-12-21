@@ -28,6 +28,12 @@
       "index": "Időjárás-index",
       "peaks": "Csúcsok"
     },
+    "sun": {
+      "label": "A nap a térkép közepén: napkelte {{ sunrise }}, napnyugta {{ sunset }}, legmagasabban {{ max }}.",
+      "now": "Most {{ elevation }}.",
+      "polarDay": "A nap a térkép közepén: nem nyugszik le.",
+      "polarNight": "A nap a térkép közepén: nem kel fel."
+    },
     "point": {
       "title": "Kiválasztott pont",
       "close": "Bezárás",
