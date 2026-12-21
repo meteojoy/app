@@ -38,22 +38,36 @@ async function open(page: Page, day = '2026-12-09') {
   return errors;
 }
 
-/** A térkép képe; addig vár, amíg az első pont már nem fehér (a csempék betöltődtek). */
+/**
+ * A térkép kész képe: addig vár, amíg minden mért pont színes (a csempéje megérkezett), és két
+ * egymást követő képen azonos (a durvább csempét a végleges felváltotta). A WebGL CPU-n fut, két
+ * párhuzamos böngészővel ez lassú gépen 5 s-nál tovább is tarthat.
+ */
 async function mapPixels(page: Page) {
   const map = page.locator('.map');
   const box = await map.boundingBox();
   if (!box) throw new Error('Map is not visible');
   const view = { ...VIEW, width: box.width, height: box.height };
-  let image = decodePng(await map.screenshot());
+  const shot = async () => {
+    const image = decodePng(await map.screenshot());
+    return { image, key: POINTS.map(([lon, lat]) => pixel(image, project(lon, lat, view))).join() };
+  };
+  let last = await shot();
   await expect
-    .poll(async () => {
-      image = decodePng(await map.screenshot());
-      return pixel(image, project(...POINTS[0], view))[0];
-    })
-    .toBeLessThan(250);
-  await page.waitForTimeout(300); // a többi csempe is
-  image = decodePng(await map.screenshot());
-  return (lon: number, lat: number) => pixel(image, project(lon, lat, view));
+    .poll(
+      async () => {
+        const next = await shot();
+        const colored = POINTS.every(([lon, lat]) =>
+          pixel(next.image, project(lon, lat, view)).some((c) => c < 250),
+        );
+        const settled = colored && next.key === last.key;
+        last = next;
+        return settled;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  return (lon: number, lat: number) => pixel(last.image, project(lon, lat, view));
 }
 
 function pixel(image: ReturnType<typeof decodePng>, [x, y]: [number, number]): number[] {

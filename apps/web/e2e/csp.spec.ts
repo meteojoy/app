@@ -94,13 +94,17 @@ test('the production build renders the map under the Pages security headers', as
   const map = page.locator('.map');
   await expect(map.locator('canvas').first()).toBeVisible({ timeout: 30_000 });
 
-  // a térkép közepe (Magyarország) az index színe, nem a fehér háttér
+  // a térkép közepe (Magyarország) az index színe, nem a fehér háttér; a WebGL CPU-n fut, terhelt
+  // gépen az első kép 5 s-nál tovább is tarthat
   await expect
-    .poll(async () => {
-      const image = decodePng(await map.screenshot());
-      const at = image.channels * ((image.height >> 1) * image.width + (image.width >> 1));
-      return image.data[at];
-    })
+    .poll(
+      async () => {
+        const image = decodePng(await map.screenshot());
+        const at = image.channels * ((image.height >> 1) * image.width + (image.width >> 1));
+        return image.data[at];
+      },
+      { timeout: 30_000 },
+    )
     .toBeLessThan(250);
   expect(errors).toEqual([]);
 });
