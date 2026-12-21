@@ -11,6 +11,7 @@ export interface MapLayerOption {
 
 export const MAP_LAYERS: readonly MapLayerOption[] = [
   { id: 'index', label: 'index', visibleByDefault: true },
+  { id: 'peaks', label: 'peaks', visibleByDefault: false },
 ];
 
 export const defaultVisibleLayers = (): ReadonlySet<string> =>

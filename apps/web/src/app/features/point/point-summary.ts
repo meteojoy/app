@@ -4,7 +4,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
 import { indexColor } from '../map/legend';
-import type { LatLon } from './point-panel';
+import { type LatLon, pointSubtitle } from './point-panel';
 import { pointView } from './point-view';
 import { sunTimes } from './sun';
 
@@ -26,7 +26,7 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
           @if (point().name; as name) {
             <strong>{{ name }}</strong>
           }
-          {{ coordinates() }}
+          {{ subtitle() }}
         </h2>
         <button type="button" class="close" [attr.aria-label]="t('close')" (click)="closed.emit()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -293,10 +293,7 @@ export class PointSummary {
     return sunTimes(day, this.point().lat, this.point().lon);
   });
 
-  protected readonly coordinates = computed(() => {
-    const { lat, lon } = this.point();
-    return `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
-  });
+  protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));
 
   private readonly timeFormat = computed(
     () => new Intl.DateTimeFormat(this.lang(), { hour: '2-digit', minute: '2-digit' }),

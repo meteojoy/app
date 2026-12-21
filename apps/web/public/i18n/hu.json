@@ -25,7 +25,8 @@
     "unsupported": "A böngésződ nem tudja megjeleníteni a térképet (nem érhető el a WebGL). Próbáld a Chrome, az Edge, a Firefox vagy a Safari friss verziójával.",
     "layers": {
       "title": "Rétegek",
-      "index": "Időjárás-index"
+      "index": "Időjárás-index",
+      "peaks": "Csúcsok"
     },
     "point": {
       "title": "Kiválasztott pont",

@@ -31,6 +31,7 @@ import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
 import { Legend } from './legend';
 import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
+import { PEAKS_LAYER, addPeaksLayer, peakAt, peakLabel } from './peaks';
 import { RasterIndexFallback } from './raster-fallback';
 import { TileCache } from './tile-cache';
 
@@ -239,6 +240,13 @@ export default class MapPage {
     });
 
     effect(() => this.renderLayers());
+    effect(() => {
+      const map = this.map();
+      if (this.beforeId() === undefined || !map?.getLayer(PEAKS_LAYER)) return;
+      const visible = this.visibleLayers().has('peaks');
+      map.setLayoutProperty(PEAKS_LAYER, 'visibility', visible ? 'visible' : 'none');
+      map.setLayoutProperty(PEAKS_LAYER, 'text-field', peakLabel(this.lang()));
+    });
     effect(() => this.syncUrl());
     let marker: Marker | undefined;
     const popup = new Popup({
@@ -386,18 +394,22 @@ export default class MapPage {
       const ramp = this.colormap.getContext('2d')?.getImageData(0, 0, 256, 1).data;
       if (ramp) this.fallback = new RasterIndexFallback(map, this.cache, ramp);
     }
-    map.once('load', () =>
-      this.beforeId.set(map.getStyle().layers.find((l) => l.type === 'symbol')?.id ?? null),
-    );
+    map.once('load', () => {
+      // a csúcsréteg a stílus végére kerül, az index-réteg az első alaptérkép-felirat elé
+      addPeaksLayer(map, untracked(this.lang), untracked(this.visibleLayers).has('peaks'));
+      this.beforeId.set(map.getStyle().layers.find((l) => l.type === 'symbol')?.id ?? null);
+    });
     const updateCenter = () => {
       const { lat, lng } = map.getCenter();
       this.center.set({ lat, lon: lng, z: map.getZoom() });
     };
     map.on('moveend', updateCenter);
-    // kerekítve, hogy az URL-ből visszaállított pont ugyanaz legyen
-    map.on('click', ({ lngLat }) =>
-      this.selected.set({ lat: round3(lngLat.lat), lon: round3(lngLat.lng) }),
-    );
+    // kerekítve, hogy az URL-ből visszaállított pont ugyanaz legyen; csúcs közelében a csúcs
+    map.on('click', ({ lngLat, point }) => {
+      const peak = peakAt(map, point.x, point.y, untracked(this.lang));
+      const at = peak ?? { lat: lngLat.lat, lon: lngLat.lng };
+      this.selected.set({ ...at, lat: round3(at.lat), lon: round3(at.lon) });
+    });
     updateCenter();
     this.map.set(map);
   }

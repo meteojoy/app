@@ -25,7 +25,8 @@
     "unsupported": "Your browser cannot display the map (WebGL is not available). Please try a current version of Chrome, Edge, Firefox or Safari.",
     "layers": {
       "title": "Layers",
-      "index": "Weather index"
+      "index": "Weather index",
+      "peaks": "Peaks"
     },
     "point": {
       "title": "Selected point",

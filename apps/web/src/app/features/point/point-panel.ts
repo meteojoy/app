@@ -20,8 +20,17 @@ import { sunTimes } from './sun';
 export interface LatLon {
   lat: number;
   lon: number;
-  /** A helykeresőből választott pont neve. */
+  /** A helykeresőből vagy a csúcsrétegről választott pont neve. */
   name?: string;
+  /** Csúcs magassága, méter. */
+  elevation?: number;
+}
+
+/** A pont alcíme: csúcsnál a magasság, máskor a koordináták. */
+export function pointSubtitle(point: LatLon, lang: string): string {
+  return point.elevation === undefined
+    ? `${point.lat.toFixed(2)}, ${point.lon.toFixed(2)}`
+    : new Intl.NumberFormat(lang, { style: 'unit', unit: 'meter' }).format(point.elevation);
 }
 
 /** A kattintott pont panelje: minden tevékenység indexe a térkép kockájára, a legjobb ablak, a „miért” és a nap. */
@@ -33,7 +42,7 @@ export interface LatLon {
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
       <header>
         <h2 #heading tabindex="-1">
-          {{ point().name ?? t('title') }} <small>{{ coordinates() }}</small>
+          {{ point().name ?? t('title') }} <small>{{ subtitle() }}</small>
         </h2>
         <button type="button" class="close" [attr.aria-label]="t('close')" (click)="closed.emit()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -229,10 +238,7 @@ export class PointPanel {
     return sunTimes(day, this.point().lat, this.point().lon);
   });
 
-  protected readonly coordinates = computed(() => {
-    const { lat, lon } = this.point();
-    return `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
-  });
+  protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));
 
   private readonly timeFormat = computed(
     () => new Intl.DateTimeFormat(this.lang(), { hour: '2-digit', minute: '2-digit' }),
