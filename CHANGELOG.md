@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.3.0...meteojoy-app-v0.4.0) (2026-12-21)
+
+
+### Features
+
+* **web:** label the temperature factor as feels-like ([b7cc9b7](https://github.com/meteojoy/app/commit/b7cc9b794677f3aaddef9a477adaf973a58a1b72))
+
 ## [0.3.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.2.0...meteojoy-app-v0.3.0) (2026-12-10)
 
 
