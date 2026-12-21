@@ -5,7 +5,7 @@ import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { type LatLon, pointSubtitle } from './point-panel';
-import { pointView } from './point-view';
+import { inDarkness, pointView } from './point-view';
 import { sunTimes } from './sun';
 
 /** Értékelés az index ötödei szerint (a jelmagyarázat színsávjaihoz igazodva). */
@@ -50,26 +50,45 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
           <div class="ring">
             <svg viewBox="0 0 36 36" aria-hidden="true">
               <circle class="track" cx="18" cy="18" r="16" />
-              <circle
-                cx="18"
-                cy="18"
-                r="16"
-                pathLength="100"
-                [attr.stroke-dasharray]="(score.value ?? 0) + ' 100'"
-                [style.stroke]="score.color"
-              />
+              @if (!score.night) {
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="16"
+                  pathLength="100"
+                  [attr.stroke-dasharray]="(score.value ?? 0) + ' 100'"
+                  [style.stroke]="score.color"
+                />
+              }
             </svg>
-            <strong class="value">{{ format(score.value) }}</strong>
+            <strong class="value">{{ score.night ? '–' : format(score.value) }}</strong>
           </div>
           <div>
             <p class="activity">{{ score.name }}</p>
-            @if (score.verdict !== null) {
+            @if (score.night) {
+              <p class="verdict">{{ t('night') }}</p>
+            } @else if (score.verdict !== null) {
               <p class="verdict">{{ t('verdict.' + score.verdict) }}</p>
             }
           </div>
         </div>
+        @if (score.night) {
+          <p class="note">{{ t('nightNote') }}</p>
+        }
         @if (view()?.best; as best) {
-          <p>{{ t('best', { time: time(best.start), value: format(best.value) }) }}</p>
+          @if (best.end) {
+            <p>
+              {{
+                t('bestWindow', {
+                  from: time(best.start),
+                  to: time(best.end),
+                  value: format(best.value),
+                })
+              }}
+            </p>
+          } @else {
+            <p>{{ t('best', { time: time(best.start), value: format(best.value) }) }}</p>
+          }
         }
         @if (trend(); as trend) {
           <svg
@@ -197,6 +216,10 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
     .verdict {
       font: var(--mj-font-title);
     }
+    .note {
+      color: var(--mj-text-muted);
+      font: var(--mj-font-small);
+    }
     .trend {
       inline-size: 100%;
       block-size: 2.5rem;
@@ -252,11 +275,13 @@ export class PointSummary {
   protected readonly score = computed(() => {
     const id = this.activity();
     const value = this.view()?.activities.find((a) => a.id === id)?.value ?? null;
+    const night = inDarkness(this.manifest(), id, this.frame(), this.point());
     return {
       value,
+      night,
       name: this.activities().find((a) => a.id === id)?.name ?? id,
       verdict: value === null ? null : verdict(value),
-      color: value === null ? 'var(--mj-text-muted)' : indexColor(value),
+      color: value === null || night ? 'var(--mj-text-muted)' : indexColor(value),
     };
   });
 

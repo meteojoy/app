@@ -1,6 +1,7 @@
 import type { Manifest } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
+import { solarElevation } from './sun';
 
 export interface FactorView {
   factor: string;
@@ -18,8 +19,8 @@ export interface PointView {
   day: string;
   /** Minden tevékenység indexe a kockára: napi nézetben a napi átlag, órásban az órás index. */
   activities: { id: string; value: number | null }[];
-  /** Napi nézetben a kiválasztott tevékenység legjobb ablaka. */
-  best: { start: Date; value: number | null } | null;
+  /** Napi nézetben a kiválasztott tevékenység legjobb ablaka; a vége a manifest `daily` leírójából. */
+  best: { start: Date; end: Date | null; value: number | null } | null;
   /** A kiválasztott tevékenység órás indexe a kocka UTC-napján (a buborék kis görbéje). */
   hours: { at: Date; value: number | null }[];
   /** A „miért”: a kiválasztott tevékenység részpontszámai, a leggyengébb elöl. */
@@ -57,7 +58,12 @@ export function pointView(
     const startHour = at(`${activity}/best_window_start`, d);
     const start = Date.parse(`${day}T00:00:00Z`) + (startHour ?? NOON_HOUR) * 3_600_000;
     if (startHour !== null) {
-      best = { start: new Date(start), value: at(`${activity}/best_window`, d) };
+      const length = manifest.activities.find((a) => a.id === activity)?.daily?.best_window_hours;
+      best = {
+        start: new Date(start),
+        end: length ? new Date(start + length * 3_600_000) : null,
+        value: at(`${activity}/best_window`, d),
+      };
     }
     step = pack.steps.findIndex((s) => Date.parse(s) >= start);
   } else {
@@ -86,4 +92,23 @@ export function pointView(
     s.startsWith(day) ? [{ at: new Date(s), value: at(`${activity}/index`, k) }] : [],
   );
   return { premium: false, day, activities, best, hours, why };
+}
+
+/**
+ * Órás nézetben, nappali tevékenységnél (`daily.hours: daylight`) a pont az időpontban sötétben
+ * van: az órás index ott nem értelmes. A határ ugyanaz, mint a pipeline napi értékénél (a nap a
+ * horizont alatt), így a buborék azt jelöli éjszakának, amit a napi érték is kihagy.
+ */
+export function inDarkness(
+  manifest: Manifest,
+  activity: string,
+  frame: IndexLayer,
+  point: { lat: number; lon: number },
+): boolean {
+  if (frame.time.type !== 'hour') return false;
+  const daily = manifest.activities.find((a) => a.id === activity)?.daily;
+  return (
+    daily?.hours === 'daylight' &&
+    solarElevation(new Date(frame.time.valid), point.lat, point.lon) <= 0
+  );
 }

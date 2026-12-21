@@ -1,7 +1,7 @@
 import type { Manifest, PointField, PointPack } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
-import { pointView } from './point-view';
+import { inDarkness, pointView } from './point-view';
 
 const field = (f: Partial<PointField> & Pick<PointField, 'id' | 'kind'>): PointField => ({
   type: 'i16',
@@ -16,7 +16,12 @@ const field = (f: Partial<PointField> & Pick<PointField, 'id' | 'kind'>): PointF
 
 const manifest = {
   activities: [
-    { id: 'hiking', version: 1, name: { hu: 'Túrázás', en: 'Hiking' } },
+    {
+      id: 'hiking',
+      version: 1,
+      name: { hu: 'Túrázás', en: 'Hiking' },
+      daily: { hours: 'daylight', best_window_hours: 4 },
+    },
     { id: 'cycling', version: 1, name: { hu: 'Kerékpár', en: 'Cycling' } },
   ],
   points: {
@@ -73,7 +78,11 @@ describe('pointView', () => {
       { id: 'hiking', value: 61.5 },
       { id: 'cycling', value: null },
     ]);
-    expect(view.best).toEqual({ start: new Date('2026-12-09T09:00:00Z'), value: 68 });
+    expect(view.best).toEqual({
+      start: new Date('2026-12-09T09:00:00Z'),
+      end: new Date('2026-12-09T13:00:00Z'),
+      value: 68,
+    });
     expect(view.why?.at).toEqual(new Date('2026-12-09T09:00:00Z'));
     // a leggyengébb tényező elöl, a változó értékével és mértékegységével
     expect(view.why?.factors).toEqual([
@@ -95,5 +104,20 @@ describe('pointView', () => {
     const view = pointView(manifest, series, day('2026-12-16'), 'hiking');
     expect(view.premium).toBe(true);
     expect(view.why).toBeNull();
+  });
+});
+
+describe('inDarkness', () => {
+  const budapest = { lat: 47.5, lon: 19.04 }; // napkelte 7:2x, napnyugta 15:5x helyi idő (UTC+1)
+
+  it('marks hourly frames after sunset and before sunrise for daylight activities', () => {
+    expect(inDarkness(manifest, 'hiking', hour('2026-12-09T18:00:00Z'), budapest)).toBe(true);
+    expect(inDarkness(manifest, 'hiking', hour('2026-12-09T05:00:00Z'), budapest)).toBe(true);
+    expect(inDarkness(manifest, 'hiking', hour('2026-12-09T11:00:00Z'), budapest)).toBe(false);
+  });
+
+  it('never marks daily frames or activities without a daylight requirement', () => {
+    expect(inDarkness(manifest, 'hiking', day('2026-12-09'), budapest)).toBe(false);
+    expect(inDarkness(manifest, 'cycling', hour('2026-12-09T18:00:00Z'), budapest)).toBe(false);
   });
 });

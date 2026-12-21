@@ -22,7 +22,14 @@
     "max_zoom": 4,
     "bounds": [-25, 33, 45, 72]
   },
-  "activities": [{ "id": "hiking", "version": 1, "name": { "hu": "Túrázás", "en": "Hiking" } }],
+  "activities": [
+    {
+      "id": "hiking",
+      "version": 1,
+      "name": { "hu": "Túrázás", "en": "Hiking" },
+      "daily": { "hours": "daylight", "best_window_hours": 4 }
+    }
+  ],
   "layers": [
     {
       "id": "hiking/day/2026-12-10",

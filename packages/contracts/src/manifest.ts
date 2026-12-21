@@ -134,10 +134,25 @@ export const Points = z
   );
 export type Points = z.infer<typeof Points>;
 
+export const ActivityDaily = z
+  .object({
+    hours: z
+      .enum(['daylight', 'all'])
+      .describe(
+        'Hours that make up the daily value. daylight: the activity needs daylight, so the ' +
+          'hourly index is not meaningful in the dark.',
+      ),
+    best_window_hours: z.int().min(1).max(24).describe('Length of the best window in hours.'),
+  })
+  .describe('How the daily value is formed from the hourly index.');
+
 export const Activity = z.object({
   id: z.string().regex(/^[a-z][a-z0-9_]*$/),
   version: z.int().min(1),
   name: LocalizedText,
+  daily: ActivityDaily.optional().describe(
+    'Always written since 2026-12-21; missing only in older manifests.',
+  ),
 });
 
 export const Manifest = z.object({

@@ -36,8 +36,11 @@
       "noData": "Itt nincs előrejelzés (tenger vagy a térképen kívül).",
       "premium": "Ez a nap a Premium része.",
       "best": "A legjobb idősáv kezdete: {{ time }} (index: {{ value }})",
+      "bestWindow": "A legjobb idősáv: {{ from }}–{{ to }} (index: {{ value }})",
       "why": "Miért? {{ activity }}, {{ time }}",
       "cutoff": "Egy határérték túllépve, ezért az index korlátozva.",
+      "night": "Éjszaka",
+      "nightNote": "Sötétben az index nem értelmezhető.",
       "factors": {
         "temperature": "Hőérzet",
         "precipitation": "Csapadék",

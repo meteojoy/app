@@ -79,7 +79,19 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                 }
               </ul>
               @if (view.best; as best) {
-                <p>{{ t('best', { time: time(best.start), value: format(best.value, 0) }) }}</p>
+                @if (best.end) {
+                  <p>
+                    {{
+                      t('bestWindow', {
+                        from: time(best.start),
+                        to: time(best.end),
+                        value: format(best.value, 0),
+                      })
+                    }}
+                  </p>
+                } @else {
+                  <p>{{ t('best', { time: time(best.start), value: format(best.value, 0) }) }}</p>
+                }
               }
               @if (view.why; as why) {
                 <h3>{{ t('why', { activity: name(activity()), time: time(why.at) }) }}</h3>

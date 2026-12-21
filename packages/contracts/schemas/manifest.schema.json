@@ -153,6 +153,24 @@
               }
             },
             "required": ["hu", "en"]
+          },
+          "daily": {
+            "description": "Always written since 2026-12-21; missing only in older manifests.",
+            "type": "object",
+            "properties": {
+              "hours": {
+                "type": "string",
+                "enum": ["daylight", "all"],
+                "description": "Hours that make up the daily value. daylight: the activity needs daylight, so the hourly index is not meaningful in the dark."
+              },
+              "best_window_hours": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 24,
+                "description": "Length of the best window in hours."
+              }
+            },
+            "required": ["hours", "best_window_hours"]
           }
         },
         "required": ["id", "version", "name"]
