@@ -31,6 +31,7 @@ import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
 import { Legend } from './legend';
 import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
+import { addNightLayer, showNight } from './night';
 import { PEAKS_LAYER, addPeaksLayer, peakAt, peakLabel } from './peaks';
 import { RasterIndexFallback } from './raster-fallback';
 import { TileCache } from './tile-cache';
@@ -240,6 +241,17 @@ export default class MapPage {
     });
 
     effect(() => this.renderLayers());
+    // éjszaka: órás nézetben, ha a tevékenységhez nappal kell
+    effect(() => {
+      const map = this.map();
+      const time = this.frame()?.time;
+      if (this.beforeId() === undefined || !map) return;
+      const daily = this.manifest()?.activities.find((a) => a.id === this.activity())?.daily;
+      showNight(
+        map,
+        time?.type === 'hour' && daily?.hours === 'daylight' ? new Date(time.valid) : null,
+      );
+    });
     effect(() => {
       const map = this.map();
       if (this.beforeId() === undefined || !map?.getLayer(PEAKS_LAYER)) return;
@@ -395,7 +407,8 @@ export default class MapPage {
       if (ramp) this.fallback = new RasterIndexFallback(map, this.cache, ramp);
     }
     map.once('load', () => {
-      // a csúcsréteg a stílus végére kerül, az index-réteg az első alaptérkép-felirat elé
+      // a fátyol és a csúcsréteg a stílus végére kerül, az index-réteg az első alaptérkép-felirat elé
+      addNightLayer(map);
       addPeaksLayer(map, untracked(this.lang), untracked(this.visibleLayers).has('peaks'));
       this.beforeId.set(map.getStyle().layers.find((l) => l.type === 'symbol')?.id ?? null);
     });

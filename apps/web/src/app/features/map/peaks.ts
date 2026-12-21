@@ -3,6 +3,7 @@ import type {
   Map as MapLibre,
   SymbolLayerSpecification,
 } from 'maplibre-gl';
+import { cssColor } from './css-color';
 
 /**
  * Csúcsréteg az alaptérkép saját adatából: az OpenFreeMap csempéi (OpenMapTiles-séma) z7-től
@@ -98,16 +99,6 @@ export function peakAt(map: MapLibre, x: number, y: number, lang: string): Peak 
     name: String(name),
     elevation: typeof ele === 'number' ? Math.round(ele) : undefined,
   };
-}
-
-/** A token színe feloldva (a `light-dark()` a nyers egyedi tulajdonságban még nincs kiértékelve). */
-function cssColor(token: string): string {
-  const probe = document.createElement('span');
-  probe.style.color = `var(${token})`;
-  document.body.append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
 }
 
 /** Kitöltött háromszög körvonallal, hogy színes index-rétegen is látsszon. */

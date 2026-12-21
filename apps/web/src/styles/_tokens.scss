@@ -49,6 +49,9 @@
   --mj-brand-gauge-mid: light-dark(#fdd35c, #fee08b);
   --mj-brand-gauge-end: light-dark(#006837, #1a9850);
 
+  // Éjszaka a térképen: halvány fátyol a sötét oldalon (órás nézet, nappali tevékenység)
+  --mj-night: light-dark(rgb(21 25 30 / 28%), rgb(0 0 0 / 45%));
+
   // Meteogram-vonalak
   --mj-chart-temp: light-dark(#c2410c, #fb923c);
   --mj-chart-dew: light-dark(#0e7490, #67e8f9);

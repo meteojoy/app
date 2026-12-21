@@ -1,5 +1,11 @@
-/** A nap magassága fokban egy időpontban (NOAA közelítő képlet; ugyanaz, mint a pipeline sun.py-ja). */
-export function solarElevation(time: Date, lat: number, lon: number): number {
+/**
+ * A nap helyzete egy időpontban (NOAA közelítő képlet; ugyanaz, mint a pipeline sun.py-ja): a
+ * deklináció radiánban és a nap óraszöge fokban egy hosszúsági körre.
+ */
+export function sunPosition(time: Date): {
+  declination: number;
+  hourAngle: (lon: number) => number;
+} {
   const start = Date.UTC(time.getUTCFullYear(), 0, 1);
   const dayOfYear = Math.floor((time.getTime() - start) / 86_400_000);
   const hour = time.getUTCHours() + time.getUTCMinutes() / 60;
@@ -19,9 +25,19 @@ export function solarElevation(time: Date, lat: number, lon: number): number {
     0.000907 * Math.sin(2 * g) -
     0.002697 * Math.cos(3 * g) +
     0.00148 * Math.sin(3 * g);
-  const hourAngle = (((hour * 60 + eqtime + 4 * lon) / 4 - 180) * Math.PI) / 180;
+  return {
+    declination: decl,
+    hourAngle: (lon: number) => (hour * 60 + eqtime + 4 * lon) / 4 - 180,
+  };
+}
+
+/** A nap magassága fokban egy időpontban és helyen. */
+export function solarElevation(time: Date, lat: number, lon: number): number {
+  const { declination, hourAngle } = sunPosition(time);
+  const h = (hourAngle(lon) * Math.PI) / 180;
   const phi = (lat * Math.PI) / 180;
-  const sin = Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(hourAngle);
+  const sin =
+    Math.sin(phi) * Math.sin(declination) + Math.cos(phi) * Math.cos(declination) * Math.cos(h);
   return (Math.asin(Math.min(1, Math.max(-1, sin))) * 180) / Math.PI;
 }
 
