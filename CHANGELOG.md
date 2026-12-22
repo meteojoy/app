@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.4.0...meteojoy-app-v0.5.0) (2026-12-21)
+
+
+### Features
+
+* best window end and night hours in the point popup ([fa90d8c](https://github.com/meteojoy/app/commit/fa90d8c6ab8a8adaa713f98a12003af4ca8af3c7))
+* **web:** peaks layer from the basemap tiles ([9adb26b](https://github.com/meteojoy/app/commit/9adb26b1bdad4b792f7c71182159e5f1e941a8f3))
+* **web:** sun path next to the legend ([218ded5](https://github.com/meteojoy/app/commit/218ded5ef330b3702e39f695a846cc0d39344e52))
+* **web:** veil the night side of the map in the hourly view ([91d3c77](https://github.com/meteojoy/app/commit/91d3c77e635f2f8f09e073dd6849ff4b38ae7d0d))
+
 ## [0.4.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.3.0...meteojoy-app-v0.4.0) (2026-12-21)
 
 
