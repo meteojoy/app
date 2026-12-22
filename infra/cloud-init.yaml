@@ -1,7 +1,8 @@
 #cloud-config
 # Ubuntu 24.04 LTS (aarch64), Oracle Cloud Ampere A1 (ADR-0008). Létrehozáskor a
 # "Show advanced options → Management → Paste cloud-init script" mezőbe másolandó,
-# előtte a <SSH_PUBLIC_KEY> helyére a saját nyilvános kulcsodat írd.
+# előtte a <SSH_PUBLIC_KEY> helyére a saját nyilvános kulcsodat, a <CI_SSH_PUBLIC_KEY> helyére
+# a deploy-kulcs nyilvános felét írd (a privát fele a DEPLOY_SSH_KEY secret).
 #
 # Tűzfal: ufw nincs, mert az Oracle szerint törölheti a boot-volume-hoz kellő iptables-szabályokat,
 # és a gép nem indul újra. A perem a VCN security list (csak 22 és 443); a gépen az Oracle-kép saját
@@ -13,6 +14,7 @@ users:
     sudo: 'ALL=(ALL) NOPASSWD:ALL'
     ssh_authorized_keys:
       - <SSH_PUBLIC_KEY>
+      - <CI_SSH_PUBLIC_KEY>
 
 package_update: true
 package_upgrade: true
