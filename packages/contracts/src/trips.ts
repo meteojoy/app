@@ -55,6 +55,14 @@ export const Route = z.object({
     .describe('Seasonal route; the source does not say which season.'),
   begins: z.iso.date().optional().describe('First flight, when it is still ahead.'),
   ends: z.iso.date().optional().describe('Last flight, when it is announced.'),
+  days: z
+    .array(z.int().min(1).max(7))
+    .optional()
+    .describe(
+      'ISO weekdays (1 = Monday) with a departure in the current schedule, only on routes from ' +
+        'the main departure airports; missing: unknown. The return leg is assumed to fly on ' +
+        'the same days (low-cost aircraft turn around the same day).',
+    ),
 });
 export type Route = z.infer<typeof Route>;
 
