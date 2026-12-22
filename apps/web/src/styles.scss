@@ -40,7 +40,8 @@ body {
   }
 }
 
-// A pont buboréka (MapLibre Popup): a doboz a komponensé, a MapLibre csak a csúcsot rajzolja.
+// A pont buboréka (MapLibre Popup): a doboz a komponensé, a MapLibre csak a csúcsot rajzolja,
+// a doboz üvegszínével.
 .mj-popup {
   mj-point-summary {
     inline-size: 18rem;
@@ -53,15 +54,15 @@ body {
   }
 
   &[class*='anchor-top'] .maplibregl-popup-tip {
-    border-bottom-color: var(--mj-surface-raised);
+    border-bottom-color: var(--mj-glass);
   }
   &[class*='anchor-bottom'] .maplibregl-popup-tip {
-    border-top-color: var(--mj-surface-raised);
+    border-top-color: var(--mj-glass);
   }
   &.maplibregl-popup-anchor-left .maplibregl-popup-tip {
-    border-right-color: var(--mj-surface-raised);
+    border-right-color: var(--mj-glass);
   }
   &.maplibregl-popup-anchor-right .maplibregl-popup-tip {
-    border-left-color: var(--mj-surface-raised);
+    border-left-color: var(--mj-glass);
   }
 }

@@ -115,17 +115,21 @@ const SCROLL_MARGIN = 24;
       align-content: center;
       block-size: 2.5rem;
       padding: 0;
-      border: 1px solid var(--mj-text-muted);
+      border: 1px solid transparent; /* a szélét az üveg pereme rajzolja; nagy kontrasztú módban látszik */
       border-radius: var(--mj-radius-s);
-      background: color-mix(in srgb, var(--tint) 50%, var(--mj-surface-raised));
+      background: color-mix(in srgb, var(--tint) 50%, var(--mj-glass));
+      backdrop-filter: var(--mj-glass-filter);
+      box-shadow: var(--mj-shadow-rim);
       color: var(--mj-text);
       font: var(--mj-font-body);
       line-height: 1.1;
       cursor: pointer;
     }
+    /* a kiválasztott nap benyomódik */
     button[aria-pressed='true'] {
       outline: 2px solid var(--mj-text);
       outline-offset: -2px;
+      box-shadow: var(--mj-shadow-pressed);
     }
     .weekday {
       font-size: 0.6875rem;

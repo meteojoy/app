@@ -78,6 +78,7 @@ const MIN_LENGTH = 2;
     }
     .icon {
       position: absolute;
+      z-index: 1; /* a mező backdrop-filtere saját réteget nyit, az ikon e fölött maradjon */
       inset-inline-start: var(--mj-space-3);
       inline-size: 1.25rem;
       block-size: 1.25rem;
@@ -91,9 +92,10 @@ const MIN_LENGTH = 2;
       inline-size: 100%;
       min-block-size: var(--mj-touch-target);
       padding-inline: calc(var(--mj-space-3) * 2 + 1.25rem) var(--mj-space-3);
-      border: 1px solid var(--mj-text-muted);
-      border-radius: var(--mj-radius-s);
-      background: var(--mj-surface-raised);
+      border: 1px solid transparent; /* a szélét az üveg pereme rajzolja; nagy kontrasztú módban látszik */
+      border-radius: var(--mj-radius-m);
+      background: var(--mj-glass);
+      backdrop-filter: var(--mj-glass-filter);
       box-shadow: var(--mj-shadow-1);
       color: var(--mj-text);
       font: var(--mj-font-body);
@@ -108,7 +110,8 @@ const MIN_LENGTH = 2;
       margin: 0;
       padding: var(--mj-space-1);
       border-radius: var(--mj-radius-m);
-      background: var(--mj-surface-raised);
+      background: var(--mj-glass);
+      backdrop-filter: var(--mj-glass-filter);
       box-shadow: var(--mj-shadow-1);
       list-style: none;
     }
@@ -122,7 +125,7 @@ const MIN_LENGTH = 2;
     }
     li[aria-selected='true'],
     li:hover {
-      background: color-mix(in srgb, var(--mj-accent) 12%, var(--mj-surface-raised));
+      background: color-mix(in srgb, var(--mj-accent) 12%, transparent);
     }
     .detail {
       color: var(--mj-text-muted);

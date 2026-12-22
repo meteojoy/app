@@ -77,7 +77,7 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
         }
         @if (view()?.best; as best) {
           @if (best.end) {
-            <p>
+            <p class="best">
               {{
                 t('bestWindow', {
                   from: time(best.start),
@@ -87,7 +87,9 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
               }}
             </p>
           } @else {
-            <p>{{ t('best', { time: time(best.start), value: format(best.value) }) }}</p>
+            <p class="best">
+              {{ t('best', { time: time(best.start), value: format(best.value) }) }}
+            </p>
           }
         }
         @if (trend(); as trend) {
@@ -132,7 +134,8 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
       display: block;
       padding: var(--mj-space-3);
       border-radius: var(--mj-radius-m);
-      background: var(--mj-surface-raised);
+      background: var(--mj-glass);
+      backdrop-filter: var(--mj-glass-filter);
       box-shadow: var(--mj-shadow-1);
       color: var(--mj-text);
       font: var(--mj-font-body);
@@ -220,6 +223,21 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
       color: var(--mj-text-muted);
       font: var(--mj-font-small);
     }
+    /* a legjobb idősáv előtt izzó napkorong */
+    .best {
+      display: flex;
+      align-items: center;
+      gap: var(--mj-space-2);
+    }
+    .best::before {
+      content: '';
+      flex: none;
+      inline-size: var(--mj-space-2);
+      block-size: var(--mj-space-2);
+      border-radius: var(--mj-radius-full);
+      background: var(--mj-brand-sun);
+      box-shadow: var(--mj-glow-sun);
+    }
     .trend {
       inline-size: 100%;
       block-size: 2.5rem;
@@ -251,6 +269,7 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
     .details[aria-expanded='true'] {
       background: var(--mj-accent);
       color: var(--mj-surface-raised);
+      box-shadow: var(--mj-shadow-pressed);
     }
   `,
 })

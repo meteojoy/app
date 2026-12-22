@@ -15,9 +15,9 @@
   // Érintés: a gyakori műveletek legalább 44 px-esek (rendszerterv, hüvelykujj-zóna)
   --mj-touch-target: 44px;
 
-  // Formák: „Műszer” arculat, kis kerekítés, hajszálvonalak
+  // Formák: „Műszer” arculat, kis kerekítés, hajszálvonalak; a lebegő üvegpanelek egy fokkal kerekebbek
   --mj-radius-s: 3px;
-  --mj-radius-m: 4px;
+  --mj-radius-m: 6px;
   --mj-radius-full: 999px;
 
   // Tipográfia „Műszer”: IBM Plex Sans (változtatható, a címek a szűkített szélességével),
@@ -40,7 +40,27 @@
   --mj-text: light-dark(#15191e, #e6e9ec);
   --mj-text-muted: light-dark(#59626c, #9aa4ae);
   --mj-accent: light-dark(#15191e, #e6e9ec);
-  --mj-shadow-1: 0 1px 3px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 50%));
+
+  // „Műszerüveg”: a térkép fölött lebegő elemek matt üvegből, mögöttük átdereng a térkép; a belsejük
+  // tömör marad. A light-dark() csak színt fogad, ezért az árnyékok színenként jönnek.
+  --mj-glass: light-dark(rgb(255 255 255 / 75%), rgb(22 27 33 / 67%));
+  --mj-glass-filter: blur(3px) saturate(1.6);
+  --mj-glass-highlight: light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 10%));
+  --mj-glass-rim: light-dark(rgb(21 25 30 / 7%), rgb(255 255 255 / 7%));
+  --mj-glass-drop: light-dark(rgb(21 25 30 / 45%), rgb(0 0 0 / 75%));
+  // a perem (élfény + hajszálvonal) vetett árnyék nélkül: görgetett sávban, ahol az árnyék levágódna
+  --mj-shadow-rim: inset 0 1px 0 var(--mj-glass-highlight), 0 0 0 1px var(--mj-glass-rim);
+  --mj-shadow-1: var(--mj-shadow-rim), 0 10px 28px -14px var(--mj-glass-drop);
+
+  // Tapintható gombok: a bekapcsolt benyomódik, a fő művelet kiemelkedik, a választósáv vájat
+  --mj-press-shade: light-dark(rgb(0 0 0 / 55%), rgb(0 0 0 / 45%));
+  --mj-press-light: light-dark(rgb(255 255 255 / 14%), rgb(255 255 255 / 60%));
+  --mj-well-shade: light-dark(rgb(21 25 30 / 22%), rgb(0 0 0 / 55%));
+  --mj-shadow-pressed: inset 0 2px 5px var(--mj-press-shade), inset 0 -1px 0 var(--mj-press-light);
+  --mj-shadow-raised: 0 4px 12px -3px var(--mj-glass-drop), inset 0 1px 0 var(--mj-press-light);
+  --mj-shadow-well:
+    inset 0 1px 3px var(--mj-well-shade), inset 0 -1px 0 var(--mj-glass-highlight),
+    0 0 0 1px var(--mj-glass-rim);
 
   // Márka: logó (az indexív sárgája világos háttéren egy árnyalattal sötétebb, különben eltűnik)
   --mj-logo-height: 1.75rem;
@@ -48,6 +68,8 @@
   --mj-brand-sun: #f2a71b;
   --mj-brand-gauge-mid: light-dark(#fdd35c, #fee08b);
   --mj-brand-gauge-end: light-dark(#006837, #1a9850);
+  // a legjobb idősáv napsárgán izzik
+  --mj-glow-sun: 0 0 10px 1px color-mix(in srgb, var(--mj-brand-sun) 70%, transparent);
 
   // Éjszaka a térképen: halvány fátyol a sötét oldalon (órás nézet, nappali tevékenység)
   --mj-night: light-dark(rgb(21 25 30 / 28%), rgb(0 0 0 / 45%));

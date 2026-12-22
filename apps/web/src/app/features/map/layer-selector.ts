@@ -45,8 +45,9 @@ import type { MapLayerOption } from './map-layers';
       margin: 0;
       padding: var(--mj-space-2) var(--mj-space-3);
       border: 0;
-      border-radius: var(--mj-radius-s);
-      background: var(--mj-surface-raised);
+      border-radius: var(--mj-radius-m);
+      background: var(--mj-glass);
+      backdrop-filter: var(--mj-glass-filter);
       box-shadow: var(--mj-shadow-1);
     }
     label {
