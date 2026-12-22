@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.6.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.5.0...meteojoy-app-v0.6.0) (2026-12-22)
+
+
+### Features
+
+* **web:** day length and golden hour at the point ([e4da2dd](https://github.com/meteojoy/app/commit/e4da2dd720d3b490d25ef9be02e2b5bc3e55f9f9))
+* **web:** frosted glass surfaces over the map ([b5e7b08](https://github.com/meteojoy/app/commit/b5e7b08e49e7e384671c316963b0a49522a03a6c))
+* **web:** run the map under a glass header ([29f0e5d](https://github.com/meteojoy/app/commit/29f0e5d774931cdf28a21adaf1687bab488483b6))
+* **web:** stop the index at the real coastline ([5d85b2b](https://github.com/meteojoy/app/commit/5d85b2b217d5258ea6f88e8fd12d0a59ea55cc92))
+
+
+### Bug Fixes
+
+* **web:** keep basemap roads under the index in dark mode ([a0a854b](https://github.com/meteojoy/app/commit/a0a854be8271c39045d34f9a011d2096759811dd))
+* **web:** keep the desktop popup clear of the toolbar ([672c61e](https://github.com/meteojoy/app/commit/672c61ea03d80f731a553e5995bb31f5cda95511))
+* **web:** turn calendar days at local midnight ([db9844d](https://github.com/meteojoy/app/commit/db9844d477f4856f8d6bde6cb77b887696487967))
+
 ## [0.5.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.4.0...meteojoy-app-v0.5.0) (2026-12-21)
 
 
