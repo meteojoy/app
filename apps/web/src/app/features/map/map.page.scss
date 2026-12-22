@@ -23,13 +23,13 @@
 }
 
 .top {
-  top: var(--mj-space-2);
+  top: calc(var(--mj-bar-size) + var(--mj-space-2)); // a térkép a fejléc alatt fut
 }
 
 // felső sáv: nincs közös doboz, a chipek és a jelmagyarázat külön lebegnek a térkép fölött
 .toolbar {
   position: absolute;
-  top: var(--mj-space-2);
+  top: calc(var(--mj-bar-size) + var(--mj-space-2));
   inset-inline: var(--mj-space-2);
   display: flex;
   flex-wrap: wrap;
@@ -142,7 +142,7 @@
 
   // a dokk a felső sáv alatt kezdődik: a részletek kártya a teljes szabad magasságot kitöltheti
   .dock {
-    top: 7rem;
+    top: calc(var(--mj-bar-size) + 7rem);
     justify-content: flex-end;
   }
 

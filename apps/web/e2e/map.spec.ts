@@ -155,6 +155,7 @@ test('looks the same as the approved image (visual regression)', async ({ page }
   await expect(page.locator('.map')).toHaveScreenshot('hiking-2026-12-09.png', {
     // az idősáv csúszkája és buboréka kilóg a dobozából, ezért minden leszármazottja is maszkolt
     mask: [
+      page.locator('.bar'), // a térkép a fejléc alatt fut
       page.locator('.toolbar'),
       page.locator('.dock .bottom, .dock .bottom *'),
       page.locator('.attribution'),

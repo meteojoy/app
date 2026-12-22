@@ -64,6 +64,8 @@
 
   // Márka: logó (az indexív sárgája világos háttéren egy árnyalattal sötétebb, különben eltűnik)
   --mj-logo-height: 1.75rem;
+  // Fejléc: a térkép alatta fut, a lebegő vezérlők ez alatt kezdődnek (a notch sávja is benne van)
+  --mj-bar-size: calc(var(--mj-touch-target) + env(safe-area-inset-top));
   --mj-brand-green: light-dark(#006837, #66bd63);
   --mj-brand-sun: #f2a71b;
   --mj-brand-gauge-mid: light-dark(#fdd35c, #fee08b);

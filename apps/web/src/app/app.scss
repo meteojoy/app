@@ -1,16 +1,23 @@
+// A térkép a teljes képernyőt kitölti, a fejléc üvegként lebeg fölötte: egy rácscellában vannak.
 :host {
   display: grid;
-  grid-template-rows: auto 1fr;
   min-height: 100dvh;
+
+  > * {
+    grid-area: 1 / 1;
+  }
 }
 
 .bar {
+  position: relative;
+  z-index: 1;
   display: flex;
+  align-self: start;
   align-items: center;
-  min-height: var(--mj-touch-target);
-  padding: var(--mj-space-2) var(--mj-space-4);
-  padding-top: max(var(--mj-space-2), env(safe-area-inset-top));
-  background: var(--mj-surface-raised);
+  block-size: var(--mj-bar-size);
+  padding: env(safe-area-inset-top) var(--mj-space-4) 0;
+  background: var(--mj-glass);
+  backdrop-filter: var(--mj-glass-filter);
   box-shadow: var(--mj-shadow-1);
 }
 
@@ -20,8 +27,10 @@
 }
 
 // Az oldal kitölti a helyet; a <router-outlet> is rácselem, ezért az oldal (:host { grid-area }) vele egy cellába kerül.
+// Az oldal rétegei (z-index) a saját rétegében maradnak, így a fejléc mindig fölöttük van.
 main {
   display: grid;
+  isolation: isolate;
 
   > * {
     grid-area: 1 / 1;
