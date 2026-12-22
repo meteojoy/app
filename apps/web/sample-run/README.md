@@ -3,10 +3,11 @@
 Egy kis, valódi pipeline-kimenet (Magyarország, 2 nap) ugyanabban a szerkezetben, mint az R2-bucket.
 A helyi fejlesztéshez és a szerződésteszthez kell; kézzel ne szerkeszd.
 
-Újragenerálás a pipeline repóból (csak ha a szerződés vagy az export változik):
+Újragenerálás a pipeline repóból, ha a szerződés, az export vagy egy tevékenység számítása változik.
+Mindig ugyanabból a futásból: az e2e tesztek ennek a napjaira és értékeire épülnek, a vizuális alapképet utána frissíteni kell.
 
 ```
-uv run pipeline sample
+uv run pipeline sample --run 2026-12-09T00
 ```
 
 Az adatok forrása: ECMWF open data (CC BY 4.0).

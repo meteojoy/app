@@ -101,7 +101,8 @@ test('the production build renders the map under the Pages security headers', as
       async () => {
         const image = decodePng(await map.screenshot());
         const at = image.channels * ((image.height >> 1) * image.width + (image.width >> 1));
-        return image.data[at];
+        // a legkisebb csatorna: a skála közepe (#fee08b) vörösben szinte fehér, kékben nem
+        return Math.min(...image.data.subarray(at, at + 3));
       },
       { timeout: 30_000 },
     )

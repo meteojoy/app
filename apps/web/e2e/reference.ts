@@ -62,12 +62,13 @@ export function decodePng(png: Uint8Array): Image {
 }
 
 export class FileSource implements Source {
+  private file?: Promise<Buffer<ArrayBuffer>>;
   constructor(private readonly path: string) {}
   getKey(): string {
     return this.path;
   }
   async getBytes(offset: number, length: number): Promise<RangeResponse> {
-    const file = await readFile(this.path);
+    const file = await (this.file ??= readFile(this.path));
     return { data: file.buffer.slice(file.byteOffset + offset, file.byteOffset + offset + length) };
   }
 }

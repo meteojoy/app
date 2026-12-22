@@ -9,7 +9,8 @@ import { FileSource, SAMPLE, indexAt } from './reference';
 /**
  * A pontcsomag és a térkép ugyanazt mondja: a pontra olvasott index (teljes pontosság, a rácsból
  * bilineárisan) és a csempéből olvasott index (8 bit, Mercator-mintavétel után bilineárisan)
- * egyezik. Böngésző nélkül, a `sample-run` adatán.
+ * egyezik, a csempe újramintavételezésének korlátján belül (`tolerance`). Böngésző nélkül, a
+ * `sample-run` adatán.
  */
 const manifest = JSON.parse(
   readFileSync(join(SAMPLE, 'free/runs/2026120900/manifest.json'), 'utf8'),
@@ -23,6 +24,39 @@ async function packAt(lat: number, lon: number, field: string, time: number) {
   if (!at) return null;
   const tile = await archive.getZxy(points.zoom, at.x, at.y);
   return tile ? (readPoint(points, pack, tile.data, at).values.get(field)?.[time] ?? null) : null;
+}
+
+/**
+ * A megengedett eltérés egy pontban. A csempe a rács bilineáris mezőjét z4-en (`indexAt`, kb.
+ * 0,088°-os pixelekre) mintavételezi újra, és ezt a térkép még egyszer bilineárisan interpolálja.
+ * Ez a rácsvonalak törésein tér el a rácsértéktől, irányonként legfeljebb törés × (pixel / rácsköz)
+ * / 4-gyel (északi irányban a Mercator-pixel cos φ-szer rövidebb). Ehhez jön a csempe 8 bites
+ * kerekítése (fél lépés: 0,2). A törés a pont cellájának két-két rácsvonalán mért második
+ * differencia. Egy fél pixeles eltolást ez a tűrés is elkap, egy meredek mezőt nem büntet.
+ */
+async function tolerance(lat: number, lon: number, field: string, time: number) {
+  const { north, west, step } = points.grid;
+  const [i, j] = [Math.floor((north - lat) / step), Math.floor((lon - west) / step)];
+  const around = [-1, 0, 1, 2];
+  const f = await Promise.all(
+    around.map((r) =>
+      Promise.all(
+        around.map((c) => packAt(north - (i + r) * step, west + (j + c) * step, field, time)),
+      ),
+    ),
+  );
+  if (f.flat().includes(null)) return null; // a part mellett a hiányzó sarkok mást súlyoznak
+  const v = f as number[][];
+  let kinkLon = 0;
+  let kinkLat = 0;
+  for (const a of [1, 2]) {
+    for (const b of [1, 2]) {
+      kinkLon = Math.max(kinkLon, Math.abs(v[a]![b - 1]! - 2 * v[a]![b]! + v[a]![b + 1]!));
+      kinkLat = Math.max(kinkLat, Math.abs(v[a - 1]![b]! - 2 * v[a]![b]! + v[a + 1]![b]!));
+    }
+  }
+  const pixel = 360 / (256 * 2 ** 4) / step;
+  return 0.25 + (pixel / 4) * (kinkLon + kinkLat * Math.cos((lat * Math.PI) / 180));
 }
 
 const layer = (type: 'day' | 'hour', id: string) =>
@@ -43,8 +77,9 @@ for (const [type, id, field, time] of [
     for (const [lat, lon] of SPOTS) {
       const fromPack = await packAt(lat!, lon!, field, time);
       const fromTile = await indexAt(layer(type, id), lon!, lat!).catch(() => null);
-      if (fromPack === null || fromTile === null) continue; // tenger vagy part
-      expect(Math.abs(fromPack - fromTile), `${lat}, ${lon}`).toBeLessThanOrEqual(1.5);
+      const allowed = await tolerance(lat!, lon!, field, time);
+      if (fromPack === null || fromTile === null || allowed === null) continue; // tenger vagy part
+      expect.soft(Math.abs(fromPack - fromTile), `${lat}, ${lon}`).toBeLessThanOrEqual(allowed);
       compared++;
     }
     expect(compared).toBeGreaterThan(30);
