@@ -6,6 +6,7 @@ import {
   afterNextRender,
   computed,
   effect,
+  forwardRef,
   inject,
   input,
   linkedSignal,
@@ -15,10 +16,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { MapboxOverlay } from '@deck.gl/mapbox';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Map as MapLibre, Marker, Popup, type IControl } from 'maplibre-gl';
+import { LngLatBounds, Map as MapLibre, Marker, Popup, type IControl } from 'maplibre-gl';
 import { RunService } from '../../core/data/run.service';
 import type { Lang } from '../../core/i18n/i18n';
 import { type LatLon, PointPanel } from '../point/point-panel';
@@ -28,6 +29,7 @@ import { PlaceSearch } from '../search/place-search';
 import { addWaterAbove, brightenLabels, topLabels } from './basemap';
 import { DayStrip } from './day-strip';
 import { localDay } from '../../core/time/local-day';
+import { MapHost, type MapPanel } from './map-host';
 import { type View, blendAt, firstOfDay, frameDay, frameIndex, frameKey, framesOf } from './frames';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
@@ -50,13 +52,19 @@ const BASEMAP_ATTRIBUTION = [
 /** Tervezett tevékenységek: a chipsorban „hamarosan” jelöléssel, amíg nincs adatuk. */
 const PLANNED_ACTIVITIES = ['cycling', 'beach', 'sightseeing', 'sailing'];
 const SEARCH_ZOOM = 8; // a keresési találatra legalább eddig közelít
+const AREA_ZOOM = 7; // egy célpont körzetére (kb. 100 km) ennyire közelít
 const REVEAL_MARGIN = 24; // ennyire a szabad rész szélétől már takartnak számít a pont
 const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockáról a másikra
 
-/** Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=`. */
+/**
+ * Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=`.
+ * A gyerek-útvonalak (pl. `/trips`) panelként nyílnak fölötte, a térkép nem épül újra.
+ */
 @Component({
   selector: 'mj-map-page',
+  providers: [{ provide: MapHost, useExisting: forwardRef(() => MapPage) }],
   imports: [
+    RouterOutlet,
     TranslocoDirective,
     PlaceSearch,
     DayStrip,
@@ -69,7 +77,7 @@ const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockár�
   templateUrl: './map.page.html',
   styleUrl: './map.page.scss',
 })
-export default class MapPage {
+export default class MapPage implements MapHost {
   // URL-paraméterek (withComponentInputBinding); csak a kezdőállapotot adják
   readonly a = input<string>();
   readonly d = input<string>();
@@ -81,6 +89,7 @@ export default class MapPage {
 
   protected readonly run = inject(RunService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly mapElement = viewChild.required<ElementRef<HTMLElement>>('map');
   private readonly dock = viewChild<ElementRef<HTMLElement>>('dock');
   private readonly toolbar = viewChild<ElementRef<HTMLElement>>('toolbar');
@@ -90,12 +99,12 @@ export default class MapPage {
   private readonly details = viewChild<string, ElementRef<HTMLElement>>('details', {
     read: ElementRef,
   });
-  protected readonly lang = toSignal(inject(TranslocoService).langChanges$, {
+  readonly lang = toSignal(inject(TranslocoService).langChanges$, {
     initialValue: 'en',
   });
 
-  protected readonly manifest = this.run.manifest.value;
-  protected readonly activity = linkedSignal(() => {
+  readonly manifest = this.run.manifest.value;
+  readonly activity = linkedSignal(() => {
     const ids = this.manifest()?.activities.map((a) => a.id) ?? [];
     const wanted = untracked(this.a);
     return wanted && ids.includes(wanted) ? wanted : ids[0];
@@ -124,7 +133,7 @@ export default class MapPage {
   /** A részletes pontpanel (meteogram, „miért”); új pont kiválasztásakor nyitva marad. */
   protected readonly expanded = linkedSignal({ source: this.hasPoint, computation: () => false });
   /** Asztalon a pont buborékja a térképen lebeg, mobilon az alsó dokkban van. */
-  protected readonly desktop = mediaQuery('(min-width: 48rem)');
+  readonly desktop = mediaQuery('(min-width: 48rem)');
   protected readonly frame = computed(() => this.frames()[Math.round(this.position())]);
   protected readonly dayFrames = computed(() => {
     const manifest = this.manifest();
@@ -207,7 +216,7 @@ export default class MapPage {
     const ids = new Set(this.activities().map((a) => a.id));
     return PLANNED_ACTIVITIES.filter((id) => !ids.has(id));
   });
-  protected readonly activityName = computed(
+  readonly activityName = computed(
     () => this.activities().find((a) => a.id === this.activity())?.name ?? '',
   );
 
@@ -251,6 +260,12 @@ export default class MapPage {
   private readonly beforeId = signal<string | null | undefined>(undefined);
   private fallback?: RasterIndexFallback;
   private readonly center = signal<{ lat: number; lon: number; z: number } | undefined>(undefined);
+  readonly mapCenter = this.center.asReadonly();
+  readonly mapInstance = this.map.asReadonly();
+  /** A nyitott gyerek-útvonal panelje (pl. az utazástervező); mobilon az alsó dokk helyén van. */
+  protected readonly panel = signal<HTMLElement | undefined>(undefined);
+  /** A panel URL-paraméterei, a térkép sajátjai mellé. */
+  private readonly panelParams = signal<Record<string, string | undefined>>({});
   private readonly tileLoads = signal(0);
   private readonly cache = new TileCache(this.run.baseUrl);
   private readonly shown = new Map<string, [ImageBitmap | null, ImageBitmap | null]>();
@@ -334,6 +349,39 @@ export default class MapPage {
     this.selected.set({ lat: round3(place.lat), lon: round3(place.lon), name: place.name });
   }
 
+  show(point: LatLon, day?: string): void {
+    this.flyZoom = AREA_ZOOM;
+    this.selected.set(point);
+    if (day && this.dayFrames().some((f) => frameDay(f) === day)) this.pickDay(day);
+  }
+
+  fit(points: readonly { lat: number; lon: number }[]): void {
+    const map = this.map();
+    if (!map || !points.length) return;
+    const area = this.freeArea(map);
+    const margin = REVEAL_MARGIN * 2;
+    const padding = {
+      top: area.top + margin,
+      bottom: area.height - area.bottom + margin,
+      left: area.left + margin,
+      right: area.width - area.right + margin,
+    };
+    // ha a panel szinte mindent takar (mobilon teljesen nyitva), nincs hová igazítani
+    if (padding.top + padding.bottom > area.height - 80) return;
+    if (padding.left + padding.right > area.width - 80) return;
+    const bounds = new LngLatBounds();
+    for (const p of points) bounds.extend([p.lon, p.lat]);
+    map.fitBounds(bounds, { padding, maxZoom: AREA_ZOOM });
+  }
+
+  setParams(params: Record<string, string | undefined>): void {
+    this.panelParams.set(params);
+  }
+
+  protected panelOpened(component: Partial<MapPanel>): void {
+    this.panel.set(component.host?.nativeElement);
+  }
+
   protected setView(view: View): void {
     this.playing.set(false);
     this.view.set(view);
@@ -347,20 +395,22 @@ export default class MapPage {
 
   /**
    * A térkép szabadon látszó része (a konténer koordinátáiban): a felső sáv alatt, a dokk fölött,
-   * asztalon a részletek kártyától balra.
+   * asztalon a részletek kártyától balra és a nyitott paneltől jobbra; mobilon a panel fölött.
    */
   private freeArea(map: MapLibre) {
     const box = map.getContainer().getBoundingClientRect();
     const rect = (e: Element | null | undefined) => e?.getBoundingClientRect();
     const top = (rect(this.toolbar()?.nativeElement)?.bottom ?? box.top) - box.top;
+    const panel = rect(this.panel());
     // asztalon a buborék a térképen van, a dokkban a részletek kártya mellett az idősáv a határ
     const below = this.desktop()
       ? this.dock()?.nativeElement.querySelector('.bottom')
       : this.dock()?.nativeElement.firstElementChild;
-    const bottom = (rect(below)?.top ?? box.bottom) - box.top;
+    const bottom = ((!this.desktop() && panel) || rect(below))?.top ?? box.bottom;
     const details = this.desktop() ? rect(this.details()?.nativeElement) : undefined;
     const right = (details?.left ?? box.right) - box.left;
-    return { left: 0, top, right, bottom, width: box.width, height: box.height };
+    const left = this.desktop() && panel ? panel.right - box.left : 0;
+    return { left, top, right, bottom: bottom - box.top, width: box.width, height: box.height };
   }
 
   /**
@@ -524,8 +574,17 @@ export default class MapPage {
       lon: center.lon.toFixed(3),
       z: center.z.toFixed(1),
       p: point ? `${point.lat},${point.lon}` : undefined,
+      ...this.panelParams(),
     };
-    void untracked(() => this.router.navigate([], { queryParams, replaceUrl: true }));
+    // a nyitott gyerek-útvonal (pl. `/trips`) és a saját paraméterei maradnak
+    void untracked(() =>
+      this.router.navigate([], {
+        relativeTo: this.route.firstChild ?? this.route,
+        queryParams,
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      }),
+    );
   }
 }
 

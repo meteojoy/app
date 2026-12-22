@@ -106,5 +106,35 @@
       "none": "Nincs találat.",
       "count": "{{ count }} találat."
     }
+  },
+  "trips": {
+    "open": "Utazástervező",
+    "close": "Az utazástervező bezárása",
+    "title": "Hova repüljek a következő napokban?",
+    "lead": "Közvetlen fapados járatok, a tartózkodás előrejelzése szerint rangsorolva ({{ activity }}).",
+    "from": "Honnan",
+    "main": "Fő repterek",
+    "all": "Minden reptér",
+    "nights": "Éjszakák",
+    "summary": "{{ from }}, {{ nights }} éjszaka",
+    "edit": "Módosítás",
+    "sheet": "A panel mérete",
+    "loading": "Az útvonalak betöltése…",
+    "error": "Az útvonalakat nem sikerült betölteni. Próbáld újra később.",
+    "noActivity": "Ehhez a tevékenységhez még nincs utazástervező.",
+    "empty": "Erre a tartózkodásra az előrejelzésen belül nincs közvetlen fapados járat.",
+    "count": "{{ count }} célpont, elöl a legjobb.",
+    "results": "Célpontok",
+    "score": "A tartózkodás indexe: {{ value }}",
+    "days": "A tartózkodás napi indexe",
+    "day": "{{ day }}: {{ value }}",
+    "seasonal": "Szezonális útvonal",
+    "unconfirmed": "A járatnapok nincsenek megerősítve: a foglalási oldalon ellenőrizd.",
+    "show": "Mutasd a térképen",
+    "flights": "Repülőjegy",
+    "stays": "Szállás",
+    "more": "A teljes lista és a 15 napos előretekintés Premiumban érhető el.",
+    "marker": "{{ rank }}. {{ city }}",
+    "source": "Útvonalak:"
   }
 }

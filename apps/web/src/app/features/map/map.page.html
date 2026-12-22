@@ -44,7 +44,8 @@
       </div>
     </div>
 
-    <div #dock class="dock">
+    <!-- mobilon a nyitott panel (pl. az utazástervező) az alsó dokk helyén van -->
+    <div #dock class="dock" [hidden]="!!panel() && !desktop()">
       @if (selected(); as point) {
         @if (frame(); as frame) {
           @if (desktop() || !expanded()) {
@@ -120,6 +121,8 @@
         </div>
       </div>
     </div>
+    <!-- a gyerek-útvonalak panelje (pl. /trips) a térkép fölött -->
+    <router-outlet (activate)="panelOpened($event)" (deactivate)="panel.set(undefined)" />
     <!-- kötelező forrásmegjelölés, a lehető legszerényebben -->
     <!-- a frissesség az adatforrás mellett: így a felső kártyában a napjárás-jelzőnek is jut hely -->
     <p class="attribution">

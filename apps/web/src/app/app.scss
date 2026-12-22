@@ -36,3 +36,29 @@ main {
     grid-area: 1 / 1;
   }
 }
+
+// az utazástervező kapcsolója a fejléc jobb szélén; nyitva benyomódik
+.trips {
+  display: grid;
+  place-items: center;
+  inline-size: var(--mj-touch-target);
+  block-size: var(--mj-touch-target);
+  margin-inline: auto calc(-1 * var(--mj-space-2));
+  padding: 0;
+  border: 0;
+  border-radius: var(--mj-radius-full);
+  background: none;
+  color: var(--mj-text);
+  cursor: pointer;
+
+  svg {
+    inline-size: 1.5rem;
+    fill: currentColor;
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--mj-accent);
+    box-shadow: var(--mj-shadow-pressed);
+    color: var(--mj-surface-raised);
+  }
+}

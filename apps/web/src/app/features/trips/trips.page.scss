@@ -1,0 +1,206 @@
+// Mobile first: alsó lap a hüvelykujj-zónában, a forrásmegjelölés fölött; asztalon bal oldali sáv.
+:host {
+  position: absolute;
+  inset-inline: var(--mj-space-2);
+  bottom: max(2.5rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--mj-space-3) var(--mj-space-3);
+  border-radius: var(--mj-radius-m);
+  background: var(--mj-glass);
+  backdrop-filter: var(--mj-glass-filter);
+  box-shadow: var(--mj-shadow-1);
+  color: var(--mj-text);
+}
+
+:host([data-sheet='half']) {
+  block-size: 55dvh;
+}
+
+:host([data-sheet='full']) {
+  top: calc(var(--mj-bar-size) + var(--mj-space-2));
+  z-index: 1; // a kereső ikonja és listája is saját rétegben van
+  background: var(--mj-surface); // a felső vezérlőket takarja: az üvegen át zavaróan átütnének
+}
+
+// behúzva csak a cím és az összefoglaló sor látszik
+:host([data-sheet='peek']) .body,
+:host(:not([data-sheet='peek'])) .summary {
+  display: none;
+}
+
+// fogantyú: vékony csík, körülötte teljes érintési felület
+.handle {
+  flex: none;
+  align-self: center;
+  inline-size: 100%;
+  block-size: var(--mj-space-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none; // a húzás a lapé, nem a görgetésé
+
+  &::before {
+    content: '';
+    display: block;
+    inline-size: var(--mj-space-8);
+    block-size: var(--mj-space-1);
+    margin-inline: auto;
+    border-radius: var(--mj-radius-full);
+    background: var(--mj-text-muted);
+  }
+}
+
+header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mj-space-2);
+}
+
+h2 {
+  margin: 0;
+  font: var(--mj-font-title);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--mj-touch-target);
+  block-size: var(--mj-touch-target);
+  margin-inline-end: calc(-1 * var(--mj-space-2));
+  color: var(--mj-text);
+
+  svg {
+    inline-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mj-space-2);
+  font: var(--mj-font-small);
+
+  button {
+    min-block-size: var(--mj-touch-target);
+    padding-inline: var(--mj-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--mj-radius-full);
+    background: var(--mj-accent);
+    box-shadow: var(--mj-shadow-raised);
+    color: var(--mj-surface-raised);
+    font: var(--mj-font-small);
+    cursor: pointer;
+  }
+}
+
+.body {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: var(--mj-space-3);
+  min-block-size: 0;
+  overflow-y: auto;
+  font: var(--mj-font-small);
+}
+
+.lead,
+.count,
+.more,
+.source {
+  color: var(--mj-text-muted);
+}
+
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--mj-space-3);
+}
+
+label {
+  display: grid;
+  gap: var(--mj-space-1);
+
+  > span {
+    display: flex;
+    justify-content: space-between;
+    color: var(--mj-text-muted);
+    font: var(--mj-font-label);
+    letter-spacing: var(--mj-label-tracking);
+    text-transform: uppercase;
+  }
+}
+
+.value {
+  color: var(--mj-text);
+  font: var(--mj-font-data);
+}
+
+// a vájatba benyomott mező, mint a nézetváltó
+select {
+  min-block-size: var(--mj-touch-target);
+  padding-inline: var(--mj-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--mj-radius-s);
+  background: var(--mj-glass);
+  box-shadow: var(--mj-shadow-well);
+  color: var(--mj-text);
+  font: var(--mj-font-body);
+}
+
+input[type='range'] {
+  min-block-size: var(--mj-touch-target);
+  margin: 0;
+  accent-color: var(--mj-accent);
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source {
+  font: var(--mj-font-label);
+}
+
+// asztalon a kereső sora alatt, a térkép bal szélén; a térkép jobbra szabad marad
+@media (min-width: 48rem) {
+  :host,
+  :host([data-sheet]) {
+    top: calc(var(--mj-bar-size) + var(--mj-touch-target) + var(--mj-space-4));
+    bottom: 7rem;
+    inset-inline: var(--mj-space-4) auto;
+    inline-size: 24rem;
+    block-size: auto;
+    z-index: auto; // a kereső listája a sáv fölé nyílik
+    padding-block-start: var(--mj-space-2);
+    background: var(--mj-glass);
+  }
+
+  .handle,
+  .summary {
+    display: none;
+  }
+
+  :host([data-sheet]) .body {
+    display: grid;
+  }
+}

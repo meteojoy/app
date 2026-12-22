@@ -28,10 +28,12 @@ const SCHEMA_VERSION = 1;
  * A pipeline publikálás előtt a JSON Schema ellen validál, ezért itt csak a verziót nézzük.
  * A teljes Zod-validálás a böngészőben kb. 500 kB-tal növelné a térkép csomagját.
  */
-function checked<T extends { schema_version: number }>(raw: unknown): T {
-  const version = (raw as Partial<T> | null)?.schema_version;
-  if (version !== SCHEMA_VERSION) throw new Error(`Unsupported schema_version: ${version}`);
-  return raw as T;
+export function checked<T extends { schema_version: number }>(expected: number) {
+  return (raw: unknown): T => {
+    const version = (raw as Partial<T> | null)?.schema_version;
+    if (version !== expected) throw new Error(`Unsupported schema_version: ${version}`);
+    return raw as T;
+  };
 }
 
 /** A legutóbbi publikált futás: előbb a `latest.json`, abból a manifest. */
@@ -42,7 +44,7 @@ export class RunService {
   readonly pointReader = new PointReader(this.baseUrl);
 
   private readonly latest = httpResource(() => `${this.baseUrl}free/latest.json`, {
-    parse: checked<Latest>,
+    parse: checked<Latest>(SCHEMA_VERSION),
   });
 
   /** Az utolsó sikeresen betöltött `latest.json`: egy elbukott frissítés nem viszi el a futást. */
@@ -56,7 +58,7 @@ export class RunService {
       const latest = this.current();
       return latest && `${this.baseUrl}${latest.manifest}`;
     },
-    { parse: checked<Manifest> },
+    { parse: checked<Manifest>(SCHEMA_VERSION) },
   );
 
   readonly error = () =>

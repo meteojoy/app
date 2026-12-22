@@ -106,5 +106,35 @@
       "none": "No places found.",
       "count": "{{ count }} places found."
     }
+  },
+  "trips": {
+    "open": "Trip planner",
+    "close": "Close the trip planner",
+    "title": "Where to fly in the next days?",
+    "lead": "Direct low-cost flights, ranked by the {{ activity }} forecast of your stay.",
+    "from": "From",
+    "main": "Main airports",
+    "all": "All airports",
+    "nights": "Nights",
+    "summary": "From {{ from }}, {{ nights }} nights",
+    "edit": "Change",
+    "sheet": "Panel size",
+    "loading": "Loading the routes…",
+    "error": "The routes could not be loaded. Please try again later.",
+    "noActivity": "The trip planner does not cover this activity yet.",
+    "empty": "No direct low-cost flight fits this stay within the forecast.",
+    "count": "{{ count }} destinations, best first.",
+    "results": "Destinations",
+    "score": "Index {{ value }} for the stay",
+    "days": "Daily index of the stay",
+    "day": "{{ day }}: index {{ value }}",
+    "seasonal": "Seasonal route",
+    "unconfirmed": "Flight days not confirmed: check them on the booking site.",
+    "show": "Show on map",
+    "flights": "Flights",
+    "stays": "Stays",
+    "more": "Premium shows the full list, 15 days ahead.",
+    "marker": "{{ rank }}. {{ city }}",
+    "source": "Routes:"
   }
 }

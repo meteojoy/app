@@ -66,3 +66,26 @@ body {
     border-left-color: var(--mj-glass);
   }
 }
+
+// Az utazástervező számozott jelölője (MapLibre Marker): a gyűrű színe a tartózkodás indexe.
+// A látható kör kisebb, az érintési felület a láthatatlan ráhagyással 44 px.
+.mj-trip-marker {
+  display: grid; // a helyzetét (position: absolute) a MapLibre adja
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 3px solid var(--ring);
+  border-radius: var(--mj-radius-full);
+  background: var(--mj-surface-raised);
+  box-shadow: var(--mj-shadow-1);
+  color: var(--mj-text);
+  font: var(--mj-font-data);
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc((2rem - var(--mj-touch-target)) / 2);
+  }
+}

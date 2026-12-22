@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test';
+
+const MAP = 'a=hiking&d=2026-12-09&lat=47.15&lon=19.5&z=5';
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://tiles.openfreemap.org/**', (route) =>
+    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+  );
+});
+
+test('ranks the destinations from the URL and keeps the form in the URL', async ({ page }) => {
+  await page.goto(`/trips?${MAP}&from=VIE&n=2`);
+  const panel = page.locator('mj-trips-page');
+  await expect(panel.getByRole('combobox', { name: 'From' })).toHaveValue('VIE', {
+    timeout: 30_000,
+  });
+  await expect(panel.getByRole('slider', { name: 'Nights' })).toHaveValue('2');
+  await expect(panel.locator('mj-trip-card')).toHaveCount(3);
+  await expect(page.locator('.mj-trip-marker')).toHaveCount(3);
+
+  await panel.getByRole('combobox', { name: 'From' }).selectOption('BUD');
+  await panel.getByRole('slider', { name: 'Nights' }).fill('4');
+  await expect(page).toHaveURL(/from=BUD/);
+  await expect(page).toHaveURL(/n=4/);
+  await expect(panel.locator('mj-trip-card .band li').first()).toBeVisible();
+  await expect(panel.locator('mj-trip-card').first().locator('.band li')).toHaveCount(5);
+});
+
+test('shows a destination on the map', async ({ page }) => {
+  await page.goto(`/trips?${MAP}&from=BUD&n=3`);
+  const card = page.locator('mj-trip-card').first();
+  await card.getByRole('button', { name: 'Show on map' }).click({ timeout: 30_000 });
+  await expect(page).toHaveURL(/[?&]p=/);
+  await expect(card.getByRole('link', { name: 'Flights' })).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.skyscanner\.net\/transport\/flights\/bud\//,
+  );
+});
+
+test('the header button opens and closes the planner, the map state stays', async ({ page }) => {
+  await page.goto(`/?${MAP}`);
+  const toggle = page.getByRole('button', { name: 'Trip planner' });
+  await toggle.click({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/trips\?/);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/from=[A-Z]{3}/);
+
+  await toggle.click();
+  await expect(page.locator('mj-trips-page')).toHaveCount(0);
+  await expect(page).not.toHaveURL(/[?&](from|n)=/);
+  await expect(page).toHaveURL(/a=hiking/);
+});

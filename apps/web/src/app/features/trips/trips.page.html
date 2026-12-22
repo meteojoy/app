@@ -1,0 +1,92 @@
+<ng-container *transloco="let t; prefix: 'trips'">
+  <!-- mobilon: koppintásra a következő lapméret, húzásra egy lépés fel vagy le -->
+  <button
+    type="button"
+    class="handle"
+    [attr.aria-label]="t('sheet')"
+    [attr.aria-expanded]="sheet() !== 'peek'"
+    (pointerdown)="grab($event)"
+    (pointerup)="release($event)"
+    (click)="cycle()"
+  ></button>
+  <header>
+    <h2 #heading tabindex="-1">{{ t('title') }}</h2>
+    <a
+      class="close"
+      routerLink="/"
+      [queryParamsHandling]="'preserve'"
+      [attr.aria-label]="t('close')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </a>
+  </header>
+  <!-- mobilon a behúzott lapon csak ez látszik -->
+  <p class="summary">
+    <span>{{ t('summary', { from: query().from, nights: nights() }) }}</span>
+    <button type="button" (click)="sheet.set('half')">{{ t('edit') }}</button>
+  </p>
+
+  <div class="body">
+    <p class="lead">{{ t('lead', { activity: map.activityName() }) }}</p>
+    @if (!file()) {
+      <p role="status">{{ t('noActivity') }}</p>
+    } @else {
+      <form (submit)="$event.preventDefault()">
+        <label>
+          <span>{{ t('from') }}</span>
+          <select [formField]="tripForm.from">
+            <optgroup [label]="t('main')">
+              @for (o of origins().main; track o.code) {
+                <option [value]="o.code">{{ o.label }}</option>
+              }
+            </optgroup>
+            <optgroup [label]="t('all')">
+              @for (o of origins().all; track o.code) {
+                <option [value]="o.code">{{ o.label }}</option>
+              }
+            </optgroup>
+          </select>
+        </label>
+        <label>
+          <span
+            >{{ t('nights') }} <span class="value">{{ nights() }}</span></span
+          >
+          <input type="range" [formField]="tripForm.nights" />
+        </label>
+      </form>
+
+      @if (network.error() || index.error()) {
+        <p role="alert">{{ t('error') }}</p>
+      } @else if (network.isLoading() || index.isLoading()) {
+        <p role="status">{{ t('loading') }}</p>
+      } @else if (!trips().length) {
+        <p role="status">{{ t('empty') }}</p>
+      } @else {
+        <p class="count" role="status">{{ t('count', { count: trips().length }) }}</p>
+        <ol class="results" [attr.aria-label]="t('results')">
+          @for (trip of shown(); track trip.to; let i = $index) {
+            <li>
+              <mj-trip-card
+                [trip]="trip"
+                [rank]="i + 1"
+                [from]="query().from"
+                [airport]="airports()[trip.to]!"
+                [names]="airlines()"
+                [lang]="map.lang()"
+                (show)="showTrip(trip)"
+              />
+            </li>
+          }
+        </ol>
+        @if (trips().length > shown().length) {
+          <p class="more">{{ t('more') }}</p>
+        }
+      }
+      @if (source(); as source) {
+        <p class="source">{{ t('source') }} {{ source }}</p>
+      }
+    }
+  </div>
+</ng-container>
