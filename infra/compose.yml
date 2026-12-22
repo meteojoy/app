@@ -13,8 +13,9 @@ x-api: &api
     interval: 30s
     timeout: 3s
 
+# Az adatbázis hivatalos image-e arm64-re is van (a postgis/postgis csak amd64); a pg_trgm benne van.
 x-db: &db
-  image: postgis/postgis:18-3.6-alpine
+  image: postgres:18-alpine
   restart: unless-stopped
   healthcheck:
     test: ['CMD-SHELL', 'pg_isready -U meteojoy']

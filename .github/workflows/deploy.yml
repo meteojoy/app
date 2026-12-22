@@ -20,7 +20,8 @@ env:
 jobs:
   deploy:
     if: vars.DEPLOY_HOST != ''
-    runs-on: ubuntu-latest
+    # A szerver arm64 (Oracle Ampere A1), ezért az image natívan ARM-runneren épül.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
