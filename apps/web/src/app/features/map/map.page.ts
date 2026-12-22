@@ -238,6 +238,14 @@ export default class MapPage {
   });
 
   private readonly map = signal<MapLibre | undefined>(undefined);
+  /** Asztalon a pont buboréka a térképen. */
+  private readonly popup = new Popup({
+    closeButton: false,
+    closeOnClick: false,
+    focusAfterOpen: false,
+    maxWidth: 'none',
+    className: 'mj-popup',
+  });
   private readonly overlay = signal<MapboxOverlay | undefined>(undefined);
   /** Az alaptérkép első feliratrétege; `null`, ha nincs ilyen, `undefined`, amíg a stílus töltődik. */
   private readonly beforeId = signal<string | null | undefined>(undefined);
@@ -278,13 +286,7 @@ export default class MapPage {
     });
     effect(() => this.syncUrl());
     let marker: Marker | undefined;
-    const popup = new Popup({
-      closeButton: false,
-      closeOnClick: false,
-      focusAfterOpen: false,
-      maxWidth: 'none',
-      className: 'mj-popup',
-    });
+    const popup = this.popup;
     effect(() => {
       const map = this.map();
       const point = this.selected();
@@ -361,7 +363,10 @@ export default class MapPage {
     return { left: 0, top, right, bottom, width: box.width, height: box.height };
   }
 
-  /** Ha a pont nem látszik, a térkép a szabad rész közepére viszi; keresés után oda is repül. */
+  /**
+   * Ha a pont (asztalon a buborékával együtt) nem látszik, a térkép a szabad rész közepére viszi;
+   * keresés után oda is repül.
+   */
   private reveal(): void {
     const map = this.map();
     const point = this.selected();
@@ -376,12 +381,21 @@ export default class MapPage {
       return;
     }
     const at = map.project(lngLat);
+    const xs = [at.x];
+    const ys = [at.y];
+    // a buborék a pont fölé vagy mellé kerül, a fejléc és a vezérlők alá is benyúlhat
+    if (this.desktop() && this.popup.isOpen()) {
+      const box = map.getContainer().getBoundingClientRect();
+      const bubble = this.popup.getElement().getBoundingClientRect();
+      xs.push(bubble.left - box.left, bubble.right - box.left);
+      ys.push(bubble.top - box.top, bubble.bottom - box.top);
+    }
     const margin = REVEAL_MARGIN;
     const visible =
-      at.x >= area.left + margin &&
-      at.x <= area.right - margin &&
-      at.y >= area.top + margin &&
-      at.y <= area.bottom - margin;
+      Math.min(...xs) >= area.left + margin &&
+      Math.max(...xs) <= area.right - margin &&
+      Math.min(...ys) >= area.top + margin &&
+      Math.max(...ys) <= area.bottom - margin;
     if (!visible) map.easeTo({ center: lngLat, offset });
   }
 
