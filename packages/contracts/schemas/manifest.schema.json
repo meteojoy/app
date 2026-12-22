@@ -610,6 +610,29 @@
       },
       "required": ["grid", "block", "zoom", "fields", "packs"],
       "description": "Full-precision time series per grid cell, in PMTiles archives. Tile (zoom, x, y) holds the (block + 1)² cells from row y * block and column x * block (edges shared, so a bilinear quad always fits one tile), gzip-compressed. Payload: the fields in order, each a (time, cell) array, cells row-major; cells outside the grid are nodata. A tile with no land is missing."
+    },
+    "trips": {
+      "description": "Only for activities that are offered in the trip planner.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "activity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "access": {
+            "type": "string",
+            "enum": ["free", "premium"]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^(free|premium)\\/[A-Za-z0-9_\\-./]+$"
+          }
+        },
+        "required": ["activity", "access", "path"],
+        "description": "Daily index per airport for the trip planner (see the trips contract)."
+      }
     }
   },
   "required": ["schema_version", "run", "attribution", "tiles", "activities", "layers"]

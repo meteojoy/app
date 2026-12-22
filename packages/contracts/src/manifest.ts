@@ -155,6 +155,15 @@ export const Activity = z.object({
   ),
 });
 
+export const TripsFile = z
+  .object({
+    activity: z.string().min(1),
+    access: z.enum(['free', 'premium']),
+    path: FilePath,
+  })
+  .describe('Daily index per airport for the trip planner (see the trips contract).');
+export type TripsFile = z.infer<typeof TripsFile>;
+
 export const Manifest = z.object({
   schema_version: z.literal(MANIFEST_SCHEMA_VERSION),
   run: z.object({
@@ -169,6 +178,10 @@ export const Manifest = z.object({
   activities: z.array(Activity).min(1),
   layers: z.array(Layer).min(1),
   points: Points.optional(),
+  trips: z
+    .array(TripsFile)
+    .optional()
+    .describe('Only for activities that are offered in the trip planner.'),
 });
 export type Manifest = z.infer<typeof Manifest>;
 

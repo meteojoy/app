@@ -4,7 +4,7 @@
   "id": "2026120900",
   "model": "ifs",
   "time": "2026-12-09T00:00:00Z",
-  "published_at": "2026-12-22T10:21:10Z",
+  "published_at": "2026-12-22T13:42:51Z",
   "fallback": null
  },
  "attribution": [
@@ -638,5 +638,12 @@
     ]
    }
   ]
- }
+ },
+ "trips": [
+  {
+   "activity": "hiking",
+   "access": "free",
+   "path": "free/runs/2026120900/trips/hiking.json"
+  }
+ ]
 }
