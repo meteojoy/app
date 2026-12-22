@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { localDayBounds } from '../../core/time/local-day';
 import { solarElevation, sunTimes } from '../point/sun';
 
 // SVG-egységek; a doboz 9rem × 2.75rem, így egy egység kb. egy CSS-pixel (az angol
@@ -22,11 +23,11 @@ export interface SunArc {
 const xOf = (minutes: number) => (minutes / DAY_MINUTES) * WIDTH;
 
 /**
- * A nap íve egy UTC-napon (x: 0–24 óra) a horizont felett, valódi napmagasságból (NOAA). A
+ * A nap íve egy helyi napon (x: 0–24 óra a helyi éjféltől) a horizont felett, valódi napmagasságból (NOAA). A
  * függőleges skála a napi csúcsra normált, hogy télen is látsszon; a valódi magasságot a felirat adja.
  */
-export function sunArc(day: string, lat: number, lon: number): SunArc {
-  const midnight = Date.parse(`${day}T00:00:00Z`);
+export function sunArc(day: string, lat: number, lon: number, timeZone?: string): SunArc {
+  const [midnight] = localDayBounds(day, timeZone);
   const minutes = Array.from(
     { length: DAY_MINUTES / STEP_MINUTES + 1 },
     (_, k) => k * STEP_MINUTES,
@@ -140,7 +141,7 @@ function cross(m0: number, e0: number, m1: number, e1: number): number {
   `,
 })
 export class SunPath {
-  /** A UTC-nap, amelyre az ív szól. */
+  /** A helyi nap, amelyre az ív szól. */
   readonly day = input.required<string>();
   readonly lat = input.required<number>();
   readonly lon = input.required<number>();
@@ -152,10 +153,11 @@ export class SunPath {
   protected readonly horizon = HORIZON_Y;
   protected readonly arc = computed(() => sunArc(this.day(), this.lat(), this.lon()));
   protected readonly times = computed(() => sunTimes(this.day(), this.lat(), this.lon()));
+  private readonly midnight = computed(() => localDayBounds(this.day())[0]);
   protected readonly sun = computed(() => {
     const time = this.time();
     if (!time) return null;
-    const minutes = (time.getTime() - Date.parse(`${this.day()}T00:00:00Z`)) / 60_000;
+    const minutes = (time.getTime() - this.midnight()) / 60_000;
     if (minutes < 0 || minutes > DAY_MINUTES) return null;
     const elevation = solarElevation(time, this.lat(), this.lon());
     return { x: xOf(minutes), y: this.arc().y(elevation), below: elevation <= 0, elevation };

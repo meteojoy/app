@@ -27,7 +27,8 @@ import type { Place } from '@meteojoy/contracts';
 import { PlaceSearch } from '../search/place-search';
 import { brightenLabels, topLabels } from './basemap';
 import { DayStrip } from './day-strip';
-import { type View, blendAt, frameIndex, frameKey, framesOf } from './frames';
+import { localDay } from '../../core/time/local-day';
+import { type View, blendAt, firstOfDay, frameDay, frameIndex, frameKey, framesOf } from './frames';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
 import { Legend } from './legend';
@@ -113,11 +114,7 @@ export default class MapPage {
     computation: (frames, previous) => {
       const old = previous && previous.source[Math.round(previous.value)];
       if (!old) return frameIndex(frames, untracked(this.d));
-      const day = frameKey(old).slice(0, 10);
-      return Math.max(
-        frames.findIndex((f) => frameKey(f).startsWith(day)),
-        0,
-      );
+      return firstOfDay(frames, frameDay(old));
     },
   });
   protected readonly playing = signal(false);
@@ -136,7 +133,7 @@ export default class MapPage {
   });
   protected readonly currentDay = computed(() => {
     const frame = this.frame();
-    return frame && frameKey(frame).slice(0, 10);
+    return frame && frameDay(frame);
   });
   /** Órás nézetben a csúszka folytonos időpontja (a napjárás-jelző napja lejátszáskor siklik). */
   protected readonly sliderTime = computed(() => {
@@ -148,10 +145,11 @@ export default class MapPage {
     const start = Date.parse(from.valid);
     return new Date(start + (Date.parse(to.valid) - start) * (position % 1));
   });
-  /** A napjárás-jelző helye és napja: a térkép közepe, a csúszka UTC-napja. */
+  /** A napjárás-jelző helye és napja: a térkép közepe, a csúszka helyi napja. */
   protected readonly sunPlace = computed(() => {
     const center = this.center();
-    const day = this.sliderTime()?.toISOString().slice(0, 10) ?? this.currentDay();
+    const time = this.sliderTime();
+    const day = time ? localDay(time.getTime()) : this.currentDay();
     return center && day ? { day, lat: center.lat, lon: center.lon } : null;
   });
 
@@ -342,12 +340,7 @@ export default class MapPage {
   /** Naptárnap: a nézet első kockája azon a napon. */
   protected pickDay(date: string): void {
     this.playing.set(false);
-    this.position.set(
-      Math.max(
-        this.frames().findIndex((f) => frameKey(f).startsWith(date)),
-        0,
-      ),
-    );
+    this.position.set(firstOfDay(this.frames(), date));
   }
 
   /**

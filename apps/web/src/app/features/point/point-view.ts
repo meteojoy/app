@@ -1,6 +1,7 @@
 import type { Manifest } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
-import type { IndexLayer } from '../map/frames';
+import { localDay } from '../../core/time/local-day';
+import { type IndexLayer, frameDay } from '../map/frames';
 import { solarElevation } from './sun';
 
 export interface FactorView {
@@ -15,13 +16,13 @@ export interface FactorView {
 export interface PointView {
   /** A térkép kockája nincs az ingyenes pontcsomagban (6–15. nap). */
   premium: boolean;
-  /** A napkelte-napnyugtához: a kocka UTC-napja. */
+  /** A kocka helyi napja. */
   day: string;
   /** Minden tevékenység indexe a kockára: napi nézetben a napi átlag, órásban az órás index. */
   activities: { id: string; value: number | null }[];
   /** Napi nézetben a kiválasztott tevékenység legjobb ablaka; a vége a manifest `daily` leírójából. */
   best: { start: Date; end: Date | null; value: number | null } | null;
-  /** A kiválasztott tevékenység órás indexe a kocka UTC-napján (a buborék kis görbéje). */
+  /** A kiválasztott tevékenység órás indexe a kocka helyi napján (a buborék kis görbéje). */
   hours: { at: Date; value: number | null }[];
   /** A „miért”: a kiválasztott tevékenység részpontszámai, a leggyengébb elöl. */
   why: { at: Date; cutoff: boolean; factors: FactorView[] } | null;
@@ -35,10 +36,11 @@ export function pointView(
   series: PointSeries,
   frame: IndexLayer,
   activity: string,
+  timeZone?: string,
 ): PointView {
   const { pack, values } = series;
   const at = (id: string, k: number) => values.get(id)?.[k] ?? null;
-  const day = frame.time.type === 'day' ? frame.time.date : frame.time.valid.slice(0, 10);
+  const day = frameDay(frame, timeZone);
   const premium = {
     premium: true,
     day,
@@ -56,6 +58,7 @@ export function pointView(
     if (d < 0) return premium;
     activities = manifest.activities.map((a) => ({ id: a.id, value: at(`${a.id}/day_mean`, d) }));
     const startHour = at(`${activity}/best_window_start`, d);
+    // a pipeline órája UTC-ben, a napja ugyanaz, mint a helyi napé (lásd core/time)
     const start = Date.parse(`${day}T00:00:00Z`) + (startHour ?? NOON_HOUR) * 3_600_000;
     if (startHour !== null) {
       const length = manifest.activities.find((a) => a.id === activity)?.daily?.best_window_hours;
@@ -89,7 +92,9 @@ export function pointView(
       ? null
       : { at: new Date(pack.steps[step]!), cutoff: at(`${activity}/cutoff`, step) === 1, factors };
   const hours = pack.steps.flatMap((s, k) =>
-    s.startsWith(day) ? [{ at: new Date(s), value: at(`${activity}/index`, k) }] : [],
+    localDay(Date.parse(s), timeZone) === day
+      ? [{ at: new Date(s), value: at(`${activity}/index`, k) }]
+      : [],
   );
   return { premium: false, day, activities, best, hours, why };
 }

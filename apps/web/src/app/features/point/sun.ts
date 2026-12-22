@@ -1,3 +1,5 @@
+import { localDayBounds } from '../../core/time/local-day';
+
 /**
  * A nap helyzete egy időpontban (NOAA közelítő képlet; ugyanaz, mint a pipeline sun.py-ja): a
  * deklináció radiánban és a nap óraszöge fokban egy hosszúsági körre.
@@ -51,9 +53,9 @@ export interface SunTimes {
   daylightMinutes: number;
 }
 
-/** Napkelte, napnyugta és a nappal hossza egy UTC-napon, percenkénti mintavétellel. */
-export function sunTimes(day: string, lat: number, lon: number): SunTimes {
-  const midnight = Date.parse(`${day}T00:00:00Z`);
+/** Napkelte, napnyugta és a nappal hossza egy helyi napon (24 óra a helyi éjféltől), percenként. */
+export function sunTimes(day: string, lat: number, lon: number, timeZone?: string): SunTimes {
+  const [midnight] = localDayBounds(day, timeZone);
   const above = (minute: number) =>
     solarElevation(new Date(midnight + minute * 60_000), lat, lon) - HORIZON;
   let sunrise: Date | null = null;

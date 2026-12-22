@@ -2,11 +2,14 @@ import type { Manifest } from '@meteojoy/contracts';
 import sample from '../../../../sample-run/free/runs/2026120900/manifest.json';
 import {
   blendAt,
+  firstOfDay,
+  frameDay,
   frameHours,
   frameIndex,
   frameKey,
   framesOf,
   hoursToPosition,
+  type IndexLayer,
   positionToHours,
 } from './frames';
 
@@ -40,7 +43,21 @@ describe('frames', () => {
     expect(frameHours(day0!, '2026-12-09')).toBe(12);
     expect(frameHours(day1!, '2026-12-09')).toBe(36);
     const hour = framesOf(manifest, 'hiking', 'hour').find((f) => frameKey(f) === '2026-12-10T06');
-    expect(frameHours(hour!, '2026-12-09')).toBe(30);
+    expect(frameHours(hour!, '2026-12-09', 'UTC')).toBe(30);
+    // helyi idő szerint: Budapesten télen 7:00
+    expect(frameHours(hour!, '2026-12-09', 'Europe/Budapest')).toBe(31);
+  });
+
+  it('assigns hourly frames to local days, so the day turns at local midnight', () => {
+    const hour = (valid: string) => ({ time: { type: 'hour', valid } }) as IndexLayer;
+    const late = hour('2026-12-09T23:00:00Z'); // Budapesten télen már 12-10 0:00
+    expect(frameDay(late, 'UTC')).toBe('2026-12-09');
+    expect(frameDay(late, 'Europe/Budapest')).toBe('2026-12-10');
+    expect(frameHours(late, '2026-12-09', 'Europe/Budapest')).toBe(24);
+    // napválasztáskor a nap első kockája a böngésző időzónájában (a tesztben bármi lehet)
+    const hours = framesOf(manifest, 'hiking', 'hour');
+    expect(frameDay(hours[firstOfDay(hours, '2026-12-10')]!)).toBe('2026-12-10');
+    expect(firstOfDay(hours, '2030-01-01')).toBe(0);
   });
 
   it('converts between slider positions and calendar hours', () => {

@@ -2,7 +2,7 @@ import { Component, type Resource, computed, input, output } from '@angular/core
 import type { Manifest } from '@meteojoy/contracts';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { PointSeries } from '../../core/data/points';
-import type { IndexLayer } from '../map/frames';
+import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { type LatLon, pointSubtitle } from './point-panel';
 import { inDarkness, pointView } from './point-view';
@@ -332,9 +332,7 @@ export class PointSummary {
   });
 
   protected readonly sun = computed(() => {
-    const { time } = this.frame();
-    const day = time.type === 'day' ? time.date : time.valid.slice(0, 10);
-    return sunTimes(day, this.point().lat, this.point().lon);
+    return sunTimes(frameDay(this.frame()), this.point().lat, this.point().lon);
   });
 
   protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));

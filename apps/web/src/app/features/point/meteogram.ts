@@ -14,6 +14,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import uPlot from 'uplot';
 import type { PointField } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
+import { localDayBounds } from '../../core/time/local-day';
 import type { IndexLayer } from '../map/frames';
 
 const HEIGHT = 96;
@@ -226,11 +227,14 @@ export class Meteogram {
     });
   }
 
-  /** A térkép kockája: órás nézetben vonal, napi nézetben a nap sávja. */
+  /** A térkép kockája: órás nézetben vonal, napi nézetben a helyi nap sávja. */
   private markFrame(u: uPlot, color: string) {
     const { time } = untracked(this.frame);
-    const start = Date.parse(time.type === 'day' ? `${time.date}T00:00:00Z` : time.valid) / 1000;
-    const end = time.type === 'day' ? start + 24 * 3600 : start;
+    const [start, end] = (
+      time.type === 'day'
+        ? localDayBounds(time.date)
+        : [Date.parse(time.valid), Date.parse(time.valid)]
+    ).map((ms) => ms / 1000) as [number, number];
     const x0 = u.valToPos(start, 'x', true);
     const x1 = u.valToPos(end, 'x', true);
     const { ctx, bbox } = u;

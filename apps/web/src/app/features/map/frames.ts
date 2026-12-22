@@ -1,4 +1,5 @@
 import type { Layer, Manifest } from '@meteojoy/contracts';
+import { localDay, wallClock } from '../../core/time/local-day';
 
 export type IndexLayer = Extract<Layer, { kind: 'index' }>;
 export type View = IndexLayer['time']['type'];
@@ -32,6 +33,17 @@ export function blendAt(frames: readonly IndexLayer[], position: number): Blend 
   return { from: frames[i], to: frames[j], mix: p - i };
 }
 
+/** A kocka helyi naptári napja: napi kockánál a dátuma, órásnál az időpont napja a böngésző időzónájában. */
+export const frameDay = (frame: IndexLayer, timeZone?: string): string =>
+  frame.time.type === 'day' ? frame.time.date : localDay(Date.parse(frame.time.valid), timeZone);
+
+/** A nap első kockájának indexe (órás nézetben a helyi éjfél utáni első óra); ha nincs, az első kocka. */
+export const firstOfDay = (frames: readonly IndexLayer[], day: string): number =>
+  Math.max(
+    frames.findIndex((f) => frameDay(f) === day),
+    0,
+  );
+
 /** A kulcshoz tartozó kocka indexe; ismeretlen kulcsnál az első kocka. */
 export const frameIndex = (frames: readonly IndexLayer[], key: string | undefined): number =>
   Math.max(
@@ -39,10 +51,16 @@ export const frameIndex = (frames: readonly IndexLayer[], key: string | undefine
     0,
   );
 
-/** A kocka ideje órában a naptár első napjának éjfélétől (UTC); a napi kocka a nap közepe. */
-export function frameHours(frame: IndexLayer, origin: string): number {
-  const time = frame.time.type === 'day' ? `${frame.time.date}T12:00:00Z` : frame.time.valid;
-  return (Date.parse(time) - Date.parse(`${origin}T00:00:00Z`)) / 3_600_000;
+/**
+ * A kocka helye a naptáron órában, az első nap helyi éjfélétől; a napi kocka a nap közepe. Helyi
+ * falióra szerint számol, így minden nap 24 óra, és a fogantyú helyi éjfélkor lép át a következőre.
+ */
+export function frameHours(frame: IndexLayer, origin: string, timeZone?: string): number {
+  const time =
+    frame.time.type === 'day'
+      ? Date.parse(`${frame.time.date}T12:00:00Z`)
+      : wallClock(Date.parse(frame.time.valid), timeZone);
+  return (time - Date.parse(`${origin}T00:00:00Z`)) / 3_600_000;
 }
 
 /** Csúszka-pozíció (kockaindex, tört) → óra: a két szomszédos kocka között lineárisan. */

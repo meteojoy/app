@@ -4,7 +4,7 @@ import { sunArc } from './sun-path';
 describe('sunArc', () => {
   it('rises from the horizon, peaks at the true noon elevation and sets on the horizon', () => {
     // Budapest, téli napforduló: delelési magasság kb. 90 − 47,5 − 23,4 ≈ 19°
-    const arc = sunArc('2026-12-21', 47.5, 19.04);
+    const arc = sunArc('2026-12-21', 47.5, 19.04, 'UTC');
     expect(arc.peak?.elevation).toBeCloseTo(19.1, 0);
     // a delelés 10:4x UTC körül (helyi dél 11:44 UTC+1 szerint), az x tengely 0–24 óra
     expect(arc.peak!.x / 144).toBeGreaterThan(10.5 / 24);
