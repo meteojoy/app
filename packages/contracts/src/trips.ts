@@ -38,3 +38,54 @@ export type AirportIndex = z.infer<typeof AirportIndex>;
 
 export const airportIndexJsonSchema = () =>
   z.toJSONSchema(AirportIndex, { target: 'draft-2020-12', io: 'input' });
+
+// Fapados közvetlen útvonalak: a pipeline havonta írja a `free/trips/routes.json`-t (rögzített
+// útvonal, a manifest nem hivatkozik rá). A forrás licence (`source`) forrásmegjelölést kér.
+export const ROUTES_SCHEMA_VERSION = 1;
+
+/** Légitársaság IATA-kódja. */
+export const AirlineCode = z.string().regex(/^[A-Z0-9]{2}$/);
+
+export const Route = z.object({
+  to: Iata,
+  airline: AirlineCode,
+  seasonal: z
+    .literal(true)
+    .optional()
+    .describe('Seasonal route; the source does not say which season.'),
+  begins: z.iso.date().optional().describe('First flight, when it is still ahead.'),
+  ends: z.iso.date().optional().describe('Last flight, when it is announced.'),
+});
+export type Route = z.infer<typeof Route>;
+
+export const RouteAirport = z.object({
+  name: z.string(),
+  city: z.string(),
+  country: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .describe('ISO 3166-1 alpha-2.'),
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+});
+export type RouteAirport = z.infer<typeof RouteAirport>;
+
+export const RouteNetwork = z
+  .object({
+    schema_version: z.literal(ROUTES_SCHEMA_VERSION),
+    generated_at: z.iso.datetime(),
+    source: z.string().describe('Data source and its licence, to be shown as attribution.'),
+    airlines: z.record(AirlineCode, z.string()).describe('Airline names by IATA code.'),
+    airports: z.record(Iata, RouteAirport).describe('Every airport that appears in `routes`.'),
+    routes: z
+      .record(Iata, z.array(Route))
+      .describe('Routes by departure airport, one entry per destination and airline.'),
+  })
+  .describe(
+    'Direct low-cost routes between the airports of the map domain. Without days of the week: ' +
+      'the exact dates are checked on the booking link.',
+  );
+export type RouteNetwork = z.infer<typeof RouteNetwork>;
+
+export const routeNetworkJsonSchema = () =>
+  z.toJSONSchema(RouteNetwork, { target: 'draft-2020-12', io: 'input' });

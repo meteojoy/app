@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Latest, Manifest } from './manifest.js';
-import { AirportIndex, airportIndexJsonSchema } from './trips.js';
+import {
+  AirportIndex,
+  airportIndexJsonSchema,
+  RouteNetwork,
+  routeNetworkJsonSchema,
+} from './trips.js';
 
 const read = (path: string): unknown =>
   JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -34,5 +39,27 @@ describe('trips contract', () => {
       airports: { bud: { index: [60], best: [[47.9, 19.9]] } },
     };
     expect(AirportIndex.safeParse(trips).success).toBe(false);
+  });
+});
+
+describe('routes contract', () => {
+  it('committed JSON Schema matches the Zod schema (run `pnpm schemas` after a change)', () => {
+    expect(read('../schemas/routes.schema.json')).toEqual(routeNetworkJsonSchema());
+  });
+
+  it('accepts the routes file of the sample run, with every airport described', () => {
+    const network = RouteNetwork.parse(read('../../../apps/web/sample-run/free/trips/routes.json'));
+    for (const [from, routes] of Object.entries(network.routes)) {
+      expect(network.airports[from]).toBeDefined();
+      for (const route of routes) {
+        expect(network.airports[route.to]).toBeDefined();
+        expect(network.airlines[route.airline]).toBeDefined();
+      }
+    }
+  });
+
+  it('rejects a seasonal flag other than true', () => {
+    const route = { to: 'AGP', airline: 'W6', seasonal: false };
+    expect(RouteNetwork.shape.routes.safeParse({ BUD: [route] }).success).toBe(false);
   });
 });
