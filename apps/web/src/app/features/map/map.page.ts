@@ -25,6 +25,7 @@ import { type LatLon, PointPanel } from '../point/point-panel';
 import { PointSummary } from '../point/point-summary';
 import type { Place } from '@meteojoy/contracts';
 import { PlaceSearch } from '../search/place-search';
+import { brightenLabels, topLabels } from './basemap';
 import { DayStrip } from './day-strip';
 import { type View, blendAt, frameIndex, frameKey, framesOf } from './frames';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
@@ -425,10 +426,12 @@ export default class MapPage {
       if (ramp) this.fallback = new RasterIndexFallback(map, this.cache, ramp);
     }
     map.once('load', () => {
-      // a fátyol és a csúcsréteg a stílus végére kerül, az index-réteg az első alaptérkép-felirat elé
+      // az index-réteg a felső felirattömb alá, a fátyol és a csúcsréteg a stílus végére kerül
+      const labels = topLabels(map.getStyle().layers);
+      if (dark) brightenLabels(map, labels);
       addNightLayer(map);
       addPeaksLayer(map, untracked(this.lang), untracked(this.visibleLayers).has('peaks'));
-      this.beforeId.set(map.getStyle().layers.find((l) => l.type === 'symbol')?.id ?? null);
+      this.beforeId.set(labels[0]?.id ?? null);
     });
     const updateCenter = () => {
       const { lat, lng } = map.getCenter();
