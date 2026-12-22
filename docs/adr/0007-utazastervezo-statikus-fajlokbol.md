@@ -1,6 +1,6 @@
 # 7. Az utazástervező statikus fájlokból dolgozik, a rangsort a böngésző számolja
 
-Állapot: elfogadva (2026-12-22)
+Állapot: elfogadva (2026-12-22). Az útvonalak forrását és frissítését az ADR-0009 váltotta fel.
 
 ## Kontextus
 
