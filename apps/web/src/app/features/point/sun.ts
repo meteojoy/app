@@ -10,7 +10,7 @@ export function sunPosition(time: Date): {
 } {
   const start = Date.UTC(time.getUTCFullYear(), 0, 1);
   const dayOfYear = Math.floor((time.getTime() - start) / 86_400_000);
-  const hour = time.getUTCHours() + time.getUTCMinutes() / 60;
+  const hour = time.getUTCHours() + time.getUTCMinutes() / 60 + time.getUTCSeconds() / 3600;
   const g = ((2 * Math.PI) / 365) * (dayOfYear + (hour - 12) / 24);
   const eqtime =
     229.18 *
@@ -45,34 +45,55 @@ export function solarElevation(time: Date, lat: number, lon: number): number {
 
 /** A látszó napkelte és -nyugta magassága: a fénytörés és a napkorong sugara miatt −0,833°. */
 const HORIZON = -0.833;
+/** Az arany óra a fotósok szokásos határai között: a nap −4° és +6° magasságban. */
+const GOLDEN: readonly [number, number] = [-4, 6];
+
+export interface TimeRange {
+  start: Date;
+  end: Date;
+}
 
 export interface SunTimes {
   /** `null`: aznap nincs napkelte vagy napnyugta (sarki nappal vagy éjszaka). */
   sunrise: Date | null;
   sunset: Date | null;
   daylightMinutes: number;
+  /** Az arany óra sávjai időrendben: általában egy reggel és egy este; télen északon egy, egész nap. */
+  golden: TimeRange[];
 }
 
-/** Napkelte, napnyugta és a nappal hossza egy helyi napon (24 óra a helyi éjféltől), percenként. */
+/**
+ * Napkelte, napnyugta, a nappal hossza és az arany óra egy helyi napon (24 óra a helyi éjféltől),
+ * percenkénti mintavétellel; a határokat a két perc között lineárisan becsüli.
+ */
 export function sunTimes(day: string, lat: number, lon: number, timeZone?: string): SunTimes {
   const [midnight] = localDayBounds(day, timeZone);
-  const above = (minute: number) =>
-    solarElevation(new Date(midnight + minute * 60_000), lat, lon) - HORIZON;
+  const elevation = (minute: number) =>
+    solarElevation(new Date(midnight + minute * 60_000), lat, lon);
+  const golden = (e: number) => e > GOLDEN[0] && e < GOLDEN[1];
   let sunrise: Date | null = null;
   let sunset: Date | null = null;
   let daylightMinutes = 0;
-  let previous = above(0);
+  const ranges: TimeRange[] = [];
+  let previous = elevation(0);
+  let goldenStart = golden(previous) ? new Date(midnight) : null;
   for (let minute = 1; minute <= 1440; minute++) {
-    const current = above(minute);
-    if (current > 0) daylightMinutes++;
-    if (previous <= 0 && current > 0) sunrise ??= crossing(minute, previous, current);
-    if (previous > 0 && current <= 0) sunset = crossing(minute, previous, current);
+    const current = elevation(minute);
+    // ahol a magasság a két perc között átlépi a szintet
+    const crossing = (level: number) =>
+      new Date(midnight + (minute - 1 + (previous - level) / (previous - current)) * 60_000);
+    // a sáv melyik szélén lépett át: lefelé az alsón, felfelé a felsőn kívül
+    const edge = (outside: number) => (outside <= GOLDEN[0] ? GOLDEN[0] : GOLDEN[1]);
+    if (current > HORIZON) daylightMinutes++;
+    if (previous <= HORIZON && current > HORIZON) sunrise ??= crossing(HORIZON);
+    if (previous > HORIZON && current <= HORIZON) sunset = crossing(HORIZON);
+    if (!golden(previous) && golden(current)) goldenStart = crossing(edge(previous));
+    if (golden(previous) && !golden(current) && goldenStart) {
+      ranges.push({ start: goldenStart, end: crossing(edge(current)) });
+      goldenStart = null;
+    }
     previous = current;
   }
-  return { sunrise, sunset, daylightMinutes };
-
-  function crossing(minute: number, before: number, after: number): Date {
-    const fraction = before / (before - after); // lineárisan a két perc között
-    return new Date(midnight + (minute - 1 + fraction) * 60_000);
-  }
+  if (goldenStart) ranges.push({ start: goldenStart, end: new Date(midnight + 1440 * 60_000) });
+  return { sunrise, sunset, daylightMinutes, golden: ranges };
 }

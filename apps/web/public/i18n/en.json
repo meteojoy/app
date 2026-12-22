@@ -55,6 +55,8 @@
       },
       "sunrise": "Sunrise",
       "sunset": "Sunset",
+      "daylight": "Daylight {{ hours }} h {{ minutes }} min",
+      "golden": "Golden hour: {{ ranges }}",
       "polarDay": "The sun does not set.",
       "polarNight": "The sun does not rise.",
       "noPoints": "Point details are not available for this forecast run yet.",

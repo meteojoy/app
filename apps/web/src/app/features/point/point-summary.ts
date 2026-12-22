@@ -6,7 +6,7 @@ import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { type LatLon, pointSubtitle } from './point-panel';
 import { inDarkness, pointView } from './point-view';
-import { sunTimes } from './sun';
+import { SunLine } from './sun-line';
 
 /** Értékelés az index ötödei szerint (a jelmagyarázat színsávjaihoz igazodva). */
 export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(value / 20)));
@@ -17,7 +17,7 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
  */
 @Component({
   selector: 'mj-point-summary',
-  imports: [TranslocoDirective],
+  imports: [TranslocoDirective, SunLine],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -108,15 +108,13 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
         }
       }
 
-      <p class="sun">
-        @if (sun(); as sun) {
-          @if (sun.sunrise || sun.sunset) {
-            {{ t('sunrise') }} {{ time(sun.sunrise) }} · {{ t('sunset') }} {{ time(sun.sunset) }}
-          } @else {
-            {{ sun.daylightMinutes > 0 ? t('polarDay') : t('polarNight') }}
-          }
-        }
-      </p>
+      <mj-sun-line
+        class="sun"
+        [day]="day()"
+        [lat]="point().lat"
+        [lon]="point().lon"
+        [lang]="lang()"
+      />
       @if (view()) {
         <button
           type="button"
@@ -331,9 +329,7 @@ export class PointSummary {
     };
   });
 
-  protected readonly sun = computed(() => {
-    return sunTimes(frameDay(this.frame()), this.point().lat, this.point().lon);
-  });
+  protected readonly day = computed(() => frameDay(this.frame()));
 
   protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));
 

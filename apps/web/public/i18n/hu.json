@@ -55,6 +55,8 @@
       },
       "sunrise": "Napkelte",
       "sunset": "Napnyugta",
+      "daylight": "Nappal {{ hours }} ó {{ minutes }} p",
+      "golden": "Arany óra: {{ ranges }}",
       "polarDay": "A nap nem nyugszik le.",
       "polarNight": "A nap nem kel fel.",
       "noPoints": "Ehhez az előrejelzési futáshoz még nincs pontrészlet.",

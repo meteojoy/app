@@ -15,7 +15,7 @@ import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { Meteogram } from './meteogram';
 import { pointView } from './point-view';
-import { sunTimes } from './sun';
+import { SunLine } from './sun-line';
 
 export interface LatLon {
   lat: number;
@@ -36,7 +36,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
 /** A kattintott pont panelje: minden tevékenység indexe a térkép kockájára, a legjobb ablak, a „miért” és a nap. */
 @Component({
   selector: 'mj-point-panel',
-  imports: [TranslocoDirective, Meteogram],
+  imports: [TranslocoDirective, Meteogram, SunLine],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -136,15 +136,14 @@ export function pointSubtitle(point: LatLon, lang: string): string {
         }
       }
 
-      <p class="sun">
-        @if (sun(); as sun) {
-          @if (sun.sunrise || sun.sunset) {
-            {{ t('sunrise') }} {{ time(sun.sunrise) }} · {{ t('sunset') }} {{ time(sun.sunset) }}
-          } @else {
-            {{ sun.daylightMinutes > 0 ? t('polarDay') : t('polarNight') }}
-          }
-        }
-      </p>
+      <mj-sun-line
+        class="sun"
+        [day]="day()"
+        [lat]="point().lat"
+        [lon]="point().lon"
+        [lang]="lang()"
+        [golden]="true"
+      />
     </section>
   `,
   styles: `
@@ -244,9 +243,7 @@ export class PointPanel {
     return series ? pointView(this.manifest(), series, this.frame(), this.activity()) : null;
   });
 
-  protected readonly sun = computed(() => {
-    return sunTimes(frameDay(this.frame()), this.point().lat, this.point().lon);
-  });
+  protected readonly day = computed(() => frameDay(this.frame()));
 
   protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));
 
