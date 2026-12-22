@@ -25,7 +25,7 @@ import { type LatLon, PointPanel } from '../point/point-panel';
 import { PointSummary } from '../point/point-summary';
 import type { Place } from '@meteojoy/contracts';
 import { PlaceSearch } from '../search/place-search';
-import { brightenLabels, topLabels } from './basemap';
+import { addWaterAbove, brightenLabels, topLabels } from './basemap';
 import { DayStrip } from './day-strip';
 import { localDay } from '../../core/time/local-day';
 import { type View, blendAt, firstOfDay, frameDay, frameIndex, frameKey, framesOf } from './frames';
@@ -433,12 +433,14 @@ export default class MapPage {
       if (ramp) this.fallback = new RasterIndexFallback(map, this.cache, ramp);
     }
     map.once('load', () => {
-      // az index-réteg a felső felirattömb alá, a fátyol és a csúcsréteg a stílus végére kerül
-      const labels = topLabels(map.getStyle().layers);
+      // az index a vízfelületek és a felirattömb alá, a fátyol és a csúcsréteg a stílus végére kerül
+      const layers = map.getStyle().layers;
+      const labels = topLabels(layers);
       if (dark) brightenLabels(map, labels);
+      const water = addWaterAbove(map, layers, labels[0]?.id);
       addNightLayer(map);
       addPeaksLayer(map, untracked(this.lang), untracked(this.visibleLayers).has('peaks'));
-      this.beforeId.set(labels[0]?.id ?? null);
+      this.beforeId.set(water ?? labels[0]?.id ?? null);
     });
     const updateCenter = () => {
       const { lat, lng } = map.getCenter();
