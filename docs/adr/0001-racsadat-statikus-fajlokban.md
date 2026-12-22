@@ -1,6 +1,6 @@
 # 1. A rácsadat statikus fájl (R2 + CDN), nem adatbázis-tábla
 
-Állapot: elfogadva
+Állapot: elfogadva; a repterekre és a reptéri napi indexekre vonatkozó részét az ADR-0007 felülírja (ezek is statikus fájlok)
 
 ## Kontextus
 
