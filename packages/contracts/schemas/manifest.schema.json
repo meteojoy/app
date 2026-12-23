@@ -621,6 +621,115 @@
       "required": ["grid", "block", "zoom", "fields", "packs"],
       "description": "Full-precision time series per grid cell, in PMTiles archives. Tile (zoom, x, y) holds the (block + 1)² cells from row y * block and column x * block (edges shared, so a bilinear quad always fits one tile), gzip-compressed. Payload: the fields in order, each a (time, cell) array, cells row-major; cells outside the grid are nodata. A tile with no land is missing."
     },
+    "peaks": {
+      "type": "object",
+      "properties": {
+        "zoom": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 14
+        },
+        "fields": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "variable",
+                  "index",
+                  "score",
+                  "cutoff",
+                  "day_mean",
+                  "best_window",
+                  "best_window_start",
+                  "predictability",
+                  "day_predictability",
+                  "day_low",
+                  "day_high"
+                ],
+                "description": "predictability, day_predictability: as the predictability layer, per step or per day. day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted so that the ensemble median falls on day_mean."
+              },
+              "variable": {
+                "description": "For variable and score fields.",
+                "type": "string",
+                "minLength": 1
+              },
+              "activity": {
+                "description": "For every field except variables.",
+                "type": "string",
+                "minLength": 1
+              },
+              "factor": {
+                "description": "For score fields.",
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "time": {
+                "type": "string",
+                "enum": ["step", "day"],
+                "description": "Values per pack step or per pack day."
+              },
+              "level": {
+                "description": "The height the value belongs to; missing for a value of the whole peak, such as the freezing level.",
+                "type": "string",
+                "enum": ["summit", "mid", "valley"]
+              }
+            },
+            "required": ["id", "kind", "unit", "time"],
+            "description": "A series of every peak: plain numbers in unit, rounded by the pipeline."
+          }
+        },
+        "packs": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "access": {
+                "type": "string",
+                "enum": ["free", "premium"]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^(free|premium)\\/[A-Za-z0-9_\\-./]+$"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "description": "Valid times of the step fields."
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "description": "UTC days of the day fields."
+              }
+            },
+            "required": ["access", "path", "steps", "days"]
+          }
+        }
+      },
+      "required": ["zoom", "fields", "packs"],
+      "description": "Forecast for the peaks of the peak list (OpenStreetMap, ODbL) at their own height and two lower heights, in PMTiles archives. Tile (zoom, x, y) is the Web Mercator tile that holds the position of its peaks; its payload is a PeakTile document (UTF-8 JSON), gzip-compressed. A tile with no peak is missing."
+    },
     "trips": {
       "description": "Only for activities that are offered in the trip planner.",
       "type": "array",

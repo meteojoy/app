@@ -151,6 +151,69 @@ export const Points = z
   );
 export type Points = z.infer<typeof Points>;
 
+export const PeakLevel = z
+  .enum(['summit', 'mid', 'valley'])
+  .describe('summit: the elevation of the peak; mid and valley: the two lower heights.');
+export type PeakLevel = z.infer<typeof PeakLevel>;
+
+export const PeakField = PointField.pick({
+  id: true,
+  kind: true,
+  variable: true,
+  activity: true,
+  factor: true,
+  unit: true,
+  time: true,
+})
+  .extend({
+    level: PeakLevel.optional().describe(
+      'The height the value belongs to; missing for a value of the whole peak, such as the ' +
+        'freezing level.',
+    ),
+  })
+  .describe('A series of every peak: plain numbers in unit, rounded by the pipeline.');
+export type PeakField = z.infer<typeof PeakField>;
+
+export const Peaks = z
+  .object({
+    zoom: z.int().min(0).max(14),
+    fields: z.array(PeakField).min(1),
+    packs: z.array(PointPack).min(1),
+  })
+  .describe(
+    'Forecast for the peaks of the peak list (OpenStreetMap, ODbL) at their own height and two ' +
+      'lower heights, in PMTiles archives. Tile (zoom, x, y) is the Web Mercator tile that holds ' +
+      'the position of its peaks; its payload is a PeakTile document (UTF-8 JSON), ' +
+      'gzip-compressed. A tile with no peak is missing.',
+  );
+export type Peaks = z.infer<typeof Peaks>;
+
+export const PeakTile = z
+  .object({
+    peaks: z
+      .array(
+        z.object({
+          osm_id: z.int().positive().describe('OpenStreetMap node id.'),
+          lat: z.number().min(-90).max(90),
+          lon: z.number().min(-180).max(180),
+          elevation: z.number().describe('Metres, from the OpenStreetMap ele tag.'),
+          levels: z
+            .object({ summit: z.number(), mid: z.number(), valley: z.number() })
+            .describe('Height of each level in metres; summit equals elevation.'),
+          values: z
+            .array(z.array(z.number().nullable()))
+            .describe(
+              'One series per field of the manifest, in its order, aligned with the steps or ' +
+                'days of the pack; null: no value.',
+            ),
+        }),
+      )
+      .min(1)
+      .describe('Selected peaks lie at least 1 km apart.'),
+  })
+  .describe('Payload of a peak tile.');
+export type PeakTile = z.infer<typeof PeakTile>;
+
 export const ActivityDaily = z
   .object({
     hours: z
@@ -195,6 +258,7 @@ export const Manifest = z.object({
   activities: z.array(Activity).min(1),
   layers: z.array(Layer).min(1),
   points: Points.optional(),
+  peaks: Peaks.optional(),
   trips: z
     .array(TripsFile)
     .optional()
@@ -215,3 +279,5 @@ export const manifestJsonSchema = () =>
   z.toJSONSchema(Manifest, { target: 'draft-2020-12', io: 'input' });
 export const latestJsonSchema = () =>
   z.toJSONSchema(Latest, { target: 'draft-2020-12', io: 'input' });
+export const peakTileJsonSchema = () =>
+  z.toJSONSchema(PeakTile, { target: 'draft-2020-12', io: 'input' });

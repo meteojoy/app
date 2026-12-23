@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "peaks": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "osm_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "OpenStreetMap node id."
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "elevation": {
+            "type": "number",
+            "description": "Metres, from the OpenStreetMap ele tag."
+          },
+          "levels": {
+            "type": "object",
+            "properties": {
+              "summit": {
+                "type": "number"
+              },
+              "mid": {
+                "type": "number"
+              },
+              "valley": {
+                "type": "number"
+              }
+            },
+            "required": ["summit", "mid", "valley"],
+            "description": "Height of each level in metres; summit equals elevation."
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": ["number", "null"]
+              }
+            },
+            "description": "One series per field of the manifest, in its order, aligned with the steps or days of the pack; null: no value."
+          }
+        },
+        "required": ["osm_id", "lat", "lon", "elevation", "levels", "values"]
+      },
+      "description": "Selected peaks lie at least 1 km apart."
+    }
+  },
+  "required": ["peaks"],
+  "description": "Payload of a peak tile."
+}
