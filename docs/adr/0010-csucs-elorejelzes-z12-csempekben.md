@@ -50,6 +50,7 @@ Méret a 2026-12-22 00z-s IFS-futásból, 85 lépéssel, gzip-pel. A becslés fe
 
 - A futás 110–165 MB-tal nő, mindkét hozzáférési szinttel együtt (eddig kb. 490 MB). Ha az R2-tárhely vagy a feltöltés szűk lesz, a tömbök bináris kódolásra válthatók, a címzés marad.
 - Kattintásonként egy csempe, medián 2–3 kB, legfeljebb kb. 26 kB.
+- Mérve az első változattal (2026-12-22 00z, 14 mező, index nélkül; az egész számok tizedes nélkül, a szél egész km/h): futásonként 101 MB, kattintásonként medián 1,1 kB, legfeljebb 10 kB.
 - Ha egy csúcs nincs a listán (túl közel van egy magasabbhoz), nem kap csúcs-előrejelzést: a buborék a rácsértéket mutatja.
 - Ha az OSM-pont két pillanatkép között csempehatáron át mozdul, a csúcs nem található. Ennek esélye kicsi, és a csúcslista évenkénti frissítése újra párba állítja őket.
 - A csempék csúcsadatai az OpenStreetMapből származnak (ODbL). Ha a manifest `peaks` mezőt kap, a forrásmegjelölésbe az OpenStreetMap is bekerül.
