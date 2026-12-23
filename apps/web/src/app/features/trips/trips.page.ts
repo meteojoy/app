@@ -155,7 +155,7 @@ export default class TripsPage implements MapPanel {
   );
   /** A tevékenység saját címkéje: a tervező csak ilyen célpontot mutat (kapu). */
   private readonly gate = computed(() => CATEGORIES.find((c) => c === this.map.activity()));
-  /** A szűrő a többi programra: legfeljebb egy, hiszen egy célpontnak legfeljebb két címkéje van. */
+  /** A szűrő a többi programra: legfeljebb egy (egy célpontnak jellemzően két címkéje van). */
   protected readonly filter = linkedSignal<TripCategory | undefined>(() =>
     CATEGORIES.find((c) => c === untracked(this.t)),
   );

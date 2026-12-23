@@ -89,11 +89,12 @@ export const RouteAirport = z.object({
   tags: z
     .array(TripCategory)
     .min(1)
-    .max(2)
+    .max(3)
     .optional()
     .describe(
-      'The strongest activities of the area around the airport, strongest first. A trip ' +
-        'planner for an activity lists only the destinations with its tag. Missing: none.',
+      'The strongest activities of the area around the airport, strongest first: two at most ' +
+        'from the data, three only by manual correction. A trip planner for an activity lists ' +
+        'only the destinations with its tag. Missing: none.',
     ),
 });
 export type RouteAirport = z.infer<typeof RouteAirport>;

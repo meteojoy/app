@@ -57,9 +57,9 @@
             "maximum": 180
           },
           "tags": {
-            "description": "The strongest activities of the area around the airport, strongest first. A trip planner for an activity lists only the destinations with its tag. Missing: none.",
+            "description": "The strongest activities of the area around the airport, strongest first: two at most from the data, three only by manual correction. A trip planner for an activity lists only the destinations with its tag. Missing: none.",
             "minItems": 1,
-            "maxItems": 2,
+            "maxItems": 3,
             "type": "array",
             "items": {
               "type": "string",

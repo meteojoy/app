@@ -59,11 +59,12 @@ describe('routes contract', () => {
     }
   });
 
-  it('allows at most two known tags on an airport', () => {
+  it('allows at most three known tags on an airport', () => {
     const airport = { name: 'Málaga', city: 'Málaga', country: 'ES', lat: 36.67, lon: -4.5 };
     const tags = (tags: string[]) => RouteAirport.safeParse({ ...airport, tags }).success;
     expect(tags(['beach', 'hiking'])).toBe(true);
-    expect(tags(['beach', 'hiking', 'surf'])).toBe(false);
+    expect(tags(['surf', 'beach', 'hiking'])).toBe(true);
+    expect(tags(['surf', 'beach', 'hiking', 'sailing'])).toBe(false);
     expect(tags(['skiing'])).toBe(false);
     expect(tags([])).toBe(false);
   });
