@@ -10,7 +10,9 @@ export const RunId = z.string().regex(/^\d{10}$/);
 /** Fájl útvonala a bucket gyökeréhez képest; a `premium/` alatti fájlokhoz aláírt URL kell. */
 export const FilePath = z.string().regex(/^(free|premium)\/[A-Za-z0-9_\-./]+$/);
 
-export const Model = z.enum(['ifs', 'icon-eu']);
+export const Model = z
+  .enum(['ifs', 'icon-eu', 'ifs-ens'])
+  .describe('ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers).');
 export type Model = z.infer<typeof Model>;
 
 export const LocalizedText = z.object({ hu: z.string().min(1), en: z.string().min(1) });
@@ -69,22 +71,37 @@ const layerBase = {
 export const Layer = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('index'), activity: z.string().min(1), ...layerBase }),
   z.object({ kind: z.literal('raw'), variable: z.string().min(1), ...layerBase }),
-  z.object({ kind: z.literal('predictability'), activity: z.string().min(1), ...layerBase }),
+  z
+    .object({ kind: z.literal('predictability'), activity: z.string().min(1), ...layerBase })
+    .describe(
+      'Share of the ensemble members (0–100 %) whose index lies within ±15 points of the ' +
+        'ensemble median, for the index layer of the same activity and time.',
+    ),
 ]);
 export type Layer = z.infer<typeof Layer>;
 
 export const PointField = z
   .object({
     id: z.string().min(1),
-    kind: z.enum([
-      'variable',
-      'index',
-      'score',
-      'cutoff',
-      'day_mean',
-      'best_window',
-      'best_window_start',
-    ]),
+    kind: z
+      .enum([
+        'variable',
+        'index',
+        'score',
+        'cutoff',
+        'day_mean',
+        'best_window',
+        'best_window_start',
+        'predictability',
+        'day_predictability',
+        'day_low',
+        'day_high',
+      ])
+      .describe(
+        'predictability, day_predictability: as the predictability layer, per step or per day. ' +
+          'day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted ' +
+          'so that the ensemble median falls on day_mean.',
+      ),
     variable: z.string().min(1).optional().describe('For variable and score fields.'),
     activity: z.string().min(1).optional().describe('For every field except variables.'),
     factor: z.string().min(1).optional().describe('For score fields.'),

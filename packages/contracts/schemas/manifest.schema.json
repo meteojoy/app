@@ -15,7 +15,8 @@
         },
         "model": {
           "type": "string",
-          "enum": ["ifs", "icon-eu"]
+          "enum": ["ifs", "icon-eu", "ifs-ens"],
+          "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers)."
         },
         "time": {
           "type": "string",
@@ -198,7 +199,8 @@
               },
               "model": {
                 "type": "string",
-                "enum": ["ifs", "icon-eu"]
+                "enum": ["ifs", "icon-eu", "ifs-ens"],
+                "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers)."
               },
               "time": {
                 "oneOf": [
@@ -286,7 +288,8 @@
               },
               "model": {
                 "type": "string",
-                "enum": ["ifs", "icon-eu"]
+                "enum": ["ifs", "icon-eu", "ifs-ens"],
+                "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers)."
               },
               "time": {
                 "oneOf": [
@@ -374,7 +377,8 @@
               },
               "model": {
                 "type": "string",
-                "enum": ["ifs", "icon-eu"]
+                "enum": ["ifs", "icon-eu", "ifs-ens"],
+                "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers)."
               },
               "time": {
                 "oneOf": [
@@ -443,7 +447,8 @@
                 "description": "value = pixel * scale + offset; a pixel equal to nodata has no value (e.g. sea)."
               }
             },
-            "required": ["kind", "activity", "id", "model", "time", "access", "path", "encoding"]
+            "required": ["kind", "activity", "id", "model", "time", "access", "path", "encoding"],
+            "description": "Share of the ensemble members (0–100 %) whose index lies within ±15 points of the ensemble median, for the index layer of the same activity and time."
           }
         ]
       }
@@ -507,8 +512,13 @@
                   "cutoff",
                   "day_mean",
                   "best_window",
-                  "best_window_start"
-                ]
+                  "best_window_start",
+                  "predictability",
+                  "day_predictability",
+                  "day_low",
+                  "day_high"
+                ],
+                "description": "predictability, day_predictability: as the predictability layer, per step or per day. day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted so that the ensemble median falls on day_mean."
               },
               "variable": {
                 "description": "For variable and score fields.",
