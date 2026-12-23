@@ -50,3 +50,24 @@ test('the header button opens and closes the planner, the map state stays', asyn
   await expect(page).not.toHaveURL(/[?&](from|n)=/);
   await expect(page).toHaveURL(/a=hiking/);
 });
+
+test('lists only destinations for the activity and filters by a second one', async ({ page }) => {
+  await page.goto(`/trips?${MAP}&from=BUD&n=3`);
+  const panel = page.locator('mj-trips-page');
+  const cards = panel.locator('mj-trip-card');
+  // túrázás: minden célpont túracímkés
+  await expect(cards).toHaveCount(3, { timeout: 30_000 });
+  for (const card of await cards.all())
+    await expect(card.locator('h3 small')).toContainText('Hiking');
+
+  const filters = panel.getByRole('group', { name: 'Filter by activity' });
+  await expect(filters.getByRole('button', { name: 'Hiking' })).toHaveCount(0);
+  await filters.getByRole('button', { name: 'Beach' }).click();
+  await expect(page).toHaveURL(/[?&]t=beach/);
+  for (const card of await cards.all()) {
+    await expect(card.locator('h3 small')).toContainText('Hiking');
+    await expect(card.locator('h3 small')).toContainText('Beach');
+  }
+  await filters.getByRole('button', { name: 'Beach' }).click();
+  await expect(page).not.toHaveURL(/[?&]t=/);
+});
