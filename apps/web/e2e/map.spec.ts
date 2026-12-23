@@ -4,7 +4,11 @@ import { decodePng, indexAt, indexColor, overWhite, project } from './reference'
 const VIEW = { lon: 19.5, lat: 47.15, z: 6 };
 const DAY0 = 'free/runs/2026120900/hiking/day/2026-12-09.pmtiles';
 const DAY1 = 'free/runs/2026120900/hiking/day/2026-12-10.pmtiles';
+const P_DAY0 = 'free/runs/2026120900/hiking/predictability/day/2026-12-09.pmtiles';
+const P_DAY1 = 'free/runs/2026120900/hiking/predictability/day/2026-12-10.pmtiles';
 const OPACITY = 0.8 ** (1 / 2.2); // INDEX_OPACITY, a deck.gl gammakorrekciójával
+/** Bizonytalansággal (alapból be): 0 %-os predictability 0,5, 100 %-os 1, ugyanazzal a gammával. */
+const certainty = (p: number) => (0.5 + (0.5 * p) / 100) ** (1 / 2.2);
 // Szárazföldi pontok a jobb oldalon, a panelektől távol.
 const POINTS: [number, number][] = [
   [20.3, 47.5],
@@ -84,10 +88,24 @@ test('colours the map from the index data (golden pixels)', async ({ page }) => 
   const errors = await open(page);
   const at = await mapPixels(page);
   for (const [lon, lat] of POINTS) {
-    const expected = overWhite(await indexColor(await indexAt(DAY0, lon, lat)), OPACITY);
+    const opacity = certainty(await indexAt(P_DAY0, lon, lat));
+    const expected = overWhite(await indexColor(await indexAt(DAY0, lon, lat)), opacity);
     expectColor(at(lon, lat), expected, 4);
   }
   expect(errors).toEqual([]);
+});
+
+test('switching the uncertainty off gives the plain index opacity', async ({ page }) => {
+  await open(page);
+  await mapPixels(page);
+  await page.locator('summary', { hasText: 'Layers' }).click();
+  await page.getByRole('checkbox', { name: 'Uncertainty' }).uncheck();
+  await page.waitForTimeout(500);
+  const at = await mapPixels(page);
+  for (const [lon, lat] of POINTS) {
+    const expected = overWhite(await indexColor(await indexAt(DAY0, lon, lat)), OPACITY);
+    expectColor(at(lon, lat), expected, 4);
+  }
 });
 
 test('blends two days by value, not by colour', async ({ page }) => {
@@ -101,7 +119,8 @@ test('blends two days by value, not by colour', async ({ page }) => {
   const at = await mapPixels(page);
   for (const [lon, lat] of POINTS) {
     const value = ((await indexAt(DAY0, lon, lat)) + (await indexAt(DAY1, lon, lat))) / 2;
-    expectColor(at(lon, lat), overWhite(await indexColor(value), OPACITY), 4);
+    const p = ((await indexAt(P_DAY0, lon, lat)) + (await indexAt(P_DAY1, lon, lat))) / 2;
+    expectColor(at(lon, lat), overWhite(await indexColor(value), certainty(p)), 4);
   }
 });
 
@@ -177,6 +196,14 @@ test('the point popup shows the same index as the map', async ({ page }) => {
   await expect(value).toHaveText(/^\d+$/, { timeout: 15_000 });
   const expected = await indexAt(DAY0, lon, lat);
   expect(Math.abs(Number(await value.textContent()) - expected)).toBeLessThanOrEqual(2);
+  // a predictability ugyanaz, mint ami a térkép átlátszóságát adja; a minta mindkét napját fedi az ENS
+  const share = page.locator('.mj-popup .certainty');
+  await expect(share).toHaveText(/^Predictability: \d+%$/);
+  const p = await indexAt(P_DAY0, lon, lat);
+  expect(Math.abs(Number((await share.textContent())!.match(/\d+/)![0]) - p)).toBeLessThanOrEqual(
+    2,
+  );
+  await expect(page.locator('.mj-popup mj-outlook li')).toHaveCount(2);
   await expect(page).toHaveURL(/[?&]p=47\.\d*,20\.\d*/);
   await expect(page.locator('mj-point-summary h2')).toBeFocused();
   expect(errors).toEqual([]);

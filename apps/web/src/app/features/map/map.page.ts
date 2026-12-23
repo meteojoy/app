@@ -30,7 +30,16 @@ import { addWaterAbove, brightenLabels, topLabels } from './basemap';
 import { DayStrip } from './day-strip';
 import { localDay } from '../../core/time/local-day';
 import { MapHost, type MapPanel } from './map-host';
-import { type View, blendAt, firstOfDay, frameDay, frameIndex, frameKey, framesOf } from './frames';
+import {
+  type View,
+  blendAt,
+  firstOfDay,
+  frameDay,
+  frameIndex,
+  frameKey,
+  framesOf,
+  predictabilityOf,
+} from './frames';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
 import { Legend } from './legend';
@@ -201,6 +210,20 @@ export default class MapPage implements MapHost {
   protected readonly unsupported = signal(false);
 
   protected readonly blend = computed(() => blendAt(this.frames(), this.position()));
+  private readonly predictability = computed(() => {
+    const manifest = this.manifest();
+    const activity = this.activity();
+    return manifest && activity ? predictabilityOf(manifest, activity) : new Map();
+  });
+  /** A két kocka predictability-rétege, ha a bizonytalanság be van kapcsolva és mindkettőnek van. */
+  protected readonly certainty = computed(() => {
+    const blend = this.blend();
+    // a WebGL2 nélküli tartalék (CPU-színezés) nem tud átlátszóságot pontonként
+    if (!blend || !this.overlay() || !this.visibleLayers().has('uncertainty')) return undefined;
+    const from = this.predictability().get(frameKey(blend.from));
+    const to = this.predictability().get(frameKey(blend.to));
+    return from && to ? { from, to } : undefined;
+  });
   protected readonly premium = computed(() => {
     const blend = this.blend();
     return !!blend && (blend.from.access === 'premium' || blend.to.access === 'premium');
@@ -268,7 +291,7 @@ export default class MapPage implements MapHost {
   private readonly panelParams = signal<Record<string, string | undefined>>({});
   private readonly tileLoads = signal(0);
   private readonly cache = new TileCache(this.run.baseUrl);
-  private readonly shown = new Map<string, [ImageBitmap | null, ImageBitmap | null]>();
+  private readonly shown = new Map<string, readonly (ImageBitmap | null)[]>();
   private colormap?: HTMLCanvasElement;
   /** A következő igazítás ráközelít (keresési találat). */
   private flyZoom?: number;
@@ -446,7 +469,15 @@ export default class MapPage implements MapHost {
       Math.max(...xs) <= area.right - margin &&
       Math.min(...ys) >= area.top + margin &&
       Math.max(...ys) <= area.bottom - margin;
-    if (!visible) map.easeTo({ center: lngLat, offset });
+    if (!visible) {
+      // a pont és a buborék közös dobozának közepe kerül a szabad rész közepére (a magas buborék
+      // így nem lóg a fejléc alá)
+      const mid = [
+        (Math.min(...xs) + Math.max(...xs)) / 2,
+        (Math.min(...ys) + Math.max(...ys)) / 2,
+      ];
+      map.panBy([mid[0]! - center[0], mid[1]! - center[1]]);
+    }
   }
 
   private createMap(): void {
@@ -515,6 +546,7 @@ export default class MapPage implements MapHost {
     const loaded = this.tileLoads();
     if (!manifest || !blend || !this.colormap || this.beforeId() === undefined) return;
     const frames = this.frames();
+    const certainty = this.certainty();
     const showIndex = this.visibleLayers().has('index') && !this.premium();
     if (this.fallback) {
       const frame = this.frame();
@@ -522,13 +554,16 @@ export default class MapPage implements MapHost {
       return;
     }
     if (!overlay) return;
+    const next = frames[Math.min(frames.indexOf(blend.to) + 1, frames.length - 1)];
+    const nextCertainty = certainty && next && this.predictability().get(frameKey(next));
     const layers = !showIndex
       ? []
       : [
           indexTileLayer({
             tiles: manifest.tiles,
             blend,
-            prefetch: frames[Math.min(frames.indexOf(blend.to) + 1, frames.length - 1)],
+            certainty,
+            prefetch: [next?.path, nextCertainty?.path].filter((p) => p !== undefined),
             cache: this.cache,
             colormap: this.colormap,
             shown: this.shown,

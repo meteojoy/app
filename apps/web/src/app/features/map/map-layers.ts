@@ -11,6 +11,8 @@ export interface MapLayerOption {
 
 export const MAP_LAYERS: readonly MapLayerOption[] = [
   { id: 'index', label: 'index', visibleByDefault: true },
+  // az index átlátszósága a predictability-ből (ENS); ahol nincs, az index a szokásos
+  { id: 'uncertainty', label: 'uncertainty', visibleByDefault: true },
   { id: 'peaks', label: 'peaks', visibleByDefault: false },
 ];
 

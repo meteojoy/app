@@ -4,7 +4,7 @@
   "id": "2026120900",
   "model": "ifs",
   "time": "2026-12-09T00:00:00Z",
-  "published_at": "2026-12-22T22:23:22Z",
+  "published_at": "2026-12-23T12:48:04Z",
   "fallback": null
  },
  "attribution": [
@@ -61,6 +61,24 @@
    }
   },
   {
+   "id": "hiking/predictability/day/2026-12-09",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "day",
+    "date": "2026-12-09"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/day/2026-12-09.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
+   }
+  },
+  {
    "id": "hiking/day/2026-12-10",
    "kind": "index",
    "activity": "hiking",
@@ -76,6 +94,24 @@
     "offset": 0.0,
     "nodata": 255,
     "unit": "index"
+   }
+  },
+  {
+   "id": "hiking/predictability/day/2026-12-10",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "day",
+    "date": "2026-12-10"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/day/2026-12-10.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
    }
   },
   {
@@ -97,6 +133,24 @@
    }
   },
   {
+   "id": "hiking/predictability/hour/2026-12-09T00",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-09T00:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-09T00.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
+   }
+  },
+  {
    "id": "hiking/hour/2026-12-09T03",
    "kind": "index",
    "activity": "hiking",
@@ -112,6 +166,24 @@
     "offset": 0.0,
     "nodata": 255,
     "unit": "index"
+   }
+  },
+  {
+   "id": "hiking/predictability/hour/2026-12-09T03",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-09T03:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-09T03.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
    }
   },
   {
@@ -133,6 +205,24 @@
    }
   },
   {
+   "id": "hiking/predictability/hour/2026-12-09T06",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-09T06:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-09T06.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
+   }
+  },
+  {
    "id": "hiking/hour/2026-12-09T09",
    "kind": "index",
    "activity": "hiking",
@@ -148,6 +238,24 @@
     "offset": 0.0,
     "nodata": 255,
     "unit": "index"
+   }
+  },
+  {
+   "id": "hiking/predictability/hour/2026-12-09T09",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-09T09:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-09T09.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
    }
   },
   {
@@ -169,6 +277,24 @@
    }
   },
   {
+   "id": "hiking/predictability/hour/2026-12-09T12",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-09T12:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-09T12.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
+   }
+  },
+  {
    "id": "hiking/hour/2026-12-09T15",
    "kind": "index",
    "activity": "hiking",
@@ -184,6 +310,24 @@
     "offset": 0.0,
     "nodata": 255,
     "unit": "index"
+   }
+  },
+  {
+   "id": "hiking/predictability/hour/2026-12-09T15",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-09T15:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-09T15.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
    }
   },
   {
@@ -205,6 +349,24 @@
    }
   },
   {
+   "id": "hiking/predictability/hour/2026-12-09T18",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-09T18:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-09T18.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
+   }
+  },
+  {
    "id": "hiking/hour/2026-12-09T21",
    "kind": "index",
    "activity": "hiking",
@@ -220,6 +382,24 @@
     "offset": 0.0,
     "nodata": 255,
     "unit": "index"
+   }
+  },
+  {
+   "id": "hiking/predictability/hour/2026-12-09T21",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-09T21:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-09T21.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
    }
   },
   {
@@ -241,6 +421,24 @@
    }
   },
   {
+   "id": "hiking/predictability/hour/2026-12-10T00",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-10T00:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-10T00.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
+   }
+  },
+  {
    "id": "hiking/hour/2026-12-10T03",
    "kind": "index",
    "activity": "hiking",
@@ -256,6 +454,24 @@
     "offset": 0.0,
     "nodata": 255,
     "unit": "index"
+   }
+  },
+  {
+   "id": "hiking/predictability/hour/2026-12-10T03",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-10T03:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-10T03.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
    }
   },
   {
@@ -277,6 +493,24 @@
    }
   },
   {
+   "id": "hiking/predictability/hour/2026-12-10T06",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-10T06:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-10T06.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
+   }
+  },
+  {
    "id": "hiking/hour/2026-12-10T09",
    "kind": "index",
    "activity": "hiking",
@@ -292,6 +526,24 @@
     "offset": 0.0,
     "nodata": 255,
     "unit": "index"
+   }
+  },
+  {
+   "id": "hiking/predictability/hour/2026-12-10T09",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-10T09:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-10T09.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
    }
   },
   {
@@ -313,6 +565,24 @@
    }
   },
   {
+   "id": "hiking/predictability/hour/2026-12-10T12",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-10T12:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-10T12.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
+   }
+  },
+  {
    "id": "hiking/hour/2026-12-10T15",
    "kind": "index",
    "activity": "hiking",
@@ -328,6 +598,24 @@
     "offset": 0.0,
     "nodata": 255,
     "unit": "index"
+   }
+  },
+  {
+   "id": "hiking/predictability/hour/2026-12-10T15",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-10T15:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-10T15.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
    }
   },
   {
@@ -349,6 +637,24 @@
    }
   },
   {
+   "id": "hiking/predictability/hour/2026-12-10T18",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-10T18:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-10T18.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
+   }
+  },
+  {
    "id": "hiking/hour/2026-12-10T21",
    "kind": "index",
    "activity": "hiking",
@@ -367,6 +673,24 @@
    }
   },
   {
+   "id": "hiking/predictability/hour/2026-12-10T21",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-10T21:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-10T21.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
+   }
+  },
+  {
    "id": "hiking/hour/2026-12-11T00",
    "kind": "index",
    "activity": "hiking",
@@ -382,6 +706,24 @@
     "offset": 0.0,
     "nodata": 255,
     "unit": "index"
+   }
+  },
+  {
+   "id": "hiking/predictability/hour/2026-12-11T00",
+   "kind": "predictability",
+   "activity": "hiking",
+   "model": "ifs-ens",
+   "time": {
+    "type": "hour",
+    "valid": "2026-12-11T00:00:00Z"
+   },
+   "access": "free",
+   "path": "free/runs/2026120900/hiking/predictability/hour/2026-12-11T00.pmtiles",
+   "encoding": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "nodata": 255,
+    "unit": "%"
    }
   }
  ],
@@ -607,6 +949,54 @@
     "scale": 1.0,
     "offset": 0.0,
     "nodata": -32768
+   },
+   {
+    "id": "hiking/predictability",
+    "kind": "predictability",
+    "time": "step",
+    "activity": "hiking",
+    "unit": "%",
+    "interpolation": "bilinear",
+    "type": "u8",
+    "scale": 0.5,
+    "offset": 0.0,
+    "nodata": 255
+   },
+   {
+    "id": "hiking/day_predictability",
+    "kind": "day_predictability",
+    "time": "day",
+    "activity": "hiking",
+    "unit": "%",
+    "interpolation": "bilinear",
+    "type": "u8",
+    "scale": 0.5,
+    "offset": 0.0,
+    "nodata": 255
+   },
+   {
+    "id": "hiking/day_low",
+    "kind": "day_low",
+    "time": "day",
+    "activity": "hiking",
+    "unit": "index",
+    "interpolation": "bilinear",
+    "type": "u8",
+    "scale": 0.5,
+    "offset": 0.0,
+    "nodata": 255
+   },
+   {
+    "id": "hiking/day_high",
+    "kind": "day_high",
+    "time": "day",
+    "activity": "hiking",
+    "unit": "index",
+    "interpolation": "bilinear",
+    "type": "u8",
+    "scale": 0.5,
+    "offset": 0.0,
+    "nodata": 255
    }
   ],
   "packs": [

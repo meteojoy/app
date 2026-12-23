@@ -19,14 +19,16 @@
     "legend": {
       "title": "{{ activity }} index",
       "poor": "poor",
-      "good": "ideal"
+      "good": "ideal",
+      "uncertainty": "Fainter: less certain forecast"
     },
     "play": "Play",
     "unsupported": "Your browser cannot display the map (WebGL is not available). Please try a current version of Chrome, Edge, Firefox or Safari.",
     "layers": {
       "title": "Layers",
       "index": "Weather index",
-      "peaks": "Peaks"
+      "peaks": "Peaks",
+      "uncertainty": "Uncertainty"
     },
     "sun": {
       "label": "Sun at the map centre: rises {{ sunrise }}, sets {{ sunset }}, highest {{ max }}.",
@@ -69,6 +71,11 @@
         "2": "Fair",
         "3": "Good",
         "4": "Excellent"
+      },
+      "predictability": "Predictability: {{ value }}%",
+      "outlook": {
+        "title": "Next days · ENS range 10–90%",
+        "day": "{{ day }}: index {{ value }}, most scenarios between {{ low }} and {{ high }}, predictability {{ share }}%"
       }
     },
     "days": {

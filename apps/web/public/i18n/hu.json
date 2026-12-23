@@ -19,14 +19,16 @@
     "legend": {
       "title": "{{ activity }} index",
       "poor": "rossz",
-      "good": "ideális"
+      "good": "ideális",
+      "uncertainty": "Halványabb: bizonytalanabb előrejelzés"
     },
     "play": "Lejátszás",
     "unsupported": "A böngésződ nem tudja megjeleníteni a térképet (nem érhető el a WebGL). Próbáld a Chrome, az Edge, a Firefox vagy a Safari friss verziójával.",
     "layers": {
       "title": "Rétegek",
       "index": "Időjárás-index",
-      "peaks": "Csúcsok"
+      "peaks": "Csúcsok",
+      "uncertainty": "Bizonytalanság"
     },
     "sun": {
       "label": "A nap a térkép közepén: napkelte {{ sunrise }}, napnyugta {{ sunset }}, legmagasabban {{ max }}.",
@@ -69,6 +71,11 @@
         "2": "Közepes",
         "3": "Jó",
         "4": "Kiváló"
+      },
+      "predictability": "Megbízhatóság: {{ value }}%",
+      "outlook": {
+        "title": "Következő napok · ENS-sáv 10–90%",
+        "day": "{{ day }}: index {{ value }}, a változatok többsége {{ low }} és {{ high }} között, megbízhatóság {{ share }}%"
       }
     },
     "days": {

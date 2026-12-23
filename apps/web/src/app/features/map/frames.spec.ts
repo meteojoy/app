@@ -11,6 +11,7 @@ import {
   hoursToPosition,
   type IndexLayer,
   positionToHours,
+  predictabilityOf,
 } from './frames';
 
 const manifest = sample as Manifest;
@@ -22,6 +23,17 @@ describe('frames', () => {
     expect(hours[0]).toBe('2026-12-09T00');
     expect(hours).toEqual([...hours].sort());
     expect(framesOf(manifest, 'cycling', 'day')).toEqual([]);
+  });
+
+  it('finds the predictability layer of every frame the ensemble covers', () => {
+    const layers = predictabilityOf(manifest, 'hiking');
+    for (const frame of framesOf(manifest, 'hiking', 'day')) {
+      expect(layers.get(frameKey(frame))).toMatchObject({
+        kind: 'predictability',
+        time: frame.time,
+      });
+    }
+    expect(predictabilityOf(manifest, 'cycling').size).toBe(0);
   });
 
   it('blends the two neighbouring frames of a slider position', () => {

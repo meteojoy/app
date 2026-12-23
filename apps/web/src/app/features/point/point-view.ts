@@ -13,6 +13,18 @@ export interface FactorView {
   unit: string;
 }
 
+/** A napi oszlopok (EPSgram) egy napja; a sáv és a predictability csak az ENS által fedett napon van. */
+export interface OutlookDay {
+  day: string;
+  /** A napi érték (ugyanaz, mint a térkép napi kockáján). */
+  value: number | null;
+  /** Az ENS 10. és 90. percentilise, a napi értékhez tolva. */
+  low: number | null;
+  high: number | null;
+  /** A tagok hány százaléka egyezik (±15 pont a mediántól). */
+  predictability: number | null;
+}
+
 export interface PointView {
   /** A térkép kockája nincs az ingyenes pontcsomagban (6–15. nap). */
   premium: boolean;
@@ -26,6 +38,10 @@ export interface PointView {
   hours: { at: Date; value: number | null }[];
   /** A „miért”: a kiválasztott tevékenység részpontszámai, a leggyengébb elöl. */
   why: { at: Date; cutoff: boolean; factors: FactorView[] } | null;
+  /** A kiválasztott tevékenység predictability-je a kockára (0–100 %); `null`, ha nincs ENS. */
+  predictability: number | null;
+  /** A csomag napjai a kiválasztott tevékenység napi értékével és az ENS-sávval. */
+  outlook: OutlookDay[];
 }
 
 const NOON_HOUR = 12;
@@ -48,14 +64,18 @@ export function pointView(
     best: null,
     hours: [],
     why: null,
+    predictability: null,
+    outlook: [],
   };
 
   let step: number;
   let best: PointView['best'] = null;
   let activities: PointView['activities'];
+  let predictability: number | null;
   if (frame.time.type === 'day') {
     const d = pack.days.indexOf(frame.time.date);
     if (d < 0) return premium;
+    predictability = at(`${activity}/day_predictability`, d);
     activities = manifest.activities.map((a) => ({ id: a.id, value: at(`${a.id}/day_mean`, d) }));
     const startHour = at(`${activity}/best_window_start`, d);
     // a pipeline órája UTC-ben, a napja ugyanaz, mint a helyi napé (lásd core/time)
@@ -72,6 +92,7 @@ export function pointView(
   } else {
     step = pack.steps.indexOf(frame.time.valid);
     if (step < 0) return premium;
+    predictability = at(`${activity}/predictability`, step);
     activities = manifest.activities.map((a) => ({ id: a.id, value: at(`${a.id}/index`, step) }));
   }
 
@@ -96,7 +117,14 @@ export function pointView(
       ? [{ at: new Date(s), value: at(`${activity}/index`, k) }]
       : [],
   );
-  return { premium: false, day, activities, best, hours, why };
+  const outlook = pack.days.map((d, k) => ({
+    day: d,
+    value: at(`${activity}/day_mean`, k),
+    low: at(`${activity}/day_low`, k),
+    high: at(`${activity}/day_high`, k),
+    predictability: at(`${activity}/day_predictability`, k),
+  }));
+  return { premium: false, day, activities, best, hours, why, predictability, outlook };
 }
 
 /**

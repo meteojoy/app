@@ -5,6 +5,7 @@ import type { PointSeries } from '../../core/data/points';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { type LatLon, pointSubtitle } from './point-panel';
+import { Outlook } from './outlook';
 import { inDarkness, pointView } from './point-view';
 import { SunLine } from './sun-line';
 
@@ -17,7 +18,7 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
  */
 @Component({
   selector: 'mj-point-summary',
-  imports: [TranslocoDirective, SunLine],
+  imports: [TranslocoDirective, Outlook, SunLine],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -70,6 +71,10 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
             } @else if (score.verdict !== null) {
               <p class="verdict">{{ t('verdict.' + score.verdict) }}</p>
             }
+            @let share = view()?.predictability ?? null;
+            @if (share !== null) {
+              <p class="certainty">{{ t('predictability', { value: format(share) }) }}</p>
+            }
           </div>
         </div>
         @if (score.night) {
@@ -106,6 +111,7 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
             <path [attr.d]="trend.path" [style.stroke]="score.color" />
           </svg>
         }
+        <mj-outlook [days]="view()?.outlook ?? []" [selected]="day()" [lang]="lang()" />
       }
 
       <mj-sun-line
@@ -217,9 +223,13 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
     .verdict {
       font: var(--mj-font-title);
     }
-    .note {
+    .note,
+    .certainty {
       color: var(--mj-text-muted);
       font: var(--mj-font-small);
+    }
+    .certainty {
+      font-variant-numeric: tabular-nums;
     }
     /* a legjobb idősáv előtt izzó napkorong */
     .best {

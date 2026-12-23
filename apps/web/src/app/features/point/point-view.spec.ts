@@ -65,6 +65,10 @@ const series: PointSeries = {
     ['hiking/best_window', [68]],
     ['hiking/best_window_start', [9]],
     ['cycling/day_mean', [null]],
+    ['hiking/predictability', [96, 90, null]],
+    ['hiking/day_predictability', [84]],
+    ['hiking/day_low', [52]],
+    ['hiking/day_high', [70]],
   ]),
 };
 
@@ -98,6 +102,24 @@ describe('pointView', () => {
     expect(view.why?.cutoff).toBe(true);
     expect(view.day).toBe('2026-12-09');
     expect(view.hours.map((h) => h.value)).toEqual([60, 70, 40]);
+  });
+
+  it('gives the predictability of the frame and the ensemble band of every day', () => {
+    expect(pointView(manifest, series, day('2026-12-09'), 'hiking').predictability).toBe(84);
+    expect(pointView(manifest, series, hour('2026-12-09T09:00:00Z'), 'hiking').predictability).toBe(
+      90,
+    );
+    // az ENS nem fedi le a lépést
+    expect(
+      pointView(manifest, series, hour('2026-12-09T12:00:00Z'), 'hiking').predictability,
+    ).toBeNull();
+    expect(pointView(manifest, series, day('2026-12-09'), 'hiking').outlook).toEqual([
+      { day: '2026-12-09', value: 61.5, low: 52, high: 70, predictability: 84 },
+    ]);
+    // ENS nélkül a sáv üres, a napi érték megvan
+    expect(pointView(manifest, series, day('2026-12-09'), 'cycling').outlook).toEqual([
+      { day: '2026-12-09', value: null, low: null, high: null, predictability: null },
+    ]);
   });
 
   it('marks frames beyond the free pack as premium', () => {

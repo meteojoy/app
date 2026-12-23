@@ -7,6 +7,7 @@ A helyi fejlesztéshez és a szerződésteszthez kell; kézzel ne szerkeszd.
 Mindig ugyanabból a futásból: az e2e tesztek ennek a napjaira és értékeire épülnek, a vizuális alapképet utána frissíteni kell.
 
 ```
+uv run pipeline ens --run 2026-12-09T00 --max-step 72   # a predictability-hez (ENS, kb. 5 GB letöltés)
 uv run pipeline sample --run 2026-12-09T00
 ```
 

@@ -2,10 +2,11 @@ import type { Layer, Manifest } from '@meteojoy/contracts';
 import { localDay, wallClock } from '../../core/time/local-day';
 
 export type IndexLayer = Extract<Layer, { kind: 'index' }>;
+export type PredictabilityLayer = Extract<Layer, { kind: 'predictability' }>;
 export type View = IndexLayer['time']['type'];
 
 /** Egy időkocka kulcsa, ez kerül az URL `d` paraméterébe: `2026-12-09` vagy `2026-12-09T12`. */
-export const frameKey = (layer: IndexLayer): string =>
+export const frameKey = (layer: Pick<Layer, 'time'>): string =>
   layer.time.type === 'day' ? layer.time.date : layer.time.valid.slice(0, 13);
 
 /** A tevékenység index-rétegei az adott nézetben, időrendben. */
@@ -15,6 +16,20 @@ export function framesOf(manifest: Manifest, activity: string, view: View): Inde
       (l): l is IndexLayer => l.kind === 'index' && l.activity === activity && l.time.type === view,
     )
     .sort((a, b) => frameKey(a).localeCompare(frameKey(b)));
+}
+
+/** A tevékenység predictability-rétegei (ENS) a kocka kulcsa szerint; a kockának nem mindig van. */
+export function predictabilityOf(
+  manifest: Manifest,
+  activity: string,
+): ReadonlyMap<string, PredictabilityLayer> {
+  return new Map(
+    manifest.layers
+      .filter(
+        (l): l is PredictabilityLayer => l.kind === 'predictability' && l.activity === activity,
+      )
+      .map((l) => [frameKey(l), l]),
+  );
 }
 
 export interface Blend {

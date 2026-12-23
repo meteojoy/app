@@ -13,6 +13,12 @@ import { TranslocoDirective } from '@jsverse/transloco';
         <span>0 · {{ t('poor') }}</span>
         <span>100 · {{ t('good') }}</span>
       </div>
+      @if (uncertainty()) {
+        <p class="uncertainty">
+          <span class="swatch" aria-hidden="true"></span>
+          {{ t('uncertainty') }}
+        </p>
+      }
     </figure>
   `,
   styles: `
@@ -36,16 +42,37 @@ import { TranslocoDirective } from '@jsverse/transloco';
         var(--mj-index-100)
       );
     }
-    .ticks {
+    .ticks,
+    .uncertainty {
       display: flex;
       justify-content: space-between;
       font-size: 0.75rem;
       color: var(--mj-text-muted);
     }
+    .uncertainty {
+      align-items: center;
+      justify-content: start;
+      gap: var(--mj-space-2);
+      margin: var(--mj-space-1) 0 0;
+    }
+    /* ugyanaz a szín teljes és fél átlátszatlansággal: így néz ki a biztos és a bizonytalan */
+    .swatch {
+      flex: none;
+      inline-size: var(--mj-space-4);
+      block-size: var(--mj-space-2);
+      border-radius: var(--mj-radius-full);
+      background: linear-gradient(
+        to right,
+        var(--mj-index-75),
+        color-mix(in srgb, var(--mj-index-75) 50%, transparent)
+      );
+    }
   `,
 })
 export class Legend {
   readonly activity = input.required<string>();
+  /** A térkép az index átlátszóságával mutatja a bizonytalanságot. */
+  readonly uncertainty = input(false);
 }
 
 const STOPS = [0, 25, 50, 75, 100];

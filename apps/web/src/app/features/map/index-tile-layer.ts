@@ -1,11 +1,15 @@
 import { TileLayer, type TileLayerProps } from '@deck.gl/geo-layers';
 import type { Manifest } from '@meteojoy/contracts';
-import type { Blend } from './frames';
+import type { Blend, PredictabilityLayer } from './frames';
 import { IndexBitmapLayer } from './index-bitmap-layer';
 import type { TileCache } from './tile-cache';
 
 /** Az index-réteg átlátszósága: az alaptérkép (utak, települések) alatta is látszik. */
 export const INDEX_OPACITY = 0.8;
+/** Bizonytalanság bekapcsolva: a 0 %-os predictability átlátszatlansága; a 100 %-osé 1. */
+export const UNCERTAIN_OPACITY = 0.5;
+
+type Tile = ImageBitmap | null;
 
 interface TileIndex {
   x: number;
@@ -23,8 +27,10 @@ interface Bbox {
 export interface IndexTileLayerOptions {
   tiles: Manifest['tiles'];
   blend: Blend;
-  /** A következő kocka; a csempéit előre betöltjük, hogy a lejátszás ne akadjon. */
-  prefetch?: Blend['to'];
+  /** A két kocka predictability-rétege, ha a bizonytalanság be van kapcsolva és mindkettőnek van. */
+  certainty?: { from: PredictabilityLayer; to: PredictabilityLayer };
+  /** A következő kocka rétegei; a csempéiket előre betöltjük, hogy a lejátszás ne akadjon. */
+  prefetch: readonly string[];
   cache: TileCache;
   colormap: HTMLCanvasElement;
   /** Betöltött csempék száma; ha nő, a csempéket újra kell rajzolni. */
@@ -33,8 +39,11 @@ export interface IndexTileLayerOptions {
   onTileLoad: () => void;
   /** Az alaptérkép első feliratrétege: az index alá kerül, a feliratok fölötte maradnak. */
   beforeId?: string;
-  /** Csempénként az utoljára kirajzolt képpár; az új kocka betöltéséig ez látszik. */
-  shown: Map<string, [ImageBitmap | null, ImageBitmap | null]>;
+  /**
+   * Csempénként az utoljára kirajzolt képek (index, következő index, és ha van, a két
+   * predictability); az új kocka betöltéséig ez látszik.
+   */
+  shown: Map<string, readonly Tile[]>;
 }
 
 /**
@@ -43,6 +52,11 @@ export interface IndexTileLayerOptions {
  */
 export function indexTileLayer(o: IndexTileLayerOptions) {
   const { from, to, mix } = o.blend;
+  const paths = [
+    from.path,
+    to.path,
+    ...(o.certainty ? [o.certainty.from, o.certainty.to] : []).map((l) => l.path),
+  ];
   const props: TileLayerProps<TileIndex> & { beforeId?: string } = {
     id: 'index',
     data: null,
@@ -53,24 +67,27 @@ export function indexTileLayer(o: IndexTileLayerOptions) {
     extent: o.tiles.bounds,
     tileSize: 256,
     getTileData: ({ index }) => index,
-    updateTriggers: { renderSubLayers: [from.path, to.path, mix, o.loaded] },
+    updateTriggers: { renderSubLayers: [...paths, mix, o.loaded] },
     renderSubLayers: (sub) => {
       const { x, y, z } = sub.tile.index;
       const key = `${z}/${x}/${y}`;
-      const pair = [from.path, to.path].map((path) => {
+      const tiles = paths.map((path) => {
         const tile = o.cache.peek(path, z, x, y);
         if (tile === undefined) void o.cache.load(path, z, x, y).then(o.onTileLoad);
         return tile;
       });
-      if (o.prefetch) void o.cache.load(o.prefetch.path, z, x, y);
-      const [a, b] = pair;
-      if (a !== undefined && b !== undefined) o.shown.set(key, [a, b]);
-      const [image, nextImage] = o.shown.get(key) ?? [null, null];
+      for (const path of o.prefetch) void o.cache.load(path, z, x, y);
+      if (tiles.every((t) => t !== undefined)) o.shown.set(key, tiles as Tile[]);
+      const [image, nextImage, certaintyImage = null, nextCertaintyImage = null] =
+        o.shown.get(key) ?? [];
       if (!image || !nextImage) return null;
+      const certain = !!certaintyImage && !!nextCertaintyImage;
+      const encoding = o.certainty?.from.encoding;
       const { west, south, east, north } = sub.tile.bbox as Bbox;
       return new IndexBitmapLayer({
         id: `${sub.id}-bitmap`,
-        opacity: sub.opacity, // a TileLayer nem adja tovább magától
+        // a TileLayer nem adja tovább magától; bizonytalansággal a shader adja az átlátszatlanságot
+        opacity: certain ? 1 : sub.opacity,
         image,
         nextImage,
         colormap: o.colormap,
@@ -79,6 +96,11 @@ export function indexTileLayer(o: IndexTileLayerOptions) {
         nodata: from.encoding.nodata,
         scale: from.encoding.scale,
         offset: from.encoding.offset,
+        certain,
+        certaintyImage: certaintyImage ?? image,
+        nextCertaintyImage: nextCertaintyImage ?? nextImage,
+        ...(encoding && { certaintyEncoding: encoding }),
+        certaintyOpacity: [UNCERTAIN_OPACITY, INDEX_OPACITY],
       });
     },
   };
