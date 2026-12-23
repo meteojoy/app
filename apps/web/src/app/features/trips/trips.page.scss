@@ -171,6 +171,35 @@ input[type='range'] {
   accent-color: var(--mj-accent);
 }
 
+// a programszűrő: görgethető chipsor, a bekapcsolt chip benyomódik (mint a térkép chipjei)
+.filters {
+  display: flex;
+  gap: var(--mj-space-2);
+  padding: var(--mj-space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  button {
+    flex-shrink: 0;
+    min-block-size: var(--mj-touch-target);
+    padding-inline: var(--mj-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--mj-radius-full);
+    background: var(--mj-glass);
+    box-shadow: var(--mj-shadow-rim);
+    color: var(--mj-text);
+    font: var(--mj-font-small);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--mj-accent);
+    box-shadow: var(--mj-shadow-pressed);
+    color: var(--mj-surface-raised);
+  }
+}
+
 .results {
   margin: 0;
   padding: 0;

@@ -135,6 +135,16 @@
     "stays": "Szállás",
     "more": "A teljes lista és a 15 napos előretekintés Premiumban érhető el.",
     "marker": "{{ rank }}. {{ city }}",
-    "source": "Útvonalak:"
+    "source": "Útvonalak:",
+    "filter": "Szűrés programra",
+    "emptyFilter": "Ezzel a szűréssel erre a tartózkodásra nincs célpont.",
+    "tags": {
+      "hiking": "Túra",
+      "cycling": "Kerékpár",
+      "beach": "Strand",
+      "sightseeing": "Városnézés",
+      "sailing": "Vitorlázás",
+      "surf": "Szörf"
+    }
   }
 }

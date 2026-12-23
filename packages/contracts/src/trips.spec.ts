@@ -4,6 +4,7 @@ import { Latest, Manifest } from './manifest.js';
 import {
   AirportIndex,
   airportIndexJsonSchema,
+  RouteAirport,
   RouteNetwork,
   routeNetworkJsonSchema,
 } from './trips.js';
@@ -56,6 +57,15 @@ describe('routes contract', () => {
         expect(network.airlines[route.airline]).toBeDefined();
       }
     }
+  });
+
+  it('allows at most two known tags on an airport', () => {
+    const airport = { name: 'Málaga', city: 'Málaga', country: 'ES', lat: 36.67, lon: -4.5 };
+    const tags = (tags: string[]) => RouteAirport.safeParse({ ...airport, tags }).success;
+    expect(tags(['beach', 'hiking'])).toBe(true);
+    expect(tags(['beach', 'hiking', 'surf'])).toBe(false);
+    expect(tags(['skiing'])).toBe(false);
+    expect(tags([])).toBe(false);
   });
 
   it('rejects a seasonal flag other than true', () => {

@@ -56,13 +56,22 @@
           <input type="range" [formField]="tripForm.nights" />
         </label>
       </form>
+      @if (chips().length) {
+        <div class="filters" role="group" [attr.aria-label]="t('filter')">
+          @for (tag of chips(); track tag) {
+            <button type="button" [attr.aria-pressed]="filter() === tag" (click)="pick(tag)">
+              {{ t('tags.' + tag) }}
+            </button>
+          }
+        </div>
+      }
 
       @if (network.error() || index.error()) {
         <p role="alert">{{ t('error') }}</p>
       } @else if (network.isLoading() || index.isLoading()) {
         <p role="status">{{ t('loading') }}</p>
       } @else if (!trips().length) {
-        <p role="status">{{ t('empty') }}</p>
+        <p role="status">{{ filter() ? t('emptyFilter') : t('empty') }}</p>
       } @else {
         <p class="count" role="status">{{ t('count', { count: trips().length }) }}</p>
         <ol class="results" [attr.aria-label]="t('results')">

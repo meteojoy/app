@@ -55,6 +55,16 @@
             "type": "number",
             "minimum": -180,
             "maximum": 180
+          },
+          "tags": {
+            "description": "The strongest activities of the area around the airport, strongest first. A trip planner for an activity lists only the destinations with its tag. Missing: none.",
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["hiking", "cycling", "beach", "sightseeing", "sailing", "surf"]
+            }
           }
         },
         "required": ["name", "city", "country", "lat", "lon"]

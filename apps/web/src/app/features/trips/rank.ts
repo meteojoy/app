@@ -1,9 +1,11 @@
-import type { AirportIndex, Route, RouteNetwork } from '@meteojoy/contracts';
+import type { AirportIndex, Route, RouteNetwork, TripCategory } from '@meteojoy/contracts';
 
 export interface TripQuery {
   /** Kiinduló reptér (IATA). */
   from: string;
   nights: number;
+  /** Csak az ezekkel a címkékkel (mindegyikkel) jelölt célpontok jöhetnek szóba. */
+  tags?: readonly TripCategory[];
 }
 
 /** Egy célpont a legjobb indulási nappal. */
@@ -63,9 +65,11 @@ export function rankTrips(network: RouteNetwork, index: AirportIndex, query: Tri
   const n = query.nights;
   const trips: Trip[] = [];
 
+  const tags = query.tags ?? [];
   for (const [to, options] of byDestination) {
     const area = index.airports[to];
-    if (!area || n < 1) continue;
+    const own = network.airports[to]?.tags ?? [];
+    if (!area || n < 1 || !tags.every((t) => own.includes(t))) continue;
     let found: Trip | undefined;
     for (let i = 0; i + n < index.days.length; i++) {
       const depart = index.days[i]!;

@@ -135,6 +135,16 @@
     "stays": "Stays",
     "more": "Premium shows the full list, 15 days ahead.",
     "marker": "{{ rank }}. {{ city }}",
-    "source": "Routes:"
+    "source": "Routes:",
+    "filter": "Filter by activity",
+    "emptyFilter": "No destination with this filter for this stay.",
+    "tags": {
+      "hiking": "Hiking",
+      "cycling": "Cycling",
+      "beach": "Beach",
+      "sightseeing": "Sightseeing",
+      "sailing": "Sailing",
+      "surf": "Surfing"
+    }
   }
 }

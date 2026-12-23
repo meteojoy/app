@@ -17,7 +17,7 @@ import {
 import { FormField, form, max, min, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import type { AirportIndex, RouteNetwork } from '@meteojoy/contracts';
+import type { AirportIndex, RouteNetwork, TripCategory } from '@meteojoy/contracts';
 import { Marker } from 'maplibre-gl';
 import { RunService, checked } from '../../core/data/run.service';
 import { indexColor } from '../map/legend';
@@ -31,6 +31,20 @@ const TRIPS_VERSION = 1;
 /** Ennyi célpont látszik az ingyenes csomagban; a teljes lista a Premiumé. */
 const FREE_RESULTS = 3;
 const DEFAULT_NIGHTS = 3;
+/** A programcímkék (`TripCategory`) a szűrő sorrendjében. */
+const CATEGORIES = [
+  'hiking',
+  'cycling',
+  'beach',
+  'sightseeing',
+  'sailing',
+  'surf',
+] as const satisfies readonly TripCategory[];
+/**
+ * A szűrőchipek hozzáférése. ponytail: most mindenkié; ha Premium lesz, itt kell átírni, és ide
+ * jön a jogosultság-ellenőrzés (a fiókokkal).
+ */
+const FILTER_ACCESS: 'free' | 'premium' = 'free';
 /** A csúszka felső határa, amíg a napok nem töltődtek be (a böngésző ehhez vágja az értéket). */
 const MAX_NIGHTS = 14;
 const SHEETS = ['peek', 'half', 'full'] as const;
@@ -54,6 +68,8 @@ export default class TripsPage implements MapPanel {
   // URL-paraméterek: csak a kezdőállapotot adják
   readonly from = input<string>();
   readonly n = input<string>();
+  /** Szűrőcímke. */
+  readonly t = input<string>();
 
   readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly map = inject(MapHost);
@@ -129,9 +145,26 @@ export default class TripsPage implements MapPanel {
     const index = this.days();
     const { from } = this.query();
     if (!net || !index || !from) return [];
-    return rankTrips(net, index, { from, nights: this.nights() });
+    return rankTrips(net, index, { from, nights: this.nights(), tags: this.tags() });
   });
   protected readonly shown = computed(() => this.trips().slice(0, FREE_RESULTS));
+
+  /** Régi, címkék nélküli útvonalfájlnál nincs kapu és szűrő (különben üres lenne a lista). */
+  private readonly tagged = computed(() =>
+    Object.values(this.net()?.airports ?? {}).some((a) => a.tags),
+  );
+  /** A tevékenység saját címkéje: a tervező csak ilyen célpontot mutat (kapu). */
+  private readonly gate = computed(() => CATEGORIES.find((c) => c === this.map.activity()));
+  /** A szűrő a többi programra: legfeljebb egy, hiszen egy célpontnak legfeljebb két címkéje van. */
+  protected readonly filter = linkedSignal<TripCategory | undefined>(() =>
+    CATEGORIES.find((c) => c === untracked(this.t)),
+  );
+  protected readonly chips = computed(() =>
+    this.tagged() && FILTER_ACCESS === 'free' ? CATEGORIES.filter((c) => c !== this.gate()) : [],
+  );
+  private readonly tags = computed(() =>
+    this.tagged() ? [this.gate(), this.filter()].filter((c) => c !== undefined) : [],
+  );
   protected readonly airlines = computed(() => this.net()?.airlines ?? {});
   protected readonly airports = computed(() => this.net()?.airports ?? {});
   protected readonly source = computed(() => this.net()?.source);
@@ -147,9 +180,11 @@ export default class TripsPage implements MapPanel {
     effect(() => {
       const { from, nights } = this.query();
       // az útvonalak betöltéséig az URL-beli állapot marad (abból áll be az űrlap)
-      if (from) this.map.setParams({ from, n: String(nights) });
+      if (from) this.map.setParams({ from, n: String(nights), t: this.filter() });
     });
-    inject(DestroyRef).onDestroy(() => this.map.setParams({ from: undefined, n: undefined }));
+    inject(DestroyRef).onDestroy(() =>
+      this.map.setParams({ from: undefined, n: undefined, t: undefined }),
+    );
 
     // számozott jelölők a célpontokon, a helyezés gyűrűje az index színe
     effect((onCleanup) => {
@@ -190,6 +225,10 @@ export default class TripsPage implements MapPanel {
       const points = codes.flatMap((code) => airports[code] ?? []);
       afterNextRender(() => this.map.fit(points), { injector });
     });
+  }
+
+  protected pick(tag: TripCategory): void {
+    this.filter.set(this.filter() === tag ? undefined : tag);
   }
 
   /** A célpont legjobb pontja a tartózkodás legjobb napján; mobilon a lap félreáll. */

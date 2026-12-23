@@ -1,6 +1,6 @@
 import type { AirportIndex, Route, RouteNetwork } from '@meteojoy/contracts';
 import { describe, expect, it } from 'vitest';
-import { isoWeekday, rankTrips, stayScore } from './rank';
+import { type TripQuery, isoWeekday, rankTrips, stayScore } from './rank';
 
 // 2026-12-21 hétfő
 const DAYS = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'];
@@ -152,6 +152,41 @@ describe('rankTrips', () => {
       { from: 'BUD', nights: 2 },
     );
     expect(trips.map((t) => [t.to, t.depart])).toEqual([['AGP', '2026-12-23']]);
+  });
+
+  it('keeps only the destinations with every wanted tag', () => {
+    const net = network({
+      BUD: [
+        { to: 'AGP', airline: 'W6' },
+        { to: 'LTN', airline: 'W6' },
+      ],
+    });
+    net.airports = {
+      AGP: {
+        name: 'Málaga',
+        city: 'Málaga',
+        country: 'ES',
+        lat: 36.7,
+        lon: -4.5,
+        tags: ['beach', 'hiking'],
+      },
+      LTN: {
+        name: 'Luton',
+        city: 'London',
+        country: 'GB',
+        lat: 51.9,
+        lon: -0.4,
+        tags: ['sightseeing'],
+      },
+    };
+    const days = index({ AGP: [50, 50, 50, 50, 50, 50], LTN: [60, 60, 60, 60, 60, 60] });
+    const ranked = (tags: TripQuery['tags']) =>
+      rankTrips(net, days, { from: 'BUD', nights: 2, tags }).map((t) => t.to);
+
+    expect(ranked(undefined)).toEqual(['LTN', 'AGP']);
+    expect(ranked(['hiking'])).toEqual(['AGP']);
+    expect(ranked(['hiking', 'beach'])).toEqual(['AGP']);
+    expect(ranked(['hiking', 'sightseeing'])).toEqual([]);
   });
 
   it('finds nothing for a stay longer than the forecast or from an unknown airport', () => {

@@ -66,6 +66,17 @@ export const Route = z.object({
 });
 export type Route = z.infer<typeof Route>;
 
+/** Program, amire a reptér körzete jó; a szörf egyelőre csak címke, tevékenység-index nélkül. */
+export const TripCategory = z.enum([
+  'hiking',
+  'cycling',
+  'beach',
+  'sightseeing',
+  'sailing',
+  'surf',
+]);
+export type TripCategory = z.infer<typeof TripCategory>;
+
 export const RouteAirport = z.object({
   name: z.string(),
   city: z.string(),
@@ -75,6 +86,15 @@ export const RouteAirport = z.object({
     .describe('ISO 3166-1 alpha-2.'),
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),
+  tags: z
+    .array(TripCategory)
+    .min(1)
+    .max(2)
+    .optional()
+    .describe(
+      'The strongest activities of the area around the airport, strongest first. A trip ' +
+        'planner for an activity lists only the destinations with its tag. Missing: none.',
+    ),
 });
 export type RouteAirport = z.infer<typeof RouteAirport>;
 

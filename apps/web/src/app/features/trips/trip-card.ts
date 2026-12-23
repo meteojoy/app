@@ -17,7 +17,12 @@ const DAY_MS = 86_400_000;
         <span class="rank" [style.--ring]="color()" aria-hidden="true">{{ rank() }}</span>
         <h3>
           {{ airport().city || airport().name }}
-          <small>{{ country() }} · {{ trip().to }}</small>
+          <small
+            >{{ country() }} · {{ trip().to }}
+            @for (tag of airport().tags ?? []; track tag) {
+              · {{ t('tags.' + tag) }}
+            }
+          </small>
         </h3>
         <span class="score" [attr.aria-label]="t('score', { value: score() })">{{ score() }}</span>
       </header>
