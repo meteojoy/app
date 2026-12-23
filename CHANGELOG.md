@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.6.0...meteojoy-app-v0.7.0) (2026-12-23)
+
+
+### Features
+
+* **contracts:** a third airport tag by manual correction ([c91703a](https://github.com/meteojoy/app/commit/c91703ae9212188d34fdeb538481f54a955a8453))
+* **contracts:** daily index per airport for the trip planner ([3dd874f](https://github.com/meteojoy/app/commit/3dd874f4b32cfa939dc0e98ff485e5cbd3c6bd12))
+* **contracts:** days of the week on the routes from the main airports ([8038053](https://github.com/meteojoy/app/commit/8038053031136cc4a4f06e1e81e3783479949f0b))
+* **contracts:** low-cost route network for the trip planner ([3762f5d](https://github.com/meteojoy/app/commit/3762f5d58fe67aa8170072ec566f55a51ca4674a))
+* **trips:** activity tags on the destination airports ([86ac3af](https://github.com/meteojoy/app/commit/86ac3af0289b5ce0eba32ffac40e7331e84c4943))
+* **trips:** tagged sample routes and a visible filter row ([14c2c65](https://github.com/meteojoy/app/commit/14c2c650ec6fc94a198ef6adfac589cf10e14210))
+* **web:** trip planner panel over the map ([38e4184](https://github.com/meteojoy/app/commit/38e4184cd8e6abecbe024d42f87bcbaf572718ec))
+
 ## [0.6.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.5.0...meteojoy-app-v0.6.0) (2026-12-22)
 
 
