@@ -62,7 +62,6 @@
               [expanded]="expanded()"
               (closed)="selected.set(null)"
               (toggled)="expanded.set(!expanded())"
-              (picked)="pickDay($event)"
             />
           }
           @if (expanded()) {
@@ -78,6 +77,7 @@
               [activities]="activities()"
               [lang]="lang()"
               (closed)="expanded.set(false)"
+              (picked)="pickDay($event)"
             />
           }
         }

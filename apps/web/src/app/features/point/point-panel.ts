@@ -15,6 +15,7 @@ import type { PointSeries } from '../../core/data/points';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { Meteogram } from './meteogram';
+import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
 import { peakView } from './peak-view';
 import { pointView } from './point-view';
@@ -38,11 +39,11 @@ export function pointSubtitle(point: LatLon, lang: string): string {
 
 /**
  * A kattintott pont panelje: minden tevékenység indexe a térkép kockájára, a legjobb ablak, a „miért”,
- * csúcsnál a háromszintes csúcs-előrejelzés, és a nap.
+ * a következő napok ENS-sávja (EPSgram), csúcsnál a háromszintes csúcs-előrejelzés, és a nap.
  */
 @Component({
   selector: 'mj-point-panel',
-  imports: [TranslocoDirective, Meteogram, PeakTable, SunLine],
+  imports: [TranslocoDirective, Meteogram, Outlook, PeakTable, SunLine],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -124,6 +125,12 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                   }
                 </ul>
               }
+              <mj-outlook
+                [days]="view.outlook"
+                [selected]="day()"
+                [lang]="lang()"
+                (picked)="picked.emit($event)"
+              />
             </div>
             @if (series().value(); as data) {
               @defer (on viewport) {
@@ -246,6 +253,8 @@ export class PointPanel {
   readonly activities = input.required<readonly { id: string; name: string }[]>();
   readonly lang = input.required<string>();
   readonly closed = output();
+  /** Az EPSgramon koppintott nap. */
+  readonly picked = output<string>();
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 

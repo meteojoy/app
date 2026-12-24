@@ -6,7 +6,6 @@ import type { PointSeries } from '../../core/data/points';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { type LatLon, pointSubtitle } from './point-panel';
-import { Outlook } from './outlook';
 import { compass, formatValue, peakView } from './peak-view';
 import { inDarkness, pointView } from './point-view';
 import { SunLine } from './sun-line';
@@ -22,7 +21,7 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
  */
 @Component({
   selector: 'mj-point-summary',
-  imports: [TranslocoDirective, Outlook, SunLine, WindArrow],
+  imports: [TranslocoDirective, SunLine, WindArrow],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -157,12 +156,6 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
             <path [attr.d]="trend.path" [style.stroke]="score.color" />
           </svg>
         }
-        <mj-outlook
-          [days]="view()?.outlook ?? []"
-          [selected]="day()"
-          [lang]="lang()"
-          (picked)="picked.emit($event)"
-        />
       }
 
       <mj-sun-line
@@ -364,8 +357,6 @@ export class PointSummary {
   readonly expanded = input(false);
   readonly closed = output();
   readonly toggled = output();
-  /** Az EPSgramon koppintott nap. */
-  readonly picked = output<string>();
 
   protected readonly view = computed(() => {
     const series = this.series().value();

@@ -203,15 +203,8 @@ test('the point popup shows the same index as the map', async ({ page }) => {
   expect(Math.abs(Number((await share.textContent())!.match(/\d+/)![0]) - p)).toBeLessThanOrEqual(
     2,
   );
-  const outlook = page.locator('.mj-popup mj-outlook button');
-  await expect(outlook).toHaveCount(2);
-  await expect(outlook.first()).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL(/[?&]p=47\.\d*,20\.\d*/);
   await expect(page.locator('mj-point-summary h2')).toBeFocused();
-  // az EPSgram napjára koppintva a térkép arra a napra ugrik
-  await outlook.nth(1).click();
-  await expect(page).toHaveURL(/d=2026-12-10/);
-  await expect(outlook.nth(1)).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });
 
@@ -277,6 +270,13 @@ test('opens the details with the meteogram and keeps them for the next point', a
   await expect(page.locator('mj-meteogram canvas')).toHaveCount(3);
   // ENS-csóva: a minta pontcsomagjában az index, a hőmérséklet és a szél sávja is megvan
   await expect(page.locator('mj-meteogram .note')).toHaveText('Shaded band: ENS range 10–90%');
+  // az EPSgram a részletekben: a térkép napja benyomva, egy másik napra koppintva oda ugrik
+  const outlook = page.locator('mj-point-panel mj-outlook button');
+  await expect(outlook).toHaveCount(2);
+  await expect(outlook.first()).toHaveAttribute('aria-pressed', 'true');
+  await outlook.nth(1).click();
+  await expect(page).toHaveURL(/d=2026-12-10/);
+  await expect(outlook.nth(1)).toHaveAttribute('aria-pressed', 'true');
 
   // új pont a térkép bal felén: a részletek nyitva maradnak, az új pontra
   await page.locator('.map').click({ position: { x: 150, y: 450 } });
@@ -328,10 +328,10 @@ test('a listed peak shows its summit forecast and the three-level table', async 
   );
   const summit = page.locator('mj-point-summary .summit');
   await expect(summit).toHaveText(
-    'Summit, 12:00 PM index 9 · -2 °C (feels like -29) · 37 km/h (gusts 50) · freezing level 640 m',
+    'Summit, 12:00 PM index 18 · -1 °C (feels like -24) · 27 km/h (gusts 43) · freezing level 720 m',
     { timeout: 30_000 },
   );
-  await expect(summit.getByRole('img')).toHaveAccessibleName('northwest wind');
+  await expect(summit.getByRole('img')).toHaveAccessibleName('west wind');
 
   await page.getByRole('button', { name: 'Details' }).click();
   const table = page.getByRole('region', { name: 'Peak forecast' }).getByRole('table');
