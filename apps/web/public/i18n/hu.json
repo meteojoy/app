@@ -173,6 +173,8 @@
     "score": "A tartózkodás indexe: {{ value }}",
     "days": "A tartózkodás napi indexe",
     "day": "{{ day }}: {{ value }}",
+    "dayShare": "{{ day }}: {{ value }}, megbízhatóság {{ share }}%",
+    "predictability": "Megbízhatóság: {{ value }}%",
     "seasonal": "Szezonális útvonal",
     "unconfirmed": "A járatnapok nincsenek megerősítve: a foglalási oldalon ellenőrizd.",
     "show": "Mutasd a térképen",

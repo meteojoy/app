@@ -17,6 +17,10 @@ test('ranks the destinations from the URL and keeps the form in the URL', async 
   await expect(panel.getByRole('slider', { name: 'Nights' })).toHaveValue('2');
   await expect(panel.locator('mj-trip-card')).toHaveCount(3);
   await expect(page.locator('.mj-trip-marker')).toHaveCount(3);
+  // a minta ENS-e az első három napot fedi: a kártya kiírja a tartózkodás megbízhatóságát
+  await expect(
+    panel.locator('mj-trip-card .note', { hasText: /^Predictability: \d+%$/ }).first(),
+  ).toBeVisible();
 
   await panel.getByRole('combobox', { name: 'From' }).selectOption('BUD');
   await panel.getByRole('slider', { name: 'Nights' }).fill('4');

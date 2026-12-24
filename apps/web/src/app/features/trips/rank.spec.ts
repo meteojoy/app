@@ -1,6 +1,6 @@
 import type { AirportIndex, Route, RouteNetwork } from '@meteojoy/contracts';
 import { describe, expect, it } from 'vitest';
-import { type TripQuery, isoWeekday, rankTrips, stayScore } from './rank';
+import { type TripQuery, isoWeekday, rankTrips, stayPredictability, stayScore } from './rank';
 
 // 2026-12-21 hétfő
 const DAYS = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'];
@@ -38,6 +38,14 @@ describe('stayScore', () => {
   });
 });
 
+describe('stayPredictability', () => {
+  it('weighs like the score and skips the days without ensemble', () => {
+    expect(stayPredictability([40, 80, 80, 40])).toBe(stayScore([40, 80, 80, 40]));
+    expect(stayPredictability([90, 60, null])).toBe((90 / 2 + 60) / 1.5);
+    expect(stayPredictability([null, null])).toBeNull();
+  });
+});
+
 describe('isoWeekday', () => {
   it('counts from Monday (1) to Sunday (7)', () => {
     expect(isoWeekday('2026-12-21')).toBe(1);
@@ -66,6 +74,7 @@ describe('rankTrips', () => {
     expect(trips[0]).toMatchObject({
       score: 90,
       days: [90, 90, 90],
+      predictability: null, // a reptéri fájlban nincs ENS
       airlines: ['W6', 'FR'],
       best: [42, 10], // a legjobb nap (holtversenyben az első) körzetének legjobb pontja
       confirmed: false,

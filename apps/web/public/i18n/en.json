@@ -173,6 +173,8 @@
     "score": "Index {{ value }} for the stay",
     "days": "Daily index of the stay",
     "day": "{{ day }}: index {{ value }}",
+    "dayShare": "{{ day }}: index {{ value }}, predictability {{ share }}%",
+    "predictability": "Predictability: {{ value }}%",
     "seasonal": "Seasonal route",
     "unconfirmed": "Flight days not confirmed: check them on the booking site.",
     "show": "Show on map",

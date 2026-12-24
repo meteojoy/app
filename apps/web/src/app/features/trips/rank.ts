@@ -17,6 +17,8 @@ export interface Trip {
   score: number;
   /** A tartózkodás napjainak indexe, az indulástól a hazaútig. */
   days: number[];
+  /** A napok predictability-je (0–100, a körzet átlaga); `null`: nincs ENS a futáshoz. */
+  predictability: (number | null)[] | null;
   /** Légitársaságok, amelyek az indulás napján repülnek (IATA). */
   airlines: string[];
   /** A körzet legjobb pontja a tartózkodás legjobb napján: [lat, lon]. */
@@ -37,6 +39,22 @@ export function stayScore(values: readonly number[]): number {
   if (values.length < 2) return values[0] ?? 0;
   const inner = values.slice(1, -1).reduce((sum, v) => sum + v, 0);
   return (inner + (values[0]! + values.at(-1)!) / 2) / (values.length - 1);
+}
+
+/**
+ * A tartózkodás predictability-je a pontszám súlyozásával (az érkezés és a hazaút napja fél
+ * súllyal); az ENS által nem fedett nap kimarad. `null`, ha egy nap sincs fedve.
+ */
+export function stayPredictability(values: readonly (number | null)[]): number | null {
+  let sum = 0;
+  let weight = 0;
+  values.forEach((v, i) => {
+    if (v === null) return;
+    const w = values.length > 1 && (i === 0 || i === values.length - 1) ? 0.5 : 1;
+    sum += w * v;
+    weight += w;
+  });
+  return weight ? sum / weight : null;
 }
 
 /**
@@ -87,6 +105,7 @@ export function rankTrips(network: RouteNetwork, index: AirportIndex, query: Tri
         back,
         score,
         days: values,
+        predictability: area.predictability?.slice(i, i + n + 1) ?? null,
         airlines: [...new Set(usable.map((r) => r.airline))],
         best: area.best[bestDay] ?? null,
         confirmed: usable.some((r) => r.days),

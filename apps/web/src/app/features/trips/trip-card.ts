@@ -3,11 +3,14 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { RouteAirport } from '@meteojoy/contracts';
 import { indexColor } from '../map/legend';
 import { flightsUrl, staysUrl } from './partner-links';
-import type { Trip } from './rank';
+import { type Trip, stayPredictability } from './rank';
 
 const DAY_MS = 86_400_000;
 
-/** Egy célpont a rangsorban: időpontok, légitársaságok, a tartózkodás napi indexe, foglalás. */
+/**
+ * Egy célpont a rangsorban: időpontok, légitársaságok, a tartózkodás napi indexe, foglalás. A
+ * napi cella a térképhez hasonlóan halványul a bizonytalansággal (100 % → fed, 0 % → 50 %).
+ */
 @Component({
   selector: 'mj-trip-card',
   imports: [TranslocoDirective],
@@ -32,11 +35,15 @@ const DAY_MS = 86_400_000;
       </p>
       <ol class="band" [attr.aria-label]="t('days')">
         @for (day of band(); track day.date) {
-          <li [style.background]="day.color" [attr.title]="t('day', day)">
-            <span class="visually-hidden">{{ t('day', day) }}</span>
+          @let label = day.share === null ? t('day', day) : t('dayShare', day);
+          <li [style.background]="day.color" [style.opacity]="day.opacity" [attr.title]="label">
+            <span class="visually-hidden">{{ label }}</span>
           </li>
         }
       </ol>
+      @if (share() !== null) {
+        <p class="note">{{ t('predictability', { value: share() }) }}</p>
+      }
       @if (trip().seasonal) {
         <p class="note">{{ t('seasonal') }}</p>
       }
@@ -85,13 +92,20 @@ export class TripCard {
     const start = utc(this.trip().depart).getTime();
     return this.trip().days.map((value, i) => {
       const date = new Date(start + i * DAY_MS);
+      const share = this.trip().predictability?.[i] ?? null;
       return {
         date: date.toISOString(),
         day: format.format(date),
         value,
+        share,
         color: indexColor(value),
+        opacity: share === null ? 1 : 0.5 + share / 200,
       };
     });
+  });
+  protected readonly share = computed(() => {
+    const value = stayPredictability(this.trip().predictability ?? []);
+    return value === null ? null : Math.round(value);
   });
   protected readonly flights = computed(() =>
     flightsUrl(this.from(), this.trip().to, this.trip().depart, this.trip().back),
