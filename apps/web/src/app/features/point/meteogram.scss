@@ -11,6 +11,12 @@
     font-weight: 600;
   }
 
+  .note {
+    margin: 0;
+    color: var(--mj-text-muted);
+    font: var(--mj-font-small);
+  }
+
   .u-legend {
     font-size: 0.75rem;
     color: var(--mj-text-muted);
@@ -24,5 +30,11 @@
 
 // az időt a tengely mutatja, a jelmagyarázatban csak a változók legyenek
 .mj-meteogram .u-legend .u-series:first-child {
+  display: none;
+}
+
+// az ENS-sáv szélei csak a kitöltéshez kellenek
+.mj-meteogram .u-legend .mj-band,
+.mj-meteogram .u-cursor-pt.mj-band {
   display: none;
 }

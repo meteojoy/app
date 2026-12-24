@@ -115,6 +115,7 @@
       "wind": "Wind",
       "gust": "Gusts",
       "cloud": "Cloud cover",
+      "band": "Shaded band: ENS range 10–90%",
       "summary": {
         "index": "Index between {{ min }} and {{ max }}",
         "temperature": "Temperature from {{ min }} to {{ max }} °C, precipitation up to {{ precip }} mm/h",

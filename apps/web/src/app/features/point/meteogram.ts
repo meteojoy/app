@@ -21,12 +21,20 @@ const HEIGHT = 96;
 const TIME_AXIS = 28; // az alsó sáv alatt az időtengely
 const INDEX_STOPS = [0, 25, 50, 75, 100];
 
-interface Line {
+export interface Line {
   field: string;
   label: string;
   color: string;
   scale?: string;
   kind?: 'bars' | 'area';
+  /** Az ENS 10–90%-os sávja alatta (`{field}/low`, `/high`), ha a pontcsomagban van. */
+  band?: true;
+}
+/** Egy rajzolt sorozat: a vonal maga, vagy az ENS-sávjának egyik széle. */
+interface Drawn {
+  line: Line;
+  field: string;
+  edge?: 'low' | 'high';
 }
 interface Chart {
   id: 'index' | 'temperature' | 'wind';
@@ -44,6 +52,9 @@ interface Chart {
   template: `
     <figure class="mj-meteogram" *transloco="let t; prefix: 'map.meteogram'">
       <figcaption>{{ t('title') }}</figcaption>
+      @if (banded()) {
+        <p class="note">{{ t('band') }}</p>
+      }
       @for (chart of charts(); track chart.id) {
         <div #plot role="img" [attr.aria-label]="summary()[chart.id]"></div>
       }
@@ -74,13 +85,15 @@ export class Meteogram {
     return [
       {
         id: 'index',
-        lines: [{ field: `${this.activity()}/index`, label: t('index'), color: 'index' }],
+        lines: [
+          { field: `${this.activity()}/index`, label: t('index'), color: 'index', band: true },
+        ],
         axes: [{ scale: 'y', range: [0, 100] }],
       },
       {
         id: 'temperature',
         lines: [
-          { field: 't2m', label: t('temperature'), color: '--mj-chart-temp' },
+          { field: 't2m', label: t('temperature'), color: '--mj-chart-temp', band: true },
           { field: 'td2m', label: t('dewpoint'), color: '--mj-chart-dew' },
           {
             field: 'precip',
@@ -102,7 +115,7 @@ export class Meteogram {
             scale: 'c',
             kind: 'area',
           },
-          { field: 'wind10m', label: t('wind'), color: '--mj-chart-wind' },
+          { field: 'wind10m', label: t('wind'), color: '--mj-chart-wind', band: true },
           { field: 'gust10m', label: t('gust'), color: '--mj-chart-gust' },
         ],
         axes: [
@@ -112,6 +125,11 @@ export class Meteogram {
       },
     ];
   });
+
+  /** Van-e ENS-sáv a pontcsomagban (a magyarázó sorhoz). */
+  protected readonly banded = computed(() =>
+    [...this.series().values.keys()].some((id) => id.endsWith('/high')),
+  );
 
   /** A vásznak szöveges megfelelője képernyőolvasónak. */
   protected readonly summary = computed(() => {
@@ -178,7 +196,7 @@ export class Meteogram {
       return date.getHours() === 0 ? day.format(date) : hour.format(date);
     };
     this.instances = charts.map((chart, k) => {
-      const lines = chart.lines.filter((l) => series.values.has(l.field));
+      const { drawn, bands } = drawOrder(chart.lines, (field) => series.values.has(field));
       const opts: uPlot.Options = {
         width: this.width(),
         height: HEIGHT + (k === charts.length - 1 ? TIME_AXIS : 0),
@@ -207,22 +225,40 @@ export class Meteogram {
         ],
         series: [
           {},
-          ...lines.map((l): uPlot.Series => ({
-            label: l.label,
-            scale: l.scale ?? 'y',
-            width: l.kind === 'bars' || l.kind === 'area' ? 0 : 2,
-            stroke: l.color === 'index' ? indexGradient : color(l.color),
-            fill: l.kind ? withAlpha(color(l.color), l.kind === 'area' ? 0.25 : 0.8) : undefined,
-            paths: l.kind === 'bars' ? uPlot.paths.bars?.({ size: [0.7, 24] }) : undefined,
-            points: { show: false },
-            spanGaps: false,
-            value: (_: uPlot, v: number | null) =>
-              v === null ? '–' : `${round1(v)} ${this.unit(l.field)}`,
-          })),
+          ...drawn.map(({ line: l, edge }): uPlot.Series => {
+            if (edge) {
+              // a sáv széle: csak a kitöltéshez kell, a jelmagyarázatból és a kurzorról rejtve
+              return {
+                label: `${l.label} ${edge}`,
+                class: 'mj-band',
+                scale: l.scale ?? 'y',
+                width: 0,
+                points: { show: false },
+                spanGaps: false,
+              };
+            }
+            return {
+              label: l.label,
+              scale: l.scale ?? 'y',
+              width: l.kind === 'bars' || l.kind === 'area' ? 0 : 2,
+              stroke: l.color === 'index' ? indexGradient : color(l.color),
+              fill: l.kind ? withAlpha(color(l.color), l.kind === 'area' ? 0.25 : 0.8) : undefined,
+              paths: l.kind === 'bars' ? uPlot.paths.bars?.({ size: [0.7, 24] }) : undefined,
+              points: { show: false },
+              spanGaps: false,
+              value: (_: uPlot, v: number | null) =>
+                v === null ? '–' : `${round1(v)} ${this.unit(l.field)}`,
+            };
+          }),
         ],
+        bands: bands.map(([high, low]) => {
+          const line = drawn[low - 1]!.line;
+          const fill = line.color === 'index' ? '--mj-text-muted' : line.color;
+          return { series: [high, low], fill: withAlpha(color(fill), 0.2) };
+        }),
         hooks: { drawClear: [(u) => this.markFrame(u, color('--mj-text'))] },
       };
-      const data = [xs, ...lines.map((l) => series.values.get(l.field) as (number | null)[])];
+      const data = [xs, ...drawn.map((d) => series.values.get(d.field) as (number | null)[])];
       return new uPlot(opts, data as uPlot.AlignedData, elements[k]!.nativeElement);
     });
   }
@@ -265,6 +301,24 @@ export class Meteogram {
     this.host.style.color = '';
     return value;
   }
+}
+
+/**
+ * A rajzolás sorrendje: a pontcsomagban meglévő vonalak, mindegyik előtt az ENS-sávja (ha van), hogy
+ * a vonal a sáv fölé kerüljön. `bands`: a sávok uPlot-sorozatindexei (a 0. az idő), [felső, alsó].
+ */
+export function drawOrder(lines: readonly Line[], has: (field: string) => boolean) {
+  const drawn: Drawn[] = [];
+  const bands: [number, number][] = [];
+  for (const line of lines.filter((l) => has(l.field))) {
+    const [low, high] = [`${line.field}/low`, `${line.field}/high`];
+    if (line.band && has(low) && has(high)) {
+      drawn.push({ line, field: low, edge: 'low' }, { line, field: high, edge: 'high' });
+      bands.push([drawn.length, drawn.length - 1]);
+    }
+    drawn.push({ line, field: line.field });
+  }
+  return { drawn, bands };
 }
 
 /** A rögzített tartomány minimum: ha az adat kilóg, a skála vele nő. */

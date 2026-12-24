@@ -4,7 +4,7 @@
   "id": "2026120900",
   "model": "ifs",
   "time": "2026-12-09T00:00:00Z",
-  "published_at": "2026-12-24T12:39:58Z",
+  "published_at": "2026-12-24T20:34:15Z",
   "fallback": null
  },
  "attribution": [
@@ -840,6 +840,54 @@
     "nodata": -32768
    },
    {
+    "id": "t2m/low",
+    "variable": "t2m",
+    "unit": "°C",
+    "kind": "low",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.1,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "t2m/high",
+    "variable": "t2m",
+    "unit": "°C",
+    "kind": "high",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.1,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "wind10m/low",
+    "variable": "wind10m",
+    "unit": "km/h",
+    "kind": "low",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.1,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "wind10m/high",
+    "variable": "wind10m",
+    "unit": "km/h",
+    "kind": "high",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.1,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
     "id": "hiking/index",
     "kind": "index",
     "unit": "index",
@@ -1002,6 +1050,30 @@
     "scale": 0.5,
     "offset": 0.0,
     "nodata": 255
+   },
+   {
+    "id": "hiking/index/low",
+    "activity": "hiking",
+    "unit": "index",
+    "kind": "low",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "u8",
+    "scale": 0.5,
+    "offset": 0.0,
+    "nodata": 255
+   },
+   {
+    "id": "hiking/index/high",
+    "activity": "hiking",
+    "unit": "index",
+    "kind": "high",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "u8",
+    "scale": 0.5,
+    "offset": 0.0,
+    "nodata": 255
    }
   ],
   "packs": [
@@ -1062,10 +1134,26 @@
     "time": "step"
    },
    {
-    "id": "summit/rh",
+    "id": "summit/feels_like",
     "kind": "variable",
-    "variable": "rh",
+    "variable": "feels_like",
+    "unit": "°C",
+    "level": "summit",
+    "time": "step"
+   },
+   {
+    "id": "summit/snow",
+    "kind": "variable",
+    "variable": "snow",
     "unit": "%",
+    "level": "summit",
+    "time": "step"
+   },
+   {
+    "id": "summit/cloud",
+    "kind": "variable",
+    "variable": "cloud",
+    "unit": "bool",
     "level": "summit",
     "time": "step"
    },
@@ -1094,10 +1182,26 @@
     "time": "step"
    },
    {
-    "id": "mid/rh",
+    "id": "mid/feels_like",
     "kind": "variable",
-    "variable": "rh",
+    "variable": "feels_like",
+    "unit": "°C",
+    "level": "mid",
+    "time": "step"
+   },
+   {
+    "id": "mid/snow",
+    "kind": "variable",
+    "variable": "snow",
     "unit": "%",
+    "level": "mid",
+    "time": "step"
+   },
+   {
+    "id": "mid/cloud",
+    "kind": "variable",
+    "variable": "cloud",
+    "unit": "bool",
     "level": "mid",
     "time": "step"
    },
@@ -1126,11 +1230,35 @@
     "time": "step"
    },
    {
-    "id": "valley/rh",
+    "id": "valley/feels_like",
     "kind": "variable",
-    "variable": "rh",
+    "variable": "feels_like",
+    "unit": "°C",
+    "level": "valley",
+    "time": "step"
+   },
+   {
+    "id": "valley/snow",
+    "kind": "variable",
+    "variable": "snow",
     "unit": "%",
     "level": "valley",
+    "time": "step"
+   },
+   {
+    "id": "valley/cloud",
+    "kind": "variable",
+    "variable": "cloud",
+    "unit": "bool",
+    "level": "valley",
+    "time": "step"
+   },
+   {
+    "id": "summit/gust",
+    "kind": "variable",
+    "variable": "gust",
+    "unit": "km/h",
+    "level": "summit",
     "time": "step"
    },
    {
@@ -1145,6 +1273,13 @@
     "kind": "variable",
     "variable": "precip",
     "unit": "mm/h",
+    "time": "step"
+   },
+   {
+    "id": "cloud_base",
+    "kind": "variable",
+    "variable": "cloud_base",
+    "unit": "m",
     "time": "step"
    }
   ],

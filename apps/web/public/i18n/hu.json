@@ -115,6 +115,7 @@
       "wind": "Szél",
       "gust": "Széllökés",
       "cloud": "Felhőzet",
+      "band": "Halvány sáv: ENS-tartomány 10–90%",
       "summary": {
         "index": "Az index {{ min }} és {{ max }} között",
         "temperature": "Hőmérséklet {{ min }} és {{ max }} °C között, csapadék legfeljebb {{ precip }} mm/h",

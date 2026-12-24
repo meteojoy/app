@@ -275,6 +275,8 @@ test('opens the details with the meteogram and keeps them for the next point', a
   await expect(charts).toHaveCount(3);
   await expect(charts.nth(1)).toHaveAttribute('aria-label', /^Temperature from -?\d+ to -?\d+ °C/);
   await expect(page.locator('mj-meteogram canvas')).toHaveCount(3);
+  // ENS-csóva: a minta pontcsomagjában az index, a hőmérséklet és a szél sávja is megvan
+  await expect(page.locator('mj-meteogram .note')).toHaveText('Shaded band: ENS range 10–90%');
 
   // új pont a térkép bal felén: a részletek nyitva maradnak, az új pontra
   await page.locator('.map').click({ position: { x: 150, y: 450 } });
