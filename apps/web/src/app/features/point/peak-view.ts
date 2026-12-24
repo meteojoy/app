@@ -1,0 +1,85 @@
+import type { Manifest, PeakLevel } from '@meteojoy/contracts';
+import type { PeakSeries } from '../../core/data/peaks';
+import { localDay, localDayBounds } from '../../core/time/local-day';
+import { type IndexLayer, frameDay } from '../map/frames';
+
+type Series = (number | null)[];
+
+export interface PeakLevelView {
+  level: PeakLevel;
+  /** m */
+  elevation: number;
+  t: Series;
+  wind: Series;
+  /** Ahonnan fúj, fok. */
+  windDir: Series;
+}
+
+/** A csúcs-előrejelzés a kocka helyi napjára: a táblázat oszlopai a nap lépései. */
+export interface PeakView {
+  times: Date[];
+  /** A buborék oszlopa: órás nézetben a kocka ideje, napi nézetben a helyi dél (legközelebbi lépés). */
+  current: number;
+  /** Csúcs, közép, völgy. */
+  levels: PeakLevelView[];
+  freezingLevel: Series;
+  precip: Series;
+  /** Mértékegység változónként, a manifestből. */
+  units: Readonly<Record<string, string>>;
+}
+
+const LEVELS: readonly PeakLevel[] = ['summit', 'mid', 'valley'];
+const NOON_MS = 12 * 3_600_000;
+
+/** `null`: a csomagban nincs lépés a kocka napján (Premium-nap), vagy a manifestben nincs csúcs. */
+export function peakView(
+  manifest: Manifest,
+  { pack, peak }: PeakSeries,
+  frame: IndexLayer,
+  timeZone?: string,
+): PeakView | null {
+  const fields = manifest.peaks?.fields ?? [];
+  const day = frameDay(frame, timeZone);
+  const columns = pack.steps.flatMap((s, k) =>
+    localDay(Date.parse(s), timeZone) === day ? [k] : [],
+  );
+  if (!fields.length || !columns.length) return null;
+
+  const series = (variable: string, level?: PeakLevel): Series => {
+    const i = fields.findIndex((f) => f.variable === variable && f.level === level);
+    return columns.map((k) => peak.values[i]?.[k] ?? null);
+  };
+  const times = columns.map((k) => new Date(pack.steps[k]!));
+  const at =
+    frame.time.type === 'hour'
+      ? Date.parse(frame.time.valid)
+      : localDayBounds(day, timeZone)[0] + NOON_MS;
+  const gaps = times.map((time) => Math.abs(time.getTime() - at));
+  return {
+    times,
+    current: gaps.indexOf(Math.min(...gaps)),
+    levels: LEVELS.map((level) => ({
+      level,
+      elevation: peak.levels[level],
+      t: series('t', level),
+      wind: series('wind', level),
+      windDir: series('wind_dir', level),
+    })),
+    freezingLevel: series('freezing_level'),
+    precip: series('precip'),
+    units: Object.fromEntries(fields.map((f) => [f.variable ?? f.id, f.unit])),
+  };
+}
+
+/** Nyolc égtáj (a fordítási kulcsok): az irány, ahonnan a szél fúj. */
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
+export const compass = (degrees: number): (typeof COMPASS)[number] =>
+  COMPASS[Math.round(degrees / 45) % 8]!;
+
+/** Szám a nyelv formájában, kerekítve; „-0” nélkül (a −0,4 °C nulla fok). */
+export const formatValue = (value: number | null, lang: string, digits = 0): string =>
+  value === null
+    ? '–'
+    : (Number(value.toFixed(digits)) || 0).toLocaleString(lang, {
+        maximumFractionDigits: digits,
+      });

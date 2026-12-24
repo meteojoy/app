@@ -45,8 +45,9 @@ module.exports = defineConfig([
           checkText: true,
           checkAttributes: true,
           requireDescription: false,
-          // nem felületi szöveg: SVG-útvonal, linkkapcsolat, csúszka lépésköze, beviteli módok
-          ignoreAttributes: ['d', 'rel', 'step', 'aria-autocomplete', 'enterkeyhint'],
+          // nem felületi szöveg: SVG-útvonal, linkkapcsolat, csúszka lépésköze, beviteli módok,
+          // táblázatfejléc hatóköre
+          ignoreAttributes: ['d', 'rel', 'step', 'aria-autocomplete', 'enterkeyhint', 'scope'],
         },
       ],
     },

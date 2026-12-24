@@ -105,31 +105,44 @@ function bilinear(values: (number | null)[], weights: number[]): number | null {
   return weight >= 0.5 ? sum / weight : null;
 }
 
-/** A pontcsomag-archívumok olvasója; a PMTiles-fejlécet és -könyvtárat archívumonként gyorsítótárazza. */
-export class PointReader {
+/**
+ * PMTiles-csempék nyers bájtjai (a böngésző-oldali gzipet a PMTiles kicsomagolja). Az archívumok
+ * fejlécét és könyvtárát, és a kért csempéket a munkamenet idejére megjegyzi.
+ */
+export class TileFetcher {
   private readonly archives = new Map<string, PMTiles>();
-  // ponytail: a munkamenet összes kért blokkja megmarad (~9 kB/blokk); LRU, ha valaha sok lesz
-  private readonly blocks = new Map<string, Promise<ArrayBuffer | undefined>>();
+  // ponytail: a munkamenet összes kért csempéje megmarad (pontblokk ~9 kB, csúcscsempe ~1 kB); LRU, ha valaha sok lesz
+  private readonly tiles = new Map<string, Promise<ArrayBuffer | undefined>>();
 
   constructor(private readonly baseUrl: string) {}
+
+  /** `undefined`: nincs ilyen csempe az archívumban. */
+  get(path: string, z: number, x: number, y: number): Promise<ArrayBuffer | undefined> {
+    let archive = this.archives.get(path);
+    if (!archive) {
+      archive = new PMTiles(this.baseUrl + path);
+      this.archives.set(path, archive);
+    }
+    const key = `${path}/${z}/${x}/${y}`;
+    let tile = this.tiles.get(key);
+    if (!tile) {
+      tile = archive.getZxy(z, x, y).then((t) => t?.data);
+      tile.catch(() => this.tiles.delete(key)); // hiba után újrapróbálható
+      this.tiles.set(key, tile);
+    }
+    return tile;
+  }
+}
+
+/** A pontcsomag-archívumok olvasója. */
+export class PointReader {
+  constructor(private readonly tiles: TileFetcher) {}
 
   /** `null`: a rácson kívül vagy a blokkban nincs szárazföld (tenger). */
   async at(points: Points, pack: PointPack, lat: number, lon: number): Promise<PointSeries | null> {
     const location = locate(points, lat, lon);
     if (!location) return null;
-    let archive = this.archives.get(pack.path);
-    if (!archive) {
-      archive = new PMTiles(this.baseUrl + pack.path);
-      this.archives.set(pack.path, archive);
-    }
-    const key = `${pack.path}/${location.x}/${location.y}`;
-    let block = this.blocks.get(key);
-    if (!block) {
-      block = archive.getZxy(points.zoom, location.x, location.y).then((t) => t?.data);
-      block.catch(() => this.blocks.delete(key)); // hiba után újrapróbálható
-      this.blocks.set(key, block);
-    }
-    const data = await block;
+    const data = await this.tiles.get(pack.path, points.zoom, location.x, location.y);
     return data ? readPoint(points, pack, data, location) : null;
   }
 }

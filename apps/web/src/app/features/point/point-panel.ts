@@ -10,10 +10,13 @@ import {
 } from '@angular/core';
 import type { Manifest } from '@meteojoy/contracts';
 import { TranslocoDirective } from '@jsverse/transloco';
+import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { Meteogram } from './meteogram';
+import { PeakTable } from './peak-table';
+import { peakView } from './peak-view';
 import { pointView } from './point-view';
 import { SunLine } from './sun-line';
 
@@ -33,10 +36,13 @@ export function pointSubtitle(point: LatLon, lang: string): string {
     : new Intl.NumberFormat(lang, { style: 'unit', unit: 'meter' }).format(point.elevation);
 }
 
-/** A kattintott pont panelje: minden tevékenység indexe a térkép kockájára, a legjobb ablak, a „miért” és a nap. */
+/**
+ * A kattintott pont panelje: minden tevékenység indexe a térkép kockájára, a legjobb ablak, a „miért”,
+ * csúcsnál a háromszintes csúcs-előrejelzés, és a nap.
+ */
 @Component({
   selector: 'mj-point-panel',
-  imports: [TranslocoDirective, Meteogram, SunLine],
+  imports: [TranslocoDirective, Meteogram, PeakTable, SunLine],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -133,6 +139,9 @@ export function pointSubtitle(point: LatLon, lang: string): string {
               }
             }
           </div>
+          @if (peakView(); as peak) {
+            <mj-peak-table [view]="peak" [lang]="lang()" />
+          }
         }
       }
 
@@ -230,6 +239,8 @@ export class PointPanel {
   readonly point = input.required<LatLon>();
   /** A pont idősorai (a térképoldal tölti, a naptár is ebből dolgozik); `null`: tenger. */
   readonly series = input.required<Resource<PointSeries | null | undefined>>();
+  /** A listás csúcs a pont közelében (csúcs-előrejelzés); `null`: nincs ilyen. */
+  readonly peak = input.required<Resource<PeakSeries | null | undefined>>();
   readonly frame = input.required<IndexLayer>();
   readonly activity = input.required<string>();
   readonly activities = input.required<readonly { id: string; name: string }[]>();
@@ -241,6 +252,12 @@ export class PointPanel {
   protected readonly view = computed(() => {
     const series = this.series().value();
     return series ? pointView(this.manifest(), series, this.frame(), this.activity()) : null;
+  });
+
+  protected readonly peakView = computed(() => {
+    const peak = this.peak();
+    const series = peak.hasValue() ? peak.value() : null;
+    return series && peakView(this.manifest(), series, this.frame());
   });
 
   protected readonly day = computed(() => frameDay(this.frame()));

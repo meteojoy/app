@@ -44,6 +44,9 @@ Méret a 2026-12-22 00z-s IFS-futásból, 85 lépéssel, gzip-pel. A becslés fe
   A mezők listáját a manifest `peaks` mezője adja: azonosító, változó, szint, mértékegység, lépés vagy nap. A tömbök sorrendje ezt követi, a hosszuk a csomag `steps` vagy `days` listájáé. A szerződés a `packages/contracts`-ban van (`Peaks`, `PeakTile`, `peak-tile.schema.json`).
 
 - **Párosítás az appban:** a kattintott csúcs helyéből számolja a csempét. A csempében a legközelebbi csúcsot veszi 200 m-en belül, és ha a kattintott csúcsnak van magassága, legfeljebb 20 m eltéréssel. A csúcsok legalább 1 km-re vannak egymástól, így 200 m-en belül legfeljebb egy van.
+
+  A kiválasztott pont helye három tizedesre kerekített, és a csúcs csempehatár közelében is lehet (a Kékes 50 m-re van tőle). Ezért az app a pont körüli 200 m-es doboz csempéit kéri le, általában egyet. A keresési találatnak és az URL-ből visszaállított pontnak nincs magassága, ott csak a távolság számít.
+
 - **Miért JSON:** a bináris kódolás futásonként 20–35%-kal kisebb, kattintásonként viszont csak kb. 1 kB-tal. A csúcsadatokhoz (64 bites OSM-azonosító, hely, szintmagasságok) külön bináris fejléc kellene. A JSON-t a Zod-séma közvetlenül ellenőrzi, és a későbbi csúcsoldal is olvasni tudja dekódoló nélkül.
 
 ## Következmények

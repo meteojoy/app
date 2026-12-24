@@ -196,6 +196,19 @@ export default class MapPage implements MapHost {
     loader: ({ params: { points, pack, lat, lon } }) =>
       this.run.pointReader.at(points, pack, lat, lon),
   });
+  /**
+   * A listás csúcs a kiválasztott pont közelében (ADR-0010), az ingyenes csomagból. Csúcsrétegről
+   * választva a magasság is számít; keresési találatnál és az URL-ből a hely elég.
+   */
+  protected readonly peak = resource({
+    params: () => {
+      const peaks = this.manifest()?.peaks;
+      const pack = peaks?.packs.find((p) => p.access === 'free');
+      const point = this.selected();
+      return peaks && pack && point ? { peaks, pack, point } : undefined;
+    },
+    loader: ({ params: { peaks, pack, point } }) => this.run.peakReader.at(peaks, pack, point),
+  });
   protected readonly basemapAttribution = BASEMAP_ATTRIBUTION;
   protected readonly searchSource = SEARCH_SOURCE;
   /** A keresés a térkép közepe felé súlyoz, a térkép keretén belül. */

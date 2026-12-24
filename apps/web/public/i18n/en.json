@@ -76,6 +76,29 @@
       "outlook": {
         "title": "Next days · ENS range 10–90%",
         "day": "{{ day }}: index {{ value }}, most scenarios between {{ low }} and {{ high }}, predictability {{ share }}%"
+      },
+      "peak": {
+        "summit": "Summit, {{ time }}",
+        "freezing": "freezing level {{ value }}",
+        "title": "Peak forecast",
+        "level": {
+          "summit": "Summit",
+          "mid": "Middle",
+          "valley": "Valley"
+        },
+        "levelHeading": "{{ level }} · {{ elevation }} m",
+        "dir": {
+          "N": "north wind",
+          "NE": "northeast wind",
+          "E": "east wind",
+          "SE": "southeast wind",
+          "S": "south wind",
+          "SW": "southwest wind",
+          "W": "west wind",
+          "NW": "northwest wind"
+        },
+        "freezing_level": "Freezing level",
+        "precip": "Precipitation"
       }
     },
     "days": {

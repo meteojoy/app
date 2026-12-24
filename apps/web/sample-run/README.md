@@ -11,4 +11,6 @@ uv run pipeline ens --run 2026-12-09T00 --max-step 72   # a predictability-hez (
 uv run pipeline sample --run 2026-12-09T00
 ```
 
-Az adatok forrása: ECMWF open data (CC BY 4.0).
+A `sample` a csúcs-előrejelzéshez a 0,25°-os nyomási szinteket is letölti (kb. 230 MB, `data/ifs-levels`); a minta területén lévő csúcsok kerülnek bele.
+
+Az adatok forrása: ECMWF open data (CC BY 4.0); a csúcsok helye és magassága: OpenStreetMap (ODbL).

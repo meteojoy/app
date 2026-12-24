@@ -310,6 +310,35 @@ test('finds a place and opens its popup', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a listed peak shows its summit forecast and the three-level table', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  // a Kékes (47,8726, 20,00798) a z12-es csempéje déli szélétől 50 m-re van: a párosítás a
+  // szomszéd csempébe is néz; a minta értékei 12 UTC-kor
+  await page.goto(
+    `/?a=hiking&d=2026-12-09T12&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.873,20.008`,
+  );
+  const summit = page.locator('mj-point-summary .summit');
+  await expect(summit).toHaveText('Summit, 12:00 PM -2 °C · 37 km/h · freezing level 640 m', {
+    timeout: 30_000,
+  });
+  await expect(summit.getByRole('img')).toHaveAccessibleName('northwest wind');
+
+  await page.getByRole('button', { name: 'Details' }).click();
+  const table = page.getByRole('region', { name: 'Peak forecast' }).getByRole('table');
+  await table.scrollIntoViewIfNeeded();
+  await expect(table.locator('.group')).toHaveText([
+    'Summit · 1,014 m',
+    'Middle · 640 m',
+    'Valley · 267 m',
+    'Freezing level',
+    'Precipitation',
+  ]);
+  await expect(table.locator('thead th')).toHaveCount(8); // a nap 3 óránként
+  await expect(table.locator('thead .current')).toHaveText('12 PM');
+  expect(errors).toEqual([]);
+});
+
 test('the empty part of the toolbar lets clicks through to the map', async ({ page }) => {
   await open(page);
   const chip = await page.locator('.chips button').last().boundingBox();

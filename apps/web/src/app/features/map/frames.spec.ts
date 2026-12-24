@@ -14,7 +14,8 @@ import {
   predictabilityOf,
 } from './frames';
 
-const manifest = sample as Manifest;
+// a JSON-import típusa szerint a csúcscsomag üres `days` listája `never[]`, ezért nem szűkíthető közvetlenül
+const manifest = sample as unknown as Manifest;
 
 describe('frames', () => {
   it('lists the daily and hourly index layers of an activity in time order', () => {

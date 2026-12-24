@@ -4,7 +4,7 @@
   "id": "2026120900",
   "model": "ifs",
   "time": "2026-12-09T00:00:00Z",
-  "published_at": "2026-12-23T12:48:04Z",
+  "published_at": "2026-12-24T12:39:58Z",
   "fallback": null
  },
  "attribution": [
@@ -12,6 +12,11 @@
    "name": "ECMWF open data",
    "license": "CC-BY-4.0",
    "url": "https://www.ecmwf.int/en/forecasts/datasets/open-data"
+  },
+  {
+   "name": "OpenStreetMap contributors",
+   "license": "ODbL-1.0",
+   "url": "https://www.openstreetmap.org/copyright"
   }
  ],
  "tiles": {
@@ -1026,6 +1031,147 @@
      "2026-12-09",
      "2026-12-10"
     ]
+   }
+  ]
+ },
+ "peaks": {
+  "zoom": 12,
+  "fields": [
+   {
+    "id": "summit/t",
+    "kind": "variable",
+    "variable": "t",
+    "unit": "°C",
+    "level": "summit",
+    "time": "step"
+   },
+   {
+    "id": "summit/wind",
+    "kind": "variable",
+    "variable": "wind",
+    "unit": "km/h",
+    "level": "summit",
+    "time": "step"
+   },
+   {
+    "id": "summit/wind_dir",
+    "kind": "variable",
+    "variable": "wind_dir",
+    "unit": "°",
+    "level": "summit",
+    "time": "step"
+   },
+   {
+    "id": "summit/rh",
+    "kind": "variable",
+    "variable": "rh",
+    "unit": "%",
+    "level": "summit",
+    "time": "step"
+   },
+   {
+    "id": "mid/t",
+    "kind": "variable",
+    "variable": "t",
+    "unit": "°C",
+    "level": "mid",
+    "time": "step"
+   },
+   {
+    "id": "mid/wind",
+    "kind": "variable",
+    "variable": "wind",
+    "unit": "km/h",
+    "level": "mid",
+    "time": "step"
+   },
+   {
+    "id": "mid/wind_dir",
+    "kind": "variable",
+    "variable": "wind_dir",
+    "unit": "°",
+    "level": "mid",
+    "time": "step"
+   },
+   {
+    "id": "mid/rh",
+    "kind": "variable",
+    "variable": "rh",
+    "unit": "%",
+    "level": "mid",
+    "time": "step"
+   },
+   {
+    "id": "valley/t",
+    "kind": "variable",
+    "variable": "t",
+    "unit": "°C",
+    "level": "valley",
+    "time": "step"
+   },
+   {
+    "id": "valley/wind",
+    "kind": "variable",
+    "variable": "wind",
+    "unit": "km/h",
+    "level": "valley",
+    "time": "step"
+   },
+   {
+    "id": "valley/wind_dir",
+    "kind": "variable",
+    "variable": "wind_dir",
+    "unit": "°",
+    "level": "valley",
+    "time": "step"
+   },
+   {
+    "id": "valley/rh",
+    "kind": "variable",
+    "variable": "rh",
+    "unit": "%",
+    "level": "valley",
+    "time": "step"
+   },
+   {
+    "id": "freezing_level",
+    "kind": "variable",
+    "variable": "freezing_level",
+    "unit": "m",
+    "time": "step"
+   },
+   {
+    "id": "precip",
+    "kind": "variable",
+    "variable": "precip",
+    "unit": "mm/h",
+    "time": "step"
+   }
+  ],
+  "packs": [
+   {
+    "access": "free",
+    "path": "free/runs/2026120900/peaks.pmtiles",
+    "steps": [
+     "2026-12-09T00:00:00Z",
+     "2026-12-09T03:00:00Z",
+     "2026-12-09T06:00:00Z",
+     "2026-12-09T09:00:00Z",
+     "2026-12-09T12:00:00Z",
+     "2026-12-09T15:00:00Z",
+     "2026-12-09T18:00:00Z",
+     "2026-12-09T21:00:00Z",
+     "2026-12-10T00:00:00Z",
+     "2026-12-10T03:00:00Z",
+     "2026-12-10T06:00:00Z",
+     "2026-12-10T09:00:00Z",
+     "2026-12-10T12:00:00Z",
+     "2026-12-10T15:00:00Z",
+     "2026-12-10T18:00:00Z",
+     "2026-12-10T21:00:00Z",
+     "2026-12-11T00:00:00Z"
+    ],
+    "days": []
    }
   ]
  },

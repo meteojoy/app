@@ -1,24 +1,28 @@
 import { Component, type Resource, computed, input, output } from '@angular/core';
 import type { Manifest } from '@meteojoy/contracts';
 import { TranslocoDirective } from '@jsverse/transloco';
+import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { type LatLon, pointSubtitle } from './point-panel';
 import { Outlook } from './outlook';
+import { compass, formatValue, peakView } from './peak-view';
 import { inDarkness, pointView } from './point-view';
 import { SunLine } from './sun-line';
+import { WindArrow } from './wind-arrow';
 
 /** Értékelés az index ötödei szerint (a jelmagyarázat színsávjaihoz igazodva). */
 export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(value / 20)));
 
 /**
  * A kattintott pont buboréka: a kiválasztott tevékenység indexe értékeléssel, a legjobb ablak,
- * a nap görbéje és a napkelte. A részletek (meteogram, „miért”) a pontpanelen vannak.
+ * csúcsnál a csúcs időjárása, a nap görbéje és a napkelte. A részletek (meteogram, „miért”) a
+ * pontpanelen vannak.
  */
 @Component({
   selector: 'mj-point-summary',
-  imports: [TranslocoDirective, Outlook, SunLine],
+  imports: [TranslocoDirective, Outlook, SunLine, WindArrow],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -96,6 +100,29 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
               {{ t('best', { time: time(best.start), value: format(best.value) }) }}
             </p>
           }
+        }
+        @if (summit(); as summit) {
+          <p class="summit">
+            <strong>{{ t('peak.summit', { time: time(summit.at) }) }}</strong>&ngsp;
+            <span>{{ value(summit.t) }} {{ summit.units['t'] }}</span> ·
+            <span>
+              @if (summit.windDir !== null) {
+                <mj-wind-arrow
+                  [from]="summit.windDir"
+                  [label]="t('peak.dir.' + compass(summit.windDir))"
+                />
+              }
+              {{ value(summit.wind) }} {{ summit.units['wind'] }}
+            </span>
+            ·
+            <span>
+              {{
+                t('peak.freezing', {
+                  value: value(summit.freezingLevel) + ' ' + summit.units['freezing_level'],
+                })
+              }}
+            </span>
+          </p>
         }
         @if (trend(); as trend) {
           <svg
@@ -246,6 +273,17 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
       background: var(--mj-brand-sun);
       box-shadow: var(--mj-glow-sun);
     }
+    /* a felirat külön sorban, az értékek egyben törnek */
+    .summit {
+      font-variant-numeric: tabular-nums;
+
+      strong {
+        display: block;
+      }
+      span {
+        white-space: nowrap;
+      }
+    }
     .trend {
       inline-size: 100%;
       block-size: 2.5rem;
@@ -285,6 +323,8 @@ export class PointSummary {
   readonly manifest = input.required<Manifest>();
   readonly point = input.required<LatLon>();
   readonly series = input.required<Resource<PointSeries | null | undefined>>();
+  /** A listás csúcs a pont közelében (csúcs-előrejelzés); `null`: nincs ilyen. */
+  readonly peak = input.required<Resource<PeakSeries | null | undefined>>();
   readonly frame = input.required<IndexLayer>();
   readonly activity = input.required<string>();
   readonly activities = input.required<readonly { id: string; name: string }[]>();
@@ -298,6 +338,25 @@ export class PointSummary {
     const series = this.series().value();
     return series ? pointView(this.manifest(), series, this.frame(), this.activity()) : null;
   });
+
+  /** A csúcs időjárása a buborék időpontjában (órás nézetben a kocka, napin a helyi dél). */
+  protected readonly summit = computed(() => {
+    const peak = this.peak();
+    const series = peak.hasValue() ? peak.value() : null;
+    const view = series && peakView(this.manifest(), series, this.frame());
+    const top = view?.levels[0];
+    if (!view || !top) return null;
+    const k = view.current;
+    return {
+      at: view.times[k]!,
+      t: top.t[k] ?? null,
+      wind: top.wind[k] ?? null,
+      windDir: top.windDir[k] ?? null,
+      freezingLevel: view.freezingLevel[k] ?? null,
+      units: view.units,
+    };
+  });
+  protected readonly compass = compass;
 
   protected readonly score = computed(() => {
     const id = this.activity();
@@ -349,6 +408,11 @@ export class PointSummary {
 
   protected format(value: number | null): string {
     return value === null ? '–' : value.toLocaleString(this.lang(), { maximumFractionDigits: 0 });
+  }
+
+  /** A csúcs értékei („-0” nélkül). */
+  protected value(value: number | null): string {
+    return formatValue(value, this.lang());
   }
 
   protected time(date: Date | null): string {

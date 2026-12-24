@@ -8,7 +8,8 @@ import {
   linkedSignal,
 } from '@angular/core';
 import type { Latest, Manifest } from '@meteojoy/contracts';
-import { PointReader } from './points';
+import { PeakReader } from './peaks';
+import { PointReader, TileFetcher } from './points';
 
 /**
  * A pipeline kimenetének gyökere (a bucket `free/` és `premium/` mappái alatta vannak).
@@ -40,8 +41,10 @@ export function checked<T extends { schema_version: number }>(expected: number) 
 @Service()
 export class RunService {
   readonly baseUrl = inject(DATA_URL);
-  /** A pontpanel olvasója; a pontcsomag-archívumok fejlécét a munkamenet idejére megjegyzi. */
-  readonly pointReader = new PointReader(this.baseUrl);
+  /** A pont- és csúcscsomagok csempéi; az archívumok fejlécét a munkamenet idejére megjegyzi. */
+  private readonly tiles = new TileFetcher(this.baseUrl);
+  readonly pointReader = new PointReader(this.tiles);
+  readonly peakReader = new PeakReader(this.tiles);
 
   private readonly latest = httpResource(() => `${this.baseUrl}free/latest.json`, {
     parse: checked<Latest>(SCHEMA_VERSION),

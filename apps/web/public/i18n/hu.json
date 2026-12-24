@@ -76,6 +76,29 @@
       "outlook": {
         "title": "Következő napok · ENS-sáv 10–90%",
         "day": "{{ day }}: index {{ value }}, a változatok többsége {{ low }} és {{ high }} között, megbízhatóság {{ share }}%"
+      },
+      "peak": {
+        "summit": "Csúcson, {{ time }}",
+        "freezing": "fagyhatár {{ value }}",
+        "title": "Csúcs-előrejelzés",
+        "level": {
+          "summit": "Csúcs",
+          "mid": "Közép",
+          "valley": "Völgy"
+        },
+        "levelHeading": "{{ level }} · {{ elevation }} m",
+        "dir": {
+          "N": "északi szél",
+          "NE": "északkeleti szél",
+          "E": "keleti szél",
+          "SE": "délkeleti szél",
+          "S": "déli szél",
+          "SW": "délnyugati szél",
+          "W": "nyugati szél",
+          "NW": "északnyugati szél"
+        },
+        "freezing_level": "Fagyhatár",
+        "precip": "Csapadék"
       }
     },
     "days": {
