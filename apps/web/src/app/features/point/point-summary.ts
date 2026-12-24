@@ -104,7 +104,13 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
         @if (summit(); as summit) {
           <p class="summit">
             <strong>{{ t('peak.summit', { time: time(summit.at) }) }}</strong>&ngsp;
-            <span>{{ value(summit.t) }} {{ summit.units['t'] }}</span> ·
+            <span
+              >{{ value(summit.t) }} {{ summit.units['t'] }}
+              @if (summit.feelsLike !== null) {
+                ({{ t('peak.feels', { value: value(summit.feelsLike) }) }})
+              }
+            </span>
+            ·
             <span>
               @if (summit.windDir !== null) {
                 <mj-wind-arrow
@@ -113,8 +119,14 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
                 />
               }
               {{ value(summit.wind) }} {{ summit.units['wind'] }}
+              @if (summit.gust !== null) {
+                ({{ t('peak.gusts', { value: value(summit.gust) }) }})
+              }
             </span>
             ·
+            @if (summit.cloud === 1) {
+              <span>{{ t('peak.inCloud') }}</span> ·
+            }
             <span>
               {{
                 t('peak.freezing', {
@@ -357,8 +369,11 @@ export class PointSummary {
     return {
       at: view.times[k]!,
       t: top.t[k] ?? null,
+      feelsLike: top.feelsLike[k] ?? null,
       wind: top.wind[k] ?? null,
       windDir: top.windDir[k] ?? null,
+      gust: top.gust[k] ?? null,
+      cloud: top.cloud[k] ?? null,
       freezingLevel: view.freezingLevel[k] ?? null,
       units: view.units,
     };

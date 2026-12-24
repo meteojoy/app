@@ -327,9 +327,10 @@ test('a listed peak shows its summit forecast and the three-level table', async 
     `/?a=hiking&d=2026-12-09T12&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.873,20.008`,
   );
   const summit = page.locator('mj-point-summary .summit');
-  await expect(summit).toHaveText('Summit, 12:00 PM -2 °C · 37 km/h · freezing level 640 m', {
-    timeout: 30_000,
-  });
+  await expect(summit).toHaveText(
+    'Summit, 12:00 PM -2 °C (feels like -29) · 37 km/h (gusts 50) · freezing level 640 m',
+    { timeout: 30_000 },
+  );
   await expect(summit.getByRole('img')).toHaveAccessibleName('northwest wind');
 
   await page.getByRole('button', { name: 'Details' }).click();
@@ -341,9 +342,15 @@ test('a listed peak shows its summit forecast and the three-level table', async 
     'Valley · 267 m',
     'Freezing level',
     'Precipitation',
+    'Cloud base',
   ]);
   await expect(table.locator('thead th')).toHaveCount(8); // a nap 3 óránként
   await expect(table.locator('thead .current')).toHaveText('12 PM');
+  // lökés csak a csúcson; a hó-hányad, mert a napon esik
+  const rows = (group: number) => table.locator('tbody').nth(group).locator('th[scope=row]');
+  await expect(rows(0)).toHaveText(['°C', 'feels like', 'km/h', 'gusts', 'cloud', 'snow %']);
+  await expect(rows(1)).toHaveText(['°C', 'feels like', 'km/h', 'cloud', 'snow %']);
+  await expect(table.getByRole('img', { name: 'in cloud' }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

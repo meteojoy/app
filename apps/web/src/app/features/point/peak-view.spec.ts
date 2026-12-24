@@ -3,11 +3,20 @@ import type { PeakSeries } from '../../core/data/peaks';
 import type { IndexLayer } from '../map/frames';
 import { compass, peakView } from './peak-view';
 
-// a pipeline sorrendje: szintenként t, wind, wind_dir, rh, utána a fagyhatár és a csapadék
-const units: Record<string, string> = { t: '°C', wind: 'km/h', wind_dir: '°', rh: '%' };
+// a pipeline sorrendje: szintenként t, wind, wind_dir, feels_like, snow, cloud, utána a csúcs lökése,
+// a fagyhatár, a csapadék és a felhőalap
+const variables = ['t', 'wind', 'wind_dir', 'feels_like', 'snow', 'cloud'];
+const units: Record<string, string> = {
+  t: '°C',
+  wind: 'km/h',
+  wind_dir: '°',
+  feels_like: '°C',
+  snow: '%',
+  cloud: 'bool',
+};
 const fields: PeakField[] = [
   ...(['summit', 'mid', 'valley'] as const).flatMap((level) =>
-    ['t', 'wind', 'wind_dir', 'rh'].map((variable) => ({
+    variables.map((variable) => ({
       id: `${level}/${variable}`,
       kind: 'variable' as const,
       variable,
@@ -16,9 +25,19 @@ const fields: PeakField[] = [
       time: 'step' as const,
     })),
   ),
+  {
+    id: 'summit/gust',
+    kind: 'variable',
+    variable: 'gust',
+    level: 'summit',
+    unit: 'km/h',
+    time: 'step',
+  },
   { id: 'freezing_level', kind: 'variable', variable: 'freezing_level', unit: 'm', time: 'step' },
   { id: 'precip', kind: 'variable', variable: 'precip', unit: 'mm/h', time: 'step' },
+  { id: 'cloud_base', kind: 'variable', variable: 'cloud_base', unit: 'm', time: 'step' },
 ];
+const PRECIP = fields.findIndex((f) => f.id === 'precip');
 const manifest = { peaks: { zoom: 12, fields, packs: [] } } as unknown as Manifest;
 
 const pack: PointPack = {
@@ -44,7 +63,7 @@ const series: PeakSeries = {
     elevation: 1014,
     levels: { summit: 1014, mid: 641, valley: 267 },
     values: fields.map((_, i) =>
-      pack.steps.map((_, k) => (i === 13 && k === 0 ? null : 10 * i + k)),
+      pack.steps.map((_, k) => (i === PRECIP && k === 0 ? null : 10 * i + k)),
     ),
   },
 };
@@ -71,9 +90,15 @@ describe('peakView', () => {
       t: [1, 2, 3],
       wind: [11, 12, 13],
       windDir: [21, 22, 23],
+      feelsLike: [31, 32, 33],
+      snow: [41, 42, 43],
+      cloud: [51, 52, 53],
+      gust: [181, 182, 183],
     });
-    expect(view.levels[2]!.t).toEqual([81, 82, 83]);
-    expect(view.freezingLevel).toEqual([121, 122, 123]);
+    expect(view.levels[2]!.t).toEqual([121, 122, 123]);
+    expect(view.levels[1]!.gust).toEqual([null, null, null]); // lökés csak a csúcson
+    expect(view.freezingLevel).toEqual([191, 192, 193]);
+    expect(view.cloudBase).toEqual([211, 212, 213]);
     expect(view.units).toMatchObject({
       t: '°C',
       wind: 'km/h',

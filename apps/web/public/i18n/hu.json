@@ -79,6 +79,9 @@
       },
       "peak": {
         "summit": "Csúcson, {{ time }}",
+        "feels": "hőérzet {{ value }}",
+        "gusts": "lökés {{ value }}",
+        "inCloud": "felhőben",
         "freezing": "fagyhatár {{ value }}",
         "title": "Csúcs-előrejelzés",
         "level": {
@@ -97,8 +100,17 @@
           "W": "nyugati szél",
           "NW": "északnyugati szél"
         },
+        "row": {
+          "t": "{{ unit }}",
+          "feels_like": "hőérzet",
+          "wind": "{{ unit }}",
+          "gust": "lökés",
+          "cloud": "felhő",
+          "snow": "hó {{ unit }}"
+        },
         "freezing_level": "Fagyhatár",
-        "precip": "Csapadék"
+        "precip": "Csapadék",
+        "cloud_base": "Felhőalap"
       }
     },
     "days": {

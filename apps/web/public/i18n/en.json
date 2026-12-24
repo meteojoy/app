@@ -79,6 +79,9 @@
       },
       "peak": {
         "summit": "Summit, {{ time }}",
+        "feels": "feels like {{ value }}",
+        "gusts": "gusts {{ value }}",
+        "inCloud": "in cloud",
         "freezing": "freezing level {{ value }}",
         "title": "Peak forecast",
         "level": {
@@ -97,8 +100,17 @@
           "W": "west wind",
           "NW": "northwest wind"
         },
+        "row": {
+          "t": "{{ unit }}",
+          "feels_like": "feels like",
+          "wind": "{{ unit }}",
+          "gust": "gusts",
+          "cloud": "cloud",
+          "snow": "snow {{ unit }}"
+        },
         "freezing_level": "Freezing level",
-        "precip": "Precipitation"
+        "precip": "Precipitation",
+        "cloud_base": "Cloud base"
       }
     },
     "days": {

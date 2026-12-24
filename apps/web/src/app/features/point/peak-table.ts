@@ -4,9 +4,10 @@ import { type PeakView, compass, formatValue } from './peak-view';
 import { WindArrow } from './wind-arrow';
 
 /**
- * A csúcs-előrejelzés a nap lépéseire, három magasságban (csúcs, közép, völgy): hőmérséklet és szél,
- * alatta az egész hegyre a fagyhatár és a csapadék. A buborék oszlopa kiemelve. Ha keskeny a
- * képernyő, vízszintesen görgethető, a mértékegység-oszlop helyben marad.
+ * A csúcs-előrejelzés a nap lépéseire, három magasságban (csúcs, közép, völgy): hőmérséklet, hőérzet,
+ * szél, a csúcson lökés, felhő, és csapadékos órában a hó-hányad; alatta az egész hegyre a fagyhatár,
+ * a csapadék és a felhőalap. A buborék oszlopa kiemelve. Ha keskeny a képernyő, vízszintesen
+ * görgethető, a címkeoszlop helyben marad.
  */
 @Component({
   selector: 'mj-peak-table',
@@ -24,38 +25,60 @@ import { WindArrow } from './wind-arrow';
               }
             </tr>
           </thead>
-          @for (row of view().levels; track row.level) {
+          @for (group of groups(); track group.level) {
             <tbody>
               <tr>
                 <th scope="rowgroup" class="group" [attr.colspan]="columns()">
                   <span>
                     {{
                       t('levelHeading', {
-                        level: t('level.' + row.level),
-                        elevation: format(row.elevation, 0),
+                        level: t('level.' + group.level),
+                        elevation: format(group.elevation, 0),
                       })
                     }}
                   </span>
                 </th>
               </tr>
-              <tr>
-                <th scope="row">{{ view().units['t'] }}</th>
-                @for (v of row.t; track $index) {
-                  <td [class.current]="$index === view().current">{{ format(v, 0) }}</td>
-                }
-              </tr>
-              <tr>
-                <th scope="row">{{ view().units['wind'] }}</th>
-                @for (v of row.wind; track $index) {
-                  @let dir = row.windDir[$index] ?? null;
-                  <td [class.current]="$index === view().current">
-                    @if (dir !== null) {
-                      <mj-wind-arrow [from]="dir" [label]="t('dir.' + compass(dir))" />
-                    }
-                    {{ format(v, 0) }}
-                  </td>
-                }
-              </tr>
+              @for (row of group.rows; track row.variable) {
+                <tr>
+                  <th scope="row">
+                    {{ t('row.' + row.variable, { unit: view().units[row.variable] }) }}
+                  </th>
+                  @for (v of row.values; track $index) {
+                    <td [class.current]="$index === view().current">
+                      @switch (row.variable) {
+                        @case ('wind') {
+                          @let dir = group.windDir[$index] ?? null;
+                          @if (dir !== null) {
+                            <mj-wind-arrow [from]="dir" [label]="t('dir.' + compass(dir))" />
+                          }
+                          {{ format(v, 0) }}
+                        }
+                        @case ('cloud') {
+                          @if (v === 1) {
+                            <svg
+                              class="cloud"
+                              viewBox="0 0 16 12"
+                              role="img"
+                              [attr.aria-label]="t('inCloud')"
+                            >
+                              <path
+                                d="M4.5 10.5h7.5a3 3 0 0 0 0-6 4 4 0 0 0-7.6-.9A3.5 3.5 0 0 0 4.5 10.5Z"
+                              />
+                            </svg>
+                          }
+                        }
+                        @case ('snow') {
+                          {{ v === null ? '' : format(v, 0) }}
+                        }
+                        @default {
+                          {{ format(v, 0) }}
+                        }
+                      }
+                    </td>
+                  }
+                </tr>
+              }
             </tbody>
           }
           @for (row of whole(); track row.variable) {
@@ -137,6 +160,15 @@ import { WindArrow } from './wind-arrow';
       background: var(--mj-chart-grid);
       font-weight: 600;
     }
+    .cloud {
+      inline-size: 1.25em;
+      block-size: 1em;
+      vertical-align: middle;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.25;
+      stroke-linejoin: round;
+    }
   `,
 })
 export class PeakTable {
@@ -145,10 +177,33 @@ export class PeakTable {
 
   protected readonly compass = compass;
   protected readonly columns = computed(() => this.view().times.length + 1);
+  /**
+   * Szintenként a sorok; amelyikben nincs érték, kimarad (a lökés a közép- és a völgyszinten, a
+   * hó-hányad száraz napon). A hó-hányad csak ott látszik, ahol a csapadék a táblázatban nem nulla.
+   */
+  protected readonly groups = computed(() => {
+    const view = this.view();
+    // a csapadéksor egy tizedesre kerekít: ami ott 0, az száraz óra
+    const wet = view.precip.map((p) => Math.round((p ?? 0) * 10) > 0);
+    return view.levels.map((level) => ({
+      level: level.level,
+      elevation: level.elevation,
+      windDir: level.windDir,
+      rows: [
+        { variable: 't', values: level.t },
+        { variable: 'feels_like', values: level.feelsLike },
+        { variable: 'wind', values: level.wind },
+        { variable: 'gust', values: level.gust },
+        { variable: 'cloud', values: level.cloud },
+        { variable: 'snow', values: level.snow.map((v, k) => (wet[k] ? v : null)) },
+      ].filter((row) => row.values.some((v) => v !== null)),
+    }));
+  });
   /** Az egész hegyre vonatkozó sorok, mindegyik saját csoportban. */
   protected readonly whole = computed(() => [
     { variable: 'freezing_level', values: this.view().freezingLevel, digits: 0 },
     { variable: 'precip', values: this.view().precip, digits: 1 },
+    { variable: 'cloud_base', values: this.view().cloudBase, digits: 0 },
   ]);
   // mint a meteogram tengelye
   private readonly hourFormat = computed(

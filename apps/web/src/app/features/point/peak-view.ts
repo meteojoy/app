@@ -10,9 +10,17 @@ export interface PeakLevelView {
   /** m */
   elevation: number;
   t: Series;
+  /** Hőérzet (UTCI árnyékban). */
+  feelsLike: Series;
   wind: Series;
   /** Ahonnan fúj, fok. */
   windDir: Series;
+  /** Lökés; csak a csúcson van, a többi szinten csupa `null`. */
+  gust: Series;
+  /** A csapadék hó-hányada, %. */
+  snow: Series;
+  /** 1: a szint felhőben van, 0: nincs. */
+  cloud: Series;
 }
 
 /** A csúcs-előrejelzés a kocka helyi napjára: a táblázat oszlopai a nap lépései. */
@@ -24,6 +32,8 @@ export interface PeakView {
   levels: PeakLevelView[];
   freezingLevel: Series;
   precip: Series;
+  /** m; `null`, ha a profilban nincs felhő. */
+  cloudBase: Series;
   /** Mértékegység változónként, a manifestből. */
   units: Readonly<Record<string, string>>;
 }
@@ -62,11 +72,16 @@ export function peakView(
       level,
       elevation: peak.levels[level],
       t: series('t', level),
+      feelsLike: series('feels_like', level),
       wind: series('wind', level),
       windDir: series('wind_dir', level),
+      gust: series('gust', level),
+      snow: series('snow', level),
+      cloud: series('cloud', level),
     })),
     freezingLevel: series('freezing_level'),
     precip: series('precip'),
+    cloudBase: series('cloud_base'),
     units: Object.fromEntries(fields.map((f) => [f.variable ?? f.id, f.unit])),
   };
 }
