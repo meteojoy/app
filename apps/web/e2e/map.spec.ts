@@ -203,9 +203,15 @@ test('the point popup shows the same index as the map', async ({ page }) => {
   expect(Math.abs(Number((await share.textContent())!.match(/\d+/)![0]) - p)).toBeLessThanOrEqual(
     2,
   );
-  await expect(page.locator('.mj-popup mj-outlook li')).toHaveCount(2);
+  const outlook = page.locator('.mj-popup mj-outlook button');
+  await expect(outlook).toHaveCount(2);
+  await expect(outlook.first()).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL(/[?&]p=47\.\d*,20\.\d*/);
   await expect(page.locator('mj-point-summary h2')).toBeFocused();
+  // az EPSgram napjára koppintva a térkép arra a napra ugrik
+  await outlook.nth(1).click();
+  await expect(page).toHaveURL(/d=2026-12-10/);
+  await expect(outlook.nth(1)).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });
 

@@ -138,7 +138,12 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
             <path [attr.d]="trend.path" [style.stroke]="score.color" />
           </svg>
         }
-        <mj-outlook [days]="view()?.outlook ?? []" [selected]="day()" [lang]="lang()" />
+        <mj-outlook
+          [days]="view()?.outlook ?? []"
+          [selected]="day()"
+          [lang]="lang()"
+          (picked)="picked.emit($event)"
+        />
       }
 
       <mj-sun-line
@@ -333,6 +338,8 @@ export class PointSummary {
   readonly expanded = input(false);
   readonly closed = output();
   readonly toggled = output();
+  /** Az EPSgramon koppintott nap. */
+  readonly picked = output<string>();
 
   protected readonly view = computed(() => {
     const series = this.series().value();

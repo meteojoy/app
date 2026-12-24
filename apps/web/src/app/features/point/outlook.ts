@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { indexColor } from '../map/legend';
 import type { OutlookDay } from './point-view';
@@ -6,7 +6,8 @@ import type { OutlookDay } from './point-view';
 /**
  * A következő napok, EPSgram módra: naponként az ENS 10–90. percentilises sávja dobozként, benne
  * vonás a napi indexnél (a térkép száma), alatta a nap és a predictability. Egy pillantásra látszik, ahogy a
- * bizonytalanság napról napra nő. Csak az ENS által fedett napok kerülnek bele.
+ * bizonytalanság napról napra nő. Csak az ENS által fedett napok kerülnek bele. Egy napra koppintva
+ * a térkép arra a napra ugrik.
  */
 @Component({
   selector: 'mj-outlook',
@@ -17,25 +18,39 @@ import type { OutlookDay } from './point-view';
         <figcaption>{{ t('title') }}</figcaption>
         <ol>
           @for (d of columns(); track d.day) {
-            <li [class.selected]="d.day === selected()">
-              <span class="visually-hidden">
-                {{
-                  t('day', {
-                    day: d.label,
-                    value: d.value,
-                    low: d.low,
-                    high: d.high,
-                    share: d.predictability,
-                  })
-                }}
-              </span>
-              <span class="plot" aria-hidden="true">
-                <span class="band" [style.inset-block]="d.inset" [style.background]="d.band"></span>
-                <span class="tick" [style.inset-block-end.%]="d.value" [style.background]="d.color">
+            <li>
+              <button
+                type="button"
+                [attr.aria-pressed]="d.day === selected()"
+                (click)="picked.emit(d.day)"
+              >
+                <span class="visually-hidden">
+                  {{
+                    t('day', {
+                      day: d.label,
+                      value: d.value,
+                      low: d.low,
+                      high: d.high,
+                      share: d.predictability,
+                    })
+                  }}
                 </span>
-              </span>
-              <span class="label" aria-hidden="true">{{ d.label }}</span>
-              <span class="share" aria-hidden="true">{{ d.predictability }}%</span>
+                <span class="plot" aria-hidden="true">
+                  <span
+                    class="band"
+                    [style.inset-block]="d.inset"
+                    [style.background]="d.band"
+                  ></span>
+                  <span
+                    class="tick"
+                    [style.inset-block-end.%]="d.value"
+                    [style.background]="d.color"
+                  >
+                  </span>
+                </span>
+                <span class="label" aria-hidden="true">{{ d.label }}</span>
+                <span class="share" aria-hidden="true">{{ d.predictability }}%</span>
+              </button>
             </li>
           }
         </ol>
@@ -58,15 +73,23 @@ import type { OutlookDay } from './point-view';
       padding: 0;
       list-style: none;
     }
-    li {
+    /* az oszlop gomb: koppintásra a térkép arra a napra ugrik */
+    button {
       display: grid;
       justify-items: center;
+      inline-size: 100%;
+      min-block-size: var(--mj-touch-target);
+      padding: 0;
+      border: 0;
       border-radius: var(--mj-radius-s);
+      background: none;
+      color: inherit;
       font: var(--mj-font-small);
       font-variant-numeric: tabular-nums;
+      cursor: pointer;
     }
     /* a térkép napja: benyomva, mint a napnaptár kiválasztott napja */
-    li.selected {
+    button[aria-pressed='true'] {
       box-shadow: var(--mj-shadow-pressed);
     }
     /* hajszálvonalak 0-nál, 50-nél és 100-nál */
@@ -117,6 +140,8 @@ export class Outlook {
   /** A térkép napja. */
   readonly selected = input<string>();
   readonly lang = input.required<string>();
+  /** A koppintott nap (YYYY-MM-DD). */
+  readonly picked = output<string>();
 
   private readonly weekday = computed(
     () => new Intl.DateTimeFormat(this.lang(), { weekday: 'short', timeZone: 'UTC' }),

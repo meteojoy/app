@@ -62,6 +62,7 @@
               [expanded]="expanded()"
               (closed)="selected.set(null)"
               (toggled)="expanded.set(!expanded())"
+              (picked)="pickDay($event)"
             />
           }
           @if (expanded()) {
