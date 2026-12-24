@@ -104,7 +104,7 @@ export const PointField = z
           'day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted ' +
           'so that the ensemble median falls on day_mean. low, high: the same per step for the ' +
           'step field whose id is this id without the /low or /high suffix (an index or a ' +
-          'variable).',
+          'variable); for precipitation the raw ensemble range, not shifted.',
       ),
     variable: z.string().min(1).optional().describe('For variable and score fields.'),
     activity: z.string().min(1).optional().describe('For every field except variables.'),
