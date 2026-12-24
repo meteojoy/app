@@ -30,7 +30,8 @@ export interface PeakView {
   times: Date[];
   /** A buborék oszlopa: órás nézetben a kocka ideje, napi nézetben a helyi dél (legközelebbi lépés). */
   current: number;
-  /** Csúcs, közép, völgy. */
+  /** Csúcs, közép, völgy; az alacsonyabb csak akkor, ha a fölötte lévőnél lejjebb van (ahol a
+   * modell felszíne a csúcs fölött van, a három szint egybeesik: ott csak a csúcs). */
   levels: PeakLevelView[];
   freezingLevel: Series;
   precip: Series;
@@ -86,7 +87,7 @@ export function peakView(
       snow: series('snow', level),
       cloud: series('cloud', level),
       index: index(level),
-    })),
+    })).filter((level, i, all) => i === 0 || level.elevation < all[i - 1]!.elevation),
     freezingLevel: series('freezing_level'),
     precip: series('precip'),
     cloudBase: series('cloud_base'),

@@ -124,6 +124,16 @@ describe('peakView', () => {
     expect(view.levels[0]!.index).toEqual([null, null, null]);
   });
 
+  it('keeps one level where the three coincide', () => {
+    const low = {
+      ...series,
+      peak: { ...series.peak, levels: { summit: 150, mid: 150, valley: 150 } },
+    };
+    expect(peakView(manifest, low, day('2026-12-09'), zone)!.levels.map((l) => l.level)).toEqual([
+      'summit',
+    ]);
+  });
+
   it('marks the step of the frame hour', () => {
     expect(peakView(manifest, series, hour('2026-12-09T21:00:00Z'), zone)!.current).toBe(2);
   });
