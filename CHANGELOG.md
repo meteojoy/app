@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.8.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.7.0...meteojoy-app-v0.8.0) (2026-12-24)
+
+
+### Features
+
+* **contracts:** area predictability per day in the trip index ([1b22a10](https://github.com/meteojoy/app/commit/1b22a104481a440f4f70e1e279a7a0b775c9ca5a))
+* **contracts:** ensemble band fields for the meteogram ([2539862](https://github.com/meteojoy/app/commit/2539862cd42e6b108a7656789796c4891c3eb4a5))
+* **contracts:** peak forecast in z12 tiles of JSON peak series ([9f8dc85](https://github.com/meteojoy/app/commit/9f8dc85aa7799c6d63b688c6b73be4ae061a3f88))
+* **contracts:** predictability point fields and the ensemble model ([d5cdfab](https://github.com/meteojoy/app/commit/d5cdfaba9f1870842023915afab82d0fb61edbe6))
+* **web:** ensemble band behind the precipitation bars ([8276745](https://github.com/meteojoy/app/commit/82767456dab571df73ec2ce5fd9d4080bb81d0bd))
+* **web:** ensemble plume on the meteogram ([987f7f9](https://github.com/meteojoy/app/commit/987f7f9f87dc3d9a9157123c362d4031624fc485))
+* **web:** feels-like, gusts, cloud and snow share in the peak forecast ([b9029d0](https://github.com/meteojoy/app/commit/b9029d0620f67964a95e0b6fbe113e383debdeb2))
+* **web:** forecast uncertainty as index opacity and an outlook in the popup ([e6e1241](https://github.com/meteojoy/app/commit/e6e12419f20ab8194f84f28a0ea88fc46614fd28))
+* **web:** hiking index at the summit in the peak forecast ([25c8239](https://github.com/meteojoy/app/commit/25c8239a13a4680a424e3a7b3df3c4b57c39be5b))
+* **web:** peak forecast in the point popup and a three-level table ([ec19af2](https://github.com/meteojoy/app/commit/ec19af26ffddc27d982c87015a74484ac8cc7cd3))
+* **web:** predictability on the trip cards ([8aa1e00](https://github.com/meteojoy/app/commit/8aa1e001f623338e9b27e77970c16060173adf7b))
+* **web:** tap an outlook day to jump the map to it ([eb4508d](https://github.com/meteojoy/app/commit/eb4508dffd215fd1ab74c94a67c1f35ac8c0577f))
+
+
+### Bug Fixes
+
+* **web:** keep the departure select inside the trip planner form ([d3b54cc](https://github.com/meteojoy/app/commit/d3b54cce370b92301a0f9ecd72880c9a99615d7b))
+
 ## [0.7.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.6.0...meteojoy-app-v0.7.0) (2026-12-23)
 
 
