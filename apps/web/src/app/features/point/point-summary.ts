@@ -104,6 +104,13 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
         @if (summit(); as summit) {
           <p class="summit">
             <strong>{{ t('peak.summit', { time: time(summit.at) }) }}</strong>&ngsp;
+            @if (summit.index !== null && !score.night) {
+              <span
+                ><span class="dot" [style.background]="summit.color"></span>
+                {{ t('peak.index', { value: format(summit.index) }) }}</span
+              >
+              ·
+            }
             <span
               >{{ value(summit.t) }} {{ summit.units['t'] }}
               @if (summit.feelsLike !== null) {
@@ -294,6 +301,13 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
     .summit {
       font-variant-numeric: tabular-nums;
 
+      .dot {
+        display: inline-block;
+        inline-size: 0.5em;
+        block-size: 0.5em;
+        border-radius: 50%;
+      }
+
       strong {
         display: block;
       }
@@ -374,6 +388,8 @@ export class PointSummary {
       windDir: top.windDir[k] ?? null,
       gust: top.gust[k] ?? null,
       cloud: top.cloud[k] ?? null,
+      index: top.index[k] ?? null,
+      color: indexColor(top.index[k] ?? 0),
       freezingLevel: view.freezingLevel[k] ?? null,
       units: view.units,
     };

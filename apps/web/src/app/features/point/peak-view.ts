@@ -21,6 +21,8 @@ export interface PeakLevelView {
   snow: Series;
   /** 1: a szint felhőben van, 0: nincs. */
   cloud: Series;
+  /** A kocka tevékenységének órás indexe; csak a csúcson, és ha a tevékenységnek van ilyen. */
+  index: Series;
 }
 
 /** A csúcs-előrejelzés a kocka helyi napjára: a táblázat oszlopai a nap lépései. */
@@ -55,10 +57,15 @@ export function peakView(
   );
   if (!fields.length || !columns.length) return null;
 
-  const series = (variable: string, level?: PeakLevel): Series => {
-    const i = fields.findIndex((f) => f.variable === variable && f.level === level);
-    return columns.map((k) => peak.values[i]?.[k] ?? null);
-  };
+  const column = (i: number): Series => columns.map((k) => peak.values[i]?.[k] ?? null);
+  const series = (variable: string, level?: PeakLevel): Series =>
+    column(fields.findIndex((f) => f.variable === variable && f.level === level));
+  const index = (level: PeakLevel): Series =>
+    column(
+      fields.findIndex(
+        (f) => f.kind === 'index' && f.activity === frame.activity && f.level === level,
+      ),
+    );
   const times = columns.map((k) => new Date(pack.steps[k]!));
   const at =
     frame.time.type === 'hour'
@@ -78,6 +85,7 @@ export function peakView(
       gust: series('gust', level),
       snow: series('snow', level),
       cloud: series('cloud', level),
+      index: index(level),
     })),
     freezingLevel: series('freezing_level'),
     precip: series('precip'),

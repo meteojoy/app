@@ -55,6 +55,7 @@ Méret a 2026-12-22 00z-s IFS-futásból, 85 lépéssel, gzip-pel. A becslés fe
 - Kattintásonként egy csempe, medián 2–3 kB, legfeljebb kb. 26 kB.
 - Mérve az első változattal (2026-12-22 00z, 14 mező, index nélkül; az egész számok tizedes nélkül, a szél egész km/h): futásonként 101 MB, kattintásonként medián 1,1 kB, legfeljebb 10 kB.
 - A további mezőkkel (22 mező: szintenként hőérzet, hó-hányad és felhő, a csúcson lökés, az egész csúcsra felhőalap; a relatív nedvesség kimaradt) ugyanarra a futásra 118 MB, kattintásonként medián 1,2 kB, legfeljebb 13 kB. A számítás helyben 3,5 perc futásonként (eddig kb. 1,6), ebből a hőérzet (UTCI) kb. 45 s.
+- A túrázás indexével a csúcson (23 mező; a `tcc` és a `mucape` lépésenként 0,7 MB-tal növeli a letöltést) 125 MB, kattintásonként medián 1,3 kB, legfeljebb 13 kB. Az index mezője `kind: index`, `activity: hiking`, `level: summit`; az app a kocka tevékenységéhez keresi, más tevékenységnél nincs csúcsindex.
 - Ha egy csúcs nincs a listán (túl közel van egy magasabbhoz), nem kap csúcs-előrejelzést: a buborék a rácsértéket mutatja.
 - Ha az OSM-pont két pillanatkép között csempehatáron át mozdul, a csúcs nem található. Ennek esélye kicsi, és a csúcslista évenkénti frissítése újra párba állítja őket.
 - A csempék csúcsadatai az OpenStreetMapből származnak (ODbL). Ha a manifest `peaks` mezőt kap, a forrásmegjelölésbe az OpenStreetMap is bekerül.

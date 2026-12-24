@@ -1,11 +1,12 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { type PeakView, compass, formatValue } from './peak-view';
+import { indexColor } from '../map/legend';
 import { WindArrow } from './wind-arrow';
 
 /**
- * A csúcs-előrejelzés a nap lépéseire, három magasságban (csúcs, közép, völgy): hőmérséklet, hőérzet,
- * szél, a csúcson lökés, felhő, és csapadékos órában a hó-hányad; alatta az egész hegyre a fagyhatár,
+ * A csúcs-előrejelzés a nap lépéseire, három magasságban (csúcs, közép, völgy): a csúcson a
+ * tevékenység indexe, hőmérséklet, hőérzet, szél, a csúcson lökés, felhő, és csapadékos órában a hó-hányad; alatta az egész hegyre a fagyhatár,
  * a csapadék és a felhőalap. A buborék oszlopa kiemelve. Ha keskeny a képernyő, vízszintesen
  * görgethető, a címkeoszlop helyben marad.
  */
@@ -51,6 +52,12 @@ import { WindArrow } from './wind-arrow';
                           @let dir = group.windDir[$index] ?? null;
                           @if (dir !== null) {
                             <mj-wind-arrow [from]="dir" [label]="t('dir.' + compass(dir))" />
+                          }
+                          {{ format(v, 0) }}
+                        }
+                        @case ('index') {
+                          @if (v !== null) {
+                            <span class="dot" [style.background]="indexColor(v)"></span>
                           }
                           {{ format(v, 0) }}
                         }
@@ -160,6 +167,13 @@ import { WindArrow } from './wind-arrow';
       background: var(--mj-chart-grid);
       font-weight: 600;
     }
+    .dot {
+      display: inline-block;
+      inline-size: 0.5em;
+      block-size: 0.5em;
+      border-radius: 50%;
+      vertical-align: middle;
+    }
     .cloud {
       inline-size: 1.25em;
       block-size: 1em;
@@ -176,6 +190,7 @@ export class PeakTable {
   readonly lang = input.required<string>();
 
   protected readonly compass = compass;
+  protected readonly indexColor = indexColor;
   protected readonly columns = computed(() => this.view().times.length + 1);
   /**
    * Szintenként a sorok; amelyikben nincs érték, kimarad (a lökés a közép- és a völgyszinten, a
@@ -190,6 +205,7 @@ export class PeakTable {
       elevation: level.elevation,
       windDir: level.windDir,
       rows: [
+        { variable: 'index', values: level.index },
         { variable: 't', values: level.t },
         { variable: 'feels_like', values: level.feelsLike },
         { variable: 'wind', values: level.wind },

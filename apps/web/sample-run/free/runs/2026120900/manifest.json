@@ -1286,6 +1286,14 @@
     "time": "step"
    },
    {
+    "id": "summit/hiking/index",
+    "kind": "index",
+    "activity": "hiking",
+    "unit": "index",
+    "level": "summit",
+    "time": "step"
+   },
+   {
     "id": "freezing_level",
     "kind": "variable",
     "variable": "freezing_level",

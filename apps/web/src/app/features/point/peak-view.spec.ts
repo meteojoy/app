@@ -3,8 +3,8 @@ import type { PeakSeries } from '../../core/data/peaks';
 import type { IndexLayer } from '../map/frames';
 import { compass, peakView } from './peak-view';
 
-// a pipeline sorrendje: szintenként t, wind, wind_dir, feels_like, snow, cloud, utána a csúcs lökése,
-// a fagyhatár, a csapadék és a felhőalap
+// a pipeline sorrendje: szintenként t, wind, wind_dir, feels_like, snow, cloud, utána a csúcs lökése
+// és túraindexe, a fagyhatár, a csapadék és a felhőalap
 const variables = ['t', 'wind', 'wind_dir', 'feels_like', 'snow', 'cloud'];
 const units: Record<string, string> = {
   t: '°C',
@@ -31,6 +31,14 @@ const fields: PeakField[] = [
     variable: 'gust',
     level: 'summit',
     unit: 'km/h',
+    time: 'step',
+  },
+  {
+    id: 'summit/hiking/index',
+    kind: 'index',
+    activity: 'hiking',
+    level: 'summit',
+    unit: 'index',
     time: 'step',
   },
   { id: 'freezing_level', kind: 'variable', variable: 'freezing_level', unit: 'm', time: 'step' },
@@ -68,8 +76,10 @@ const series: PeakSeries = {
   },
 };
 
-const day = (date: string) => ({ time: { type: 'day', date } }) as IndexLayer;
-const hour = (valid: string) => ({ time: { type: 'hour', valid } }) as IndexLayer;
+const day = (date: string, activity = 'hiking') =>
+  ({ activity, time: { type: 'day', date } }) as IndexLayer;
+const hour = (valid: string) =>
+  ({ activity: 'hiking', time: { type: 'hour', valid } }) as IndexLayer;
 const zone = 'Europe/Budapest';
 
 describe('peakView', () => {
@@ -94,17 +104,24 @@ describe('peakView', () => {
       snow: [41, 42, 43],
       cloud: [51, 52, 53],
       gust: [181, 182, 183],
+      index: [191, 192, 193],
     });
     expect(view.levels[2]!.t).toEqual([121, 122, 123]);
     expect(view.levels[1]!.gust).toEqual([null, null, null]); // lökés csak a csúcson
-    expect(view.freezingLevel).toEqual([191, 192, 193]);
-    expect(view.cloudBase).toEqual([211, 212, 213]);
+    expect(view.levels[1]!.index).toEqual([null, null, null]);
+    expect(view.freezingLevel).toEqual([201, 202, 203]);
+    expect(view.cloudBase).toEqual([221, 222, 223]);
     expect(view.units).toMatchObject({
       t: '°C',
       wind: 'km/h',
       freezing_level: 'm',
       precip: 'mm/h',
     });
+  });
+
+  it('has the summit index only for the activity of the frame', () => {
+    const view = peakView(manifest, series, day('2026-12-09', 'cycling'), zone)!;
+    expect(view.levels[0]!.index).toEqual([null, null, null]);
   });
 
   it('marks the step of the frame hour', () => {

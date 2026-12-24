@@ -81,6 +81,7 @@
         "summit": "Csúcson, {{ time }}",
         "feels": "hőérzet {{ value }}",
         "gusts": "lökés {{ value }}",
+        "index": "index {{ value }}",
         "inCloud": "felhőben",
         "freezing": "fagyhatár {{ value }}",
         "title": "Csúcs-előrejelzés",
@@ -101,6 +102,7 @@
           "NW": "északnyugati szél"
         },
         "row": {
+          "index": "index",
           "t": "{{ unit }}",
           "feels_like": "hőérzet",
           "wind": "{{ unit }}",
