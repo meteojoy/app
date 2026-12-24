@@ -16,6 +16,13 @@ export const AirportDays = z
     best: z
       .array(z.tuple([z.number(), z.number()]).nullable())
       .describe('[lat, lon] of the best cell of the area, one per day.'),
+    predictability: z
+      .array(z.int().min(0).max(100).nullable())
+      .optional()
+      .describe(
+        'Mean predictability (0–100 %, as the predictability layer) of the area cells, one per ' +
+          'day; null: the ensemble does not cover the day. Missing: no ensemble for the run.',
+      ),
   })
   .describe('Values per day, in the order of `days`.');
 export type AirportDays = z.infer<typeof AirportDays>;

@@ -73,6 +73,22 @@
               ]
             },
             "description": "[lat, lon] of the best cell of the area, one per day."
+          },
+          "predictability": {
+            "description": "Mean predictability (0–100 %, as the predictability layer) of the area cells, one per day; null: the ensemble does not cover the day. Missing: no ensemble for the run.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           }
         },
         "required": ["index", "best"],
