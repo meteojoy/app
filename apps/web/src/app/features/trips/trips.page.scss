@@ -141,6 +141,7 @@ form {
 
 label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); // az auto oszlopot a select leghosszabb opciója tolná ki
   gap: var(--mj-space-1);
 
   > span {
