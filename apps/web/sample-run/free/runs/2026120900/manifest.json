@@ -4,7 +4,7 @@
   "id": "2026120900",
   "model": "ifs",
   "time": "2026-12-09T00:00:00Z",
-  "published_at": "2026-12-24T20:34:15Z",
+  "published_at": "2026-12-24T21:06:15Z",
   "fallback": null
  },
  "attribution": [
@@ -884,6 +884,30 @@
     "interpolation": "bilinear",
     "type": "i16",
     "scale": 0.1,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "precip/low",
+    "variable": "precip",
+    "unit": "mm/h",
+    "kind": "low",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.01,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
+    "id": "precip/high",
+    "variable": "precip",
+    "unit": "mm/h",
+    "kind": "high",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 0.01,
     "offset": 0.0,
     "nodata": -32768
    },

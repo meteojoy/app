@@ -101,6 +101,7 @@ export class Meteogram {
             color: '--mj-chart-precip',
             scale: 'p',
             kind: 'bars',
+            band: true,
           },
         ],
         axes: [{ scale: 'y' }, { scale: 'p', range: [0, 5] }],
