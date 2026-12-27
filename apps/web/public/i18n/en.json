@@ -275,6 +275,13 @@
     "signIn": "Sign in",
     "otherEmail": "Use another email address",
     "unavailable": "Sign-in is not available right now. Please try again later.",
+    "consent": {
+      "accept": "By signing in you accept the",
+      "terms": "terms of use",
+      "about": ". The",
+      "privacy": "privacy notice",
+      "end": " explains how we handle your data."
+    },
     "privacy": "We use your email address only to sign you in. You can download or delete your account and all your data at any time.",
     "name": "Name",
     "saveName": "Save name",

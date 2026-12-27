@@ -275,6 +275,13 @@
     "signIn": "Belépés",
     "otherEmail": "Másik e-mail-cím",
     "unavailable": "A belépés most nem érhető el. Próbáld újra később.",
+    "consent": {
+      "accept": "A belépéssel elfogadod a",
+      "terms": "felhasználási feltételeket",
+      "about": ". Az adataidról az",
+      "privacy": "adatkezelési tájékoztató",
+      "end": " szól."
+    },
     "privacy": "Az e-mail-címedet csak a belépéshez használjuk. A fiókodat és minden adatodat bármikor letöltheted és törölheted.",
     "name": "Név",
     "saveName": "Név mentése",

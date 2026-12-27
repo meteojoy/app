@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DOCUMENT, Component, inject, input, signal } from '@angular/core';
 import { FormField, email, form, required } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Account, SignInMethods } from '../../core/account/account';
 
@@ -9,10 +10,18 @@ type Problem = 'code' | 'tooMany' | 'failed';
 /** Belépés Google-fiókkal vagy e-mailben kapott kóddal; az első belépés a regisztráció. */
 @Component({
   selector: 'mj-sign-in',
-  imports: [FormField, TranslocoDirective],
+  imports: [FormField, RouterLink, TranslocoDirective],
   template: `
     <ng-container *transloco="let t; prefix: 'account'">
       <p class="lead">{{ lead() }}</p>
+      <!-- új lapon nyílnak, hogy a beírt cím és a kiküldött kód ne vesszen el -->
+      <p>
+        {{ t('consent.accept') }}
+        <a routerLink="/terms" target="_blank">{{ t('consent.terms') }}</a>{{ t('consent.about') }}
+        <a routerLink="/privacy" target="_blank">{{ t('consent.privacy') }}</a>{{
+          t('consent.end')
+        }}
+      </p>
       @if (methods().includes('google') && !sent()) {
         <button type="button" class="primary" [disabled]="busy()" (click)="google()">
           {{ t('google') }}
@@ -70,6 +79,9 @@ type Problem = 'code' | 'tooMany' | 'failed';
     }
     .lead {
       color: var(--mj-text-muted);
+    }
+    a {
+      color: inherit;
     }
     .code {
       font: var(--mj-font-title);
