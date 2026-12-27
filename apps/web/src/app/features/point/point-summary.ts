@@ -11,7 +11,7 @@ import { indexColor } from '../map/legend';
 import { THUNDER_FROM } from '../map/thunder';
 import { type LatLon, pointSubtitle } from './point-panel';
 import { compass, formatValue, peakView } from './peak-view';
-import { inDarkness, pointView, thunderChance } from './point-view';
+import { inDarkness, pointView, sunshineHours, thunderChance } from './point-view';
 import { SunLine } from './sun-line';
 import { WindArrow } from './wind-arrow';
 
@@ -177,6 +177,7 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
         [lat]="point().lat"
         [lon]="point().lon"
         [lang]="lang()"
+        [sunshine]="sunshine()"
       />
       @if (view()) {
         <button
@@ -401,6 +402,11 @@ export class PointSummary {
     const series = this.series().value();
     const chance = series && thunderChance(series, this.frame(), this.point());
     return chance && chance.value >= THUNDER_FROM ? chance : null;
+  });
+
+  protected readonly sunshine = computed(() => {
+    const series = this.series().value();
+    return series ? sunshineHours(series, this.day(), this.point()) : null;
   });
 
   /** A csúcs időjárása a buborék időpontjában (órás nézetben a kocka, napin a helyi dél). */

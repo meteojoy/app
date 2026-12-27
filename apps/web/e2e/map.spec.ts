@@ -227,6 +227,7 @@ test('the popup shows the best window as a range and marks night hours', async (
   const summary = page.locator('mj-point-summary');
   await page.goto(url('2026-12-09'));
   await expect(summary).toContainText(/Best window: .+–.+ \(index: \d+\)/, { timeout: 30_000 });
+  await expect(summary).toContainText('Sunshine about 5 h');
 
   // 18 UTC-kor Magyarországon már sötét van: a túrázás órás indexe nem értelmes
   await page.goto(url('2026-12-09T18'));

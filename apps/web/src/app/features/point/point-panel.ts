@@ -19,7 +19,7 @@ import { Meteogram } from './meteogram';
 import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
 import { peakView } from './peak-view';
-import { pointView } from './point-view';
+import { pointView, sunshineHours } from './point-view';
 import { SunLine } from './sun-line';
 
 export interface LatLon {
@@ -168,6 +168,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
           [lat]="point().lat"
           [lon]="point().lon"
           [lang]="lang()"
+          [sunshine]="sunshine()"
           [golden]="true"
         />
       </div>
@@ -299,6 +300,10 @@ export class PointPanel {
   });
 
   protected readonly day = computed(() => frameDay(this.frame()));
+  protected readonly sunshine = computed(() => {
+    const series = this.series().value();
+    return series ? sunshineHours(series, this.day(), this.point()) : null;
+  });
 
   protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));
 

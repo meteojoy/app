@@ -1,7 +1,7 @@
 import type { Manifest, PointField, PointPack } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
-import { inDarkness, pointView, thunderChance } from './point-view';
+import { inDarkness, pointView, sunshineHours, thunderChance } from './point-view';
 
 const field = (f: Partial<PointField> & Pick<PointField, 'id' | 'kind'>): PointField => ({
   type: 'i16',
@@ -172,5 +172,38 @@ describe('thunderChance', () => {
     // két háromórás időszak, utána három óra (16–18 UTC) még világos, 40%-kal
     expect(chance.value).toBeCloseTo(100 * (1 - 0.8 * 0.7 * 0.6), 0);
     expect(chance.at).toEqual(new Date('2026-07-01T16:00:00Z'));
+  });
+});
+
+describe('sunshineHours', () => {
+  const budapest = { lat: 47.5, lon: 19 };
+  const hours = (cloud: (number | null)[], steps = ['00', '12', '23']) =>
+    sunshineHours(
+      {
+        pack: { ...pack, steps: steps.map((h) => `2026-07-01T${h}:00:00Z`) },
+        values: new Map([['cloud', cloud]]),
+      },
+      '2026-07-01',
+      budapest,
+      'UTC',
+    );
+
+  it('counts the hours with the sun above 3 degrees under a clear sky', () => {
+    // the day is 15 h 55 min long; the sun needs about 25 minutes to climb to 3 degrees
+    expect(hours([0, 0, 0])).toBeCloseTo(15.1, 0);
+    expect(hours([100, 100, 100])).toBe(0);
+  });
+
+  it('leaves out the cloud share, interpolated between the steps', () => {
+    const clear = hours([0, 0, 0])!;
+    expect(hours([50, 50, 50])).toBeCloseTo(clear / 2, 5);
+    // clouds build up all day: most of the sunshine is lost in the afternoon
+    expect(hours([0, 0, 100])!).toBeGreaterThan(hours([100, 0, 0])!);
+  });
+
+  it('gives nothing when the pack does not cover the daylight or has no cloud', () => {
+    expect(hours([0, 0], ['12', '23'])).toBeNull();
+    expect(hours([0, null, 0])).toBeNull();
+    expect(sunshineHours(series, '2026-12-09', budapest)).toBeNull();
   });
 });

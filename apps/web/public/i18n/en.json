@@ -68,6 +68,7 @@
       "sunrise": "Sunrise",
       "sunset": "Sunset",
       "daylight": "Daylight {{ hours }} h {{ minutes }} min",
+      "sunshine": "Sunshine about {{ hours }} h",
       "golden": "Golden hour: {{ ranges }}",
       "polarDay": "The sun does not set.",
       "polarNight": "The sun does not rise.",

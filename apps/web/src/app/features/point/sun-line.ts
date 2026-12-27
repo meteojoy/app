@@ -3,8 +3,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { sunTimes } from './sun';
 
 /**
- * A pont napadatai a kocka helyi napján: napkelte, napnyugta, a nappal hossza, a részleteknél az
- * arany óra is.
+ * A pont napadatai a kocka helyi napján: napkelte, napnyugta, a nappal hossza, a várható
+ * napsütés, a részleteknél az arany óra is.
  */
 @Component({
   selector: 'mj-sun-line',
@@ -14,8 +14,12 @@ import { sunTimes } from './sun';
       @let sun = times();
       @if (sun.sunrise || sun.sunset) {
         <p>
-          {{ t('sunrise') }} {{ clock(sun.sunrise) }} · {{ t('sunset') }} {{ clock(sun.sunset) }} ·
-          {{ t('daylight', duration()) }}
+          <span>{{ t('sunrise') }} {{ clock(sun.sunrise) }}</span> ·
+          <span>{{ t('sunset') }} {{ clock(sun.sunset) }}</span> ·
+          <span>{{ t('daylight', duration()) }}</span>
+          @if (sunshine() !== null) {
+            · <span>{{ t('sunshine', { hours: sunshineLabel() }) }}</span>
+          }
         </p>
       } @else {
         <p>{{ sun.daylightMinutes > 0 ? t('polarDay') : t('polarNight') }}</p>
@@ -32,6 +36,10 @@ import { sunTimes } from './sun';
     p {
       margin: 0;
     }
+    /* az értékek egyben törnek */
+    span {
+      white-space: nowrap;
+    }
   `,
 })
 export class SunLine {
@@ -40,6 +48,8 @@ export class SunLine {
   readonly lat = input.required<number>();
   readonly lon = input.required<number>();
   readonly lang = input.required<string>();
+  /** A napsütéses órák becslése (`sunshineHours`); `null`: nincs hozzá adat. */
+  readonly sunshine = input<number | null>(null);
   /** Az arany óra is (a részleteknél; a buborékban nem fér el). */
   readonly golden = input(false);
 
@@ -48,6 +58,9 @@ export class SunLine {
     const minutes = this.times().daylightMinutes;
     return { hours: Math.floor(minutes / 60), minutes: minutes % 60 };
   });
+  protected readonly sunshineLabel = computed(() =>
+    Math.round(this.sunshine() ?? 0).toLocaleString(this.lang()),
+  );
   protected readonly goldenRanges = computed(() =>
     this.times()
       .golden.map((r) => this.clockFormat().formatRange(r.start, r.end))

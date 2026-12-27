@@ -1,6 +1,6 @@
 import type { Manifest } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
-import { localDay } from '../../core/time/local-day';
+import { localDay, localDayBounds } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { solarElevation } from './sun';
 
@@ -164,6 +164,38 @@ export function thunderChance(
     }
   });
   return peak ? { value: 100 * (1 - quiet), at: new Date(peak.at) } : null;
+}
+
+/** Ennél alacsonyabb napállásnál (fok) a napfénymérők sem jeleznek napsütést. */
+const SUNSHINE_FROM = 3;
+const SUNSHINE_SAMPLE = 10 * 60_000;
+
+/**
+ * A napsütéses órák becslése a pontban egy helyi napra: a világos időből annyi, amennyit a felhőzet
+ * szabadon hagy (a két lépés között lineárisan). Állomásokon mérve napi 1–2 óra a hibája, ezért
+ * csak egész órára kerekítve írjuk ki (pipeline: docs/spikes/2026-12-napfenytartam.md). `null`, ha
+ * a csomag nem fedi le az egész világos időt.
+ */
+export function sunshineHours(
+  series: PointSeries,
+  day: string,
+  point: { lat: number; lon: number },
+  timeZone?: string,
+): number | null {
+  const cloud = series.values.get('cloud');
+  if (!cloud) return null;
+  const steps = series.pack.steps.map((s) => Date.parse(s));
+  const [start, end] = localDayBounds(day, timeZone);
+  let clear = 0;
+  for (let at = start + SUNSHINE_SAMPLE / 2; at < end; at += SUNSHINE_SAMPLE) {
+    if (solarElevation(new Date(at), point.lat, point.lon) <= SUNSHINE_FROM) continue;
+    const k = steps.findIndex((step) => step >= at);
+    const [before, after] = [cloud[k - 1], cloud[k]];
+    if (before == null || after == null) return null;
+    const weight = (at - steps[k - 1]!) / (steps[k]! - steps[k - 1]!);
+    clear += 1 - (before + weight * (after - before)) / 100;
+  }
+  return (clear * SUNSHINE_SAMPLE) / HOUR;
 }
 
 /**
