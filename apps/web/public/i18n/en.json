@@ -123,7 +123,8 @@
       "thunder": {
         "day": "Chance of thunder during the day: {{ value }}%, most likely around {{ time }}",
         "hour": "Chance of thunder within 3 hours: {{ value }}%"
-      }
+      },
+      "observe": "How was the weather here?"
     },
     "days": {
       "label": "Days",
@@ -207,6 +208,77 @@
       "sightseeing": "Sightseeing",
       "sailing": "Sailing",
       "surf": "Surfing"
+    }
+  },
+  "observe": {
+    "open": "Send an observation",
+    "close": "Close the observation",
+    "title": "How was the weather?",
+    "signIn": "Sign in to send an observation. If you have no account yet, your first sign-in creates it.",
+    "lead": "Your rating helps us make the index more accurate. Other users cannot see it, and the place is rounded to about 100 metres.",
+    "pickPlace": "Tap the place on the map where you were.",
+    "day": "Day",
+    "from": "From",
+    "to": "To",
+    "rating": "How well did the weather suit you?",
+    "worst": "0: not at all",
+    "best": "5: perfect",
+    "phenomena": "What was it like? (choose any)",
+    "seen": {
+      "sun": "Sunshine",
+      "cloud": "Overcast",
+      "fog": "Fog, in cloud",
+      "rain": "Rain",
+      "snow": "Snow",
+      "thunder": "Thunder, lightning",
+      "wind": "Strong wind",
+      "ice": "Ice, freezing rain"
+    },
+    "note": "Note (optional)",
+    "save": "Send",
+    "saved": "Saved, thank you!",
+    "mine": "My observations",
+    "problem": {
+      "place": "Choose a place on the map first.",
+      "rating": "Choose a rating from 0 to 5.",
+      "incomplete": "Fill in the day and the times.",
+      "order": "The end must be after the start.",
+      "future": "This time has not passed yet.",
+      "tooMany": "You have reached the number of observations for today.",
+      "failed": "It could not be saved. Please try again."
+    }
+  },
+  "account": {
+    "open": "Account",
+    "close": "Close the account",
+    "title": "Account",
+    "loading": "Loading…",
+    "lead": "Sign in to save how the weather was on your trips. If you have no account yet, your first sign-in creates it.",
+    "google": "Continue with Google",
+    "email": "Email address",
+    "emailInvalid": "Enter a valid email address.",
+    "sendCode": "Send a sign-in code",
+    "codeSent": "We sent a code to {{ email }}. It works for 5 minutes.",
+    "code": "Six-digit code",
+    "signIn": "Sign in",
+    "otherEmail": "Use another email address",
+    "unavailable": "Sign-in is not available right now. Please try again later.",
+    "privacy": "We use your email address only to sign you in. You can download or delete your account and all your data at any time.",
+    "name": "Name",
+    "saveName": "Save name",
+    "observations": "My observations",
+    "noObservations": "You have no observations yet.",
+    "rating": "{{ value }}/5",
+    "removeObservation": "Delete the observation: {{ when }}",
+    "removeConfirm": "Delete this observation?",
+    "signOut": "Sign out",
+    "export": "Download my data",
+    "delete": "Delete account",
+    "deleteConfirm": "Delete your account and all your observations? This cannot be undone.",
+    "problem": {
+      "code": "The code is wrong or has expired. Check it, or ask for a new one.",
+      "tooMany": "Too many tries. Wait a minute and try again.",
+      "failed": "That did not work. Please try again later."
     }
   }
 }

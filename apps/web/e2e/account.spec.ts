@@ -1,0 +1,163 @@
+import { type Page, expect, test } from '@playwright/test';
+
+const MAP = 'a=hiking&d=2026-12-09&lat=47.15&lon=19.5&z=6';
+const POINT = 'p=47.873,20.008';
+
+interface Sent {
+  path: string;
+  body: Record<string, unknown>;
+}
+
+/** Az API helyett: belépés a 123456 kóddal, az észlelések a memóriában. Visszaadja a kéréseket. */
+async function mockApi(page: Page, { signedIn = false } = {}): Promise<Sent[]> {
+  const sent: Sent[] = [];
+  let user = signedIn ? { id: '1', name: 'Kata', email: 'kata@example.com' } : null;
+  let observations: Record<string, unknown>[] = [];
+  await page.route('https://tiles.openfreemap.org/**', (route) =>
+    route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
+  );
+  await page.route('**/api/**', (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace('/api/', '');
+    const body = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+    if (request.method() !== 'GET') sent.push({ path, body });
+    switch (path) {
+      case 'account/methods':
+        return route.fulfill({ json: { methods: ['google', 'email'] } });
+      case 'places/nearest':
+        return route.fulfill({ json: { place: { name: 'Mátraháza' }, within: false } });
+      case 'auth/get-session':
+        return route.fulfill({ json: user && { user } });
+      case 'auth/sign-in/email-otp':
+        if (body['otp'] !== '123456') return route.fulfill({ status: 400, json: {} });
+        user = { id: '1', name: '', email: String(body['email']) };
+        return route.fulfill({ json: { user } });
+      case 'auth/delete-user':
+      case 'auth/sign-out':
+        user = null;
+        return route.fulfill({ json: { success: true } });
+      case 'observations':
+        if (request.method() === 'POST') {
+          const saved = { ...body, id: `o${observations.length}`, createdAt: body['end'] };
+          observations = [saved, ...observations];
+          return route.fulfill({ status: 201, json: saved });
+        }
+        return route.fulfill({ json: { observations } });
+      default:
+        if (request.method() === 'DELETE') {
+          observations = observations.filter((o) => path !== `observations/${o['id']}`);
+          return route.fulfill({ status: 204 });
+        }
+        return route.fulfill({ json: {} });
+    }
+  });
+  return sent;
+}
+
+test('signs in with an emailed code from the header button', async ({ page }) => {
+  await mockApi(page);
+  await page.goto(`/?${MAP}`);
+  await page.getByRole('button', { name: 'Account' }).click({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/account\?/);
+
+  const panel = page.locator('mj-account-page');
+  await panel.getByRole('textbox', { name: 'Email address' }).fill('kata');
+  await panel.getByRole('button', { name: 'Send a sign-in code' }).click();
+  await expect(panel.getByRole('alert')).toHaveText('Enter a valid email address.');
+  await panel.getByRole('textbox', { name: 'Email address' }).fill('kata@example.com');
+  await panel.getByRole('button', { name: 'Send a sign-in code' }).click();
+
+  await panel.getByRole('textbox', { name: 'Six-digit code' }).fill('000000');
+  await panel.getByRole('button', { name: 'Sign in' }).click();
+  await expect(panel.getByRole('alert')).toContainText('wrong or has expired');
+  await panel.getByRole('textbox', { name: 'Six-digit code' }).fill('123456');
+  await panel.getByRole('button', { name: 'Sign in' }).click();
+  await expect(panel).toContainText('kata@example.com');
+  await expect(panel).toContainText('You have no observations yet.');
+});
+
+test('sends an observation for the chosen point, lists it and deletes it', async ({ page }) => {
+  const sent = await mockApi(page, { signedIn: true });
+  await page.goto(`/?${MAP}&${POINT}`);
+  await page.getByRole('link', { name: 'How was the weather here?' }).click({ timeout: 30_000 });
+  const panel = page.locator('mj-observe-page');
+  await expect(panel).toContainText('Mátraháza');
+  await expect(panel.getByLabel('Day')).toHaveValue('2026-12-09');
+
+  await panel.getByRole('button', { name: 'Send' }).click();
+  await expect(panel.getByRole('alert')).toHaveText('Choose a rating from 0 to 5.');
+  await panel.getByRole('radio', { name: '4' }).check();
+  await panel.getByRole('button', { name: 'Fog, in cloud' }).click();
+  await panel.getByRole('textbox', { name: /Note/ }).fill('Cold but calm');
+  await panel.getByRole('button', { name: 'Send' }).click();
+  await expect(panel.getByRole('status')).toHaveText('Saved, thank you!');
+  expect(sent).toEqual([
+    {
+      path: 'observations',
+      body: {
+        activity: 'hiking',
+        lat: 47.873,
+        lon: 20.008,
+        place: 'Mátraháza',
+        start: '2026-12-09T10:00:00.000Z',
+        end: '2026-12-09T14:00:00.000Z',
+        rating: 4,
+        phenomena: ['fog'],
+        note: 'Cold but calm',
+      },
+    },
+  ]);
+
+  await panel.getByRole('link', { name: 'My observations' }).click();
+  const list = page.locator('mj-account-page').getByRole('listitem');
+  await expect(list).toContainText('Mátraháza · Hiking');
+  await expect(list).toContainText('4/5');
+  page.once('dialog', (dialog) => dialog.accept());
+  await list.getByRole('button', { name: /^Delete the observation/ }).click();
+  await expect(list).toHaveText('You have no observations yet.');
+});
+
+test('asks before deleting the account, then signs out', async ({ page }) => {
+  const sent = await mockApi(page, { signedIn: true });
+  await page.goto(`/account?${MAP}`);
+  const panel = page.locator('mj-account-page');
+  const remove = panel.getByRole('button', { name: 'Delete account' });
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await remove.click({ timeout: 30_000 });
+  expect(sent).toEqual([]);
+  page.once('dialog', (dialog) => dialog.accept());
+  await remove.click();
+  await expect(panel.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+  expect(sent.map((s) => s.path)).toEqual(['auth/delete-user']);
+});
+
+test('the Pages worker passes API calls on and leaves redirects to the browser', async () => {
+  const original = globalThis.fetch;
+  const calls: { url: string; method: string; cookie: string | null; redirect?: string }[] = [];
+  globalThis.fetch = (input, init) => {
+    const request = input as Request;
+    const { url, method, headers } = request;
+    calls.push({ url, method, cookie: headers.get('cookie'), redirect: init?.redirect });
+    return Promise.resolve(new Response('ok'));
+  };
+  try {
+    // @ts-expect-error a worker sima JS-fájl, típus nélkül
+    const module = await import('../public/_worker.js');
+    // a Playwright CommonJS-re fordít, ott az alapértelmezett export egy szinttel lejjebb van
+    await (module.default.default ?? module.default).fetch(
+      new Request('https://meteojoy.pages.dev/api/auth/callback/google?code=1&state=2', {
+        headers: { cookie: 'a=b' },
+      }),
+    );
+  } finally {
+    globalThis.fetch = original;
+  }
+  expect(calls).toEqual([
+    {
+      url: 'https://api.meteojoy.com/api/auth/callback/google?code=1&state=2',
+      method: 'GET',
+      cookie: 'a=b',
+      redirect: 'manual',
+    },
+  ]);
+});

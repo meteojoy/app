@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -6,7 +8,8 @@ import hu from '../../public/i18n/hu.json';
 import { App } from './app';
 
 describe('App', () => {
-  it('labels the logo with the brand name from translations', async () => {
+  /** Az app, miután az API megadta a belépési módokat. */
+  async function render(methods: string[]): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [
         App,
@@ -16,15 +19,25 @@ describe('App', () => {
           preloadLangs: true,
         }),
       ],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne('/api/account/methods').flush({ methods });
     await fixture.whenStable();
-    expect(
-      (fixture.nativeElement as HTMLElement)
-        .querySelector('.brand svg')
-        ?.getAttribute('aria-label'),
-    ).toBe(hu.app.name);
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('labels the logo with the brand name from translations', async () => {
+    const app = await render([]);
+    expect(app.querySelector('.brand svg')?.getAttribute('aria-label')).toBe(hu.app.name);
+  });
+
+  it('shows the account button only when accounts are switched on', async () => {
+    const button = `button[aria-label="${hu.account.open}"]`;
+    expect((await render([])).querySelector(button)).toBeNull();
+    TestBed.resetTestingModule();
+    expect((await render(['email'])).querySelector(button)).not.toBeNull();
   });
 });
 

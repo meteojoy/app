@@ -157,7 +157,7 @@ export default class MapPage implements MapHost {
     return point && !point.name ? nearestPlaceRequest(this.apiUrl, point, this.lang()) : undefined;
   });
   /** A kiválasztott pont a kiírt nevével. */
-  protected readonly point = computed<LatLon | null>(() => {
+  readonly point = computed<LatLon | null>(() => {
     const point = this.selected();
     const found = this.nearest.hasValue() ? this.nearest.value() : undefined;
     if (!point || point.name || !found?.place) return point;
@@ -171,7 +171,7 @@ export default class MapPage implements MapHost {
     const activity = this.activity();
     return manifest && activity ? framesOf(manifest, activity, 'day') : [];
   });
-  protected readonly currentDay = computed(() => {
+  readonly day = computed(() => {
     const frame = this.frame();
     return frame && frameDay(frame);
   });
@@ -189,7 +189,7 @@ export default class MapPage implements MapHost {
   protected readonly sunPlace = computed(() => {
     const center = this.center();
     const time = this.sliderTime();
-    const day = time ? localDay(time.getTime()) : this.currentDay();
+    const day = time ? localDay(time.getTime()) : this.day();
     return center && day ? { day, lat: center.lat, lon: center.lon } : null;
   });
 
@@ -274,7 +274,7 @@ export default class MapPage implements MapHost {
     return !!blend && (blend.from.access === 'premium' || blend.to.access === 'premium');
   });
 
-  protected readonly activities = computed(() =>
+  readonly activities = computed(() =>
     (this.manifest()?.activities ?? []).map((a) => ({
       id: a.id,
       name: a.name[this.lang() as Lang],

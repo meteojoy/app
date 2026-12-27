@@ -1,8 +1,11 @@
-import { Component, type Resource, computed, input, output } from '@angular/core';
+import { Component, type Resource, computed, inject, input, output } from '@angular/core';
 import type { Manifest } from '@meteojoy/contracts';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { SignInMethods } from '../../core/account/account';
 import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
+import { localDay } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { THUNDER_FROM } from '../map/thunder';
@@ -22,7 +25,7 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
  */
 @Component({
   selector: 'mj-point-summary',
-  imports: [TranslocoDirective, SunLine, WindArrow],
+  imports: [RouterLink, TranslocoDirective, SunLine, WindArrow],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -184,6 +187,11 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
         >
           {{ t('details') }}
         </button>
+      }
+      @if (reportable()) {
+        <a class="observe" routerLink="/observe" [queryParamsHandling]="'preserve'">{{
+          t('observe')
+        }}</a>
       }
     </section>
   `,
@@ -354,6 +362,13 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
       font-weight: 600;
       cursor: pointer;
     }
+    .observe {
+      display: grid;
+      place-items: center;
+      min-block-size: var(--mj-touch-target);
+      color: var(--mj-text);
+      font: var(--mj-font-small);
+    }
     .details[aria-expanded='true'] {
       background: var(--mj-accent);
       color: var(--mj-surface-raised);
@@ -453,6 +468,12 @@ export class PointSummary {
   });
 
   protected readonly day = computed(() => frameDay(this.frame()));
+
+  /** Észlelés csak a mai vagy múltbeli napról küldhető, és csak ha a fiókok élnek. */
+  private readonly accounts = inject(SignInMethods).list;
+  protected readonly reportable = computed(
+    () => this.accounts().length > 0 && this.day() <= localDay(Date.now()),
+  );
 
   protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));
 

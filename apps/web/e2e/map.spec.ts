@@ -1,5 +1,6 @@
 import { type Page, expect, test } from '@playwright/test';
 import { decodePng, indexAt, indexColor, overWhite, project } from './reference';
+import { stubApi } from './api';
 
 const VIEW = { lon: 19.5, lat: 47.15, z: 6 };
 const DAY0 = 'free/runs/2026120900/hiking/day/2026-12-09.pmtiles';
@@ -31,10 +32,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://tiles.openfreemap.org/**', (route) =>
     route.fulfill({ json: BLANK_STYLE }),
   );
-  // a pont nevét az API adja; alapból nincs találat, hogy a teszt ne függjön futó API-tól
-  await page.route('**/api/places/nearest?*', (route) =>
-    route.fulfill({ json: { place: null, within: false } }),
-  );
+  await stubApi(page);
 });
 
 async function open(page: Page, day = '2026-12-09') {

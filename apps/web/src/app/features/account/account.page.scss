@@ -1,0 +1,66 @@
+:host {
+  max-block-size: 70dvh;
+}
+
+h3 {
+  margin: 0;
+  font: var(--mj-font-title);
+}
+
+.profile {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+ul {
+  display: grid;
+  gap: var(--mj-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li:has(.rating) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--mj-space-3);
+  padding-block-end: var(--mj-space-2);
+  border-block-end: 1px solid var(--mj-chart-grid);
+  overflow-wrap: anywhere;
+}
+
+.rating {
+  font: var(--mj-font-title);
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  inline-size: var(--mj-touch-target);
+  block-size: var(--mj-touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mj-text-muted);
+  cursor: pointer;
+
+  svg {
+    inline-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--mj-space-4);
+}
+
+@media (min-width: 48rem) {
+  :host {
+    max-block-size: none;
+  }
+}

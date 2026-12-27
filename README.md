@@ -13,6 +13,8 @@ pnpm --filter web start        # http://localhost:4200
 pnpm --filter api start:dev    # http://localhost:3000/health
 ```
 
+The API needs a Postgres 18 database in `DATABASE_URL`. Accounts are off until `AUTH_SECRET` (any long random text) and `WEB_URL` (`http://localhost:4200`) are set; without an email provider, the API then writes the sign-in codes to its log.
+
 ## Structure
 
 | Folder               | Contents                                                       |

@@ -56,6 +56,14 @@ services:
       <<: *api-env
       APP_VERSION: ${PROD_TAG:-main}
       DATABASE_URL: postgres://meteojoy:${PROD_DB_PASSWORD}@db-prod:5432/meteojoy
+      # Fiókok (ADR-0012): AUTH_SECRET vagy WEB_URL nélkül ki vannak kapcsolva. A stagingnek nincs
+      # webes felülete, ezért ott nem is kell beállítani.
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      WEB_URL: ${WEB_URL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     depends_on: { db-prod: { condition: service_healthy } }
 
   db-prod:

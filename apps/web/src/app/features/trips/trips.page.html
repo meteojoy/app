@@ -56,7 +56,12 @@
       @if (chips().length) {
         <div class="filters" role="group" [attr.aria-label]="t('filter')">
           @for (tag of chips(); track tag) {
-            <button type="button" [attr.aria-pressed]="filter() === tag" (click)="pick(tag)">
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="filter() === tag"
+              (click)="pick(tag)"
+            >
               {{ t('tags.' + tag) }}
             </button>
           }

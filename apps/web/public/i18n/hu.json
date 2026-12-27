@@ -123,7 +123,8 @@
       "thunder": {
         "day": "Zivatar esélye napközben: {{ value }}%, leginkább {{ time }} körül",
         "hour": "Zivatar esélye 3 órán belül: {{ value }}%"
-      }
+      },
+      "observe": "Milyen volt itt az idő?"
     },
     "days": {
       "label": "Napok",
@@ -207,6 +208,77 @@
       "sightseeing": "Városnézés",
       "sailing": "Vitorlázás",
       "surf": "Szörf"
+    }
+  },
+  "observe": {
+    "open": "Észlelés beküldése",
+    "close": "Az észlelés bezárása",
+    "title": "Milyen volt az idő?",
+    "signIn": "Az észlelés beküldéséhez lépj be. Ha még nincs fiókod, az első belépéskor létrejön.",
+    "lead": "Az értékeléseddel az indexet pontosítjuk. Más felhasználók nem látják, a helyet kb. 100 méterre kerekítjük.",
+    "pickPlace": "Koppints a térképen arra a helyre, ahol jártál.",
+    "day": "Nap",
+    "from": "Ettől",
+    "to": "Eddig",
+    "rating": "Mennyire felelt meg az idő?",
+    "worst": "0: nagyon nem",
+    "best": "5: tökéletes",
+    "phenomena": "Mi volt jellemző? (több is lehet)",
+    "seen": {
+      "sun": "Napsütés",
+      "cloud": "Borult ég",
+      "fog": "Köd, felhőben",
+      "rain": "Eső",
+      "snow": "Hó",
+      "thunder": "Dörgés, villám",
+      "wind": "Erős szél",
+      "ice": "Jég, ónos eső"
+    },
+    "note": "Megjegyzés (nem kötelező)",
+    "save": "Beküldés",
+    "saved": "Elmentettük, köszönjük!",
+    "mine": "Észleléseim",
+    "problem": {
+      "place": "Előbb válassz helyet a térképen.",
+      "rating": "Adj pontszámot 0-tól 5-ig.",
+      "incomplete": "Töltsd ki a napot és az időpontokat.",
+      "order": "A befejezés legyen a kezdés után.",
+      "future": "Ez az idősáv még nem telt el.",
+      "tooMany": "Mára elérted a beküldhető észlelések számát.",
+      "failed": "Nem sikerült elmenteni. Próbáld újra."
+    }
+  },
+  "account": {
+    "open": "Fiók",
+    "close": "A fiók bezárása",
+    "title": "Fiók",
+    "loading": "Betöltés…",
+    "lead": "Belépve elmentheted, milyen volt az idő a túráidon. Ha még nincs fiókod, az első belépéskor létrejön.",
+    "google": "Folytatás Google-fiókkal",
+    "email": "E-mail-cím",
+    "emailInvalid": "Adj meg egy érvényes e-mail-címet.",
+    "sendCode": "Belépési kód kérése",
+    "codeSent": "Elküldtük a kódot ide: {{ email }}. 5 percig érvényes.",
+    "code": "Hatjegyű kód",
+    "signIn": "Belépés",
+    "otherEmail": "Másik e-mail-cím",
+    "unavailable": "A belépés most nem érhető el. Próbáld újra később.",
+    "privacy": "Az e-mail-címedet csak a belépéshez használjuk. A fiókodat és minden adatodat bármikor letöltheted és törölheted.",
+    "name": "Név",
+    "saveName": "Név mentése",
+    "observations": "Észleléseim",
+    "noObservations": "Még nincs észlelésed.",
+    "rating": "{{ value }}/5",
+    "removeObservation": "Az észlelés törlése: {{ when }}",
+    "removeConfirm": "Törlöd ezt az észlelést?",
+    "signOut": "Kilépés",
+    "export": "Adataim letöltése",
+    "delete": "Fiók törlése",
+    "deleteConfirm": "Törlöd a fiókodat és minden észlelésedet? Ezt nem lehet visszavonni.",
+    "problem": {
+      "code": "A kód hibás vagy lejárt. Ellenőrizd, vagy kérj újat.",
+      "tooMany": "Túl sok próbálkozás. Várj egy percet, és próbáld újra.",
+      "failed": "Ez most nem sikerült. Próbáld újra később."
     }
   }
 }

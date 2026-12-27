@@ -22,6 +22,13 @@
       "when": 1798384136327,
       "tag": "0002_settlement_index",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798389106931,
+      "tag": "0003_accounts",
+      "breakpoints": true
     }
   ]
 }

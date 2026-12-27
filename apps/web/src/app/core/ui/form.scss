@@ -1,0 +1,90 @@
+// Űrlapelemek a panelekben: felirat, vájatba benyomott mező, chipek, fő és mellékes gomb.
+form {
+  display: grid;
+  gap: var(--mj-space-3);
+}
+
+label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); // az auto oszlopot a select leghosszabb opciója tolná ki
+  gap: var(--mj-space-1);
+}
+
+label > span,
+legend {
+  display: flex;
+  justify-content: space-between;
+  color: var(--mj-text-muted);
+  font: var(--mj-font-label);
+  letter-spacing: var(--mj-label-tracking);
+  text-transform: uppercase;
+}
+
+// a vájatba benyomott mező, mint a nézetváltó
+select,
+textarea,
+input:not([type='range'], [type='radio']) {
+  min-block-size: var(--mj-touch-target);
+  min-inline-size: 0;
+  padding-inline: var(--mj-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--mj-radius-s);
+  background: var(--mj-glass);
+  box-shadow: var(--mj-shadow-well);
+  color: var(--mj-text);
+  font: var(--mj-font-body);
+}
+
+// a bekapcsolt chip benyomódik (mint a térkép chipjei)
+.chip {
+  flex-shrink: 0;
+  min-block-size: var(--mj-touch-target);
+  padding-inline: var(--mj-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--mj-radius-full);
+  background: var(--mj-glass);
+  box-shadow: var(--mj-shadow-rim);
+  color: var(--mj-text);
+  font: var(--mj-font-small);
+  cursor: pointer;
+  white-space: nowrap;
+
+  &[aria-pressed='true'] {
+    background: var(--mj-accent);
+    box-shadow: var(--mj-shadow-pressed);
+    color: var(--mj-surface-raised);
+  }
+}
+
+.primary,
+.quiet {
+  display: inline-grid;
+  place-items: center;
+  min-block-size: var(--mj-touch-target);
+  padding-inline: var(--mj-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--mj-radius-s);
+  font: var(--mj-font-body);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--mj-accent);
+  box-shadow: var(--mj-shadow-raised);
+  color: var(--mj-surface-raised);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}
+
+.quiet {
+  padding-inline: 0;
+  background: none;
+  color: var(--mj-text);
+  font: var(--mj-font-small);
+  text-decoration: underline;
+}

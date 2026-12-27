@@ -7,6 +7,8 @@ export const routes: Routes = [
     // a gyerek-útvonal panelként nyílik a térkép fölött; a térkép nem épül újra
     children: [
       { path: '', children: [] },
+      { path: 'account', loadComponent: () => import('./features/account/account.page') },
+      { path: 'observe', loadComponent: () => import('./features/account/observe.page') },
       { path: 'trips', loadComponent: () => import('./features/trips/trips.page') },
     ],
   },

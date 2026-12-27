@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type Page, expect, test } from '@playwright/test';
 import { SAMPLE, decodePng } from './reference';
+import { stubApi } from './api';
 
 const RUN = 'free/runs/2026120900';
 const VIEW = 'lat=47.15&lon=19.5&z=6';
@@ -17,6 +18,7 @@ const BLANK_STYLE = {
  * felezve: 50 pont helyett 25%. Így a rajzolás valódi adattal, külön minta nélkül ellenőrizhető.
  */
 test.beforeEach(async ({ page }) => {
+  await stubApi(page);
   await page.route('https://tiles.openfreemap.org/**', (r) => r.fulfill({ json: BLANK_STYLE }));
   const manifest = JSON.parse(await readFile(join(SAMPLE, RUN, 'manifest.json'), 'utf8'));
   const day = manifest.layers.find((l: { id: string }) => l.id === 'hiking/day/2026-12-09');

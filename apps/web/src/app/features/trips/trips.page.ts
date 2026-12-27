@@ -61,7 +61,7 @@ const DAY_MS = 86_400_000;
   selector: 'mj-trips-page',
   imports: [FormField, RouterLink, SheetHandle, TranslocoDirective, TripCard],
   templateUrl: './trips.page.html',
-  styleUrl: './trips.page.scss',
+  styleUrls: ['../../core/ui/panel.scss', '../../core/ui/form.scss', './trips.page.scss'],
   host: { '[attr.data-sheet]': 'sheet()' },
 })
 export default class TripsPage implements MapPanel {

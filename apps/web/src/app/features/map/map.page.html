@@ -120,7 +120,7 @@
             [(playing)]="playing"
             [series]="series.hasValue() ? series.value() : null"
             [activity]="activity() ?? ''"
-            [current]="currentDay()"
+            [current]="day()"
             [lang]="lang()"
             (picked)="pickDay($event)"
           />

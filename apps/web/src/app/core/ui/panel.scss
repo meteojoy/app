@@ -1,0 +1,84 @@
+// A térkép fölött nyíló panelek (utazástervező, fiók, észlelés) közös alapja: mobilon üveglap a
+// hüvelykujj-zónában, a forrásmegjelölés fölött; asztalon bal oldali sáv.
+:host {
+  position: absolute;
+  inset-inline: var(--mj-space-2);
+  bottom: max(2.5rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--mj-space-3) var(--mj-space-3);
+  border-radius: var(--mj-radius-m);
+  background: var(--mj-glass);
+  backdrop-filter: var(--mj-glass-filter);
+  box-shadow: var(--mj-shadow-1);
+  color: var(--mj-text);
+}
+
+header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mj-space-2);
+}
+
+h2 {
+  margin: 0;
+  font: var(--mj-font-title);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--mj-touch-target);
+  block-size: var(--mj-touch-target);
+  margin-inline-end: calc(-1 * var(--mj-space-2));
+  color: var(--mj-text);
+
+  svg {
+    inline-size: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--mj-space-3);
+  min-block-size: 0;
+  overflow-y: auto;
+  font: var(--mj-font-small);
+
+  // a görgetett törzsben semmi sem zsugorodik (a chipsor sem, pedig maga is görget)
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+.lead {
+  color: var(--mj-text-muted);
+}
+
+// asztalon a kereső sora alatt, a térkép bal szélén; a térkép jobbra szabad marad
+@media (min-width: 48rem) {
+  :host {
+    top: calc(var(--mj-bar-size) + var(--mj-touch-target) + var(--mj-space-4));
+    bottom: 7rem;
+    inset-inline: var(--mj-space-4) auto;
+    inline-size: 24rem;
+    padding-block-start: var(--mj-space-2);
+  }
+}

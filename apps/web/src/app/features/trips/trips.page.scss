@@ -1,18 +1,4 @@
-// Mobile first: alsó lap a hüvelykujj-zónában, a forrásmegjelölés fölött; asztalon bal oldali sáv.
-:host {
-  position: absolute;
-  inset-inline: var(--mj-space-2);
-  bottom: max(2.5rem, env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  padding: 0 var(--mj-space-3) var(--mj-space-3);
-  border-radius: var(--mj-radius-m);
-  background: var(--mj-glass);
-  backdrop-filter: var(--mj-glass-filter);
-  box-shadow: var(--mj-shadow-1);
-  color: var(--mj-text);
-}
-
+// A panel alapja: core/ui/panel.scss, az űrlapelemek: core/ui/form.scss. Itt a mobil lapméretek vannak.
 :host([data-sheet='half']) {
   block-size: 55dvh;
 }
@@ -27,45 +13,6 @@
 :host([data-sheet='peek']) .body,
 :host(:not([data-sheet='peek'])) .summary {
   display: none;
-}
-
-header {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--mj-space-2);
-}
-
-h2 {
-  margin: 0;
-  font: var(--mj-font-title);
-
-  &:focus {
-    outline: none;
-  }
-}
-
-.close {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: var(--mj-touch-target);
-  block-size: var(--mj-touch-target);
-  margin-inline-end: calc(-1 * var(--mj-space-2));
-  color: var(--mj-text);
-
-  svg {
-    inline-size: 1.25rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
-}
-
-p {
-  margin: 0;
 }
 
 .summary {
@@ -88,22 +35,6 @@ p {
   }
 }
 
-.body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--mj-space-3);
-  min-block-size: 0;
-  overflow-y: auto;
-  font: var(--mj-font-small);
-
-  // a görgetett törzsben semmi sem zsugorodik (a chipsor sem, pedig maga is görget)
-  > * {
-    flex-shrink: 0;
-  }
-}
-
-.lead,
 .count,
 .more,
 .source {
@@ -111,41 +42,12 @@ p {
 }
 
 form {
-  display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--mj-space-3);
-}
-
-label {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr); // az auto oszlopot a select leghosszabb opciója tolná ki
-  gap: var(--mj-space-1);
-
-  > span {
-    display: flex;
-    justify-content: space-between;
-    color: var(--mj-text-muted);
-    font: var(--mj-font-label);
-    letter-spacing: var(--mj-label-tracking);
-    text-transform: uppercase;
-  }
 }
 
 .value {
   color: var(--mj-text);
   font: var(--mj-font-data);
-}
-
-// a vájatba benyomott mező, mint a nézetváltó
-select {
-  min-block-size: var(--mj-touch-target);
-  padding-inline: var(--mj-space-2);
-  border: 1px solid transparent;
-  border-radius: var(--mj-radius-s);
-  background: var(--mj-glass);
-  box-shadow: var(--mj-shadow-well);
-  color: var(--mj-text);
-  font: var(--mj-font-body);
 }
 
 input[type='range'] {
@@ -154,33 +56,13 @@ input[type='range'] {
   accent-color: var(--mj-accent);
 }
 
-// a programszűrő: görgethető chipsor, a bekapcsolt chip benyomódik (mint a térkép chipjei)
+// a programszűrő: görgethető chipsor
 .filters {
   display: flex;
   gap: var(--mj-space-2);
   padding: var(--mj-space-1);
   overflow-x: auto;
   scrollbar-width: none;
-
-  button {
-    flex-shrink: 0;
-    min-block-size: var(--mj-touch-target);
-    padding-inline: var(--mj-space-3);
-    border: 1px solid transparent;
-    border-radius: var(--mj-radius-full);
-    background: var(--mj-glass);
-    box-shadow: var(--mj-shadow-rim);
-    color: var(--mj-text);
-    font: var(--mj-font-small);
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  button[aria-pressed='true'] {
-    background: var(--mj-accent);
-    box-shadow: var(--mj-shadow-pressed);
-    color: var(--mj-surface-raised);
-  }
 }
 
 .results {
@@ -193,17 +75,12 @@ input[type='range'] {
   font: var(--mj-font-label);
 }
 
-// asztalon a kereső sora alatt, a térkép bal szélén; a térkép jobbra szabad marad
+// asztalon oldalsáv: a mobil lapméretnek nincs szerepe
 @media (min-width: 48rem) {
-  :host,
   :host([data-sheet]) {
     top: calc(var(--mj-bar-size) + var(--mj-touch-target) + var(--mj-space-4));
-    bottom: 7rem;
-    inset-inline: var(--mj-space-4) auto;
-    inline-size: 24rem;
     block-size: auto;
     z-index: auto; // a kereső listája a sáv fölé nyílik
-    padding-block-start: var(--mj-space-2);
     background: var(--mj-glass);
   }
 

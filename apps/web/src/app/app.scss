@@ -15,13 +15,14 @@
   align-self: start;
   align-items: center;
   block-size: var(--mj-bar-size);
-  padding: env(safe-area-inset-top) var(--mj-space-4) 0;
+  padding: env(safe-area-inset-top) var(--mj-space-2) 0 var(--mj-space-4);
   background: var(--mj-glass);
   backdrop-filter: var(--mj-glass-filter);
   box-shadow: var(--mj-shadow-1);
 }
 
 .brand {
+  margin-inline-end: auto;
   height: var(--mj-logo-height);
   color: var(--mj-text);
 }
@@ -37,13 +38,12 @@ main {
   }
 }
 
-// az utazástervező kapcsolója a fejléc jobb szélén; nyitva benyomódik
-.trips {
+// a panelek kapcsolói a fejléc jobb szélén; nyitva benyomódnak
+.tool {
   display: grid;
   place-items: center;
   inline-size: var(--mj-touch-target);
   block-size: var(--mj-touch-target);
-  margin-inline: auto calc(-1 * var(--mj-space-2));
   padding: 0;
   border: 0;
   border-radius: var(--mj-radius-full);

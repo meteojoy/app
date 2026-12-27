@@ -11,6 +11,11 @@ export abstract class MapHost {
   abstract readonly manifest: Signal<Manifest | undefined>;
   abstract readonly activity: Signal<string | undefined>;
   abstract readonly activityName: Signal<string>;
+  abstract readonly activities: Signal<readonly { id: string; name: string }[]>;
+  /** A kiválasztott pont, a kiírt nevével. */
+  abstract readonly point: Signal<LatLon | null>;
+  /** A térkép napja (`YYYY-MM-DD`). */
+  abstract readonly day: Signal<string | undefined>;
   abstract readonly lang: Signal<string>;
   abstract readonly desktop: Signal<boolean>;
   /** A térkép közepe; a térkép létrejötte előtt `undefined`. */

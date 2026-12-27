@@ -1,0 +1,92 @@
+<ng-container *transloco="let t">
+  <header>
+    <h2 #heading tabindex="-1">{{ t('account.title') }}</h2>
+    <a
+      class="close"
+      routerLink="/"
+      [queryParamsHandling]="'preserve'"
+      [attr.aria-label]="t('account.close')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </a>
+  </header>
+  <div class="body">
+    @if (account.session.isLoading()) {
+      <p role="status">{{ t('account.loading') }}</p>
+    } @else if (account.session.error()) {
+      <p role="alert">{{ t('account.problem.failed') }}</p>
+    } @else if (account.user()) {
+      <form class="profile" (submit)="rename($event)">
+        <label>
+          <span>{{ t('account.name') }}</span>
+          <input
+            autocomplete="nickname"
+            maxlength="60"
+            [value]="name()"
+            (input)="name.set($any($event.target).value)"
+          />
+        </label>
+        <button type="submit" class="quiet" [disabled]="name().trim() === account.user()?.name">
+          {{ t('account.saveName') }}
+        </button>
+      </form>
+      <p class="lead">{{ account.user()?.email }}</p>
+
+      <h3>{{ t('account.observations') }}</h3>
+      @if (account.observationsError()) {
+        <p role="alert">{{ t('account.problem.failed') }}</p>
+      } @else if (account.observations(); as observations) {
+        <ul>
+          @for (o of observations; track o.id) {
+            <li>
+              <strong class="rating">{{ t('account.rating', { value: o.rating }) }}</strong>
+              <div>
+                <p>{{ o.place || o.lat + ', ' + o.lon }} · {{ activityName(o.activity) }}</p>
+                <p class="lead">{{ when(o) }}</p>
+                @if (o.phenomena.length) {
+                  <p class="lead">
+                    @for (id of o.phenomena; track id) {
+                      {{ t('observe.seen.' + id) }}{{ $last ? '' : ', ' }}
+                    }
+                  </p>
+                }
+                @if (o.note) {
+                  <p>{{ o.note }}</p>
+                }
+              </div>
+              <button
+                type="button"
+                class="remove"
+                [attr.aria-label]="t('account.removeObservation', { when: when(o) })"
+                (click)="forget(o.id)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+                </svg>
+              </button>
+            </li>
+          } @empty {
+            <li class="lead">{{ t('account.noObservations') }}</li>
+          }
+        </ul>
+      }
+      <a class="primary" routerLink="/observe" [queryParamsHandling]="'preserve'">{{
+        t('observe.open')
+      }}</a>
+      @if (failed()) {
+        <p role="alert">{{ t('account.problem.failed') }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="quiet" (click)="run(account.signOut())">
+          {{ t('account.signOut') }}
+        </button>
+        <a class="quiet" [href]="account.exportUrl" download>{{ t('account.export') }}</a>
+        <button type="button" class="quiet" (click)="remove()">{{ t('account.delete') }}</button>
+      </div>
+    } @else {
+      <mj-sign-in [lead]="t('account.lead')" />
+    }
+  </div>
+</ng-container>

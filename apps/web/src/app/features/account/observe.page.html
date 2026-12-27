@@ -1,0 +1,94 @@
+<ng-container *transloco="let t">
+  <header>
+    <h2 #heading tabindex="-1">{{ t('observe.title') }}</h2>
+    <a
+      class="close"
+      routerLink="/"
+      [queryParamsHandling]="'preserve'"
+      [attr.aria-label]="t('observe.close')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </a>
+  </header>
+  <div class="body">
+    @if (account.session.isLoading()) {
+      <p role="status">{{ t('account.loading') }}</p>
+    } @else if (!account.user()) {
+      <mj-sign-in [lead]="t('observe.signIn')" />
+    } @else {
+      <p class="lead">{{ t('observe.lead') }}</p>
+      <form novalidate (submit)="save($event)">
+        <p class="place">
+          @if (map.point(); as point) {
+            <strong>{{
+              point.name || (point.near ? t('map.point.near', { name: point.near }) : subtitle())
+            }}</strong>
+            · {{ map.activityName() }}
+          } @else {
+            {{ t('observe.pickPlace') }}
+          }
+        </p>
+        <div class="when">
+          <label>
+            <span>{{ t('observe.day') }}</span>
+            <input type="date" [formField]="observeForm.day" />
+          </label>
+          <label>
+            <span>{{ t('observe.from') }}</span>
+            <input type="time" [formField]="observeForm.from" />
+          </label>
+          <label>
+            <span>{{ t('observe.to') }}</span>
+            <input type="time" [formField]="observeForm.to" />
+          </label>
+        </div>
+        <fieldset>
+          <legend>{{ t('observe.rating') }}</legend>
+          <div class="scale">
+            @for (value of ratings; track value) {
+              <label>
+                <input type="radio" [formField]="observeForm.rating" [value]="value" />
+                <span>{{ value }}</span>
+              </label>
+            }
+          </div>
+          <p class="ends">
+            <span>{{ t('observe.worst') }}</span>
+            <span>{{ t('observe.best') }}</span>
+          </p>
+        </fieldset>
+        <fieldset>
+          <legend>{{ t('observe.phenomena') }}</legend>
+          <div class="seen">
+            @for (id of phenomena; track id) {
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="seen().includes(id)"
+                (click)="toggle(id)"
+              >
+                {{ t('observe.seen.' + id) }}
+              </button>
+            }
+          </div>
+        </fieldset>
+        <label>
+          <span>{{ t('observe.note') }}</span>
+          <textarea rows="2" [formField]="observeForm.note"></textarea>
+        </label>
+        @if (problem(); as problem) {
+          <p role="alert">{{ t('observe.problem.' + problem) }}</p>
+        }
+        <button type="submit" class="primary" [disabled]="busy()">{{ t('observe.save') }}</button>
+      </form>
+      @if (saved()) {
+        <p role="status">{{ t('observe.saved') }}</p>
+      }
+      <a class="quiet" routerLink="/account" [queryParamsHandling]="'preserve'">{{
+        t('observe.mine')
+      }}</a>
+    }
+  </div>
+</ng-container>

@@ -71,6 +71,12 @@ test('the production build renders the map under the Pages security headers', as
 
   await page.route(`${ORIGIN}/**`, (route) => servePages(route, headers));
   await page.route('https://data.meteojoy.com/**', serveR2);
+  await page.route('https://api.meteojoy.com/**', (route) =>
+    route.fulfill({
+      json: { methods: ['email'] },
+      headers: { 'access-control-allow-origin': '*' },
+    }),
+  );
   await page.route('https://tiles.openfreemap.org/**', (route) =>
     route.fulfill({
       json: {
@@ -107,5 +113,7 @@ test('the production build renders the map under the Pages security headers', as
       { timeout: 30_000 },
     )
     .toBeLessThan(250);
+  // a fiókgomb az API válaszából jelenik meg: a CSP az API-t is átengedi
+  await expect(page.getByRole('button', { name: 'Account' })).toBeVisible();
   expect(errors).toEqual([]);
 });
