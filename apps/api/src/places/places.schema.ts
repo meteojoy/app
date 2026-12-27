@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { index, pgTable, primaryKey, real, smallint, text } from 'drizzle-orm/pg-core';
 
 // A helykereső táblái. A `place` a pipeline helylistájának egy sora (`places.csv.gz`), a többi
@@ -5,24 +6,41 @@ import { index, pgTable, primaryKey, real, smallint, text } from 'drizzle-orm/pg
 // vannak (`mj_normalize`: kisbetű, ékezet és írásjel nélkül), és a fontosság meg a hely a
 // keresőtáblákban is megvan, hogy a jelöltek rangsorolásához ne kelljen a `place`-hez kapcsolni.
 
+/**
+ * A pont nevéhez használt települések és a sugaruk km-ben: ezen belül a pont a településen van. A
+ * városrész és a tanya kimarad: a neve kevésbé ismert, mint a közeli városé vagy falué.
+ */
+export const SETTLEMENT_REACH_KM = { 'place=city': 8, 'place=town': 3, 'place=village': 1.5 };
+/** Szó szerint az SQL-ben (nem paraméter), hogy a tervező a részleges indexet választhassa. */
+export const isSettlement = sql.raw(
+  `kind IN (${Object.keys(SETTLEMENT_REACH_KM)
+    .map((kind) => `'${kind}'`)
+    .join(', ')})`,
+);
+
 /** Egy hely: település, táj vagy csúcs; az azonosító az OSM-típus betűje és száma (`N123`). */
-export const place = pgTable('place', {
-  id: text().primaryKey(),
-  /** OSM `kulcs=érték`, pl. `natural=peak`. */
-  kind: text().notNull(),
-  name: text().notNull(),
-  nameEn: text().notNull().default(''),
-  nameHu: text().notNull().default(''),
-  lat: real().notNull(),
-  lon: real().notNull(),
-  /** 0–1: fajta, Wikipedia-népszerűség és méret (pipeline: places.py). */
-  importance: real().notNull(),
-  /** ISO 3166-1 alpha-2; üres, ha a hely egyik országban sincs (nyílt tenger). */
-  country: text().notNull().default(''),
-  region: text().notNull().default(''),
-  regionEn: text().notNull().default(''),
-  regionHu: text().notNull().default(''),
-});
+export const place = pgTable(
+  'place',
+  {
+    id: text().primaryKey(),
+    /** OSM `kulcs=érték`, pl. `natural=peak`. */
+    kind: text().notNull(),
+    name: text().notNull(),
+    nameEn: text().notNull().default(''),
+    nameHu: text().notNull().default(''),
+    lat: real().notNull(),
+    lon: real().notNull(),
+    /** 0–1: fajta, Wikipedia-népszerűség és méret (pipeline: places.py). */
+    importance: real().notNull(),
+    /** ISO 3166-1 alpha-2; üres, ha a hely egyik országban sincs (nyílt tenger). */
+    country: text().notNull().default(''),
+    region: text().notNull().default(''),
+    regionEn: text().notNull().default(''),
+    regionHu: text().notNull().default(''),
+  },
+  // a ponthoz legközelebbi település (`GET /api/places/nearest`)
+  (t) => [index('place_settlement_lat_lon').on(t.lat, t.lon).where(isSettlement)],
+);
 
 const ranking = {
   importance: real().notNull(),

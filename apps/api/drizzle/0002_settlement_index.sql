@@ -1,0 +1,1 @@
+CREATE INDEX "place_settlement_lat_lon" ON "place" USING btree ("lat","lon") WHERE kind IN ('place=city', 'place=town', 'place=village');

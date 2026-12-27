@@ -1,5 +1,10 @@
 import { Controller, Get, Header, Query } from '@nestjs/common';
-import { PlaceSearchQuery, type PlaceSearchResponse } from '@meteojoy/contracts';
+import {
+  PlaceNearestQuery,
+  type PlaceNearestResponse,
+  PlaceSearchQuery,
+  type PlaceSearchResponse,
+} from '@meteojoy/contracts';
 import { PlacesService } from './places.service.js';
 
 @Controller('places')
@@ -15,5 +20,15 @@ export class PlacesController {
     @Query({ schema: PlaceSearchQuery }) query: PlaceSearchQuery,
   ): Promise<PlaceSearchResponse> {
     return { places: await this.places.search(query) };
+  }
+
+  /** A pont neve: a települése vagy a legközelebbi. */
+  @Get('nearest')
+  @Header('Cache-Control', 'public, max-age=86400')
+  @Header('Access-Control-Allow-Origin', '*')
+  nearest(
+    @Query({ schema: PlaceNearestQuery }) query: PlaceNearestQuery,
+  ): Promise<PlaceNearestResponse> {
+    return this.places.nearest(query);
   }
 }

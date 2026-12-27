@@ -36,3 +36,19 @@ export type Place = z.infer<typeof Place>;
 
 export const PlaceSearchResponse = z.object({ places: z.array(Place) });
 export type PlaceSearchResponse = z.infer<typeof PlaceSearchResponse>;
+
+/** `GET /api/places/nearest` lekérdezési paraméterei: a térképen választott pont. */
+export const PlaceNearestQuery = z.object({
+  lat: z.coerce.number().min(-90).max(90),
+  lon: z.coerce.number().min(-180).max(180),
+  lang: PlaceLanguage.default('en'),
+});
+export type PlaceNearestQuery = z.infer<typeof PlaceNearestQuery>;
+
+export const PlaceNearestResponse = z.object({
+  /** A pont települése, vagy a hozzá legközelebbi; `null`, ha kb. 30 km-en belül nincs. */
+  place: Place.nullable(),
+  /** A pont a településen van (a fajtája szerinti körzetében), nem csak a közelében. */
+  within: z.boolean(),
+});
+export type PlaceNearestResponse = z.infer<typeof PlaceNearestResponse>;

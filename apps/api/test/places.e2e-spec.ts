@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { PlaceSearchResponse } from '@meteojoy/contracts';
+import { PlaceNearestResponse, PlaceSearchResponse } from '@meteojoy/contracts';
 import request from 'supertest';
 import { inject } from 'vitest';
 import { PlacesImporter } from '../src/places/places-importer.js';
@@ -76,6 +76,37 @@ describe.skipIf(!databaseUrl)('places', () => {
       await search({ q: 'k' }).expect(400);
       await search({ q: 'kekes', lang: 'de' }).expect(400);
       await search({ q: 'kekes', lat: 47.5 }).expect(400);
+    });
+  });
+
+  describe('GET /api/places/nearest', () => {
+    const nearest = (query: Record<string, string | number>) =>
+      request(app.getHttpServer()).get('/api/places/nearest').query(query);
+
+    it.each([
+      { at: 'edge of Budapest', lat: 47.5, lon: 18.96, name: 'Budapest', within: true },
+      { at: 'south of Budapest', lat: 47.36, lon: 19.05, name: 'Budapest', within: false },
+    ])('$at → $name', async ({ lat, lon, name, within }) => {
+      const res = await nearest({ lat, lon, lang: 'hu' }).expect(200);
+      const body = PlaceNearestResponse.parse(res.body);
+      expect(body).toMatchObject({ place: { name }, within });
+      expect(res.headers['access-control-allow-origin']).toBe('*');
+    });
+
+    it('answers in the language of the interface', async () => {
+      const res = await nearest({ lat: 48.2, lon: 16.37, lang: 'en' }).expect(200);
+      expect(res.body.place).toMatchObject({ name: 'Vienna', detail: 'Austria' });
+    });
+
+    it('returns no place on the open sea and at the pole', async () => {
+      const none = { place: null, within: false };
+      expect((await nearest({ lat: 45, lon: -20 }).expect(200)).body).toEqual(none);
+      expect((await nearest({ lat: 90, lon: 0 }).expect(200)).body).toEqual(none);
+    });
+
+    it('rejects a missing or an invalid coordinate', async () => {
+      await nearest({ lat: 47.5 }).expect(400);
+      await nearest({ lat: 91, lon: 19 }).expect(400);
     });
   });
 

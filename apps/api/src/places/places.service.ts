@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import type { Place, PlaceSearchQuery } from '@meteojoy/contracts';
+import type {
+  Place,
+  PlaceNearestQuery,
+  PlaceNearestResponse,
+  PlaceSearchQuery,
+} from '@meteojoy/contracts';
 import { type SQL, sql } from 'drizzle-orm';
 import type { Database } from '../db/database.js';
 import { type PlaceRow, presentPlace, type SearchText, searchText } from './place-text.js';
+import { isSettlement, SETTLEMENT_REACH_KM } from './places.schema.js';
 
 export const SEARCH_LIMIT = 8;
 
@@ -27,6 +33,7 @@ export const SEARCH_LIMIT = 8;
  */
 const SCORE = { importance: 0.6, proximity: 0.25, proximityKm: 300, exactBonus: 0.3 };
 const KM_PER_DEGREE = 111.2;
+const NEAREST_KM = 30;
 
 @Injectable()
 export class PlacesService {
@@ -40,6 +47,36 @@ export class PlacesService {
     if (Array.from(q).length < 2) return [];
     const rows = await this.db.execute<PlaceRow>(rankedPlaces(searchText(q), query));
     return rows.rows.map((row) => presentPlace(row, query.lang));
+  }
+
+  /**
+   * A pont települése vagy a legközelebbi. A távolságból a település sugara levonódik: Budapest
+   * szélén Budapest az eredmény, nem a közelebbi szomszéd falu, a Kékesen viszont Parádsasvár,
+   * nem a 27 km-re lévő Eger.
+   */
+  async nearest({ lat, lon, lang }: PlaceNearestQuery): Promise<PlaceNearestResponse> {
+    const kmPerLonDegree = KM_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
+    const dLat = NEAREST_KM / KM_PER_DEGREE;
+    const dLon = Math.min(NEAREST_KM / kmPerLonDegree, 360); // a sarkoknál a teljes kör
+    const reach = sql.join(
+      Object.entries(SETTLEMENT_REACH_KM).map(
+        ([kind, km]) => sql`WHEN kind = ${kind} THEN ${km}::real`,
+      ),
+      sql` `,
+    );
+    const { rows } = await this.db.execute<PlaceRow & { beyond: number }>(sql`
+      SELECT id, kind, name, name_en, name_hu, lat, lon, country, region, region_en, region_hu,
+        sqrt(((lat - ${lat}) * ${KM_PER_DEGREE})^2 + ((lon - ${lon}) * ${kmPerLonDegree})^2)
+          - CASE ${reach} END AS beyond
+      FROM place
+      WHERE ${isSettlement}
+        AND lat BETWEEN ${lat - dLat} AND ${lat + dLat}
+        AND lon BETWEEN ${lon - dLon} AND ${lon + dLon}
+      ORDER BY beyond, id LIMIT 1`);
+    const row = rows[0];
+    return row
+      ? { place: presentPlace(row, lang), within: row.beyond <= 0 }
+      : { place: null, within: false };
   }
 }
 
