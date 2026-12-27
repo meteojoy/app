@@ -784,7 +784,14 @@ export default class MapPage implements MapHost {
     return () => id;
   }
 
+  /** Más navigációja fut (pl. egy panel nyílik); a sajátjaink a `replaceUrl`-ről ismerhetők fel. */
+  private readonly navigating = computed(() => {
+    const navigation = this.router.currentNavigation();
+    return !!navigation && !(navigation.trigger === 'imperative' && navigation.extras.replaceUrl);
+  });
+
   private syncUrl(): void {
+    if (this.navigating()) return; // megszakítaná; a végén ez az effekt újra lefut
     const frame = this.frame();
     const point = this.selected();
     const center = this.center();
@@ -804,6 +811,7 @@ export default class MapPage implements MapHost {
         relativeTo: this.route.firstChild ?? this.route,
         queryParams,
         queryParamsHandling: 'merge',
+        preserveFragment: true, // a panel kérése (`#sources`) is marad
         replaceUrl: true,
       }),
     );
