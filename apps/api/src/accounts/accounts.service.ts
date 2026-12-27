@@ -1,6 +1,7 @@
 import type { IncomingHttpHeaders } from 'node:http';
 import {
   Injectable,
+  Logger,
   NotFoundException,
   type OnModuleInit,
   UnauthorizedException,
@@ -13,16 +14,28 @@ import type { Database } from '../db/database.js';
 import { account, session, user, verification } from './accounts.schema.js';
 import { createAuth } from './auth.js';
 
+const DAY_MS = 86_400_000;
+
 @Injectable()
 export class AccountsService implements OnModuleInit {
+  private readonly logger = new Logger(AccountsService.name);
   private accounts: ReturnType<typeof createAuth> = null;
 
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async onModuleInit(): Promise<void> {
     this.accounts = createAuth(this.db);
-    // a Better Auth a lejárt sort csak akkor törli, ha valaki újra használja; a többit (IP, böngésző)
-    // nem tartjuk meg tovább. ponytail: indításkor fut, vagyis kiadásonként; ha kevés, ütemezni kell
+    await this.forgetExpired();
+    setInterval(() => {
+      this.forgetExpired().catch((e: unknown) => this.logger.error(`Cleanup failed: ${String(e)}`));
+    }, DAY_MS).unref();
+  }
+
+  /**
+   * A lejárt munkamenetek (IP, böngésző) és belépési kódok (e-mail-cím) törlése, naponta. A Better
+   * Auth a lejárt sort csak akkor törli, ha valaki újra használja; tovább nem tartjuk meg.
+   */
+  async forgetExpired(): Promise<void> {
     await this.db.delete(session).where(lt(session.expiresAt, new Date()));
     await this.db.delete(verification).where(lt(verification.expiresAt, new Date()));
   }

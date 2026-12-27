@@ -52,8 +52,9 @@ export function createAuth(db: Database, env: NodeJS.ProcessEnv = process.env) {
       },
     },
     user: { deleteUser: { enabled: true } },
-    // a fiók törléséhez elég a felületen megerősíteni, nem kell újra belépni
-    session: { expiresIn: 60 * DAY, updateAge: DAY, freshAge: 0 },
+    // Fél év, és minden használat újrakezdi (naponta legfeljebb egyszer ír): aki félévente benéz,
+    // annak nem kell újra belépnie. A fiók törléséhez elég a felületen megerősíteni.
+    session: { expiresIn: 180 * DAY, updateAge: DAY, freshAge: 0 },
     advanced: {
       // kiírva, mert tesztben alapból kikapcsolna, és akkor a teszt mást mérne, mint az éles
       disableOriginCheck: false,

@@ -10,6 +10,8 @@ Az index kalibrálásához valós napok kellenek: hol, mikor, milyen tevékenys�
 
 **Belépés jelszó nélkül**, Better Authtal (`apps/api/src/accounts/`): Google-fiókkal vagy e-mailben kapott hatjegyű kóddal. Az első belépés a regisztráció.
 
+- Jelszó nem lesz: az is e-mailt igényelne (a cím megerősítéséhez és az elfelejtett jelszóhoz), vagyis csak hozzáadna egy lépést és egy ellopható adatot. A Google-gomb egy kattintás.
+- A belépés fél évig él, és minden használat újrakezdi: aki félévente legalább egyszer megnyitja az oldalt, annak nem kell újra belépnie. A téli szünet így belefér.
 - Kód és nem link: a levél gyakran másik eszközön nyílik meg, a levelezők előnézete a linket elhasználhatja, és a kóddal a felhasználó ugyanazon a lapon marad.
 - A Nest saját `@nestjs/authentication` csomagjánál a végpontokat, a felhasználók tárolását, a fiókösszekapcsolást és a törlést nekünk kellene megírni.
 - A Google tokenjeit és profilképét nem mentjük, a kódoknak csak a hash-ét.

@@ -108,12 +108,12 @@ describe.skipIf(!databaseUrl)('accounts', () => {
       }
     });
 
-    it('forgets expired sessions at startup', async () => {
+    it('forgets expired sessions', async () => {
       const cookie = await signIn('expired@example.com');
       const db = await connect(databaseUrl);
       try {
         await db.update(session).set({ expiresAt: new Date(0) });
-        await app.get(AccountsService).onModuleInit();
+        await app.get(AccountsService).forgetExpired();
         expect(await db.$count(session)).toBe(0);
         await api().get('/api/observations').set({ cookie }).expect(401);
       } finally {
