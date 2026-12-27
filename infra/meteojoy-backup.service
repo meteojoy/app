@@ -1,0 +1,9 @@
+[Unit]
+Description=MeteoJoy database backup to R2
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+ExecStart=/opt/meteojoy/backup.sh

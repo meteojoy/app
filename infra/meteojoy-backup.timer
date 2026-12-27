@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily MeteoJoy database backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+# a gép leállása miatt kimaradt mentést indulás után pótolja
+Persistent=true
+
+[Install]
+WantedBy=timers.target
