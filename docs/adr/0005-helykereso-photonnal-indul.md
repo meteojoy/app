@@ -1,6 +1,6 @@
 # 5. A helykereső a Photonnal indul, a saját API később jön
 
-Állapot: elfogadva; felülvizsgálva 2026-12-11 (lásd lent)
+Állapot: felváltotta a [0011](0011-sajat-helykereso-postgresben.md) (2026-12-27); felülvizsgálva 2026-12-11 (lásd lent)
 
 ## Kontextus
 

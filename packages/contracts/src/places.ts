@@ -1,6 +1,27 @@
 import { z } from 'zod';
 
-/** Egy helykereső-találat; most a Photonból alakítja a web, később a saját API adja (`GET /api/places/search`). */
+/** A felület nyelvei; a találat neve és pontosító sora ezen a nyelven jön, ha van ilyen név. */
+export const PlaceLanguage = z.enum(['en', 'hu']);
+export type PlaceLanguage = z.infer<typeof PlaceLanguage>;
+
+/**
+ * `GET /api/places/search` lekérdezési paraméterei. A `lat`/`lon` a térkép közepe: a közeli
+ * találatok előrébb kerülnek; nélküle csak a szöveg és a hely fontossága számít.
+ */
+export const PlaceSearchQuery = z
+  .object({
+    q: z.string().trim().min(2).max(100),
+    lat: z.coerce.number().min(-90).max(90).optional(),
+    lon: z.coerce.number().min(-180).max(180).optional(),
+    lang: PlaceLanguage.default('en'),
+  })
+  .refine((query) => (query.lat === undefined) === (query.lon === undefined), {
+    message: 'lat and lon go together',
+    path: ['lon'],
+  });
+export type PlaceSearchQuery = z.infer<typeof PlaceSearchQuery>;
+
+/** Egy helykereső-találat: a saját API adja (`GET /api/places/search`), tartaléknak a Photonból alakítja a web. */
 export const Place = z.object({
   id: z.string(),
   name: z.string(),

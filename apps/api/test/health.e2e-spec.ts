@@ -1,17 +1,16 @@
-import { Test } from '@nestjs/testing';
-import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
+import type { NestNodeApplication } from '@nestjs/platform-node';
 import { HealthResponse } from '@meteojoy/contracts';
 import request from 'supertest';
-import { AppModule } from '../src/app.module.js';
+import { inject } from 'vitest';
+import { createApp } from './app.js';
 
-describe('GET /health', () => {
+const databaseUrl = inject('databaseUrl');
+
+describe.skipIf(!databaseUrl)('GET /health', () => {
   let app: NestNodeApplication;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter());
-    app.setGlobalPrefix('api', { exclude: ['health'] });
-    await app.init();
+    app = await createApp(databaseUrl);
   });
 
   afterAll(() => app.close());

@@ -8,6 +8,10 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
   lefthook: true
+  # a Testcontainers (Docker-kliens) natív gyorsításai: nélkülük is működik
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
 
 # Biztonsági javítások tranzitív függőségekre (a @loaders.gl/3d-tiles ágon; a bundle-be nem kerülnek).
 overrides:

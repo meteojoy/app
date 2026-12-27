@@ -6,3 +6,6 @@ CHANGELOG.md
 
 # a pipeline generálja (sample-run/README.md)
 apps/web/sample-run/
+
+# a drizzle-kit generálja (pnpm --filter api db:generate)
+apps/api/drizzle/meta/
