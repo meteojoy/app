@@ -25,9 +25,6 @@ import type { MapLayerOption } from './map-layers';
     </details>
   `,
   styles: `
-    details {
-      position: relative;
-    }
     summary {
       display: flex;
       align-items: center;
@@ -37,6 +34,7 @@ import type { MapLayerOption } from './map-layers';
       border-radius: var(--mj-radius-s);
       cursor: pointer;
     }
+    /* a kártyához igazodik, nem a gombhoz: mobilon a gomb a bal szélre is kerülhet */
     fieldset {
       position: absolute;
       inset-block-start: calc(100% + var(--mj-space-1));

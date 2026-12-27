@@ -51,6 +51,7 @@
 }
 
 .card {
+  position: relative; // a rétegválasztó listája ehhez igazodik
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -509,3 +509,12 @@ test('the empty part of the toolbar lets clicks through to the map', async ({ pa
   );
   expect(target).toBe('CANVAS');
 });
+
+test('on a phone the layer list stays on the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await page.locator('summary', { hasText: 'Layers' }).click();
+  for (const layer of await page.locator('mj-layer-selector label').all()) {
+    await expect(layer).toBeInViewport({ ratio: 1 });
+  }
+});
