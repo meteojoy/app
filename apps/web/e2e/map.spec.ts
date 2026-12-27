@@ -315,6 +315,24 @@ test('opens the details with the meteogram and keeps them for the next point', a
   expect(errors).toEqual([]);
 });
 
+test('the details fit the panel when it gets narrower', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.goto(
+    `/?a=hiking&d=2026-12-09T12&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+  );
+  await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
+  const chart = page.locator('mj-meteogram [role="img"]').first();
+  await chart.scrollIntoViewIfNeeded({ timeout: 30_000 });
+  await expect(page.locator('mj-meteogram canvas')).toHaveCount(3);
+  // a vásznak szélessége fix: szűküléskor (ablak, görgetősáv) újra kell méretezni őket
+  await page.setViewportSize({ width: 500, height: 900 });
+  const content = page.locator('mj-point-panel .content');
+  await expect.poll(() => content.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  await expect
+    .poll(() => chart.evaluate((el) => el.querySelector('canvas')!.clientWidth - el.clientWidth))
+    .toBe(0);
+});
+
 test('finds a place and opens its popup', async ({ page }) => {
   await page.route('**/api/places/search?*', (route) =>
     route.fulfill({

@@ -71,6 +71,8 @@ import type { OutlookDay } from './point-view';
       grid-auto-flow: column;
       margin: 0;
       padding: 0;
+      border-radius: var(--mj-radius-s);
+      background: var(--mj-surface-raised);
       list-style: none;
     }
     /* az oszlop gomb: koppintásra a térkép arra a napra ugrik */

@@ -186,6 +186,11 @@ export function pointSubtitle(point: LatLon, lang: string): string {
       flex-direction: column;
       min-block-size: 0;
     }
+    /* minmax(0, …): a grafikonok fix széles vászna ne feszítse szét a görgetősávval szűkülő panelt */
+    .content,
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .content {
       display: grid;
       gap: var(--mj-space-2);

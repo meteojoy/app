@@ -19,6 +19,8 @@ import type { IndexLayer } from '../map/frames';
 
 const HEIGHT = 96;
 const TIME_AXIS = 28; // az alsó sáv alatt az időtengely
+const VALUE_AXIS = 36; // a bal és a jobb oldali értéktengely szélessége
+const PADDING = 8; // a szélső tengelyfelirat fele ennyire lóg túl a rajzon
 const INDEX_STOPS = [0, 25, 50, 75, 100];
 
 export interface Line {
@@ -56,7 +58,9 @@ interface Chart {
         <p class="note">{{ t('band') }}</p>
       }
       @for (chart of charts(); track chart.id) {
-        <div #plot role="img" [attr.aria-label]="summary()[chart.id]"></div>
+        <div class="chart">
+          <div #plot role="img" [attr.aria-label]="summary()[chart.id]"></div>
+        </div>
       }
     </figure>
   `,
@@ -198,9 +202,13 @@ export class Meteogram {
     };
     this.instances = charts.map((chart, k) => {
       const { drawn, bands } = drawOrder(chart.lines, (field) => series.values.has(field));
+      const plot = elements[k]!.nativeElement;
+      const last = k === charts.length - 1;
       const opts: uPlot.Options = {
-        width: this.width(),
-        height: HEIGHT + (k === charts.length - 1 ? TIME_AXIS : 0),
+        width: plotWidth(plot),
+        height: HEIGHT + (last ? TIME_AXIS - PADDING : 0),
+        // jobb tengely nélkül is marad a helye, hogy a három időtengely egybeessen
+        padding: [PADDING, chart.axes[1] ? 0 : VALUE_AXIS, last ? 0 : PADDING, 0],
         cursor: { sync: { key: 'mj-meteogram' }, points: { size: 6 } },
         legend: { live: true },
         scales: Object.fromEntries([
@@ -212,14 +220,15 @@ export class Meteogram {
             stroke: muted,
             grid: { stroke: grid, width: 1 },
             ticks: { show: false },
-            show: k === charts.length - 1,
+            show: last,
+            size: TIME_AXIS,
             values: (_: uPlot, ticks: number[]) => ticks.map(timeLabel),
           },
           ...chart.axes.map((a, i) => ({
             scale: a.scale,
             side: i === 0 ? 3 : 1,
             stroke: muted,
-            size: 36,
+            size: VALUE_AXIS,
             grid: { show: i === 0, stroke: grid, width: 1 },
             ticks: { show: false },
           })),
@@ -260,7 +269,7 @@ export class Meteogram {
         hooks: { drawClear: [(u) => this.markFrame(u, color('--mj-text'))] },
       };
       const data = [xs, ...drawn.map((d) => series.values.get(d.field) as (number | null)[])];
-      return new uPlot(opts, data as uPlot.AlignedData, elements[k]!.nativeElement);
+      return new uPlot(opts, data as uPlot.AlignedData, plot);
     });
   }
 
@@ -283,11 +292,7 @@ export class Meteogram {
   }
 
   private fit(u: uPlot) {
-    u.setSize({ width: this.width(), height: u.height });
-  }
-
-  private width() {
-    return Math.max(this.host.clientWidth, 200);
+    u.setSize({ width: plotWidth(u.root.parentElement!), height: u.height });
   }
 
   private destroy() {
@@ -321,6 +326,8 @@ export function drawOrder(lines: readonly Line[], has: (field: string) => boolea
   }
   return { drawn, bands };
 }
+
+const plotWidth = (plot: HTMLElement) => Math.max(plot.clientWidth, 200);
 
 /** A rögzített tartomány minimum: ha az adat kilóg, a skála vele nő. */
 const atLeast =

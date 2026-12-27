@@ -3,7 +3,8 @@
 
 .mj-meteogram {
   display: grid;
-  gap: var(--mj-space-1);
+  grid-template-columns: minmax(0, 1fr); // a vászon szélessége ne tartsa szélesen az oszlopot
+  gap: var(--mj-space-2);
   margin: 0;
 
   figcaption {
@@ -15,6 +16,13 @@
     margin: 0;
     color: var(--mj-text-muted);
     font: var(--mj-font-small);
+  }
+
+  // tömör lap grafikononként, mint a csúcstáblázaté: a színes térkép fölött is olvasható
+  .chart {
+    padding: var(--mj-space-1);
+    border-radius: var(--mj-radius-s);
+    background: var(--mj-surface-raised);
   }
 
   .u-legend {
