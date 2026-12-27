@@ -17,7 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { MapboxOverlay } from '@deck.gl/mapbox';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LngLatBounds, Map as MapLibre, Marker, Popup, type IControl } from 'maplibre-gl';
@@ -55,14 +55,17 @@ import { addNightLayer, showNight } from './night';
 import { PEAKS_LAYER, addPeaksLayer, peakAt, peakLabel } from './peaks';
 import { RasterIndexFallback } from './raster-fallback';
 import { type Bounds, DETAIL_SHARE, contains, viewShare } from './region';
+import { modelNames } from './sources';
 import { SunPath } from './sun-path';
 import { thunderTileLayer } from './thunder-tile-layer';
 import { TileCache } from './tile-cache';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/';
-/** Az alaptérkép kötelező forrásmegjelölése; a MapLibre saját vezérlője helyett az alsó panelben. */
+/**
+ * Az alaptérkép neveinek a térkép sarkában kell állniuk (OpenMapTiles- és OSM-feltétel); a MapLibre
+ * saját vezérlője helyett az alsó sorban. A teljes forráslista a feltételek paneljében van.
+ */
 const BASEMAP_ATTRIBUTION = [
-  { name: 'OpenFreeMap', url: 'https://openfreemap.org' },
   { name: '© OpenMapTiles', url: 'https://www.openmaptiles.org/' },
   { name: '© OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' },
 ];
@@ -81,6 +84,7 @@ const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockár�
   selector: 'mj-map-page',
   providers: [{ provide: MapHost, useExisting: forwardRef(() => MapPage) }],
   imports: [
+    RouterLink,
     RouterOutlet,
     TranslocoDirective,
     PlaceSearch,
@@ -278,6 +282,7 @@ export default class MapPage implements MapHost {
     loader: ({ params: { peaks, pack, point } }) => this.run.peakReader.at(peaks, pack, point),
   });
   protected readonly basemapAttribution = BASEMAP_ATTRIBUTION;
+  protected readonly modelNames = computed(() => modelNames(this.manifest()?.attribution ?? []));
   /** A keresés a térkép közepe felé súlyoz. */
   protected readonly searchNear = computed(() => this.center() ?? { lat: 47.5, lon: 15 });
   protected readonly mapLayers = computed(() =>

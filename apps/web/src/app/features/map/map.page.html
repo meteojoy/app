@@ -141,14 +141,14 @@
     </div>
     <!-- a gyerek-útvonalak panelje (pl. /trips) a térkép fölött -->
     <router-outlet (activate)="panelOpened($event)" (deactivate)="panel.set(undefined)" />
-    <!-- kötelező forrásmegjelölés, a lehető legszerényebben -->
+    <!-- kötelező forrásmegjelölés, a lehető legszerényebben; a teljes lista a /terms panelben -->
     <!-- a frissesség az adatforrás mellett: így a felső kártyában a napjárás-jelzőnek is jut hely -->
     <p class="attribution">
       {{ t('updated', { ago: updatedAgo() }) }} ·
-      @for (source of manifest.attribution; track source.url) {
-        <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
-        ({{ source.license }}) ·
-      }
+      <a routerLink="/terms" [fragment]="'sources'" [queryParamsHandling]="'preserve'">{{
+        t('sources', { names: modelNames() })
+      }}</a>
+      ·
       @for (source of basemapAttribution; track source.url) {
         <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
       }

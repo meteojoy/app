@@ -6,6 +6,7 @@
     "label": "Map of the weather index",
     "activity": "Activity",
     "updated": "Updated {{ ago }}",
+    "sources": "Data: {{ names }}",
     "loading": "Loading the forecast…",
     "error": "The forecast could not be loaded. Please try again later.",
     "premium": "Premium",
@@ -254,7 +255,7 @@
     }
   },
   "terms": {
-    "open": "Terms of use"
+    "open": "Data sources and terms"
   },
   "account": {
     "open": "Account",

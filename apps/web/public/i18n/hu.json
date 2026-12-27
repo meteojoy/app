@@ -6,6 +6,7 @@
     "label": "Az időjárás-index térképe",
     "activity": "Tevékenység",
     "updated": "Frissítve: {{ ago }}",
+    "sources": "Adat: {{ names }}",
     "loading": "Az előrejelzés betöltése…",
     "error": "Az előrejelzést nem sikerült betölteni. Próbáld újra később.",
     "premium": "Premium",
@@ -254,7 +255,7 @@
     }
   },
   "terms": {
-    "open": "Felhasználási feltételek"
+    "open": "Adatforrások és feltételek"
   },
   "account": {
     "open": "Fiók",

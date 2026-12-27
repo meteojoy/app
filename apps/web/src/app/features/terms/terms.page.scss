@@ -2,7 +2,18 @@
   max-block-size: 70dvh;
 }
 
-section {
+summary {
+  align-content: center;
+  min-block-size: var(--mj-touch-target);
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+section,
+.sources {
   display: grid;
   gap: var(--mj-space-2);
 }

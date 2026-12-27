@@ -2,6 +2,11 @@
   "title": "Terms of use",
   "close": "Close the terms",
   "effective": "Effective: 27 December 2026",
+  "sources": {
+    "title": "Data sources and licences",
+    "lead": "This site is built from the public data below. We modify the data: we convert it to our own grid and calculate the index from it. The sources do not check or endorse this site.",
+    "ecmwf": "This service is based on data and products of the European Centre for Medium-Range Weather Forecasts (ECMWF). Source: www.ecmwf.int. This ECMWF data is published under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence. ECMWF does not accept any liability whatsoever for any error or omission in the data, their availability, or for any loss or damage arising from their use."
+  },
   "sections": [
     {
       "title": "1. What is MeteoJoy?",
@@ -43,7 +48,7 @@
     {
       "title": "5. External sites and data sources",
       "text": [
-        "The providers of the external sites we link to, such as accommodation and flight search sites, are responsible for their content. The data sources and their licences are listed at the bottom of the map."
+        "The providers of the external sites we link to, such as accommodation and flight search sites, are responsible for their content. The data sources and their licences are listed under the “i” button of the site."
       ]
     },
     {
