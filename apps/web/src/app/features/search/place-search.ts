@@ -12,7 +12,12 @@ import {
 } from '@angular/core';
 import type { Place } from '@meteojoy/contracts';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { type SearchQuery, parsePlaces, placeSearchRequest } from '../../core/places/photon';
+import {
+  API_URL,
+  type SearchQuery,
+  parsePlaces,
+  placeSearchRequest,
+} from '../../core/places/places';
 
 const DEBOUNCE_MS = 250;
 const MIN_LENGTH = 2;
@@ -144,10 +149,10 @@ const MIN_LENGTH = 2;
 export class PlaceSearch {
   /** A térkép közepe: a közeli találatok előrébb kerülnek (keresés közbeni mozgatás nem indít új kérést). */
   readonly near = input.required<SearchQuery['near']>();
-  readonly bounds = input.required<SearchQuery['bounds']>();
   readonly lang = input.required<string>();
   readonly picked = output<Place>();
 
+  private readonly apiUrl = inject(API_URL);
   protected readonly listId = `mj-places-${nextId++}`;
   protected readonly text = signal('');
   /** A begépelt szöveg kis késleltetéssel: nem indul kérés minden leütésre. */
@@ -158,9 +163,7 @@ export class PlaceSearch {
       const text = this.query().trim();
       if (text.length < MIN_LENGTH) return undefined;
       const lang = this.lang();
-      return untracked(() =>
-        placeSearchRequest({ text, near: this.near(), bounds: this.bounds(), lang }),
-      );
+      return untracked(() => placeSearchRequest(this.apiUrl, { text, near: this.near(), lang }));
     },
     { parse: parsePlaces, defaultValue: [] },
   );

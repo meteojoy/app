@@ -8,7 +8,6 @@
       <mj-place-search
         class="search"
         [near]="searchNear()"
-        [bounds]="searchBounds()"
         [lang]="lang()"
         (picked)="goTo($event)"
       />
@@ -134,7 +133,6 @@
         <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
         ({{ source.license }}) ·
       }
-      <a [href]="searchSource.url" target="_blank" rel="noopener">{{ searchSource.name }}</a> ·
       @for (source of basemapAttribution; track source.url) {
         <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
       }

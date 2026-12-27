@@ -286,21 +286,17 @@ test('opens the details with the meteogram and keeps them for the next point', a
 });
 
 test('finds a place and opens its popup', async ({ page }) => {
-  await page.route('https://photon.komoot.io/**', (route) =>
+  await page.route('**/api/places/search?*', (route) =>
     route.fulfill({
       json: {
-        features: [
+        places: [
           {
-            geometry: { coordinates: [20.008, 47.873] },
-            properties: {
-              osm_type: 'N',
-              osm_id: 1,
-              osm_key: 'natural',
-              osm_value: 'peak',
-              name: 'Kékes',
-              city: 'Gyöngyös',
-              country: 'Magyarország',
-            },
+            id: 'N1',
+            name: 'Kékes',
+            detail: 'Heves, Magyarország',
+            lat: 47.873,
+            lon: 20.008,
+            kind: 'natural=peak',
           },
         ],
       },
@@ -309,7 +305,7 @@ test('finds a place and opens its popup', async ({ page }) => {
   const errors = await open(page);
   const search = page.getByRole('combobox', { name: 'Search places' });
   await search.fill('kkees');
-  await expect(page.getByRole('option')).toHaveText([/Kékes\s*Gyöngyös, Magyarország/]);
+  await expect(page.getByRole('option')).toHaveText([/Kékes\s*Heves, Magyarország/]);
   await search.press('ArrowDown');
   await expect(search).toHaveAttribute('aria-activedescendant', /-0$/);
   await search.press('Enter');

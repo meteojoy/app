@@ -52,7 +52,6 @@ import { TileCache } from './tile-cache';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/';
 /** Az alaptérkép kötelező forrásmegjelölése; a MapLibre saját vezérlője helyett az alsó panelben. */
-const SEARCH_SOURCE = { name: 'Photon', url: 'https://photon.komoot.io' };
 const BASEMAP_ATTRIBUTION = [
   { name: 'OpenFreeMap', url: 'https://openfreemap.org' },
   { name: '© OpenMapTiles', url: 'https://www.openmaptiles.org/' },
@@ -210,13 +209,8 @@ export default class MapPage implements MapHost {
     loader: ({ params: { peaks, pack, point } }) => this.run.peakReader.at(peaks, pack, point),
   });
   protected readonly basemapAttribution = BASEMAP_ATTRIBUTION;
-  protected readonly searchSource = SEARCH_SOURCE;
-  /** A keresés a térkép közepe felé súlyoz, a térkép keretén belül. */
+  /** A keresés a térkép közepe felé súlyoz. */
   protected readonly searchNear = computed(() => this.center() ?? { lat: 47.5, lon: 15 });
-  protected readonly searchBounds = computed(() => {
-    const [w = -180, s = -90, e = 180, n = 90] = this.manifest()?.tiles.bounds ?? [];
-    return [w, s, e, n] as const;
-  });
   protected readonly mapLayers = MAP_LAYERS;
   protected readonly visibleLayers = signal(defaultVisibleLayers());
   /** Nincs WebGL: a térkép nem jeleníthető meg. */
