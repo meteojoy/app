@@ -8,9 +8,9 @@ A Photon nyilvános keresője nem használható (ADR-0005, felülvizsgálat), a 
 
 ## Döntés
 
-**Adat.** A pipeline `places` parancsa évente (kézzel indított workflow) állítja elő a helylistát (`free/places/places.csv.gz` az R2-ben): az OSM települései, tájai, szigetei, nemzeti parkjai és nagy tavai a QLeverből, a csúcsok a csúcslistából, a megye és az ország a Natural Earth határaiból (magyar és angol névvel). Európa kb. 858 ezer helye, 24 MB. Minden helynek fontossága van (0–1): fajta, népszerűség (a Wikipedia-cikkek száma, mint a Nominatimnél) és méret (lakosság, kiterjedés, izoláció). Ha a Wikidata-elem csak a közigazgatási területen van, a település az azonos nevű, közeli terület elemét kapja.
+**Adat.** A pipeline `places` parancsa évente állítja elő a helylistát (`places.csv.gz`): az OSM települései, tájai, szigetei, nemzeti parkjai és nagy tavai a QLeverből, a csúcsok a csúcslistából, a megye és az ország a Natural Earth határaiból (magyar és angol névvel). Európa kb. 858 ezer helye, 24 MB. Minden helynek fontossága van (0–1): fajta, népszerűség (a Wikipedia-cikkek száma, mint a Nominatimnél) és méret (lakosság, kiterjedés, izoláció). Ha a Wikidata-elem csak a közigazgatási területen van, a település az azonos nevű, közeli terület elemét kapja.
 
-**Import.** `node dist/import-places.js <url>` a szerveren (`docker compose run --rm api-prod …`): COPY egy tranzakcióban, a régi lista csak sikeres betöltés után cserélődik. Ha a helyek száma 20%-nál többel csökkenne, nem cserél (`--force` a szándékos csökkenésre).
+**Import.** A lista helyben készül, mert a QLever a GitHub-runnernek 403-at ad (a letöltés kb. 300 MB), és `scp`-vel kerül a szerverre; ott `node dist/import-places.js <fájl vagy URL>` tölti be (`docker compose run --rm api-prod …`, a pontos parancs a szkript elején). COPY egy tranzakcióban, a régi lista csak sikeres betöltés után cserélődik. Ha a helyek száma 20%-nál többel csökkenne, nem cserél (`--force` a szándékos csökkenésre).
 
 **Táblák** (Drizzle-migrációk, a `pg_trgm`, `fuzzystrmatch` és `unaccent` bővítménnyel):
 

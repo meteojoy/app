@@ -3,8 +3,11 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { PlacesImporter } from './places/places-importer.js';
 
-// A helylista betöltése (évente, a pipeline Places workflow-ja után), a szerveren:
-//   docker compose run --rm api-prod node dist/import-places.js https://data.meteojoy.com/free/places/places.csv.gz
+// A helylista betöltése (évente). A pipeline helyben készíti (`uv run pipeline places`), aztán:
+//   scp out/free/places/places.csv.gz deploy@<szerver>:places.csv.gz
+//   cd /opt/meteojoy && docker compose run --rm -T \
+//     -v /home/deploy/places.csv.gz:/data/places.csv.gz:ro api-prod node dist/import-places.js /data/places.csv.gz
+// (a stagingre ugyanez `api-staging`-gel). Fájl helyett URL is megadható.
 // Ha a helyek száma 20%-nál többel csökkenne, nem cserél; szándékos csökkenésnél: --force.
 const { positionals, values } = parseArgs({
   allowPositionals: true,
