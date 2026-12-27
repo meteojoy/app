@@ -1,4 +1,6 @@
 # A repó gyökeréből buildelendő: docker build -f apps/api/Dockerfile .
+# Az image a GHCR-en nyilvános: titok soha nem kerülhet bele (ENV, ARG, bemásolt .env).
+# A titkok futáskor jönnek a szerver /opt/meteojoy/.env fájljából (infra/compose.yml).
 FROM node:24-alpine AS build
 WORKDIR /repo
 RUN corepack enable
