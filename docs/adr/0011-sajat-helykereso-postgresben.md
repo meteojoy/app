@@ -33,4 +33,4 @@ A súlyokat 31 arany keresés rögzíti (`apps/api/test/places.golden.ts`), az e
 - Az első betű elgépelését a szótáras javítás nem javítja (a jelöltek az azonos betűvel kezdődő szavak).
 - Az angol név csak az OSM `name:en` címkéjéből jön: ahol hiányzik, az angol keresés nem talál (pl. „tatra mountains”).
 - A válasz egy óráig gyorsítótárazható (`Cache-Control`); a webkliens a koordinátát két tizedesre kerekíti, hogy a kérések ismétlődjenek.
-- A webes kereső az éles API első kiadásáig nem működik (az éles API `v*` címkére települ).
+- A webes kereső az éles API első kiadásáig nem működik (az éles API a release-please kiadásával települ).

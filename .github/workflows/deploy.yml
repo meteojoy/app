@@ -1,14 +1,21 @@
 name: Deploy
 
-# main → staging; release-please kiadás (v* címke) → éles.
+# main → staging; release-please kiadás → éles: azt a Release Please workflow hívja a kiadás
+# címkéjével (a GITHUB_TOKEN-nel létrehozott címke más workflow-t nem indítana el).
 # Csak akkor fut, ha a DEPLOY_HOST repóváltozó és a DEPLOY_SSH_KEY titok be van állítva.
 on:
   push:
     branches: [main]
-    tags: ['v*']
+  workflow_call:
+    inputs:
+      release-tag:
+        description: Release tag to deploy to production (meteojoy-app-vX.Y.Z)
+        type: string
+        required: true
 
+# környezetenként egy deploy egyszerre; a kiadás merge-e mindkettőt elindítja
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: deploy-${{ inputs.release-tag && 'prod' || 'staging' }}
 
 permissions:
   contents: read
@@ -28,9 +35,11 @@ jobs:
 
       - name: Resolve environment and tag
         id: target
+        env:
+          RELEASE_TAG: ${{ inputs.release-tag }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            echo "env=prod" >> "$GITHUB_OUTPUT"; echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          if [[ -n "$RELEASE_TAG" ]]; then
+            echo "env=prod" >> "$GITHUB_OUTPUT"; echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           else
             echo "env=staging" >> "$GITHUB_OUTPUT"; echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi

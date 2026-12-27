@@ -11,8 +11,22 @@ permissions:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: googleapis/release-please-action@v4
-        with:
-          # Saját tokennel (PAT) a létrehozott v* címke elindítja a Deploy workflow-t; a GITHUB_TOKEN-nel nem.
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+      - id: release
+        uses: googleapis/release-please-action@v4
+
+  # Kiadás után az éles deploy innen indul: a GITHUB_TOKEN-nel létrehozott címke a Deploy
+  # workflow-t nem indítaná el, így PAT sem kell.
+  deploy:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      release-tag: ${{ needs.release-please.outputs.tag }}
+    secrets: inherit
