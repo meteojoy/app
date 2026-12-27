@@ -40,6 +40,12 @@ body {
   }
 }
 
+// A térképen kattintva helyet választunk: célkereszt. Kiválasztható tárgy (csúcs) fölött és húzás
+// közben a MapLibre saját keze marad.
+.maplibregl-canvas-container.maplibregl-interactive:not(:active, .mj-over-object) {
+  cursor: crosshair;
+}
+
 // A pont buboréka (MapLibre Popup): a doboz a komponensé, a MapLibre csak a csúcsot rajzolja,
 // a doboz üvegszínével.
 .mj-popup {

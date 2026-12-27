@@ -347,6 +347,12 @@ test('the details fit the panel when it gets narrower', async ({ page }) => {
     .toBe(0);
 });
 
+test('the map shows a crosshair where a click picks a place', async ({ page }) => {
+  await open(page);
+  await page.mouse.move(900, 400);
+  await expect(page.locator('.map canvas').first()).toHaveCSS('cursor', 'crosshair');
+});
+
 test('finds a place and opens its popup', async ({ page }) => {
   await page.route('**/api/places/search?*', (route) =>
     route.fulfill({

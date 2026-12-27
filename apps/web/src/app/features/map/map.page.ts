@@ -639,7 +639,8 @@ export default class MapPage implements MapHost {
     }
     map.touchZoomRotate.disableRotation();
     if (supportsWebGL2()) {
-      const overlay = new MapboxOverlay({ interleaved: true, layers: [] });
+      // a deck.gl a vászonra írná a saját kurzorát; üresen a térképé marad (styles.scss)
+      const overlay = new MapboxOverlay({ interleaved: true, layers: [], getCursor: () => '' });
       map.addControl(overlay as unknown as IControl);
       this.overlay.set(overlay);
     } else {
@@ -663,6 +664,11 @@ export default class MapPage implements MapHost {
       this.viewBounds.set([view.getWest(), view.getSouth(), view.getEast(), view.getNorth()]);
     };
     map.on('moveend', updateCenter);
+    // a kurzor jelzi, mit választ a kattintás: helyet (célkereszt) vagy a rétegen lévő csúcsot (kéz)
+    map.on('mousemove', ({ point }) => {
+      const peak = peakAt(map, point.x, point.y, untracked(this.lang));
+      map.getCanvasContainer().classList.toggle('mj-over-object', !!peak);
+    });
     // kerekítve, hogy az URL-ből visszaállított pont ugyanaz legyen; csúcs közelében a csúcs
     map.on('click', ({ lngLat, point }) => {
       const peak = peakAt(map, point.x, point.y, untracked(this.lang));
