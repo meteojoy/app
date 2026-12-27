@@ -130,7 +130,7 @@
             [labels]="labels()"
             [(position)]="position"
             [(playing)]="playing"
-            [series]="series.hasValue() ? series.value() : null"
+            [series]="stripSeries()"
             [activity]="activity() ?? ''"
             [current]="day()"
             [lang]="lang()"

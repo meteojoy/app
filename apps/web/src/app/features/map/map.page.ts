@@ -21,6 +21,7 @@ import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/route
 import { MapboxOverlay } from '@deck.gl/mapbox';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LngLatBounds, Map as MapLibre, Marker, Popup, type IControl } from 'maplibre-gl';
+import type { PointSeries } from '../../core/data/points';
 import { RunService, SCHEMA_VERSION, checked } from '../../core/data/run.service';
 import { API_URL, nearestPlaceRequest } from '../../core/places/places';
 import type { Lang } from '../../core/i18n/i18n';
@@ -268,6 +269,17 @@ export default class MapPage implements MapHost {
     loader: ({ params: { points, pack, lat, lon } }) =>
       this.run.pointReader.at(points, pack, lat, lon),
   });
+  /** A naptár idősorai: amíg az új pont töltődik, a legutóbbi marad, hogy a színek ne tűnjenek el. */
+  protected readonly stripSeries = linkedSignal<PointSeries | null | undefined, PointSeries | null>(
+    {
+      source: () => {
+        if (this.series.isLoading()) return undefined;
+        return this.series.hasValue() ? this.series.value() : null;
+      },
+      computation: (series, previous) =>
+        series === undefined ? (previous?.value ?? null) : series,
+    },
+  );
   /**
    * A listás csúcs a kiválasztott pont közelében (ADR-0010), az ingyenes csomagból. Csúcsrétegről
    * választva a magasság is számít; keresési találatnál és az URL-ből a hely elég.

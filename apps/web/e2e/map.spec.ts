@@ -256,6 +256,33 @@ test('the day strip shows the day index and switches the day', async ({ page }) 
   await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('the day strip keeps its colours while the series of the new centre loads', async ({
+  page,
+}) => {
+  await open(page);
+  const day = page.getByRole('group', { name: 'Days' }).getByRole('button').first();
+  await expect(day).toHaveAttribute('aria-label', /: index \d+$/, { timeout: 30_000 });
+  const before = await day.getAttribute('style');
+
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/points.pmtiles', async (route) => {
+    await held;
+    await route.continue();
+  });
+  const request = page.waitForRequest('**/points.pmtiles');
+  const response = page.waitForResponse('**/points.pmtiles');
+  await page.locator('.map canvas').first().focus();
+  await page.keyboard.press('ArrowRight');
+  await request;
+  await page.waitForTimeout(300); // a töltés alatti állapot kirajzolódik
+  expect(await day.getAttribute('style')).toBe(before);
+
+  release();
+  await response;
+  await expect(day).toHaveAttribute('aria-label', /: index \d+$/);
+});
+
 test('opens the details with the meteogram and keeps them for the next point', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
