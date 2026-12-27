@@ -1,0 +1,159 @@
+{
+  "title": "Privacy notice",
+  "effective": "Effective: 27 December 2026",
+  "sections": [
+    {
+      "title": "1. Who handles your data?",
+      "blocks": [
+        {
+          "text": "Dávid Gregor, a private individual, the operator of MeteoJoy. Contact: meteojoy@gmail.com."
+        }
+      ]
+    },
+    {
+      "title": "2. If you use the site without an account",
+      "blocks": [
+        {
+          "strong": "We do not put cookies in your browser, and we do not track your visits."
+        },
+        {
+          "text": "The site is served from machines of Cloudflare and Oracle. They process your IP address to deliver the site to you and to fend off attacks. The legal basis is our legitimate interest in running the site securely, GDPR Article 6(1)(f). We do not log visits ourselves, and Cloudflare keeps its logs according to its own rules."
+        },
+        {
+          "text": "Our own server receives the location of the point you select and the text you type in the search box, and does not store them. Your browser shares your own position only with your permission, and we round it to about 1 km before sending it anywhere."
+        },
+        {
+          "text": "Your browser downloads the background of the map directly from OpenFreeMap (Hyperknot Software Kft., Hungary). OpenFreeMap therefore receives your IP address and which part of the map you are looking at. It is an independent controller for this; its privacy policy is at openfreemap.org/privacy."
+        },
+        {
+          "text": "If you click a link to an external site, such as Skyscanner or Booking.com, their own privacy notice applies there."
+        }
+      ]
+    },
+    {
+      "title": "3. If you open an account",
+      "blocks": [
+        {
+          "text": "We process the following data, with the legal basis under the GDPR in brackets:"
+        },
+        {
+          "items": [
+            {
+              "strong": "Email address.",
+              "text": "Needed to sign in (contract, Article 6(1)(b)). We keep it until you delete your account."
+            },
+            {
+              "strong": "Sign-in code.",
+              "text": "If you ask for a code, we store a hash of it with your email address, not the code itself (contract, Article 6(1)(b)). The code works for 5 minutes, and we delete expired ones within a day."
+            },
+            {
+              "strong": "Name.",
+              "text": "If you give one, or if it comes from your Google account, we use it to address you (contract, Article 6(1)(b)). We keep it until you delete your account."
+            },
+            {
+              "strong": "Google account identifier.",
+              "text": "Needed if you sign in with Google (contract, Article 6(1)(b)). We keep it until you delete your account."
+            },
+            {
+              "strong": "Time of sign-ins, IP address, browser type.",
+              "text": "Needed to protect your account (legitimate interest, Article 6(1)(f)). We keep them until you sign out, or for 180 days after your last use; expired sign-ins are deleted daily."
+            },
+            {
+              "strong": "Observations.",
+              "text": "The location rounded to about 100 m, the time, the activity, the rating, the phenomena and the note. Needed for your own list (contract, Article 6(1)(b)) and to improve the index (legitimate interest, Article 6(1)(f)). We keep them until you delete them, or at the latest until you delete your account."
+            }
+          ]
+        },
+        {
+          "text": "We cannot open an account without an email address; giving any other data is voluntary. Our legitimate interests are to protect accounts from abuse and to match the index to real experience."
+        },
+        {
+          "text": "From Google we receive your name, email address and account identifier. We do not store your profile picture or access tokens. Google is an independent controller for the sign-in, under its own privacy policy."
+        },
+        {
+          "text": "Other users cannot see your observations. We use them to improve the index without your name and email address."
+        },
+        {
+          "text": "We do not sell your data. There is no automated decision-making or profiling. Deleted data remains in our backups for up to 30 days."
+        }
+      ]
+    },
+    {
+      "title": "4. Cookies",
+      "blocks": [
+        {
+          "text": "We put a cookie in your browser only if you sign in: it keeps you signed in. It expires 180 days after your last use, or when you sign out. If you sign in with Google, a second cookie is needed to prevent abuse while you sign in, for up to 5 minutes."
+        },
+        {
+          "text": "Both are strictly necessary for signing in, so we do not ask for separate consent. There are no tracking or advertising cookies."
+        }
+      ]
+    },
+    {
+      "title": "5. If you write to us",
+      "blocks": [
+        {
+          "text": "We process your message so that we can reply (legitimate interest, Article 6(1)(f)). We keep it for one year after the last message. Our mailbox is at Gmail, and Google handles the messages as an independent controller under its own privacy policy."
+        }
+      ]
+    },
+    {
+      "title": "6. Who helps us run the site?",
+      "blocks": [
+        {
+          "text": "These are our processors:"
+        },
+        {
+          "items": [
+            {
+              "strong": "Oracle Cloud",
+              "text": "(Frankfurt, Germany): the database and the server."
+            },
+            {
+              "strong": "Cloudflare",
+              "text": "(USA, with servers worldwide): serving and protecting the website, storing backups."
+            },
+            {
+              "strong": "Resend",
+              "text": "(Plus Five Five, Inc., USA): the emails with sign-in codes. It receives only your email address and the code."
+            }
+          ]
+        },
+        {
+          "text": "Data may be transferred to the United States under the EU–US Data Privacy Framework (an adequacy decision of the European Commission) and the standard contractual clauses agreed with the provider. We will send you a copy of the clauses on request."
+        }
+      ]
+    },
+    {
+      "title": "7. Age",
+      "blocks": [
+        {
+          "text": "You can open an account from the age of 16."
+        }
+      ]
+    },
+    {
+      "title": "8. Your rights",
+      "blocks": [
+        {
+          "text": "In your account you can download all your data, change your name, and delete your observations or your whole account at any time. You can ask for information, access, rectification, erasure and restriction, and you can ask for your data in a machine-readable format. Write to meteojoy@gmail.com and we will reply within one month."
+        },
+        {
+          "strong": "You can object",
+          "text": "to processing based on legitimate interest, for example to the use of your observations to improve the index. An email to the address above is enough."
+        },
+        {
+          "text": "You can lodge a complaint with the Hungarian data protection authority, NAIH (1055 Budapest, Falk Miksa utca 9–11., ugyfelszolgalat@naih.hu, naih.hu). If you live in another EU country, you can also turn to the authority there. You can also go to court where you live."
+        }
+      ]
+    },
+    {
+      "title": "9. If this notice changes",
+      "blocks": [
+        {
+          "text": "We will publish the new version here with the date it takes effect."
+        }
+      ]
+    }
+  ]
+}

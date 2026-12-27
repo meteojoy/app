@@ -9,7 +9,16 @@ export const routes: Routes = [
       { path: '', children: [] },
       { path: 'account', loadComponent: () => import('./features/account/account.page') },
       { path: 'observe', loadComponent: () => import('./features/account/observe.page') },
-      { path: 'terms', loadComponent: () => import('./features/terms/terms.page') },
+      {
+        path: 'privacy',
+        loadComponent: () => import('./features/legal/legal.page'),
+        data: { doc: 'privacy' },
+      },
+      {
+        path: 'terms',
+        loadComponent: () => import('./features/legal/legal.page'),
+        data: { doc: 'terms' },
+      },
       { path: 'trips', loadComponent: () => import('./features/trips/trips.page') },
     ],
   },

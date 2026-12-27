@@ -2,7 +2,8 @@
   max-block-size: 70dvh;
 }
 
-summary {
+summary,
+.other {
   align-content: center;
   min-block-size: var(--mj-touch-target);
   cursor: pointer;

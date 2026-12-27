@@ -254,8 +254,11 @@
       "failed": "It could not be saved. Please try again."
     }
   },
-  "terms": {
-    "open": "Data sources and terms"
+  "legal": {
+    "open": "Data sources and legal information",
+    "close": "Close",
+    "terms": "Terms of use",
+    "privacy": "Privacy notice"
   },
   "account": {
     "open": "Account",

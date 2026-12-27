@@ -254,8 +254,11 @@
       "failed": "Nem sikerült elmenteni. Próbáld újra."
     }
   },
-  "terms": {
-    "open": "Adatforrások és feltételek"
+  "legal": {
+    "open": "Adatforrások és jogi tudnivalók",
+    "close": "Bezárás",
+    "terms": "Felhasználási feltételek",
+    "privacy": "Adatkezelési tájékoztató"
   },
   "account": {
     "open": "Fiók",

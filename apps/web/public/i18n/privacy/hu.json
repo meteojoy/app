@@ -1,0 +1,159 @@
+{
+  "title": "Adatkezelési tájékoztató",
+  "effective": "Hatályos: 2026. december 27.",
+  "sections": [
+    {
+      "title": "1. Ki kezeli az adataidat?",
+      "blocks": [
+        {
+          "text": "Gregor Dávid magánszemély, a MeteoJoy üzemeltetője. Kapcsolat: meteojoy@gmail.com."
+        }
+      ]
+    },
+    {
+      "title": "2. Ha fiók nélkül használod az oldalt",
+      "blocks": [
+        {
+          "strong": "Nem teszünk sütit a böngésződbe, és nem mérjük a látogatásaidat."
+        },
+        {
+          "text": "Az oldalt a Cloudflare és az Oracle gépei szolgálják ki. Az IP-címedet azért kezelik, hogy az oldal eljusson hozzád, és hogy kivédjék a támadásokat. A jogalap a jogos érdekünk az oldal biztonságos működtetésére, GDPR 6. cikk (1) f). Mi nem naplózzuk a látogatásokat, a Cloudflare pedig a saját szabályai szerint őrzi a naplóit."
+        },
+        {
+          "text": "A kiválasztott pont helyét és a keresőbe írt szöveget a saját kiszolgálónk kapja meg, és nem menti el. A saját helyzetedet a böngésződ csak az engedélyeddel adja át, és kb. 1 km-re kerekítjük, mielőtt bárhová elküldenénk."
+        },
+        {
+          "text": "A térkép hátterét a böngésződ közvetlenül az OpenFreeMaptől (Hyperknot Software Kft., Magyarország) tölti le. Az OpenFreeMap ezért megkapja az IP-címedet és azt, hogy a térkép melyik részét nézed. Ennél önálló adatkezelő, a tájékoztatója: openfreemap.org/privacy."
+        },
+        {
+          "text": "Ha egy külső oldalra, például a Skyscannerre vagy a Booking.comra mutató hivatkozásra kattintasz, ott már az ő tájékoztatójuk érvényes."
+        }
+      ]
+    },
+    {
+      "title": "3. Ha fiókot nyitsz",
+      "blocks": [
+        {
+          "text": "Ezeket az adatokat kezeljük, a GDPR szerinti jogalappal:"
+        },
+        {
+          "items": [
+            {
+              "strong": "E-mail-cím.",
+              "text": "A belépéshez kell. Jogalap: szerződés, 6. cikk (1) b). A fiók törléséig őrizzük."
+            },
+            {
+              "strong": "Belépési kód.",
+              "text": "Ha kódot kérsz, a kód lenyomatát mentjük az e-mail-címeddel, magát a kódot nem. Jogalap: szerződés, 6. cikk (1) b). A kód 5 percig érvényes, a lejártat legkésőbb egy nap múlva töröljük."
+            },
+            {
+              "strong": "Név.",
+              "text": "Ha megadod, vagy a Google-fiókodból jön, a megszólításhoz használjuk. Jogalap: szerződés, 6. cikk (1) b). A fiók törléséig őrizzük."
+            },
+            {
+              "strong": "Google-fiók azonosítója.",
+              "text": "Akkor kell, ha azzal lépsz be. Jogalap: szerződés, 6. cikk (1) b). A fiók törléséig őrizzük."
+            },
+            {
+              "strong": "Belépések ideje, IP-cím, böngésző típusa.",
+              "text": "A fiók védelméhez kell. Jogalap: jogos érdek, 6. cikk (1) f). A kilépésig őrizzük, vagy az utolsó használat után 180 napig; a lejárt belépéseket naponta töröljük."
+            },
+            {
+              "strong": "Észlelések.",
+              "text": "A hely kb. 100 m-re kerekítve, az időpont, a tevékenység, a pontszám, a jelenségek és a megjegyzés. A saját listádhoz kell, és az index pontosításához. Jogalap: a listánál szerződés, 6. cikk (1) b), a pontosításnál jogos érdek, 6. cikk (1) f). Addig őrizzük, amíg nem törlöd, legfeljebb a fiók törléséig."
+            }
+          ]
+        },
+        {
+          "text": "E-mail-cím nélkül nem tudunk fiókot nyitni, a többi adat megadása önkéntes. A jogos érdekünk az, hogy megvédjük a fiókokat a visszaélésektől, és hogy az index valós tapasztalatokhoz igazodjon."
+        },
+        {
+          "text": "A Google-tól a nevedet, az e-mail-címedet és a fiókod azonosítóját kapjuk meg. A profilképedet és a hozzáférési kulcsokat nem mentjük. A Google a belépésnél önálló adatkezelő, a saját tájékoztatója szerint."
+        },
+        {
+          "text": "Az észleléseidet más felhasználó nem látja. Az index pontosításához a neved és az e-mail-címed nélkül használjuk őket."
+        },
+        {
+          "text": "Az adataidat nem adjuk el. Automatizált döntéshozatal és profilalkotás nincs. A törölt adatok a biztonsági mentésekben még legfeljebb 30 napig maradnak meg."
+        }
+      ]
+    },
+    {
+      "title": "4. Sütik",
+      "blocks": [
+        {
+          "text": "Csak akkor teszünk sütit a böngésződbe, ha belépsz: ez tart bejelentkezve. Az utolsó használat után 180 nappal jár le, vagy amikor kilépsz. Ha Google-fiókkal lépsz be, a belépés idejére, legfeljebb 5 percre egy második süti is kell a visszaélések ellen."
+        },
+        {
+          "text": "Mindkettő nélkülözhetetlen a belépéshez, ezért külön hozzájárulást nem kérünk. Követő vagy hirdetési süti nincs."
+        }
+      ]
+    },
+    {
+      "title": "5. Ha írsz nekünk",
+      "blocks": [
+        {
+          "text": "A leveledet azért kezeljük, hogy válaszolni tudjunk. Jogalap: jogos érdek, 6. cikk (1) f). Az utolsó levél után egy évig őrizzük. A postafiókunk a Gmailnél van, a Google a leveleket önálló adatkezelőként, a saját tájékoztatója szerint kezeli."
+        }
+      ]
+    },
+    {
+      "title": "6. Kik segítenek a működtetésben?",
+      "blocks": [
+        {
+          "text": "Ők az adatfeldolgozóink:"
+        },
+        {
+          "items": [
+            {
+              "strong": "Oracle Cloud",
+              "text": "(Frankfurt, Németország): az adatbázis és a kiszolgáló."
+            },
+            {
+              "strong": "Cloudflare",
+              "text": "(USA, világszerte működő kiszolgálókkal): a weboldal kiszolgálása és védelme, a biztonsági mentések tárolása."
+            },
+            {
+              "strong": "Resend",
+              "text": "(Plus Five Five, Inc., USA): a belépési kódok levelei. Csak az e-mail-címedet és a kódot kapja meg."
+            }
+          ]
+        },
+        {
+          "text": "Az Egyesült Államokba az adatok az EU–USA adatvédelmi keret (a Bizottság megfelelőségi határozata) és a szolgáltatóval kötött általános szerződési feltételek alapján kerülhetnek. A feltételek másolatát kérésre elküldjük."
+        }
+      ]
+    },
+    {
+      "title": "7. Életkor",
+      "blocks": [
+        {
+          "text": "Fiókot 16 éves kortól nyithatsz."
+        }
+      ]
+    },
+    {
+      "title": "8. Jogaid",
+      "blocks": [
+        {
+          "text": "A fiókodban bármikor letöltheted minden adatodat, módosíthatod a nevedet, törölheted az észleléseidet és a teljes fiókodat. Kérhetsz tájékoztatást, hozzáférést, helyesbítést, törlést és korlátozást, és kérheted az adataidat géppel olvasható formában. Írj a meteojoy@gmail.com címre, egy hónapon belül válaszolunk."
+        },
+        {
+          "strong": "Tiltakozhatsz",
+          "text": "a jogos érdeken alapuló adatkezelés ellen, például az ellen, hogy az észleléseidet az index pontosításához használjuk. Ehhez elég egy levél a fenti címre."
+        },
+        {
+          "text": "Panaszt tehetsz a Nemzeti Adatvédelmi és Információszabadság Hatóságnál (1055 Budapest, Falk Miksa utca 9–11., ugyfelszolgalat@naih.hu, naih.hu). Ha az EU más országában élsz, az ottani hatósághoz is fordulhatsz. A lakóhelyed szerinti bíróságon pert is indíthatsz, Magyarországon a törvényszéken."
+        }
+      ]
+    },
+    {
+      "title": "9. Ha ez a tájékoztató változik",
+      "blocks": [
+        {
+          "text": "Az új változatot itt tesszük közzé, a hatálybalépés napjával."
+        }
+      ]
+    }
+  ]
+}

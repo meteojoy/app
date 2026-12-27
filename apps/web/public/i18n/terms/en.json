@@ -1,6 +1,5 @@
 {
   "title": "Terms of use",
-  "close": "Close the terms",
   "effective": "Effective: 27 December 2026",
   "sources": {
     "title": "Data sources and licences",
@@ -10,53 +9,93 @@
   "sections": [
     {
       "title": "1. What is MeteoJoy?",
-      "key": "The data on this site is not certified meteorological data and not a weather warning.",
-      "text": [
-        "MeteoJoy is a free website. It uses public data from weather models (ECMWF, DWD, MeteoSwiss) to calculate how pleasant the weather will be for an activity. The values are calculated by software and are not checked by a meteorologist.",
-        "Official warnings are issued by each country's national weather service, in Hungary by HungaroMet (met.hu). You can see the European warnings together on Meteoalarm (meteoalarm.org).",
-        "Operated by Dávid Gregor, a private individual, meteojoy@gmail.com."
+      "blocks": [
+        {
+          "strong": "The data on this site is not certified meteorological data and not a weather warning."
+        },
+        {
+          "text": "MeteoJoy is a free website. It uses public data from weather models (ECMWF, DWD, MeteoSwiss) to calculate how pleasant the weather will be for an activity. The values are calculated by software and are not checked by a meteorologist."
+        },
+        {
+          "text": "Official warnings are issued by each country's national weather service, in Hungary by HungaroMet (met.hu). You can see the European warnings together on Meteoalarm (meteoalarm.org)."
+        },
+        {
+          "text": "Operated by Dávid Gregor, a private individual, meteojoy@gmail.com."
+        }
       ]
     },
     {
       "title": "2. What should you not use it for?",
-      "key": "A hike can be dangerous even when the index is high.",
-      "text": [
-        "The index is about comfort, not safety. The forecast can be wrong, and local weather can differ from it and change quickly. For example, the site does not know about avalanche danger, icy or impassable trails or flooding, and it does not predict every thunderstorm, strong wind or freezing rain.",
-        "Do not rely on it as your only source when life, health or significant value depends on the decision, for example for high mountain hikes, water sports, flying, work or events. Check the official warnings before you set out, and trust your own eyes once you are there."
+      "blocks": [
+        {
+          "strong": "A hike can be dangerous even when the index is high."
+        },
+        {
+          "text": "The index is about comfort, not safety. The forecast can be wrong, and local weather can differ from it and change quickly. For example, the site does not know about avalanche danger, icy or impassable trails or flooding, and it does not predict every thunderstorm, strong wind or freezing rain."
+        },
+        {
+          "text": "Do not rely on it as your only source when life, health or significant value depends on the decision, for example for high mountain hikes, water sports, flying, work or events. Check the official warnings before you set out, and trust your own eyes once you are there."
+        }
       ]
     },
     {
       "title": "3. Liability",
-      "text": [
-        "You use the site at your own risk. Whether you set out is your decision.",
-        "We provide the site free of charge and as it is. We do not promise that the forecast is accurate, complete or up to date, or that the site is always available.",
-        "To the extent the law allows, we are not liable for damage arising from the use of the site or from an inaccurate or missing forecast, such as a cancelled plan, travel costs or accommodation fees. This does not affect liability for damage caused intentionally, or for harm to life, physical integrity or health: by law, this cannot be excluded."
+      "blocks": [
+        {
+          "text": "You use the site at your own risk. Whether you set out is your decision."
+        },
+        {
+          "text": "We provide the site free of charge and as it is. We do not promise that the forecast is accurate, complete or up to date, or that the site is always available."
+        },
+        {
+          "text": "To the extent the law allows, we are not liable for damage arising from the use of the site or from an inaccurate or missing forecast, such as a cancelled plan, travel costs or accommodation fees. This does not affect liability for damage caused intentionally, or for harm to life, physical integrity or health: by law, this cannot be excluded."
+        }
       ]
     },
     {
       "title": "4. Accounts and observations",
-      "text": [
-        "By creating an account you accept these terms. A separate privacy notice explains how we handle your account data."
-      ],
-      "items": [
-        "You can open an account from the age of 16 and delete it at any time.",
-        "Send in your own experience as an observation, and do not put other people's personal data in the note.",
-        "Until you delete them, we may use the observations you send in free of charge to improve the index, without your name and email address.",
-        "If someone abuses the site, for example by flooding it with false data or overloading it, we may close their account."
+      "blocks": [
+        {
+          "text": "By creating an account you accept these terms. A separate privacy notice explains how we handle your account data."
+        },
+        {
+          "items": [
+            {
+              "text": "You can open an account from the age of 16 and delete it at any time."
+            },
+            {
+              "text": "Send in your own experience as an observation, and do not put other people's personal data in the note."
+            },
+            {
+              "text": "Until you delete them, we may use the observations you send in free of charge to improve the index, without your name and email address."
+            },
+            {
+              "text": "If someone abuses the site, for example by flooding it with false data or overloading it, we may close their account."
+            }
+          ]
+        }
       ]
     },
     {
       "title": "5. External sites and data sources",
-      "text": [
-        "The providers of the external sites we link to, such as accommodation and flight search sites, are responsible for their content. The data sources and their licences are listed under the “i” button of the site."
+      "blocks": [
+        {
+          "text": "The providers of the external sites we link to, such as accommodation and flight search sites, are responsible for their content. The data sources and their licences are listed under the “i” button of the site."
+        }
       ]
     },
     {
       "title": "6. Changes and disputes",
-      "text": [
-        "If these terms change, we will publish the new text here with the date it takes effect.",
-        "These terms are governed by Hungarian law. If you are a consumer living in another EU country, the mandatory consumer protection rules of that country also protect you. If there is a dispute, please write to us first; this does not affect your right to go to court.",
-        "These terms are available in Hungarian and English. If the two texts differ, the Hungarian one applies."
+      "blocks": [
+        {
+          "text": "If these terms change, we will publish the new text here with the date it takes effect."
+        },
+        {
+          "text": "These terms are governed by Hungarian law. If you are a consumer living in another EU country, the mandatory consumer protection rules of that country also protect you. If there is a dispute, please write to us first; this does not affect your right to go to court."
+        },
+        {
+          "text": "These terms are available in Hungarian and English. If the two texts differ, the Hungarian one applies."
+        }
       ]
     }
   ]

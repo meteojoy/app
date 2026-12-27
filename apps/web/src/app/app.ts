@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { type IsActiveMatchOptions, Router, RouterOutlet, isActive } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SignInMethods } from './core/account/account';
@@ -50,9 +50,9 @@ const PANEL: IsActiveMatchOptions = {
         <button
           type="button"
           class="tool"
-          [attr.aria-label]="t('terms.open')"
-          [attr.aria-pressed]="terms()"
-          (click)="toggle('/terms', terms())"
+          [attr.aria-label]="t('legal.open')"
+          [attr.aria-pressed]="legal()"
+          (click)="toggle('/terms', legal())"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -73,7 +73,9 @@ export class App {
   protected readonly accounts = inject(SignInMethods).list;
   protected readonly account = isActive('/account', this.router, PANEL);
   protected readonly trips = isActive('/trips', this.router, PANEL);
-  protected readonly terms = isActive('/terms', this.router, PANEL);
+  private readonly terms = isActive('/terms', this.router, PANEL);
+  private readonly privacy = isActive('/privacy', this.router, PANEL);
+  protected readonly legal = computed(() => this.terms() || this.privacy());
 
   protected toggle(path: string, open: boolean): void {
     void this.router.navigate([open ? '/' : path], { queryParamsHandling: 'preserve' });

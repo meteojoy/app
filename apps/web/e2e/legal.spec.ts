@@ -12,12 +12,14 @@ async function mock(page: Page): Promise<void> {
 test('opens the terms of use in English from the header and closes them', async ({ page }) => {
   await mock(page);
   await page.goto(`/?${MAP}`);
-  await page.getByRole('button', { name: 'Data sources and terms' }).click({ timeout: 30_000 });
+  await page
+    .getByRole('button', { name: 'Data sources and legal information' })
+    .click({ timeout: 30_000 });
   await expect(page.getByRole('heading', { name: 'Terms of use' })).toBeFocused();
   await expect(page.getByText('not a weather warning')).toBeVisible();
-  await expect(page.locator('mj-terms-page h3')).toHaveCount(6);
-  await page.getByRole('link', { name: 'Close the terms' }).click();
-  await expect(page.locator('mj-terms-page')).toHaveCount(0);
+  await expect(page.locator('mj-legal-page h3')).toHaveCount(6);
+  await page.getByRole('link', { name: 'Close', exact: true }).click();
+  await expect(page.locator('mj-legal-page')).toHaveCount(0);
   expect(page.url()).toContain('a=hiking');
 });
 
@@ -29,10 +31,40 @@ test('the source line on the map opens the full list of sources', async ({ page 
   await expect(line).toContainText('© OpenMapTiles');
   await expect(line).toContainText('© OpenStreetMap');
   await line.getByRole('link', { name: 'Data: ECMWF' }).click();
-  const panel = page.locator('mj-terms-page');
+  const panel = page.locator('mj-legal-page');
   await expect(panel.getByRole('link', { name: 'ECMWF open data' })).toBeVisible();
   await expect(panel.getByRole('link', { name: 'CC-BY-4.0' }).first()).toBeVisible();
   await expect(panel.getByText('based on data and products of the European')).toBeVisible();
+});
+
+// a panel még töltődik, amikor a térkép az új napot az URL-be írja: a kattintás nem veszhet el
+test('opens the panel even if the map updates the URL at the same moment', async ({ page }) => {
+  await mock(page);
+  await page.goto(`/?${MAP}`);
+  const open = page.getByRole('button', { name: 'Data sources and legal information' });
+  const nextDay = page.getByRole('button', { name: /^Thursday, December 10/ });
+  await expect(nextDay).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/z=6\.0/); // a térkép kész, az első URL-írás megtörtént
+  const day = await nextDay.elementHandle();
+  await open.evaluate((button: HTMLElement, day) => {
+    button.click();
+    (day as HTMLElement).click();
+  }, day);
+  await expect(page.locator('mj-legal-page h3').first()).toBeVisible();
+  await expect(page).toHaveURL(/\/terms\?.*d=2026-12-10/);
+});
+
+test('leads from the terms to the privacy notice and back', async ({ page }) => {
+  await mock(page);
+  await page.goto('/terms');
+  const panel = page.locator('mj-legal-page');
+  await panel.getByRole('link', { name: 'Privacy notice' }).click({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'Privacy notice' })).toBeFocused();
+  await expect(panel.getByText('We do not put cookies in your browser')).toBeVisible();
+  await expect(panel.locator('h3')).toHaveCount(9);
+  await expect(panel.locator('details')).toHaveCount(0);
+  await panel.getByRole('link', { name: 'Terms of use' }).click();
+  await expect(page.getByRole('heading', { name: 'Terms of use' })).toBeFocused();
 });
 
 test.describe('in a Hungarian browser on a phone', () => {
@@ -47,6 +79,15 @@ test.describe('in a Hungarian browser on a phone', () => {
     await expect(page.getByText('nem veszélyjelzés')).toBeVisible();
     await page.getByText('a magyar az irányadó').scrollIntoViewIfNeeded();
     await expect(page.getByText('a magyar az irányadó')).toBeInViewport();
+  });
+
+  test('shows the privacy notice in Hungarian on a direct visit', async ({ page }) => {
+    await mock(page);
+    await page.goto('/privacy');
+    await expect(page.getByRole('heading', { name: 'Adatkezelési tájékoztató' })).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByText('Nem teszünk sütit a böngésződbe')).toBeVisible();
   });
 
   test('the source line stays below the timeline', async ({ page }) => {
