@@ -1,0 +1,26 @@
+:host {
+  max-block-size: 70dvh;
+}
+
+section {
+  display: grid;
+  gap: var(--mj-space-2);
+}
+
+h3 {
+  margin: 0;
+  font: var(--mj-font-title);
+}
+
+ul {
+  display: grid;
+  gap: var(--mj-space-1);
+  margin: 0;
+  padding-inline-start: var(--mj-space-4);
+}
+
+@media (min-width: 48rem) {
+  :host {
+    max-block-size: none;
+  }
+}

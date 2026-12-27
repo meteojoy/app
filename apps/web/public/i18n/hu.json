@@ -253,6 +253,9 @@
       "failed": "Nem sikerült elmenteni. Próbáld újra."
     }
   },
+  "terms": {
+    "open": "Felhasználási feltételek"
+  },
   "account": {
     "open": "Fiók",
     "close": "A fiók bezárása",

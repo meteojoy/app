@@ -47,6 +47,19 @@ const PANEL: IsActiveMatchOptions = {
             />
           </svg>
         </button>
+        <button
+          type="button"
+          class="tool"
+          [attr.aria-label]="t('terms.open')"
+          [attr.aria-pressed]="terms()"
+          (click)="toggle('/terms', terms())"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 3v2h2V7zm0 4v6h2v-6z"
+            />
+          </svg>
+        </button>
       </header>
       <main>
         <router-outlet />
@@ -60,6 +73,7 @@ export class App {
   protected readonly accounts = inject(SignInMethods).list;
   protected readonly account = isActive('/account', this.router, PANEL);
   protected readonly trips = isActive('/trips', this.router, PANEL);
+  protected readonly terms = isActive('/terms', this.router, PANEL);
 
   protected toggle(path: string, open: boolean): void {
     void this.router.navigate([open ? '/' : path], { queryParamsHandling: 'preserve' });

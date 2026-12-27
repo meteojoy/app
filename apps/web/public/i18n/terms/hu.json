@@ -1,0 +1,58 @@
+{
+  "title": "Felhasználási feltételek",
+  "close": "A feltételek bezárása",
+  "effective": "Hatályos: 2026. december 27.",
+  "sections": [
+    {
+      "title": "1. Mi a MeteoJoy?",
+      "key": "Az oldalon látható adat nem hiteles meteorológiai adat és nem veszélyjelzés.",
+      "text": [
+        "A MeteoJoy ingyenes oldal. Időjárási modellek (ECMWF, DWD, MeteoSwiss) nyilvános adataiból számolja ki, mennyire kellemes az idő egy tevékenységhez. Az értékeket program számolja, meteorológus nem ellenőrzi őket.",
+        "A hivatalos figyelmeztetéseket az országok meteorológiai szolgálatai adják ki, Magyarországon a HungaroMet (met.hu). Az európai figyelmeztetések együtt a Meteoalarm oldalán láthatók (meteoalarm.org).",
+        "Üzemelteti: Gregor Dávid magánszemély, meteojoy@gmail.com."
+      ]
+    },
+    {
+      "title": "2. Mire ne használd?",
+      "key": "Magas index mellett is lehet veszélyes egy túra.",
+      "text": [
+        "Az index a kellemességről szól, nem a biztonságról. Az előrejelzés tévedhet, a helyi idő eltérhet tőle, és gyorsan változhat. Az oldal nem látja például a lavinaveszélyt, a jeges vagy járhatatlan ösvényt és az áradást, és nem minden zivatart, viharos szelet vagy ónos esőt jelez előre.",
+        "Ne ez legyen az egyetlen forrásod, ha a döntésen élet, egészség vagy jelentős érték múlik, például magashegyi túránál, vízi sportnál, repülésnél, munkavégzésnél vagy rendezvénynél. Indulás előtt nézd meg a hivatalos figyelmeztetéseket, a helyszínen pedig a saját szemednek higgy."
+      ]
+    },
+    {
+      "title": "3. Felelősség",
+      "text": [
+        "Az oldalt a saját kockázatodra használod. Azt, hogy elindulsz-e, te döntöd el.",
+        "Az oldalt ingyen, a jelenlegi állapotában adjuk. Nem ígérjük, hogy az előrejelzés pontos, teljes vagy friss, sem azt, hogy az oldal mindig elérhető.",
+        "Amennyire a törvény engedi, nem felelünk az oldal használatából, a pontatlan vagy az elmaradt előrejelzésből eredő kárért, például elmaradt programért, útiköltségért vagy szállásdíjért. Ez nem érinti a felelősséget a szándékosan okozott kárért, valamint az életben, a testi épségben és az egészségben okozott kárért: ezt a törvény szerint nem lehet kizárni."
+      ]
+    },
+    {
+      "title": "4. Fiók és észlelések",
+      "text": [
+        "A fiók létrehozásával elfogadod ezeket a feltételeket. A fiókod adatainak kezeléséről külön adatkezelési tájékoztató szól."
+      ],
+      "items": [
+        "Fiókot 16 éves kortól nyithatsz, és bármikor törölheted.",
+        "Észlelésként a saját tapasztalatodat küldd be, és más ember személyes adatát ne írd a megjegyzésbe.",
+        "A beküldött észleléseidet, amíg nem törlöd őket, ingyen felhasználhatjuk az index pontosításához, a neved és az e-mail-címed nélkül.",
+        "Ha valaki visszaél az oldallal, például hamis adatokkal árasztja el vagy túlterheli, a fiókját megszüntethetjük."
+      ]
+    },
+    {
+      "title": "5. Külső oldalak és adatforrások",
+      "text": [
+        "A hivatkozott külső oldalak, például a szállás- és járatkeresők tartalmáért az ottani szolgáltató felel. Az adatforrások és a licenceik a térkép alján szerepelnek."
+      ]
+    },
+    {
+      "title": "6. Változás és jogviták",
+      "text": [
+        "Ha a feltételek változnak, az új szöveget itt tesszük közzé, a hatálybalépés napjával.",
+        "A feltételekre a magyar jog vonatkozik. Ha fogyasztóként az EU más országában élsz, az ottani kötelező fogyasztóvédelmi szabályok is védenek. Vita esetén írj először nekünk; a bírósághoz fordulás joga ettől függetlenül megmarad.",
+        "A feltételek magyarul és angolul olvashatók. Ha a két szöveg eltér, a magyar az irányadó."
+      ]
+    }
+  ]
+}

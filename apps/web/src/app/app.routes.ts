@@ -9,6 +9,7 @@ export const routes: Routes = [
       { path: '', children: [] },
       { path: 'account', loadComponent: () => import('./features/account/account.page') },
       { path: 'observe', loadComponent: () => import('./features/account/observe.page') },
+      { path: 'terms', loadComponent: () => import('./features/terms/terms.page') },
       { path: 'trips', loadComponent: () => import('./features/trips/trips.page') },
     ],
   },

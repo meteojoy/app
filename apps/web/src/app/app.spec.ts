@@ -5,6 +5,8 @@ import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import en from '../../public/i18n/en.json';
 import hu from '../../public/i18n/hu.json';
+import termsEn from '../../public/i18n/terms/en.json';
+import termsHu from '../../public/i18n/terms/hu.json';
 import { App } from './app';
 
 describe('App', () => {
@@ -49,5 +51,9 @@ describe('translation files', () => {
 
   it('en and hu have the same keys', () => {
     expect(keys(en).sort()).toEqual(keys(hu).sort());
+  });
+
+  it('the terms of use have the same structure in en and hu', () => {
+    expect(keys(termsEn)).toEqual(keys(termsHu));
   });
 });

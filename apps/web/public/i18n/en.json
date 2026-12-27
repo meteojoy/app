@@ -253,6 +253,9 @@
       "failed": "It could not be saved. Please try again."
     }
   },
+  "terms": {
+    "open": "Terms of use"
+  },
   "account": {
     "open": "Account",
     "close": "Close the account",
