@@ -12,7 +12,7 @@ import {
   type IndexLayer,
   positionToHours,
   predictabilityOf,
-  thunderOf,
+  rawOf,
 } from './frames';
 
 // a JSON-import típusa szerint a csúcscsomag üres `days` listája `never[]`, ezért nem szűkíthető közvetlenül
@@ -41,7 +41,10 @@ describe('frames', () => {
   it('finds the thunder layers by frame, and nothing where the run has none', () => {
     const [layer] = framesOf(manifest, 'hiking', 'day');
     const thunder = { ...layer!, kind: 'raw', variable: 'thunder' };
-    const layers = thunderOf({ ...manifest, layers: [layer!, thunder] } as unknown as Manifest);
+    const layers = rawOf(
+      { ...manifest, layers: [layer!, thunder] } as unknown as Manifest,
+      'thunder',
+    );
     expect([...layers.keys()]).toEqual([frameKey(layer!)]);
   });
 

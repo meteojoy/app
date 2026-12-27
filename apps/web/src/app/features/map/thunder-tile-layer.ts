@@ -1,6 +1,6 @@
 import { TileLayer, type TileLayerProps } from '@deck.gl/geo-layers';
 import type { Manifest } from '@meteojoy/contracts';
-import type { ThunderLayer } from './frames';
+import type { RawLayer } from './frames';
 import { HatchBitmapLayer } from './hatch-bitmap-layer';
 import { THUNDER_FROM } from './thunder';
 import type { TileCache } from './tile-cache';
@@ -13,11 +13,11 @@ type Tile = ImageBitmap | null;
 export interface ThunderTileLayerOptions {
   tiles: Manifest['tiles'];
   /** A két kocka zivatarrétege; ahol sehol nincs esély, a futás nem ír réteget. */
-  from: ThunderLayer | undefined;
-  to: ThunderLayer | undefined;
+  from: RawLayer | undefined;
+  to: RawLayer | undefined;
   mix: number;
   /** A következő kocka rétege, előtöltésre. */
-  prefetch: ThunderLayer | undefined;
+  prefetch: RawLayer | undefined;
   cache: TileCache;
   /** Csupa nodata csempe a hiányzók helyére. */
   empty: HTMLCanvasElement;

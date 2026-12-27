@@ -44,13 +44,13 @@ import {
   frameKey,
   framesOf,
   predictabilityOf,
-  thunderOf,
+  rawOf,
 } from './frames';
 import { cssRgb } from './css-color';
 import { emptyTile } from './data-tile';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
-import { Legend } from './legend';
+import { FULL_SUN_HOURS, Legend } from './legend';
 import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
 import { addNightLayer, showNight } from './night';
 import { PEAKS_LAYER, addPeaksLayer, peakAt, peakLabel } from './peaks';
@@ -298,7 +298,12 @@ export default class MapPage implements MapHost {
   /** A keresés a térkép közepe felé súlyoz. */
   protected readonly searchNear = computed(() => this.center() ?? { lat: 47.5, lon: 15 });
   protected readonly mapLayers = computed(() =>
-    MAP_LAYERS.filter((l) => l.id !== 'detail' || this.region()),
+    MAP_LAYERS.filter(
+      ({ id }) =>
+        (id !== 'detail' || this.region()) &&
+        (id !== 'sunshine' ||
+          (this.overlay() && this.view() === 'day' && this.sunshineLayers().size)),
+    ),
   );
   protected readonly visibleLayers = signal(defaultVisibleLayers());
   /** Nincs WebGL: a térkép nem jeleníthető meg. */
@@ -321,7 +326,22 @@ export default class MapPage implements MapHost {
   });
   private readonly thunderLayers = computed(() => {
     const manifest = this.manifest();
-    return manifest ? thunderOf(manifest) : new Map<string, never>();
+    return manifest ? rawOf(manifest, 'thunder') : new Map<string, never>();
+  });
+  private readonly sunshineLayers = computed(() => {
+    const manifest = this.manifest();
+    return manifest ? rawOf(manifest, 'sunshine') : new Map<string, never>();
+  });
+  /** A két kocka napsütésrétege, ha be van kapcsolva; ilyenkor az index színei helyett látszik. */
+  protected readonly sunshine = computed(() => {
+    const blend = this.blend();
+    // a WebGL2 nélküli tartalék csak az index skáláját ismeri
+    if (!blend || !this.overlay() || !this.visibleLayers().has('sunshine') || this.premium()) {
+      return undefined;
+    }
+    const from = this.sunshineLayers().get(frameKey(blend.from));
+    const to = this.sunshineLayers().get(frameKey(blend.to));
+    return from && to ? { from, to, mix: blend.mix } : undefined;
   });
   /** A két kocka zivatarrétege, ha be van kapcsolva és legalább az egyiknek van. */
   protected readonly thunder = computed(() => {
@@ -406,7 +426,9 @@ export default class MapPage implements MapHost {
   private readonly shown = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownDetail = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownThunder = new Map<string, readonly (ImageBitmap | null)[]>();
+  private readonly shownSunshine = new Map<string, readonly (ImageBitmap | null)[]>();
   private colormap?: HTMLCanvasElement;
+  private sunColormap?: HTMLCanvasElement;
   private noTile?: HTMLCanvasElement;
   private stripe: [number, number, number] = [1, 0, 0];
   /** A következő igazítás ráközelít (keresési találat). */
@@ -613,9 +635,12 @@ export default class MapPage implements MapHost {
 
   private createMap(): void {
     const root = getComputedStyle(document.documentElement);
-    this.colormap = colormapCanvas(
-      [0, 25, 50, 75, 100].map((v) => root.getPropertyValue(`--mj-index-${v}`).trim()),
-    );
+    const ramp = (name: string) =>
+      colormapCanvas(
+        [0, 25, 50, 75, 100].map((v) => root.getPropertyValue(`--mj-${name}-${v}`).trim()),
+      );
+    this.colormap = ramp('index');
+    this.sunColormap = ramp('sunshine');
     this.noTile = emptyTile();
     this.stripe = cssRgb('--mj-thunder');
     const dark = matchMedia('(prefers-color-scheme: dark)').matches;
@@ -644,8 +669,8 @@ export default class MapPage implements MapHost {
       map.addControl(overlay as unknown as IControl);
       this.overlay.set(overlay);
     } else {
-      const ramp = this.colormap.getContext('2d')?.getImageData(0, 0, 256, 1).data;
-      if (ramp) this.fallback = new RasterIndexFallback(map, this.cache, ramp);
+      const colors = this.colormap.getContext('2d')?.getImageData(0, 0, 256, 1).data;
+      if (colors) this.fallback = new RasterIndexFallback(map, this.cache, colors);
     }
     map.once('load', () => {
       // az index a vízfelületek és a felirattömb alá, a fátyol és a csúcsréteg a stílus végére kerül
@@ -688,7 +713,8 @@ export default class MapPage implements MapHost {
     if (!manifest || !blend || !this.colormap || this.beforeId() === undefined) return;
     const frames = this.frames();
     const certainty = this.certainty();
-    const showIndex = this.visibleLayers().has('index') && !this.premium();
+    const sunshine = this.sunshine();
+    const showIndex = this.visibleLayers().has('index') && !this.premium() && !sunshine;
     if (this.fallback) {
       const frame = this.frame();
       this.fallback.show(manifest.tiles, showIndex ? frame : undefined, beforeId);
@@ -724,6 +750,19 @@ export default class MapPage implements MapHost {
           clip: { bounds: detail.bounds, side: 1 },
           prefetch: next ? detail.pathsOf(next) : [],
           shown: this.shownDetail,
+        }),
+      sunshine &&
+        indexTileLayer({
+          ...index,
+          id: 'sunshine',
+          tiles: manifest.tiles,
+          blend: sunshine,
+          colormap: this.sunColormap!,
+          domain: [0, FULL_SUN_HOURS],
+          prefetch: [next && this.sunshineLayers().get(frameKey(next))?.path].filter(
+            (p) => p !== undefined,
+          ),
+          shown: this.shownSunshine,
         }),
       thunder &&
         thunderTileLayer({

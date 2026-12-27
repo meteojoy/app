@@ -15,6 +15,8 @@ export const MAP_LAYERS: readonly MapLayerOption[] = [
   { id: 'uncertainty', label: 'uncertainty', visibleByDefault: true },
   // a zivatar esélye piros csíkozásként az index fölött
   { id: 'thunder', label: 'thunder', visibleByDefault: true },
+  // a becsült napsütéses órák az index színei helyett; csak napi nézetben van
+  { id: 'sunshine', label: 'sunshine', visibleByDefault: false },
   { id: 'peaks', label: 'peaks', visibleByDefault: false },
   // a futás részletes régiója (Alpok) finomabb rácson; csak akkor választható, ha a futásban van
   { id: 'detail', label: 'detail', visibleByDefault: false },

@@ -1,19 +1,35 @@
 import { Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+/**
+ * A napsütés-skála felső vége, óra. Nyáron ennél több is lehet, de 12 óra fölött már mindegy; télen
+ * viszont a legfeljebb 8–9 óra így is a skála kétharmadát kitölti.
+ */
+export const FULL_SUN_HOURS = 12;
+
 /** Jelmagyarázat: ugyanazokból a tokenekből, mint a térkép színskála-textúrája. */
 @Component({
   selector: 'mj-legend',
   imports: [TranslocoDirective],
   template: `
     <figure *transloco="let t; prefix: 'map.legend'">
-      <figcaption>{{ t('title', { activity: activity() }) }}</figcaption>
-      <div class="ramp" aria-hidden="true"></div>
-      <div class="ticks">
-        <span>0 · {{ t('poor') }}</span>
-        <span>100 · {{ t('good') }}</span>
-      </div>
-      @if (uncertainty()) {
+      @if (sunshine()) {
+        <figcaption>{{ t('sunshine') }}</figcaption>
+        <div class="ramp sun" aria-hidden="true"></div>
+        <div class="ticks">
+          <span>0</span>
+          <span>{{ fullSun / 2 }}</span>
+          <span>{{ t('fullSun', { hours: fullSun }) }}</span>
+        </div>
+      } @else {
+        <figcaption>{{ t('title', { activity: activity() }) }}</figcaption>
+        <div class="ramp" aria-hidden="true"></div>
+        <div class="ticks">
+          <span>0 · {{ t('poor') }}</span>
+          <span>100 · {{ t('good') }}</span>
+        </div>
+      }
+      @if (uncertainty() && !sunshine()) {
         <p class="uncertainty">
           <span class="swatch" aria-hidden="true"></span>
           {{ t('uncertainty') }}
@@ -52,6 +68,16 @@ import { TranslocoDirective } from '@jsverse/transloco';
         var(--mj-index-50),
         var(--mj-index-75),
         var(--mj-index-100)
+      );
+    }
+    .sun {
+      background: linear-gradient(
+        to right,
+        var(--mj-sunshine-0),
+        var(--mj-sunshine-25),
+        var(--mj-sunshine-50),
+        var(--mj-sunshine-75),
+        var(--mj-sunshine-100)
       );
     }
     .ticks,
@@ -101,6 +127,9 @@ export class Legend {
   readonly uncertainty = input(false);
   /** A térkép csíkozással mutatja a zivatar esélyét. */
   readonly thunder = input(false);
+  /** A térkép a napsütéses órákat mutatja az index helyett. */
+  readonly sunshine = input(false);
+  protected readonly fullSun = FULL_SUN_HOURS;
 }
 
 const STOPS = [0, 25, 50, 75, 100];

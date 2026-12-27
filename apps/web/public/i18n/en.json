@@ -24,7 +24,9 @@
       "uncertainty": "Fainter: less certain forecast",
       "thunder": "Red stripes: chance of thunder (above 5%)",
       "notWarning": "Not a weather warning.",
-      "official": "Official warnings"
+      "official": "Official warnings",
+      "sunshine": "Sunshine (estimate)",
+      "fullSun": "{{ hours }}+ h"
     },
     "play": "Play",
     "unsupported": "Your browser cannot display the map (WebGL is not available). Please try a current version of Chrome, Edge, Firefox or Safari.",
@@ -34,6 +36,7 @@
       "peaks": "Peaks",
       "uncertainty": "Uncertainty",
       "thunder": "Chance of thunder",
+      "sunshine": "Sunshine hours (instead of the index)",
       "detail": "Detailed Alps (2 km)"
     },
     "detail": {

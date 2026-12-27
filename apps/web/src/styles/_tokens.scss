@@ -96,6 +96,14 @@
   --mj-index-50: #fee08b;
   --mj-index-75: #66bd63;
   --mj-index-100: #006837;
+
+  // Napsütéses órák 0–12: borult palaszürkétől a világos sárgáig. A világosság egyenletesen nő
+  // (OKLab 39 → 93), ezért színtévesztéssel is olvasható, és nem keverhető össze az indexszel.
+  --mj-sunshine-0: #39465e;
+  --mj-sunshine-25: #6b7180;
+  --mj-sunshine-50: #a0997f;
+  --mj-sunshine-75: #d6c15c;
+  --mj-sunshine-100: #ffec5c;
 }
 
 // Kézi témaváltás (a beállításokból) felülírja a rendszerét.
