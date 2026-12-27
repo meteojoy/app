@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.8.0...meteojoy-app-v0.9.0) (2026-12-27)
+
+
+### Features
+
+* **api:** place search from the own database ([f6f8bf6](https://github.com/meteojoy/app/commit/f6f8bf6b9b569711da39a8de3e75822c1aa1b593))
+* **infra:** accept only Cloudflare's origin pulls at the server ([2aa1bf9](https://github.com/meteojoy/app/commit/2aa1bf99a0f30211759aef074e311c2601af9964))
+* **web:** search places through the own API ([311317d](https://github.com/meteojoy/app/commit/311317dad85a05dca0a6b64c00ad944589db2c44))
+
+
+### Bug Fixes
+
+* **ci:** deploy production from the release workflow ([ed84d51](https://github.com/meteojoy/app/commit/ed84d5120c371cfe99285350b294e493f0f150b7))
+* **ci:** set up buildx so the deploy build can export its cache ([69db4cf](https://github.com/meteojoy/app/commit/69db4cf990dcf7efb3d577c60fc7a10c294c4c40))
+
 ## [0.8.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.7.0...meteojoy-app-v0.8.0) (2026-12-24)
 
 
