@@ -34,6 +34,12 @@ write_files:
     content: |
       APT::Periodic::Update-Package-Lists "1";
       APT::Periodic::Unattended-Upgrade "1";
+  # A kernelfrissítéshez újraindítás kell; csak akkor indul újra, ha egy frissítés kéri (04:00 UTC).
+  # A konténerek (restart: unless-stopped) maguktól visszajönnek.
+  - path: /etc/apt/apt.conf.d/52meteojoy-reboot
+    content: |
+      Unattended-Upgrade::Automatic-Reboot "true";
+      Unattended-Upgrade::Automatic-Reboot-Time "04:00";
 
 runcmd:
   - systemctl enable --now docker fail2ban
