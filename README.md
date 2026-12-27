@@ -1,6 +1,6 @@
 # MeteoJoy
 
-Where and when will the weather be right for what you want to do? A 0–100 weather index per activity (hiking, cycling, beach, sightseeing, sailing) on a map, validated by meteorologists.
+Where and when will the weather be right for what you want to do? A 0–100 weather index per activity (hiking, cycling, beach, sightseeing, sailing) on a map.
 
 ## Getting started
 
