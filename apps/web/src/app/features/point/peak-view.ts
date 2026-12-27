@@ -10,7 +10,7 @@ export interface PeakLevelView {
   /** m */
   elevation: number;
   t: Series;
-  /** Hőérzet (UTCI árnyékban). */
+  /** Hőérzet: hidegben szélhűtés, melegben UTCI árnyékban. */
   feelsLike: Series;
   wind: Series;
   /** Ahonnan fúj, fok. */
@@ -19,7 +19,7 @@ export interface PeakLevelView {
   gust: Series;
   /** A csapadék hó-hányada, %. */
   snow: Series;
-  /** 1: a szint felhőben van, 0: nincs. */
+  /** 1: a szint felhőben van, 0: nincs; május–szeptemberben csupa `null`. */
   cloud: Series;
   /** A kocka tevékenységének órás indexe; csak a csúcson, és ha a tevékenységnek van ilyen. */
   index: Series;
@@ -35,7 +35,7 @@ export interface PeakView {
   levels: PeakLevelView[];
   freezingLevel: Series;
   precip: Series;
-  /** m; `null`, ha a profilban nincs felhő. */
+  /** m; `null`, ha a profilban nincs felhő, május–szeptemberben mindig. */
   cloudBase: Series;
   /** Mértékegység változónként, a manifestből. */
   units: Readonly<Record<string, string>>;

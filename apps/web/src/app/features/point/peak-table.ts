@@ -215,12 +215,20 @@ export class PeakTable {
       ].filter((row) => row.values.some((v) => v !== null)),
     }));
   });
-  /** Az egész hegyre vonatkozó sorok, mindegyik saját csoportban. */
-  protected readonly whole = computed(() => [
-    { variable: 'freezing_level', values: this.view().freezingLevel, digits: 0 },
-    { variable: 'precip', values: this.view().precip, digits: 1 },
-    { variable: 'cloud_base', values: this.view().cloudBase, digits: 0 },
-  ]);
+  /**
+   * Az egész hegyre vonatkozó sorok, mindegyik saját csoportban. Nyáron a pipeline nem ad felhőt (a
+   * jel akkor megbízhatatlan), ilyenkor a felhőalap sora is kimarad; télen az üres felhőalap azt
+   * jelenti, hogy nincs felhő.
+   */
+  protected readonly whole = computed(() => {
+    const { freezingLevel, precip, cloudBase, levels } = this.view();
+    const cloudKnown = levels.some((level) => level.cloud.some((v) => v !== null));
+    return [
+      { variable: 'freezing_level', values: freezingLevel, digits: 0 },
+      { variable: 'precip', values: precip, digits: 1 },
+      ...(cloudKnown ? [{ variable: 'cloud_base', values: cloudBase, digits: 0 }] : []),
+    ];
+  });
   // mint a meteogram tengelye
   private readonly hourFormat = computed(
     () => new Intl.DateTimeFormat(this.lang(), { hour: 'numeric' }),
