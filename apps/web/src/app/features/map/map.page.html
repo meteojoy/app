@@ -41,7 +41,7 @@
           [uncertainty]="!!certainty()"
           [thunder]="!!thunder()"
         />
-        <mj-layer-selector [layers]="mapLayers" [(visible)]="visibleLayers" />
+        <mj-layer-selector [layers]="mapLayers()" [(visible)]="visibleLayers" />
       </div>
     </div>
 
@@ -85,6 +85,18 @@
           }
         }
       }
+      <!-- a nézet a részletes régióba ért: a hüvelykujj-zónában felajánljuk (és ki is kapcsolható) -->
+      <div class="offer" role="status" [hidden]="expanded() && !desktop()">
+        @if (offered(); as region) {
+          <button
+            type="button"
+            [attr.aria-pressed]="visibleLayers().has('detail')"
+            (click)="toggleDetail()"
+          >
+            {{ t('detail.' + region.id) }}
+          </button>
+        }
+      </div>
       <!-- mobilon a kinyitott részletek átveszik az idősáv helyét -->
       <div class="bottom" [hidden]="expanded() && !desktop()">
         <!-- egy sorban: nézetváltó, lejátszás és a naptár, a felső élén az idővonallal -->

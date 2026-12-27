@@ -11,8 +11,11 @@ export const RunId = z.string().regex(/^\d{10}$/);
 export const FilePath = z.string().regex(/^(free|premium)\/[A-Za-z0-9_\-./]+$/);
 
 export const Model = z
-  .enum(['ifs', 'icon-eu', 'ifs-ens'])
-  .describe('ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers).');
+  .enum(['ifs', 'icon-eu', 'ifs-ens', 'icon-ch2'])
+  .describe(
+    'ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers). ' +
+      'icon-ch2: the 2.1 km Alpine model of MeteoSwiss (only in a region).',
+  );
 export type Model = z.infer<typeof Model>;
 
 export const LocalizedText = z.object({ hu: z.string().min(1), en: z.string().min(1) });
@@ -248,6 +251,22 @@ export const TripsFile = z
   .describe('Daily index per airport for the trip planner (see the trips contract).');
 export type TripsFile = z.infer<typeof TripsFile>;
 
+export const Region = z
+  .object({
+    id: z.string().regex(/^[a-z][a-z0-9_]*$/),
+    model: Model.describe('The high-resolution model of the region.'),
+    bounds: TileSet.shape.bounds,
+    manifest: FilePath,
+  })
+  .describe(
+    'A part of the map on a finer grid. Its manifest is a Manifest of its own, with tiles, index ' +
+      'and predictability layers and points, but no thunder layers, peaks or trips. It has the ' +
+      'same activities, and the same hours and days as the free layers and packs of this run, so ' +
+      'the two are interchangeable inside the bounds; the values meet at the edge of the bounds. ' +
+      'The tiles and the point grid reach a little beyond the bounds.',
+  );
+export type Region = z.infer<typeof Region>;
+
 export const Manifest = z.object({
   schema_version: z.literal(MANIFEST_SCHEMA_VERSION),
   run: z.object({
@@ -267,6 +286,10 @@ export const Manifest = z.object({
     .array(TripsFile)
     .optional()
     .describe('Only for activities that are offered in the trip planner.'),
+  regions: z
+    .array(Region)
+    .optional()
+    .describe('Missing when no high-resolution model was available for the run.'),
 });
 export type Manifest = z.infer<typeof Manifest>;
 

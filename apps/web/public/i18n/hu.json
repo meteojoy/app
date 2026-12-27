@@ -32,7 +32,11 @@
       "index": "Időjárás-index",
       "peaks": "Csúcsok",
       "uncertainty": "Bizonytalanság",
-      "thunder": "Zivatar esélye"
+      "thunder": "Zivatar esélye",
+      "detail": "Részletes Alpok (2 km)"
+    },
+    "detail": {
+      "alps": "Alpok: részletes, 2 km-es előrejelzés"
     },
     "sun": {
       "label": "A nap a térkép közepén: napkelte {{ sunrise }}, napnyugta {{ sunset }}, legmagasabban {{ max }}.",

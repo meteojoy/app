@@ -11,6 +11,9 @@ import { DATA_TILE_GLSL } from './data-tile';
  * predictability-ből jön, `mix(minOpacity, 1, p / 100)`: a biztos előrejelzés fed, a teljesen
  * bizonytalan félig átlátszó. A deck.gl a réteg `opacity`-jét gammakorrigálja (^1/2.2); itt is, így
  * a mértékegység ugyanaz, mint az `INDEX_OPACITY`-é, és ahol nincs predictability, ugyanaz a kép.
+ *
+ * Részletes régió: a két index-réteg félig átlátszó, egymásra rajzolva összekeveredne. A `clipSide`
+ * szerint a réteg csak a `clip` téglalapon belül (1, a részletes) vagy kívül (−1, a normál) látszik.
  */
 const uniformBlock = /* glsl */ `\
 layout(std140) uniform indexLayerUniforms {
@@ -24,6 +27,8 @@ layout(std140) uniform indexLayerUniforms {
   float pScale;
   float pOffset;
   vec2 opacity;
+  vec4 clip;
+  float clipSide;
 } indexLayer;
 `;
 
@@ -39,6 +44,11 @@ ${DATA_TILE_GLSL}
 `;
 
 const filterColor = /* glsl */ `\
+  if (indexLayer.clipSide != 0.0) {
+    bool inside = all(greaterThanEqual(geometry.uv, indexLayer.clip.xy)) &&
+      all(lessThan(geometry.uv, indexLayer.clip.zw));
+    if (inside != (indexLayer.clipSide > 0.0)) discard;
+  }
   vec2 index = dataTile_blend(
     dataTile_sample(currentTexture, geometry.uv, indexLayer.nodata),
     dataTile_sample(nextTexture, geometry.uv, indexLayer.nodata),
@@ -77,6 +87,8 @@ const indexLayerModule = {
     pScale: 'f32',
     pOffset: 'f32',
     opacity: 'vec2<f32>',
+    clip: 'vec4<f32>',
+    clipSide: 'f32',
   },
 } as const;
 
@@ -104,6 +116,10 @@ export interface IndexBitmapLayerProps {
   certaintyEncoding: { nodata: number; scale: number; offset: number };
   /** A teljesen bizonytalan pont, illetve a predictability nélküli pont átlátszatlansága. */
   certaintyOpacity: [number, number];
+  /** Téglalap a csempe koordinátáiban (bal, felső, jobb, alsó; 0–1 a csempe). */
+  clip: [number, number, number, number];
+  /** 1: csak a téglalapon belül rajzol, −1: csak kívül, 0: mindenhol. */
+  clipSide: -1 | 0 | 1;
 }
 
 const defaultProps: DefaultProps<IndexBitmapLayerProps & BitmapLayerProps> = {
@@ -120,6 +136,8 @@ const defaultProps: DefaultProps<IndexBitmapLayerProps & BitmapLayerProps> = {
   nextCertaintyImage: { type: 'image', value: null, async: true },
   certaintyEncoding: { nodata: 255, scale: 1, offset: 0 },
   certaintyOpacity: [1, 1],
+  clip: [0, 0, 0, 0],
+  clipSide: 0,
 };
 
 export class IndexBitmapLayer extends BitmapLayer<Required<IndexBitmapLayerProps>> {
@@ -159,6 +177,8 @@ export class IndexBitmapLayer extends BitmapLayer<Required<IndexBitmapLayerProps
         pScale: certaintyEncoding.scale,
         pOffset: certaintyEncoding.offset,
         opacity: certaintyOpacity,
+        clip: this.props.clip,
+        clipSide: this.props.clipSide,
       },
     });
     super.draw(opts);

@@ -16,6 +16,8 @@ export const MAP_LAYERS: readonly MapLayerOption[] = [
   // a zivatar esélye piros csíkozásként az index fölött
   { id: 'thunder', label: 'thunder', visibleByDefault: true },
   { id: 'peaks', label: 'peaks', visibleByDefault: false },
+  // a futás részletes régiója (Alpok) finomabb rácson; csak akkor választható, ha a futásban van
+  { id: 'detail', label: 'detail', visibleByDefault: false },
 ];
 
 export const defaultVisibleLayers = (): ReadonlySet<string> =>

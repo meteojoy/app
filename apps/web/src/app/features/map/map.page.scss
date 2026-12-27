@@ -196,6 +196,15 @@
   overflow-x: auto;
   scrollbar-width: none;
 
+  button:disabled {
+    border: 1px dashed var(--mj-text-muted);
+    color: var(--mj-text-muted);
+    cursor: default;
+  }
+}
+
+.chips,
+.offer {
   button {
     flex-shrink: 0;
     min-block-size: var(--mj-touch-target);
@@ -210,16 +219,23 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  button:disabled {
-    border: 1px dashed var(--mj-text-muted);
-    color: var(--mj-text-muted);
-    cursor: default;
-  }
-  // a bekapcsolt tevékenység benyomódik
+  // a bekapcsolt tevékenység és régió benyomódik
   button[aria-pressed='true'] {
     background: var(--mj-accent);
     color: var(--mj-surface-raised);
     box-shadow: var(--mj-shadow-pressed);
+  }
+}
+
+// a részletes régió ajánlata; a sáv üres része a térképé
+.offer {
+  pointer-events: none;
+
+  &:not(:has(button)) {
+    margin-block-end: calc(-1 * var(--mj-space-2)); // üresen a dokk hézaga se maradjon
+  }
+  button {
+    pointer-events: auto;
   }
 }
 

@@ -33,4 +33,4 @@ All rights reserved, see [LICENSE](LICENSE). This repository is publicly visible
 
 ## Data sources
 
-Weather data: ECMWF (CC BY 4.0), DWD. Map: © OpenStreetMap contributors, OpenFreeMap.
+Weather data: ECMWF (CC BY 4.0), DWD, MeteoSwiss (CC BY 4.0). Map: © OpenStreetMap contributors, OpenFreeMap.

@@ -15,8 +15,8 @@
         },
         "model": {
           "type": "string",
-          "enum": ["ifs", "icon-eu", "ifs-ens"],
-          "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers)."
+          "enum": ["ifs", "icon-eu", "ifs-ens", "icon-ch2"],
+          "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers). icon-ch2: the 2.1 km Alpine model of MeteoSwiss (only in a region)."
         },
         "time": {
           "type": "string",
@@ -199,8 +199,8 @@
               },
               "model": {
                 "type": "string",
-                "enum": ["ifs", "icon-eu", "ifs-ens"],
-                "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers)."
+                "enum": ["ifs", "icon-eu", "ifs-ens", "icon-ch2"],
+                "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers). icon-ch2: the 2.1 km Alpine model of MeteoSwiss (only in a region)."
               },
               "time": {
                 "oneOf": [
@@ -288,8 +288,8 @@
               },
               "model": {
                 "type": "string",
-                "enum": ["ifs", "icon-eu", "ifs-ens"],
-                "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers)."
+                "enum": ["ifs", "icon-eu", "ifs-ens", "icon-ch2"],
+                "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers). icon-ch2: the 2.1 km Alpine model of MeteoSwiss (only in a region)."
               },
               "time": {
                 "oneOf": [
@@ -377,8 +377,8 @@
               },
               "model": {
                 "type": "string",
-                "enum": ["ifs", "icon-eu", "ifs-ens"],
-                "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers)."
+                "enum": ["ifs", "icon-eu", "ifs-ens", "icon-ch2"],
+                "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers). icon-ch2: the 2.1 km Alpine model of MeteoSwiss (only in a region)."
               },
               "time": {
                 "oneOf": [
@@ -755,6 +755,51 @@
         },
         "required": ["activity", "access", "path"],
         "description": "Daily index per airport for the trip planner (see the trips contract)."
+      }
+    },
+    "regions": {
+      "description": "Missing when no high-resolution model was available for the run.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "model": {
+            "type": "string",
+            "enum": ["ifs", "icon-eu", "ifs-ens", "icon-ch2"],
+            "description": "The high-resolution model of the region."
+          },
+          "bounds": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "[west, south, east, north] in degrees."
+          },
+          "manifest": {
+            "type": "string",
+            "pattern": "^(free|premium)\\/[A-Za-z0-9_\\-./]+$"
+          }
+        },
+        "required": ["id", "model", "bounds", "manifest"],
+        "description": "A part of the map on a finer grid. Its manifest is a Manifest of its own, with tiles, index and predictability layers and points, but no thunder layers, peaks or trips. It has the same activities, and the same hours and days as the free layers and packs of this run, so the two are interchangeable inside the bounds; the values meet at the edge of the bounds. The tiles and the point grid reach a little beyond the bounds."
       }
     }
   },

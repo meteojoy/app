@@ -2,6 +2,7 @@ import { TileLayer, type TileLayerProps } from '@deck.gl/geo-layers';
 import type { Manifest } from '@meteojoy/contracts';
 import type { Blend, PredictabilityLayer } from './frames';
 import { IndexBitmapLayer } from './index-bitmap-layer';
+import { type Bounds, tileClip } from './region';
 import type { TileCache } from './tile-cache';
 
 /** Az index-réteg átlátszósága: az alaptérkép (utak, települések) alatta is látszik. */
@@ -25,10 +26,13 @@ interface Bbox {
 }
 
 export interface IndexTileLayerOptions {
+  id: string;
   tiles: Manifest['tiles'];
   blend: Blend;
   /** A két kocka predictability-rétege, ha a bizonytalanság be van kapcsolva és mindkettőnek van. */
   certainty?: { from: PredictabilityLayer; to: PredictabilityLayer };
+  /** A réteg a téglalapnak csak a belsejében (1) vagy csak azon kívül (−1) látszik. */
+  clip?: { bounds: Bounds; side: 1 | -1 };
   /** A következő kocka rétegei; a csempéiket előre betöltjük, hogy a lejátszás ne akadjon. */
   prefetch: readonly string[];
   cache: TileCache;
@@ -58,7 +62,7 @@ export function indexTileLayer(o: IndexTileLayerOptions) {
     ...(o.certainty ? [o.certainty.from, o.certainty.to] : []).map((l) => l.path),
   ];
   const props: TileLayerProps<TileIndex> & { beforeId?: string } = {
-    id: 'index',
+    id: o.id,
     data: null,
     opacity: INDEX_OPACITY,
     beforeId: o.beforeId,
@@ -67,7 +71,7 @@ export function indexTileLayer(o: IndexTileLayerOptions) {
     extent: o.tiles.bounds,
     tileSize: 256,
     getTileData: ({ index }) => index,
-    updateTriggers: { renderSubLayers: [...paths, mix, o.loaded] },
+    updateTriggers: { renderSubLayers: [...paths, mix, o.loaded, o.clip?.side] },
     renderSubLayers: (sub) => {
       const { x, y, z } = sub.tile.index;
       const key = `${z}/${x}/${y}`;
@@ -101,6 +105,7 @@ export function indexTileLayer(o: IndexTileLayerOptions) {
         nextCertaintyImage: nextCertaintyImage ?? nextImage,
         ...(encoding && { certaintyEncoding: encoding }),
         certaintyOpacity: [UNCERTAIN_OPACITY, INDEX_OPACITY],
+        ...(o.clip && { clip: tileClip(o.clip.bounds, x, y, z), clipSide: o.clip.side }),
       });
     },
   };

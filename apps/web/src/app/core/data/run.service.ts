@@ -23,7 +23,7 @@ export const DATA_URL = new InjectionToken<string>('DATA_URL', {
 const REFRESH_MS = 10 * 60_000;
 
 /** Ezt a szerződésverziót érti az app (`MANIFEST_SCHEMA_VERSION`). */
-const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 1;
 
 /**
  * A pipeline publikálás előtt a JSON Schema ellen validál, ezért itt csak a verziót nézzük.

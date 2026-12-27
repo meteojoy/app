@@ -32,7 +32,11 @@
       "index": "Weather index",
       "peaks": "Peaks",
       "uncertainty": "Uncertainty",
-      "thunder": "Chance of thunder"
+      "thunder": "Chance of thunder",
+      "detail": "Detailed Alps (2 km)"
+    },
+    "detail": {
+      "alps": "Alps: detailed 2 km forecast"
     },
     "sun": {
       "label": "Sun at the map centre: rises {{ sunrise }}, sets {{ sunset }}, highest {{ max }}.",

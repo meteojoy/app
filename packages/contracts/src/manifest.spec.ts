@@ -23,6 +23,20 @@ describe('manifest contract', () => {
     expect(Manifest.safeParse(manifest).success).toBe(false);
   });
 
+  it('accepts a detailed region and rejects one without bounds', () => {
+    const manifest = read('../examples/manifest.json') as Manifest;
+    const region = {
+      id: 'alps',
+      model: 'icon-ch2' as const,
+      bounds: [5, 43.4, 16.6, 48.6] as [number, number, number, number],
+      manifest: 'free/runs/2026120900/alps/manifest.json',
+    };
+    expect(Manifest.safeParse({ ...manifest, regions: [region] }).error).toBeUndefined();
+    const { bounds, ...unbounded } = region;
+    expect(bounds).toHaveLength(4);
+    expect(Manifest.safeParse({ ...manifest, regions: [unbounded] }).success).toBe(false);
+  });
+
   it('committed JSON Schemas match the Zod schemas (run `pnpm schemas` after a change)', () => {
     expect(read('../schemas/manifest.schema.json')).toEqual(manifestJsonSchema());
     expect(read('../schemas/latest.schema.json')).toEqual(latestJsonSchema());

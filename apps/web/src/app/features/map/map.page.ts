@@ -21,12 +21,12 @@ import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { MapboxOverlay } from '@deck.gl/mapbox';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LngLatBounds, Map as MapLibre, Marker, Popup, type IControl } from 'maplibre-gl';
-import { RunService } from '../../core/data/run.service';
+import { RunService, SCHEMA_VERSION, checked } from '../../core/data/run.service';
 import { API_URL, nearestPlaceRequest } from '../../core/places/places';
 import type { Lang } from '../../core/i18n/i18n';
 import { type LatLon, PointPanel } from '../point/point-panel';
 import { PointSummary } from '../point/point-summary';
-import type { PlaceNearestResponse } from '@meteojoy/contracts';
+import type { Manifest, PlaceNearestResponse } from '@meteojoy/contracts';
 import { LocateButton } from '../search/locate-button';
 import { PlaceSearch } from '../search/place-search';
 import { addWaterAbove, brightenLabels, topLabels } from './basemap';
@@ -34,6 +34,7 @@ import { DayStrip } from './day-strip';
 import { localDay } from '../../core/time/local-day';
 import { MapHost, type MapPanel } from './map-host';
 import {
+  type IndexLayer,
   type View,
   blendAt,
   firstOfDay,
@@ -53,6 +54,7 @@ import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
 import { addNightLayer, showNight } from './night';
 import { PEAKS_LAYER, addPeaksLayer, peakAt, peakLabel } from './peaks';
 import { RasterIndexFallback } from './raster-fallback';
+import { type Bounds, DETAIL_SHARE, contains, viewShare } from './region';
 import { SunPath } from './sun-path';
 import { thunderTileLayer } from './thunder-tile-layer';
 import { TileCache } from './tile-cache';
@@ -207,12 +209,56 @@ export default class MapPage implements MapHost {
     },
     { equal: (a, b) => a?.lat === b?.lat && a?.lon === b?.lon },
   );
-  /** A pont idősorai az ingyenes csomagból; a premium napokon a nézet jelzi, hogy nincs benne. */
+  /**
+   * A futás részletes régiója (Alpok, ICON-CH2). A WebGL2 nélküli tartalék nem tudja kivágni a
+   * helyét a normál rétegből, ezért ott nem választható.
+   * ponytail: egy régió van; ha több lesz, a nézetbe eső kell, nem az első
+   */
+  private readonly region = computed(() =>
+    this.overlay() ? this.manifest()?.regions?.[0] : undefined,
+  );
+  /** A régió, ha a nézet eléggé odamozdult: ilyenkor a térkép felajánlja a részletes réteget. */
+  protected readonly offered = computed(() => {
+    const region = this.region();
+    const view = this.viewBounds();
+    return region && view && viewShare(view, region.bounds) >= DETAIL_SHARE ? region : undefined;
+  });
+  /** A régió manifestje; csak akkor töltjük le, ha a réteg be van kapcsolva. */
+  private readonly detailManifest = httpResource(
+    () => {
+      const region = this.region();
+      return region && this.visibleLayers().has('detail')
+        ? `${this.run.baseUrl}${region.manifest}`
+        : undefined;
+    },
+    { parse: checked<Manifest>(SCHEMA_VERSION) },
+  );
+  /** A bekapcsolt és betöltött régió; a kockái, napjai és mezői a normál futáséival azonosak. */
+  private readonly detail = computed(() => {
+    const bounds = this.region()?.bounds;
+    const manifest = this.detailManifest.hasValue() ? this.detailManifest.value() : undefined;
+    const activity = this.activity();
+    if (!bounds || !manifest || !activity) return undefined;
+    const frames = framesOf(manifest, activity, this.view());
+    return {
+      bounds,
+      manifest,
+      frames: new Map(frames.map((f) => [frameKey(f), f])),
+      predictability: predictabilityOf(manifest, activity),
+    };
+  });
+
+  /**
+   * A pont idősorai az ingyenes csomagból (a bekapcsolt régióban a régióéból, hogy a buborék a
+   * térkép számát mutassa); a premium napokon a nézet jelzi, hogy nincs benne.
+   */
   protected readonly series = resource({
     params: () => {
-      const points = this.manifest()?.points;
-      const pack = points?.packs.find((p) => p.access === 'free');
       const target = this.target();
+      const detail = this.detail();
+      const inDetail = detail && target && contains(detail.bounds, target);
+      const points = (inDetail ? detail.manifest : this.manifest())?.points;
+      const pack = points?.packs.find((p) => p.access === 'free');
       return points && pack && target ? { points, pack, ...target } : undefined;
     },
     loader: ({ params: { points, pack, lat, lon } }) =>
@@ -234,7 +280,9 @@ export default class MapPage implements MapHost {
   protected readonly basemapAttribution = BASEMAP_ATTRIBUTION;
   /** A keresés a térkép közepe felé súlyoz. */
   protected readonly searchNear = computed(() => this.center() ?? { lat: 47.5, lon: 15 });
-  protected readonly mapLayers = MAP_LAYERS;
+  protected readonly mapLayers = computed(() =>
+    MAP_LAYERS.filter((l) => l.id !== 'detail' || this.region()),
+  );
   protected readonly visibleLayers = signal(defaultVisibleLayers());
   /** Nincs WebGL: a térkép nem jeleníthető meg. */
   protected readonly unsupported = signal(false);
@@ -328,6 +376,8 @@ export default class MapPage implements MapHost {
   private readonly beforeId = signal<string | null | undefined>(undefined);
   private fallback?: RasterIndexFallback;
   private readonly center = signal<{ lat: number; lon: number; z: number } | undefined>(undefined);
+  /** A látható terület: nyugat, dél, kelet, észak. */
+  private readonly viewBounds = signal<Bounds | undefined>(undefined);
   readonly mapCenter = this.center.asReadonly();
   readonly mapInstance = this.map.asReadonly();
   /** A nyitott gyerek-útvonal panelje (pl. az utazástervező); mobilon az alsó dokk helyén van. */
@@ -337,6 +387,7 @@ export default class MapPage implements MapHost {
   private readonly tileLoads = signal(0);
   private readonly cache = new TileCache(this.run.baseUrl);
   private readonly shown = new Map<string, readonly (ImageBitmap | null)[]>();
+  private readonly shownDetail = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownThunder = new Map<string, readonly (ImageBitmap | null)[]>();
   private colormap?: HTMLCanvasElement;
   private noTile?: HTMLCanvasElement;
@@ -457,6 +508,14 @@ export default class MapPage implements MapHost {
 
   protected panelOpened(component: Partial<MapPanel>): void {
     this.panel.set(component.host?.nativeElement);
+  }
+
+  protected toggleDetail(): void {
+    this.visibleLayers.update((visible) => {
+      const next = new Set(visible);
+      if (!next.delete('detail')) next.add('detail');
+      return next;
+    });
   }
 
   protected setView(view: View): void {
@@ -583,6 +642,8 @@ export default class MapPage implements MapHost {
     const updateCenter = () => {
       const { lat, lng } = map.getCenter();
       this.center.set({ lat, lon: lng, z: map.getZoom() });
+      const view = map.getBounds();
+      this.viewBounds.set([view.getWest(), view.getSouth(), view.getEast(), view.getNorth()]);
     };
     map.on('moveend', updateCenter);
     // kerekítve, hogy az URL-ből visszaállított pont ugyanaz legyen; csúcs közelében a csúcs
@@ -615,19 +676,31 @@ export default class MapPage implements MapHost {
     const nextCertainty = certainty && next && this.predictability().get(frameKey(next));
     const thunder = this.thunder();
     const onTileLoad = () => this.tileLoads.update((n) => n + 1);
+    const index = { cache: this.cache, colormap: this.colormap, loaded, beforeId, onTileLoad };
+    const detail = this.detailLayers();
     const layers = [
       showIndex &&
         indexTileLayer({
+          ...index,
+          id: 'index',
           tiles: manifest.tiles,
           blend,
           certainty,
+          clip: detail && { bounds: detail.bounds, side: -1 },
           prefetch: [next?.path, nextCertainty?.path].filter((p) => p !== undefined),
-          cache: this.cache,
-          colormap: this.colormap,
           shown: this.shown,
-          loaded,
-          beforeId,
-          onTileLoad,
+        }),
+      showIndex &&
+        detail &&
+        indexTileLayer({
+          ...index,
+          id: 'detail',
+          tiles: detail.tiles,
+          blend: detail.blend,
+          certainty: detail.certainty,
+          clip: { bounds: detail.bounds, side: 1 },
+          prefetch: next ? detail.pathsOf(next) : [],
+          shown: this.shownDetail,
         }),
       thunder &&
         thunderTileLayer({
@@ -646,6 +719,31 @@ export default class MapPage implements MapHost {
     ];
     overlay.setProps({ layers });
     this.map()?.triggerRepaint();
+  }
+
+  /** A régió rétegei a térkép két kockájához; `undefined`, ha valamelyik kockát nem fedi. */
+  private detailLayers() {
+    const detail = this.detail();
+    const blend = this.blend();
+    if (!detail || !blend) return undefined;
+    const from = detail.frames.get(frameKey(blend.from));
+    const to = detail.frames.get(frameKey(blend.to));
+    if (!from || !to) return undefined;
+    const uncertain = this.certainty();
+    const pFrom = uncertain && detail.predictability.get(frameKey(from));
+    const pTo = uncertain && detail.predictability.get(frameKey(to));
+    return {
+      bounds: detail.bounds,
+      tiles: detail.manifest.tiles,
+      blend: { from, to, mix: blend.mix },
+      certainty: pFrom && pTo ? { from: pFrom, to: pTo } : undefined,
+      /** Egy kocka csempéi előtöltéshez. */
+      pathsOf: (frame: IndexLayer) =>
+        [
+          detail.frames.get(frameKey(frame))?.path,
+          uncertain && detail.predictability.get(frameKey(frame))?.path,
+        ].filter((p) => p !== undefined),
+    };
   }
 
   /** Lejátszás: a pozíció folyamatosan nő, a végén megáll. */
