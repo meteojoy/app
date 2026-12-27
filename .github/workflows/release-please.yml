@@ -16,7 +16,7 @@ jobs:
       tag: ${{ steps.release.outputs.tag_name }}
     steps:
       - id: release
-        uses: googleapis/release-please-action@v5
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
 
   # Kiadás után az éles deploy innen indul: a GITHUB_TOKEN-nel létrehozott címke a Deploy
   # workflow-t nem indítaná el, így PAT sem kell.
