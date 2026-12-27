@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.9.0...meteojoy-app-v0.10.0) (2026-12-27)
+
+
+### Features
+
+* **api:** name of the nearest settlement to a point ([43fb893](https://github.com/meteojoy/app/commit/43fb89382e51afd5fa9565b86d4715a14ce69a0c))
+* **web:** own location, point names and a resizable details sheet ([aae8a10](https://github.com/meteojoy/app/commit/aae8a10e6e7be4957c87846c46f3f02423dc3afb))
+
 ## [0.9.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.8.0...meteojoy-app-v0.9.0) (2026-12-27)
 
 
