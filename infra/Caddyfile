@@ -1,10 +1,18 @@
 # A forgalom a Cloudflare-en át jön (Full (strict) mód); a tanúsítvány Cloudflare Origin CA.
+# Authenticated Origin Pulls (zone-level, saját tanúsítvánnyal): csak az a kapcsolat jut át,
+# amelyik a saját CA-nk által aláírt kliens-tanúsítványt mutatja fel; ezt csak a Cloudflare ismeri.
+# Így a szerver IP-jén a Cloudflare megkerülésével nem érhető el az API.
 {
 	admin off
 }
 
 (common) {
-	tls /certs/origin.pem /certs/origin-key.pem
+	tls /certs/origin.pem /certs/origin-key.pem {
+		client_auth {
+			mode require_and_verify
+			trust_pool file /certs/aop-ca.pem
+		}
+	}
 	encode zstd gzip
 	header -Server
 }
