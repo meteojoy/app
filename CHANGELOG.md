@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.11.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.10.0...meteojoy-app-v0.11.0) (2026-12-27)
+
+
+### Features
+
+* accounts and weather observations ([47cd24b](https://github.com/meteojoy/app/commit/47cd24ba21afe7f199fc3b0d5dd378b2d85c8cb5))
+* **api:** keep sign-ins for half a year and purge expired rows daily ([4812446](https://github.com/meteojoy/app/commit/4812446fe553fe991132f1b2653f5d054cfca982))
+* detailed 2 km forecast layer for the Alps ([ffb7f07](https://github.com/meteojoy/app/commit/ffb7f0791fbb2d764513c8335daaa56e52992c7d))
+* **web:** chance of thunder as red stripes over the index ([67dc92c](https://github.com/meteojoy/app/commit/67dc92c882145ca1cb29aa3ff6a80046866d259d))
+* **web:** expected hours of sunshine in the sun row of a point ([dbd5b0c](https://github.com/meteojoy/app/commit/dbd5b0c16313febdef18ff5b93d09c6b99a6cd05))
+* **web:** leave out the cloud base row when the run gives no cloud data ([8f9e164](https://github.com/meteojoy/app/commit/8f9e1647bbbb0567fd6a5c2da7165b920d19a643))
+* **web:** link the terms and the privacy notice from the sign-in form ([c411460](https://github.com/meteojoy/app/commit/c41146063af6ece4a8b2c9a3b66749c28457d98b))
+* **web:** privacy notice in English and Hungarian ([c875401](https://github.com/meteojoy/app/commit/c875401a6aa1330dcd8bfe01fbd1dbc94de6b5a1))
+* **web:** short source line on the map, full list with licences in the terms panel ([9b7274c](https://github.com/meteojoy/app/commit/9b7274c73f379901aebbda80d616e83c982129a7))
+* **web:** terms of use in English and Hungarian ([2239e2d](https://github.com/meteojoy/app/commit/2239e2d380504ab8281150dc7c23da27a21e382c))
+
+
+### Bug Fixes
+
+* **web:** keep the click on a panel button while the map writes the URL ([5342eaa](https://github.com/meteojoy/app/commit/5342eaa66a5ce2865b777e7d34574508d2634a6c))
+* **web:** keep the day strip colours while the series of a new place loads ([0fdc626](https://github.com/meteojoy/app/commit/0fdc626251691ed1eb2bc480b25da60548524203))
+
 ## [0.10.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.9.0...meteojoy-app-v0.10.0) (2026-12-27)
 
 
