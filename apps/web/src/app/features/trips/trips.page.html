@@ -1,14 +1,11 @@
 <ng-container *transloco="let t; prefix: 'trips'">
   <!-- mobilon: koppintásra a következő lapméret, húzásra egy lépés fel vagy le -->
-  <button
-    type="button"
-    class="handle"
-    [attr.aria-label]="t('sheet')"
-    [attr.aria-expanded]="sheet() !== 'peek'"
-    (pointerdown)="grab($event)"
-    (pointerup)="release($event)"
-    (click)="cycle()"
-  ></button>
+  <mj-sheet-handle
+    [label]="t('sheet')"
+    [expanded]="sheet() !== 'peek'"
+    (stepped)="step($event)"
+    (tapped)="cycle()"
+  />
   <header>
     <h2 #heading tabindex="-1">{{ t('title') }}</h2>
     <a

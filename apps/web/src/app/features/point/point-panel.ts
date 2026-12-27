@@ -12,6 +12,7 @@ import type { Manifest } from '@meteojoy/contracts';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
+import { SheetHandle } from '../../core/ui/sheet-handle';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { Meteogram } from './meteogram';
@@ -26,6 +27,8 @@ export interface LatLon {
   lon: number;
   /** A helykeresőből vagy a csúcsrétegről választott pont neve. */
   name?: string;
+  /** A legközelebbi település neve, ha a pontnak nincs saját neve. */
+  near?: string;
   /** Csúcs magassága, méter. */
   elevation?: number;
 }
@@ -43,13 +46,20 @@ export function pointSubtitle(point: LatLon, lang: string): string {
  */
 @Component({
   selector: 'mj-point-panel',
-  imports: [TranslocoDirective, Meteogram, Outlook, PeakTable, SunLine],
+  imports: [TranslocoDirective, Meteogram, Outlook, PeakTable, SheetHandle, SunLine],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
+      <mj-sheet-handle
+        [label]="t('sheet')"
+        [expanded]="tall()"
+        (stepped)="resized.emit($event)"
+        (tapped)="resized.emit(tall() ? -1 : 1)"
+      />
       <header>
         <h2 #heading tabindex="-1">
-          {{ point().name ?? t('title') }} <small>{{ subtitle() }}</small>
+          {{ point().name ?? (point().near ? t('near', { name: point().near }) : t('title')) }}
+          <small>{{ subtitle() }}</small>
         </h2>
         <button type="button" class="close" [attr.aria-label]="t('close')" (click)="closed.emit()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -57,118 +67,133 @@ export function pointSubtitle(point: LatLon, lang: string): string {
           </svg>
         </button>
       </header>
-
-      @if (!manifest().points) {
-        <p>{{ t('noPoints') }}</p>
-      } @else if (series().error()) {
-        <p role="alert">{{ t('error') }}</p>
-      } @else if (series().isLoading()) {
-        <p role="status">{{ t('loading') }}</p>
-      } @else if (!view()) {
-        <p>{{ t('noData') }}</p>
-      } @else if (view(); as view) {
-        @if (view.premium) {
-          <p>{{ t('premium') }}</p>
-        } @else {
-          <div class="body">
-            <div class="facts">
-              <ul class="activities">
-                @for (a of view.activities; track a.id) {
-                  <li [class.current]="a.id === activity()">
-                    <span
-                      class="swatch"
-                      aria-hidden="true"
-                      [style.background]="color(a.value)"
-                    ></span>
-                    <span>{{ name(a.id) }}</span>
-                    <strong>{{ format(a.value, 0) }}</strong>
-                  </li>
-                }
-              </ul>
-              @if (view.best; as best) {
-                @if (best.end) {
-                  <p>
-                    {{
-                      t('bestWindow', {
-                        from: time(best.start),
-                        to: time(best.end),
-                        value: format(best.value, 0),
-                      })
-                    }}
-                  </p>
-                } @else {
-                  <p>{{ t('best', { time: time(best.start), value: format(best.value, 0) }) }}</p>
-                }
-              }
-              @if (view.why; as why) {
-                <h3>{{ t('why', { activity: name(activity()), time: time(why.at) }) }}</h3>
-                @if (why.cutoff) {
-                  <p>{{ t('cutoff') }}</p>
-                }
-                <ul class="factors">
-                  @for (f of why.factors; track f.factor) {
-                    <li>
-                      <span>{{ t('factors.' + f.factor) }}</span>
-                      <span>{{ format(f.value, f.unit === 'mm/h' ? 1 : 0) }} {{ f.unit }}</span>
-                      <meter
-                        [attr.aria-label]="t('factors.' + f.factor)"
-                        min="0"
-                        max="1"
-                        low="0.34"
-                        high="0.67"
-                        optimum="1"
-                        [value]="f.score ?? 0"
-                      >
-                        {{ format(f.score === null ? null : f.score * 100, 0) }}
-                      </meter>
+      <div class="content">
+        @if (!manifest().points) {
+          <p>{{ t('noPoints') }}</p>
+        } @else if (series().error()) {
+          <p role="alert">{{ t('error') }}</p>
+        } @else if (series().isLoading()) {
+          <p role="status">{{ t('loading') }}</p>
+        } @else if (!view()) {
+          <p>{{ t('noData') }}</p>
+        } @else if (view(); as view) {
+          @if (view.premium) {
+            <p>{{ t('premium') }}</p>
+          } @else {
+            <div class="body">
+              <div class="facts">
+                <ul class="activities">
+                  @for (a of view.activities; track a.id) {
+                    <li [class.current]="a.id === activity()">
+                      <span
+                        class="swatch"
+                        aria-hidden="true"
+                        [style.background]="color(a.value)"
+                      ></span>
+                      <span>{{ name(a.id) }}</span>
+                      <strong>{{ format(a.value, 0) }}</strong>
                     </li>
                   }
                 </ul>
-              }
-              <mj-outlook
-                [days]="view.outlook"
-                [selected]="day()"
-                [lang]="lang()"
-                (picked)="picked.emit($event)"
-              />
-            </div>
-            @if (series().value(); as data) {
-              @defer (on viewport) {
-                <mj-meteogram
-                  [series]="data"
-                  [fields]="manifest().points?.fields ?? []"
-                  [activity]="activity()"
-                  [frame]="frame()"
+                @if (view.best; as best) {
+                  @if (best.end) {
+                    <p>
+                      {{
+                        t('bestWindow', {
+                          from: time(best.start),
+                          to: time(best.end),
+                          value: format(best.value, 0),
+                        })
+                      }}
+                    </p>
+                  } @else {
+                    <p>{{ t('best', { time: time(best.start), value: format(best.value, 0) }) }}</p>
+                  }
+                }
+                @if (view.why; as why) {
+                  <h3>{{ t('why', { activity: name(activity()), time: time(why.at) }) }}</h3>
+                  @if (why.cutoff) {
+                    <p>{{ t('cutoff') }}</p>
+                  }
+                  <ul class="factors">
+                    @for (f of why.factors; track f.factor) {
+                      <li>
+                        <span>{{ t('factors.' + f.factor) }}</span>
+                        <span>{{ format(f.value, f.unit === 'mm/h' ? 1 : 0) }} {{ f.unit }}</span>
+                        <meter
+                          [attr.aria-label]="t('factors.' + f.factor)"
+                          min="0"
+                          max="1"
+                          low="0.34"
+                          high="0.67"
+                          optimum="1"
+                          [value]="f.score ?? 0"
+                        >
+                          {{ format(f.score === null ? null : f.score * 100, 0) }}
+                        </meter>
+                      </li>
+                    }
+                  </ul>
+                }
+                <mj-outlook
+                  [days]="view.outlook"
+                  [selected]="day()"
                   [lang]="lang()"
+                  (picked)="picked.emit($event)"
                 />
-              } @placeholder {
-                <p>{{ t('chartLoading') }}</p>
+              </div>
+              @if (series().value(); as data) {
+                @defer (on viewport) {
+                  <mj-meteogram
+                    [series]="data"
+                    [fields]="manifest().points?.fields ?? []"
+                    [activity]="activity()"
+                    [frame]="frame()"
+                    [lang]="lang()"
+                  />
+                } @placeholder {
+                  <p>{{ t('chartLoading') }}</p>
+                }
               }
+            </div>
+            @if (peakView(); as peak) {
+              <mj-peak-table [view]="peak" [lang]="lang()" />
             }
-          </div>
-          @if (peakView(); as peak) {
-            <mj-peak-table [view]="peak" [lang]="lang()" />
           }
         }
-      }
 
-      <mj-sun-line
-        class="sun"
-        [day]="day()"
-        [lat]="point().lat"
-        [lon]="point().lon"
-        [lang]="lang()"
-        [golden]="true"
-      />
+        <mj-sun-line
+          class="sun"
+          [day]="day()"
+          [lat]="point().lat"
+          [lon]="point().lon"
+          [lang]="lang()"
+          [golden]="true"
+        />
+      </div>
     </section>
   `,
   styles: `
+    /* a fogantyú és a fejléc a helyén marad, csak a tartalom görget */
+    :host {
+      display: flex;
+      flex-direction: column;
+    }
     section {
+      display: flex;
+      flex: 0 1 auto;
+      flex-direction: column;
+      min-block-size: 0;
+    }
+    .content {
       display: grid;
       gap: var(--mj-space-2);
+      min-block-size: 0;
+      overflow-y: auto;
     }
     header {
       display: flex;
+      flex: none;
       align-items: center;
       justify-content: space-between;
     }
@@ -252,7 +277,11 @@ export class PointPanel {
   readonly activity = input.required<string>();
   readonly activities = input.required<readonly { id: string; name: string }[]>();
   readonly lang = input.required<string>();
+  /** Mobilon a lap teljes magas. */
+  readonly tall = input(false);
   readonly closed = output();
+  /** A fogantyú: 1 nagyobb, -1 kisebb lap. */
+  readonly resized = output<1 | -1>();
   /** Az EPSgramon koppintott nap. */
   readonly picked = output<string>();
 

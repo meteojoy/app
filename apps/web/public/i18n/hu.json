@@ -38,6 +38,8 @@
     },
     "point": {
       "title": "Kiválasztott pont",
+      "near": "{{ name }} közelében",
+      "sheet": "A panel mérete",
       "close": "Bezárás",
       "loading": "A pont előrejelzésének betöltése…",
       "error": "A pont előrejelzését nem sikerült betölteni.",
@@ -143,9 +145,14 @@
       "sightseeing": "Városnézés",
       "sailing": "Vitorlázás"
     },
+    "locate": {
+      "label": "Saját helyzet",
+      "denied": "A böngésző nem engedi a helyzeted lekérését. A webhely beállításainál engedélyezheted.",
+      "unavailable": "A helyzeted most nem határozható meg."
+    },
     "search": {
       "label": "Helykeresés",
-      "placeholder": "Település vagy csúcs keresése",
+      "placeholder": "Település vagy csúcs",
       "results": "Helyek",
       "error": "A kereső most nem érhető el.",
       "none": "Nincs találat.",

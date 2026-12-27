@@ -1,4 +1,4 @@
-import { parsePlaces, placeSearchRequest } from './places';
+import { nearestPlaceRequest, parsePlaces, placeSearchRequest } from './places';
 
 describe('places', () => {
   it('asks the API near the map centre in the app language', () => {
@@ -9,6 +9,13 @@ describe('places', () => {
     });
     expect(placeSearchRequest('/api/', { ...query, lang: 'de' }).params).toMatchObject({
       lang: 'en',
+    });
+  });
+
+  it('asks the name of a point with a rounded position', () => {
+    expect(nearestPlaceRequest('/api/', { lat: 47.4979, lon: 19.0402 }, 'hu')).toEqual({
+      url: '/api/places/nearest',
+      params: { lat: '47.50', lon: '19.04', lang: 'hu' },
     });
   });
 

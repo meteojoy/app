@@ -27,7 +27,7 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
       <header>
         <h2 tabindex="-1">
-          @if (point().name; as name) {
+          @if (point().name ?? (point().near ? t('near', { name: point().near }) : null); as name) {
             <strong>{{ name }}</strong>
           }
           {{ subtitle() }}

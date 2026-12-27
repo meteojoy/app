@@ -31,6 +31,10 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://tiles.openfreemap.org/**', (route) =>
     route.fulfill({ json: BLANK_STYLE }),
   );
+  // a pont nevét az API adja; alapból nincs találat, hogy a teszt ne függjön futó API-tól
+  await page.route('**/api/places/nearest?*', (route) =>
+    route.fulfill({ json: { place: null, within: false } }),
+  );
 });
 
 async function open(page: Page, day = '2026-12-09') {
@@ -312,6 +316,83 @@ test('finds a place and opens its popup', async ({ page }) => {
   await expect(page).toHaveURL(/[?&]p=47\.873,20\.008/);
   await expect(page.locator('mj-point-summary h2')).toContainText('Kékes');
   expect(errors).toEqual([]);
+});
+
+const EGER = {
+  id: 'N2',
+  name: 'Eger',
+  detail: 'Heves, Hungary',
+  lat: 47.9,
+  lon: 20.37,
+  kind: 'place=city',
+};
+
+test('names the point after the settlement it is in or near', async ({ page }) => {
+  let within = false;
+  const asked: string[] = [];
+  await page.route('**/api/places/nearest?*', (route) => {
+    asked.push(new URL(route.request().url()).search);
+    return route.fulfill({ json: { place: EGER, within } });
+  });
+  const url = `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.812,20.304`;
+  await page.goto(url);
+  const title = page.locator('mj-point-summary h2');
+  await expect(title).toHaveText(/^\s*Near Eger\s+47\.81, 20\.30\s*$/, { timeout: 30_000 });
+  expect(asked[0]).toBe('?lat=47.81&lon=20.30&lang=en');
+
+  within = true;
+  await page.reload();
+  await expect(title).toHaveText(/^\s*Eger\s+47\.81, 20\.30\s*$/, { timeout: 30_000 });
+});
+
+test('goes to the own location, rounded to about 1 km', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 47.53162, longitude: 21.62447 });
+  const errors = await open(page);
+  await page.getByRole('button', { name: 'My location' }).click();
+  await expect(page).toHaveURL(/[?&]p=47\.53,21\.62(&|$)/);
+  await expect(page.locator('mj-point-summary .value')).toHaveText(/^\d+$/, { timeout: 30_000 });
+  expect(errors).toEqual([]);
+});
+
+test('explains when the location is blocked', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'My location' }).click();
+  await expect(page.locator('mj-locate-button [role=status]')).toHaveText(/blocks access/);
+  await expect(page).not.toHaveURL(/[?&]p=/);
+});
+
+test('on a phone the details sheet is resized and closed by its handle', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+  );
+  await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
+  const panel = page.locator('mj-point-panel');
+  const handle = panel.getByRole('button', { name: 'Panel size' });
+  const height = async () => (await panel.boundingBox())!.height;
+  await expect(handle).toHaveAttribute('aria-expanded', 'false');
+  const half = await height();
+
+  await handle.click(); // koppintás: teljes, majd újra fél
+  await expect(handle).toHaveAttribute('aria-expanded', 'true');
+  expect(await height()).toBeGreaterThan(half * 1.3);
+  // a teljes magas lap a kereső fölött van, a fejléce és a bezárógombja a helyén marad
+  await expect(panel.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
+
+  const swipe = async (dy: number) => {
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + dy);
+    await page.mouse.up();
+  };
+  await swipe(100);
+  await expect(handle).toHaveAttribute('aria-expanded', 'false');
+  expect(await height()).toBeCloseTo(half, 0);
+  await swipe(100);
+  await expect(panel).toHaveCount(0);
+  await expect(page.locator('mj-point-summary')).toBeVisible();
 });
 
 test('a listed peak shows its summit forecast and the three-level table', async ({ page }) => {

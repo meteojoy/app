@@ -31,6 +31,22 @@ export function placeSearchRequest(apiUrl: string, query: SearchQuery): HttpReso
   };
 }
 
+/** A pont települése vagy a legközelebbi (`GET /api/places/nearest`), két tizedesre kerekítve. */
+export function nearestPlaceRequest(
+  apiUrl: string,
+  point: { lat: number; lon: number },
+  lang: string,
+): HttpResourceRequest {
+  return {
+    url: `${apiUrl}places/nearest`,
+    params: {
+      lat: point.lat.toFixed(2),
+      lon: point.lon.toFixed(2),
+      lang: lang === 'hu' ? 'hu' : 'en',
+    },
+  };
+}
+
 /** A válasz a szerződés szerinti; a Zod-validálás a böngészőben csak a csomagot növelné. */
 export function parsePlaces(body: unknown): Place[] {
   return (body as PlaceSearchResponse | null)?.places ?? [];

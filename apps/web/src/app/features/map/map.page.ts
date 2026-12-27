@@ -1,3 +1,4 @@
+import { httpResource } from '@angular/common/http';
 import {
   Component,
   DestroyRef,
@@ -21,10 +22,12 @@ import { MapboxOverlay } from '@deck.gl/mapbox';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LngLatBounds, Map as MapLibre, Marker, Popup, type IControl } from 'maplibre-gl';
 import { RunService } from '../../core/data/run.service';
+import { API_URL, nearestPlaceRequest } from '../../core/places/places';
 import type { Lang } from '../../core/i18n/i18n';
 import { type LatLon, PointPanel } from '../point/point-panel';
 import { PointSummary } from '../point/point-summary';
-import type { Place } from '@meteojoy/contracts';
+import type { PlaceNearestResponse } from '@meteojoy/contracts';
+import { LocateButton } from '../search/locate-button';
 import { PlaceSearch } from '../search/place-search';
 import { addWaterAbove, brightenLabels, topLabels } from './basemap';
 import { DayStrip } from './day-strip';
@@ -78,6 +81,7 @@ const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockár�
     DayStrip,
     LayerSelector,
     Legend,
+    LocateButton,
     PointPanel,
     PointSummary,
     SunPath,
@@ -140,6 +144,21 @@ export default class MapPage implements MapHost {
   private readonly hasPoint = computed(() => !!this.selected());
   /** A részletes pontpanel (meteogram, „miért”); új pont kiválasztásakor nyitva marad. */
   protected readonly expanded = linkedSignal({ source: this.hasPoint, computation: () => false });
+  /** Mobilon a részletek lapja teljes magas; bezáráskor visszaáll. */
+  protected readonly tall = linkedSignal({ source: this.expanded, computation: () => false });
+  private readonly apiUrl = inject(API_URL);
+  /** A név nélküli pont (kattintás, URL, saját helyzet) települése; hiba esetén a koordináta marad. */
+  private readonly nearest = httpResource<PlaceNearestResponse>(() => {
+    const point = this.selected();
+    return point && !point.name ? nearestPlaceRequest(this.apiUrl, point, this.lang()) : undefined;
+  });
+  /** A kiválasztott pont a kiírt nevével. */
+  protected readonly point = computed<LatLon | null>(() => {
+    const point = this.selected();
+    const found = this.nearest.hasValue() ? this.nearest.value() : undefined;
+    if (!point || point.name || !found?.place) return point;
+    return { ...point, [found.within ? 'name' : 'near']: found.place.name };
+  });
   /** Asztalon a pont buborékja a térképen lebeg, mobilon az alsó dokkban van. */
   readonly desktop = mediaQuery('(min-width: 48rem)');
   protected readonly frame = computed(() => this.frames()[Math.round(this.position())]);
@@ -373,10 +392,16 @@ export default class MapPage implements MapHost {
     });
   }
 
-  /** Keresési találat: a pont a buborékkal, a térkép odarepül. */
-  protected goTo(place: Place): void {
+  /** Keresési találat vagy saját helyzet: a pont a buborékkal, a térkép odarepül. */
+  protected goTo(place: LatLon): void {
     this.flyZoom = Math.max(this.map()?.getZoom() ?? 0, SEARCH_ZOOM);
     this.selected.set({ lat: round3(place.lat), lon: round3(place.lon), name: place.name });
+  }
+
+  /** A részletek lapja mobilon: fél → teljes, lefelé fél, majd bezárás. */
+  protected resize(step: 1 | -1): void {
+    if (step < 0 && !this.tall()) this.expanded.set(false);
+    else this.tall.set(step > 0);
   }
 
   show(point: LatLon, day?: string): void {
@@ -452,6 +477,7 @@ export default class MapPage implements MapHost {
     const point = this.selected();
     if (!map || !point) return;
     const area = this.freeArea(map);
+    if (area.bottom <= area.top) return; // a teljes magas lap mindent takar, nincs hová igazítani
     const center = [(area.left + area.right) / 2, (area.top + area.bottom) / 2] as const;
     const offset: [number, number] = [center[0] - area.width / 2, center[1] - area.height / 2];
     const lngLat: [number, number] = [point.lon, point.lat];

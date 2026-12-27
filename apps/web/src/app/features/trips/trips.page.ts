@@ -20,6 +20,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { AirportIndex, RouteNetwork, TripCategory } from '@meteojoy/contracts';
 import { Marker } from 'maplibre-gl';
 import { RunService, checked } from '../../core/data/run.service';
+import { SheetHandle } from '../../core/ui/sheet-handle';
 import { indexColor } from '../map/legend';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { type Trip, rankTrips } from './rank';
@@ -49,7 +50,6 @@ const FILTER_ACCESS: 'free' | 'premium' = 'free';
 const MAX_NIGHTS = 14;
 const SHEETS = ['peek', 'half', 'full'] as const;
 type Sheet = (typeof SHEETS)[number];
-const SWIPE_PX = 24; // ennél nagyobb függőleges húzás lapméret-váltás, nem koppintás
 const DAY_MS = 86_400_000;
 
 /**
@@ -59,7 +59,7 @@ const DAY_MS = 86_400_000;
  */
 @Component({
   selector: 'mj-trips-page',
-  imports: [FormField, RouterLink, TranslocoDirective, TripCard],
+  imports: [FormField, RouterLink, SheetHandle, TranslocoDirective, TripCard],
   templateUrl: './trips.page.html',
   styleUrl: './trips.page.scss',
   host: { '[attr.data-sheet]': 'sheet()' },
@@ -171,8 +171,6 @@ export default class TripsPage implements MapPanel {
 
   /** Mobilon az alsó lap mérete; asztalon nincs szerepe. */
   protected readonly sheet = signal<Sheet>('half');
-  private dragFrom?: number;
-  private dragged = false;
 
   constructor() {
     afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
@@ -241,27 +239,13 @@ export default class TripsPage implements MapPanel {
     if (!this.map.desktop()) this.sheet.set('peek');
   }
 
-  /** A fogantyú: koppintásra a következő méret, húzásra egy lépés fel vagy le. */
-  protected grab(event: PointerEvent): void {
-    this.dragFrom = event.clientY;
-    (event.currentTarget as Element).setPointerCapture(event.pointerId);
-  }
-
-  protected release(event: PointerEvent): void {
-    if (this.dragFrom === undefined) return;
-    const dy = event.clientY - this.dragFrom;
-    this.dragFrom = undefined;
-    if (Math.abs(dy) < SWIPE_PX) return;
-    this.dragged = true;
-    const i = SHEETS.indexOf(this.sheet()) + (dy < 0 ? 1 : -1);
+  /** A fogantyú húzására egy lépés, a két végén megáll. */
+  protected step(by: 1 | -1): void {
+    const i = SHEETS.indexOf(this.sheet()) + by;
     this.sheet.set(SHEETS[Math.min(Math.max(i, 0), SHEETS.length - 1)]!);
   }
 
   protected cycle(): void {
-    if (this.dragged) {
-      this.dragged = false; // a húzás végén érkező kattintás nem lép tovább
-      return;
-    }
     this.sheet.set(SHEETS[(SHEETS.indexOf(this.sheet()) + 1) % SHEETS.length]!);
   }
 }

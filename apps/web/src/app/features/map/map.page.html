@@ -5,12 +5,10 @@
     <p class="panel top" role="alert">{{ t('unsupported') }}</p>
   } @else if (manifest(); as manifest) {
     <div #toolbar class="toolbar">
-      <mj-place-search
-        class="search"
-        [near]="searchNear()"
-        [lang]="lang()"
-        (picked)="goTo($event)"
-      />
+      <div class="search">
+        <mj-place-search [near]="searchNear()" [lang]="lang()" (picked)="goTo($event)" />
+        <mj-locate-button (located)="goTo($event)" />
+      </div>
       <div class="chips" role="group" [attr.aria-label]="t('activity')">
         @for (a of activities(); track a.id) {
           <button
@@ -44,8 +42,8 @@
     </div>
 
     <!-- mobilon a nyitott panel (pl. az utazástervező) az alsó dokk helyén van -->
-    <div #dock class="dock" [hidden]="!!panel() && !desktop()">
-      @if (selected(); as point) {
+    <div #dock class="dock" [class.tall]="tall()" [hidden]="!!panel() && !desktop()">
+      @if (point(); as point) {
         @if (frame(); as frame) {
           @if (desktop() || !expanded()) {
             <mj-point-summary
@@ -75,7 +73,9 @@
               [activity]="activity() ?? ''"
               [activities]="activities()"
               [lang]="lang()"
+              [tall]="tall()"
               (closed)="expanded.set(false)"
+              (resized)="resize($event)"
               (picked)="pickDay($event)"
             />
           }

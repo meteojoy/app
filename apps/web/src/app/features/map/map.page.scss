@@ -91,9 +91,25 @@
 // részletek: mobilon alsó lap (fix magasság, hogy a térkép a pontot a maradék részre vihesse),
 // asztalon jobb oldali kártya, mellette a térkép kattintható marad
 .details {
-  display: block;
   block-size: 55dvh;
-  overflow-y: auto;
+}
+
+@media (max-width: 47.99rem) {
+  .details {
+    padding-block-start: 0; // a fogantyú érintési felülete a lap széléig ér
+  }
+
+  // teljes magas lap a fejléc alatt; a felső vezérlőket takarja, az üvegen át zavaróan átütnének
+  .tall {
+    z-index: 1; // a kereső ikonja és listája is saját rétegben van
+
+    .details {
+      block-size: calc(
+        100dvh - var(--mj-bar-size) - var(--mj-space-2) - max(2.5rem, env(safe-area-inset-bottom))
+      );
+      background: var(--mj-surface);
+    }
+  }
 }
 
 // asztalon a Windyhez hasonlóan: chipek balra, jelmagyarázat jobbra, alul teljes szélességű idősáv
@@ -160,7 +176,15 @@
 }
 
 .search {
+  position: relative; // a helymeghatározás üzenete a sor alá kerül
+  display: flex;
   flex: 1 1 100%;
+  gap: var(--mj-space-2);
+
+  mj-place-search {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
 }
 
 .chips {

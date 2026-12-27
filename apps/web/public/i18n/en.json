@@ -38,6 +38,8 @@
     },
     "point": {
       "title": "Selected point",
+      "near": "Near {{ name }}",
+      "sheet": "Panel size",
       "close": "Close",
       "loading": "Loading the point forecast…",
       "error": "The point forecast could not be loaded.",
@@ -143,9 +145,14 @@
       "sightseeing": "Sightseeing",
       "sailing": "Sailing"
     },
+    "locate": {
+      "label": "My location",
+      "denied": "The browser blocks access to your location. You can allow it in the site settings.",
+      "unavailable": "Your location is not available right now."
+    },
     "search": {
       "label": "Search places",
-      "placeholder": "Search a place or peak",
+      "placeholder": "Place or peak",
       "results": "Places",
       "error": "The search is not available right now.",
       "none": "No places found.",

@@ -6,6 +6,10 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://tiles.openfreemap.org/**', (route) =>
     route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
   );
+  // a pont nevét az API adja; alapból nincs találat, hogy a teszt ne függjön futó API-tól
+  await page.route('**/api/places/nearest?*', (route) =>
+    route.fulfill({ json: { place: null, within: false } }),
+  );
 });
 
 test('ranks the destinations from the URL and keeps the form in the URL', async ({ page }) => {
