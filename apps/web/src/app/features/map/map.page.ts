@@ -32,7 +32,7 @@ import { LocateButton } from '../search/locate-button';
 import { PlaceSearch } from '../search/place-search';
 import { addWaterAbove, brightenLabels, topLabels } from './basemap';
 import { DayStrip } from './day-strip';
-import { localDay } from '../../core/time/local-day';
+import { clockFormat, localDay } from '../../core/time/local-day';
 import { MapHost, type MapPanel } from './map-host';
 import {
   type IndexLayer,
@@ -362,7 +362,7 @@ export default class MapPage implements MapHost {
             day: 'numeric',
             timeZone: 'UTC',
           })
-        : new Intl.DateTimeFormat(this.lang(), {
+        : clockFormat(this.lang(), {
             weekday: 'short',
             hour: '2-digit',
             minute: '2-digit',

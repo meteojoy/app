@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { clockFormat } from '../../core/time/local-day';
 import { sunTimes } from './sun';
 
 /**
@@ -67,8 +68,8 @@ export class SunLine {
       .join(', '),
   );
 
-  private readonly clockFormat = computed(
-    () => new Intl.DateTimeFormat(this.lang(), { hour: 'numeric', minute: '2-digit' }),
+  private readonly clockFormat = computed(() =>
+    clockFormat(this.lang(), { hour: 'numeric', minute: '2-digit' }),
   );
 
   protected clock(date: Date | null): string {

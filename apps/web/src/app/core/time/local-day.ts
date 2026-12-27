@@ -55,3 +55,11 @@ function localMidnight(utcMidnight: number, timeZone?: string): number {
   for (let pass = 0; pass < 2; pass++) time = utcMidnight - (wallClock(time, timeZone) - time);
   return time;
 }
+
+/** Időpont kiírása: minden nyelven 0–24 óra, AM/PM nélkül. Minden látható óra ezen át készül. */
+export function clockFormat(
+  lang: string,
+  options: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' },
+): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat(lang, { ...options, hourCycle: 'h23' });
+}

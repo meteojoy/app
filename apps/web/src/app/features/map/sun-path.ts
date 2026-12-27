@@ -1,10 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { localDayBounds } from '../../core/time/local-day';
+import { clockFormat, localDayBounds } from '../../core/time/local-day';
 import { solarElevation, sunTimes } from '../point/sun';
 
-// SVG-egységek; a doboz 9rem × 2.75rem, így egy egység kb. egy CSS-pixel (az angol
-// „6:15 AM” feliratok is elférnek egymás mellett)
+// SVG-egységek; a doboz 9rem × 2.75rem, így egy egység kb. egy CSS-pixel
 const WIDTH = 144;
 const HORIZON_Y = 30;
 const TOP_Y = 9; // az ív csúcsa; fölötte a delelési magasság felirata
@@ -163,8 +162,8 @@ export class SunPath {
     return { x: xOf(minutes), y: this.arc().y(elevation), below: elevation <= 0, elevation };
   });
 
-  private readonly clockFormat = computed(
-    () => new Intl.DateTimeFormat(this.lang(), { hour: 'numeric', minute: '2-digit' }),
+  private readonly clockFormat = computed(() =>
+    clockFormat(this.lang(), { hour: 'numeric', minute: '2-digit' }),
   );
 
   protected clock(time: Date): string {

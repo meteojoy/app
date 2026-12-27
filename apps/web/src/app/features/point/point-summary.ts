@@ -5,7 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { SignInMethods } from '../../core/account/account';
 import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
-import { localDay } from '../../core/time/local-day';
+import { clockFormat, localDay } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { THUNDER_FROM } from '../map/thunder';
@@ -483,9 +483,7 @@ export class PointSummary {
 
   protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));
 
-  private readonly timeFormat = computed(
-    () => new Intl.DateTimeFormat(this.lang(), { hour: '2-digit', minute: '2-digit' }),
-  );
+  private readonly timeFormat = computed(() => clockFormat(this.lang()));
 
   protected format(value: number | null): string {
     return value === null ? '–' : value.toLocaleString(this.lang(), { maximumFractionDigits: 0 });

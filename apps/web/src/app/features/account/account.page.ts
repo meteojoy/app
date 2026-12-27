@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { clockFormat } from '../../core/time/local-day';
 import type { Observation } from '@meteojoy/contracts';
 import { Account } from '../../core/account/account';
 import { MapHost, type MapPanel } from '../map/map-host';
@@ -33,8 +34,8 @@ export default class AccountPage implements MapPanel {
 
   protected readonly name = linkedSignal(() => this.account.user()?.name ?? '');
   protected readonly failed = signal(false);
-  private readonly range = computed(
-    () => new Intl.DateTimeFormat(this.map.lang(), { dateStyle: 'medium', timeStyle: 'short' }),
+  private readonly range = computed(() =>
+    clockFormat(this.map.lang(), { dateStyle: 'medium', timeStyle: 'short' }),
   );
 
   constructor() {

@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { clockFormat } from '../../core/time/local-day';
 import { type PeakView, compass, formatValue } from './peak-view';
 import { indexColor } from '../map/legend';
 import { WindArrow } from './wind-arrow';
@@ -230,9 +231,7 @@ export class PeakTable {
     ];
   });
   // mint a meteogram tengelye
-  private readonly hourFormat = computed(
-    () => new Intl.DateTimeFormat(this.lang(), { hour: 'numeric' }),
-  );
+  private readonly hourFormat = computed(() => clockFormat(this.lang(), { hour: 'numeric' }));
 
   protected hour(time: Date): string {
     return this.hourFormat().format(time);

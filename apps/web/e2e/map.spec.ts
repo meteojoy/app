@@ -283,6 +283,20 @@ test('the day strip keeps its colours while the series of the new centre loads',
   await expect(day).toHaveAttribute('aria-label', /: index \d+$/);
 });
 
+test('the time bubble of the slider shows 0-24 h and is not cut off at the start', async ({
+  page,
+}) => {
+  await page.goto(`/?a=hiking&d=2026-12-09T15&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}`);
+  const tip = page.locator('mj-day-strip .tip');
+  await expect(tip).toHaveText('15:00', { timeout: 30_000 });
+  await page.getByRole('slider', { name: 'Time' }).press('Home');
+  await expect(tip).toHaveText('00:00');
+  const cut = await tip.evaluate(
+    (el) => el.closest('.scroller')!.getBoundingClientRect().left - el.getBoundingClientRect().left,
+  );
+  expect(cut).toBeLessThanOrEqual(0);
+});
+
 test('opens the details with the meteogram and keeps them for the next point', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -449,7 +463,7 @@ test('a listed peak shows its summit forecast and the three-level table', async 
   );
   const summit = page.locator('mj-point-summary .summit');
   await expect(summit).toHaveText(
-    'Summit, 12:00 PM index 18 · -1 °C (feels like -24) · 27 km/h (gusts 43) · freezing level 720 m',
+    'Summit, 12:00 index 18 · -1 °C (feels like -24) · 27 km/h (gusts 43) · freezing level 720 m',
     { timeout: 30_000 },
   );
   await expect(summit.getByRole('img')).toHaveAccessibleName('west wind');
@@ -466,7 +480,7 @@ test('a listed peak shows its summit forecast and the three-level table', async 
     'Cloud base',
   ]);
   await expect(table.locator('thead th')).toHaveCount(8); // a nap 3 óránként
-  await expect(table.locator('thead .current')).toHaveText('12 PM');
+  await expect(table.locator('thead .current')).toHaveText('12');
   // index és lökés csak a csúcson; a hó-hányad, mert a napon esik
   const rows = (group: number) => table.locator('tbody').nth(group).locator('th[scope=row]');
   const summitRows = ['index', '°C', 'feels like', 'km/h', 'gusts', 'cloud', 'snow %'];

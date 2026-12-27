@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import type { Manifest } from '@meteojoy/contracts';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { clockFormat } from '../../core/time/local-day';
 import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
 import { SheetHandle } from '../../core/ui/sheet-handle';
@@ -312,9 +313,7 @@ export class PointPanel {
 
   protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));
 
-  private readonly timeFormat = computed(
-    () => new Intl.DateTimeFormat(this.lang(), { hour: '2-digit', minute: '2-digit' }),
-  );
+  private readonly timeFormat = computed(() => clockFormat(this.lang()));
 
   constructor() {
     afterNextRender(() => this.heading()?.nativeElement.focus());

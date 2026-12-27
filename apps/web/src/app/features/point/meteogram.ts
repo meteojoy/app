@@ -14,7 +14,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import uPlot from 'uplot';
 import type { PointField } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
-import { localDayBounds } from '../../core/time/local-day';
+import { clockFormat, localDayBounds } from '../../core/time/local-day';
 import type { IndexLayer } from '../map/frames';
 
 const HEIGHT = 96;
@@ -193,7 +193,7 @@ export class Meteogram {
     const muted = color('--mj-text-muted');
     const grid = color('--mj-chart-grid');
     const xs = this.times();
-    const hour = new Intl.DateTimeFormat(this.lang(), { hour: 'numeric' });
+    const hour = clockFormat(this.lang(), { hour: 'numeric' });
     const day = new Intl.DateTimeFormat(this.lang(), { weekday: 'short', day: 'numeric' });
     // éjfélkor a nap, máskor az óra (helyi idő, mint a panel többi időpontja)
     const timeLabel = (s: number) => {

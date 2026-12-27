@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { clockFormat } from '../../core/time/local-day';
 import type { PointSeries } from '../../core/data/points';
 import {
   type IndexLayer,
@@ -20,8 +21,8 @@ import {
 } from './frames';
 import { indexColor } from './legend';
 
-/** Ennyire a sáv szélétől görget a naptár, hogy a fogantyú látsszon. */
-const SCROLL_MARGIN = 24;
+/** Ennyire a sáv szélétől görget a naptár, hogy a fogantyú és a buborékja is látsszon. */
+const SCROLL_MARGIN = 56;
 
 /**
  * Alsó naptár az idővonallal: minden nap egy gomb (háttere a pont napi indexének színe félig
@@ -202,7 +203,7 @@ const SCROLL_MARGIN = 24;
       position: absolute;
       inset-block-end: calc(100% + var(--thumb) / 2 + 2px);
       inset-inline-start: calc(var(--f) * 100%);
-      translate: -50% 0;
+      translate: calc(var(--f) * -100%) 0; /* a sáv elején balra, a végén jobbra zárt: nem lóg ki */
       padding: 0 var(--mj-space-2);
       border-radius: var(--mj-radius-s);
       background: var(--mj-accent);
@@ -274,9 +275,7 @@ export class DayStrip {
   private readonly step = computed(() => this.steps()[Math.round(this.position())]);
   protected readonly valueText = computed(() => this.labels()[Math.round(this.position())] ?? '');
 
-  private readonly hourFormat = computed(
-    () => new Intl.DateTimeFormat(this.lang(), { hour: '2-digit', minute: '2-digit' }),
-  );
+  private readonly hourFormat = computed(() => clockFormat(this.lang()));
   /** A buborék: órás nézetben az óra, Premium kockán a címke. */
   protected readonly tipHour = computed(() => {
     const time = this.step()?.time;
