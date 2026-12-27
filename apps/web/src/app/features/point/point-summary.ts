@@ -5,9 +5,10 @@ import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
+import { THUNDER_FROM } from '../map/thunder';
 import { type LatLon, pointSubtitle } from './point-panel';
 import { compass, formatValue, peakView } from './peak-view';
-import { inDarkness, pointView } from './point-view';
+import { inDarkness, pointView, thunderChance } from './point-view';
 import { SunLine } from './sun-line';
 import { WindArrow } from './wind-arrow';
 
@@ -99,6 +100,15 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
               {{ t('best', { time: time(best.start), value: format(best.value) }) }}
             </p>
           }
+        }
+        @if (thunder(); as thunder) {
+          <p class="thunder">
+            @if (thunder.at) {
+              {{ t('thunder.day', { value: format(thunder.value), time: time(thunder.at) }) }}
+            } @else {
+              {{ t('thunder.hour', { value: format(thunder.value) }) }}
+            }
+          </p>
         }
         @if (summit(); as summit) {
           <p class="summit">
@@ -281,6 +291,14 @@ export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(val
       align-items: center;
       gap: var(--mj-space-2);
     }
+    /* ugyanaz a csíkozás, mint a térképen */
+    .thunder {
+      padding-inline-start: var(--mj-space-3);
+      border-inline-start: var(--mj-space-1) solid;
+      border-image: repeating-linear-gradient(135deg, var(--mj-thunder) 0 2px, transparent 2px 5px)
+        1;
+      font-variant-numeric: tabular-nums;
+    }
     .best::before {
       content: '';
       flex: none;
@@ -361,6 +379,13 @@ export class PointSummary {
   protected readonly view = computed(() => {
     const series = this.series().value();
     return series ? pointView(this.manifest(), series, this.frame(), this.activity()) : null;
+  });
+
+  /** A zivatar esélye, ha a térképen is látszik (5% fölött). */
+  protected readonly thunder = computed(() => {
+    const series = this.series().value();
+    const chance = series && thunderChance(series, this.frame(), this.point());
+    return chance && chance.value >= THUNDER_FROM ? chance : null;
   });
 
   /** A csúcs időjárása a buborék időpontjában (órás nézetben a kocka, napin a helyi dél). */

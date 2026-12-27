@@ -1,7 +1,7 @@
 import type { Manifest, PointField, PointPack } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
-import { inDarkness, pointView } from './point-view';
+import { inDarkness, pointView, thunderChance } from './point-view';
 
 const field = (f: Partial<PointField> & Pick<PointField, 'id' | 'kind'>): PointField => ({
   type: 'i16',
@@ -141,5 +141,36 @@ describe('inDarkness', () => {
   it('never marks daily frames or activities without a daylight requirement', () => {
     expect(inDarkness(manifest, 'hiking', day('2026-12-09'), budapest)).toBe(false);
     expect(inDarkness(manifest, 'cycling', hour('2026-12-09T18:00:00Z'), budapest)).toBe(false);
+  });
+});
+
+describe('thunderChance', () => {
+  const summer: PointSeries = {
+    pack: {
+      ...pack,
+      steps: [
+        '2026-07-01T09:00:00Z',
+        '2026-07-01T12:00:00Z',
+        '2026-07-01T15:00:00Z',
+        '2026-07-01T23:00:00Z',
+      ],
+      days: ['2026-07-01'],
+    },
+    values: new Map([['thunder', [0, 20, 30, 40]]]),
+  };
+  const budapest = { lat: 47.5, lon: 19 };
+
+  it('gives the value of the step in the hourly view', () => {
+    const at = (valid: string) => thunderChance(summer, hour(valid), budapest);
+    expect(at('2026-07-01T15:00:00Z')).toEqual({ value: 30, at: null });
+    expect(at('2026-07-02T15:00:00Z')).toBeNull();
+    expect(thunderChance(series, hour('2026-12-09T09:00:00Z'), budapest)).toBeNull();
+  });
+
+  it('combines the daylight hours of the day and names the likeliest time', () => {
+    const chance = thunderChance(summer, day('2026-07-01'), budapest, 'UTC')!;
+    // két háromórás időszak, utána három óra (16–18 UTC) még világos, 40%-kal
+    expect(chance.value).toBeCloseTo(100 * (1 - 0.8 * 0.7 * 0.6), 0);
+    expect(chance.at).toEqual(new Date('2026-07-01T16:00:00Z'));
   });
 });

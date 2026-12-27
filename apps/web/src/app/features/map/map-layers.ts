@@ -13,6 +13,8 @@ export const MAP_LAYERS: readonly MapLayerOption[] = [
   { id: 'index', label: 'index', visibleByDefault: true },
   // az index átlátszósága a predictability-ből (ENS); ahol nincs, az index a szokásos
   { id: 'uncertainty', label: 'uncertainty', visibleByDefault: true },
+  // a zivatar esélye piros csíkozásként az index fölött
+  { id: 'thunder', label: 'thunder', visibleByDefault: true },
   { id: 'peaks', label: 'peaks', visibleByDefault: false },
 ];
 

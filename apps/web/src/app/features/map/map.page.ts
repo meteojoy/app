@@ -42,7 +42,10 @@ import {
   frameKey,
   framesOf,
   predictabilityOf,
+  thunderOf,
 } from './frames';
+import { cssRgb } from './css-color';
+import { emptyTile } from './data-tile';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
 import { Legend } from './legend';
@@ -51,6 +54,7 @@ import { addNightLayer, showNight } from './night';
 import { PEAKS_LAYER, addPeaksLayer, peakAt, peakLabel } from './peaks';
 import { RasterIndexFallback } from './raster-fallback';
 import { SunPath } from './sun-path';
+import { thunderTileLayer } from './thunder-tile-layer';
 import { TileCache } from './tile-cache';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/';
@@ -250,6 +254,21 @@ export default class MapPage implements MapHost {
     const to = this.predictability().get(frameKey(blend.to));
     return from && to ? { from, to } : undefined;
   });
+  private readonly thunderLayers = computed(() => {
+    const manifest = this.manifest();
+    return manifest ? thunderOf(manifest) : new Map<string, never>();
+  });
+  /** A két kocka zivatarrétege, ha be van kapcsolva és legalább az egyiknek van. */
+  protected readonly thunder = computed(() => {
+    const blend = this.blend();
+    // a WebGL2 nélküli tartalék nem tud csíkozni
+    if (!blend || !this.overlay() || !this.visibleLayers().has('thunder') || this.premium()) {
+      return undefined;
+    }
+    const from = this.thunderLayers().get(frameKey(blend.from));
+    const to = this.thunderLayers().get(frameKey(blend.to));
+    return from || to ? { from, to } : undefined;
+  });
   protected readonly premium = computed(() => {
     const blend = this.blend();
     return !!blend && (blend.from.access === 'premium' || blend.to.access === 'premium');
@@ -318,7 +337,10 @@ export default class MapPage implements MapHost {
   private readonly tileLoads = signal(0);
   private readonly cache = new TileCache(this.run.baseUrl);
   private readonly shown = new Map<string, readonly (ImageBitmap | null)[]>();
+  private readonly shownThunder = new Map<string, readonly (ImageBitmap | null)[]>();
   private colormap?: HTMLCanvasElement;
+  private noTile?: HTMLCanvasElement;
+  private stripe: [number, number, number] = [1, 0, 0];
   /** A következő igazítás ráközelít (keresési találat). */
   private flyZoom?: number;
 
@@ -518,6 +540,8 @@ export default class MapPage implements MapHost {
     this.colormap = colormapCanvas(
       [0, 25, 50, 75, 100].map((v) => root.getPropertyValue(`--mj-index-${v}`).trim()),
     );
+    this.noTile = emptyTile();
+    this.stripe = cssRgb('--mj-thunder');
     const dark = matchMedia('(prefers-color-scheme: dark)').matches;
     const number = (value: string | undefined, fallback: number) =>
       value !== undefined && Number.isFinite(Number(value)) ? Number(value) : fallback;
@@ -589,22 +613,37 @@ export default class MapPage implements MapHost {
     if (!overlay) return;
     const next = frames[Math.min(frames.indexOf(blend.to) + 1, frames.length - 1)];
     const nextCertainty = certainty && next && this.predictability().get(frameKey(next));
-    const layers = !showIndex
-      ? []
-      : [
-          indexTileLayer({
-            tiles: manifest.tiles,
-            blend,
-            certainty,
-            prefetch: [next?.path, nextCertainty?.path].filter((p) => p !== undefined),
-            cache: this.cache,
-            colormap: this.colormap,
-            shown: this.shown,
-            loaded,
-            beforeId,
-            onTileLoad: () => this.tileLoads.update((n) => n + 1),
-          }),
-        ];
+    const thunder = this.thunder();
+    const onTileLoad = () => this.tileLoads.update((n) => n + 1);
+    const layers = [
+      showIndex &&
+        indexTileLayer({
+          tiles: manifest.tiles,
+          blend,
+          certainty,
+          prefetch: [next?.path, nextCertainty?.path].filter((p) => p !== undefined),
+          cache: this.cache,
+          colormap: this.colormap,
+          shown: this.shown,
+          loaded,
+          beforeId,
+          onTileLoad,
+        }),
+      thunder &&
+        thunderTileLayer({
+          tiles: manifest.tiles,
+          ...thunder,
+          mix: blend.mix,
+          prefetch: next && this.thunderLayers().get(frameKey(next)),
+          cache: this.cache,
+          empty: this.noTile!,
+          stripe: this.stripe,
+          shown: this.shownThunder,
+          loaded,
+          beforeId,
+          onTileLoad,
+        }),
+    ];
     overlay.setProps({ layers });
     this.map()?.triggerRepaint();
   }

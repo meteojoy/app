@@ -76,6 +76,9 @@
   // Éjszaka a térképen: halvány fátyol a sötét oldalon (órás nézet, nappali tevékenység)
   --mj-night: light-dark(rgb(21 25 30 / 28%), rgb(0 0 0 / 45%));
 
+  // A zivatar esélye: csíkozás az index fölött, fehér szegéllyel (a piros indexen is látszik)
+  --mj-thunder: #b00020;
+
   // Meteogram-vonalak
   --mj-chart-temp: light-dark(#c2410c, #fb923c);
   --mj-chart-dew: light-dark(#0e7490, #67e8f9);

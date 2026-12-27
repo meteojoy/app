@@ -20,7 +20,10 @@
       "title": "{{ activity }} index",
       "poor": "poor",
       "good": "ideal",
-      "uncertainty": "Fainter: less certain forecast"
+      "uncertainty": "Fainter: less certain forecast",
+      "thunder": "Red stripes: chance of thunder (above 5%)",
+      "notWarning": "Not a weather warning.",
+      "official": "Official warnings"
     },
     "play": "Play",
     "unsupported": "Your browser cannot display the map (WebGL is not available). Please try a current version of Chrome, Edge, Firefox or Safari.",
@@ -28,7 +31,8 @@
       "title": "Layers",
       "index": "Weather index",
       "peaks": "Peaks",
-      "uncertainty": "Uncertainty"
+      "uncertainty": "Uncertainty",
+      "thunder": "Chance of thunder"
     },
     "sun": {
       "label": "Sun at the map centre: rises {{ sunrise }}, sets {{ sunset }}, highest {{ max }}.",
@@ -115,6 +119,10 @@
         "freezing_level": "Freezing level",
         "precip": "Precipitation",
         "cloud_base": "Cloud base"
+      },
+      "thunder": {
+        "day": "Chance of thunder during the day: {{ value }}%, most likely around {{ time }}",
+        "hour": "Chance of thunder within 3 hours: {{ value }}%"
       }
     },
     "days": {

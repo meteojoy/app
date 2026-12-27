@@ -45,6 +45,7 @@ export interface PointView {
 }
 
 const NOON_HOUR = 12;
+const HOUR = 3_600_000;
 
 /** A panel tartalma a pont idősoraiból; a kocka ugyanaz, amit a térkép mutat. */
 export function pointView(
@@ -125,6 +126,44 @@ export function pointView(
     predictability: at(`${activity}/day_predictability`, k),
   }));
   return { premium: false, day, activities, best, hours, why, predictability, outlook };
+}
+
+/** Ennyi óránként értendő a futás `thunder` mezője (a pipeline mérési ablaka). */
+const THUNDER_HOURS = 3;
+
+/**
+ * A zivatar esélye (%) a pontban a kockára. Órás nézetben a lépés értéke (3 órán belül); napi
+ * nézetben a nap világos óráiból, ugyanúgy, mint a térkép napi rétege: 1 − Π (1 − p)^(1/3), és
+ * mellé a legesélyesebb időpont. `null`, ha a futásban nincs ilyen mező, vagy a nap nem ingyenes.
+ */
+export function thunderChance(
+  series: PointSeries,
+  frame: IndexLayer,
+  point: { lat: number; lon: number },
+  timeZone?: string,
+): { value: number; at: Date | null } | null {
+  const chances = series.values.get('thunder');
+  if (!chances) return null;
+  const steps = series.pack.steps.map((s) => Date.parse(s));
+  if (frame.time.type === 'hour') {
+    const value = chances[steps.indexOf(Date.parse(frame.time.valid))] ?? null;
+    return value === null ? null : { value, at: null };
+  }
+  const day = frameDay(frame, timeZone);
+  let quiet = 1;
+  let peak: { value: number; at: number } | undefined;
+  steps.forEach((step, k) => {
+    const value = chances[k];
+    if (value == null) return;
+    // a lépés értéke az előző lépés óta eltelt órákra szól
+    for (let at = (steps[k - 1] ?? step - HOUR) + HOUR; at <= step; at += HOUR) {
+      if (localDay(at, timeZone) !== day) continue;
+      if (solarElevation(new Date(at), point.lat, point.lon) <= 0) continue;
+      quiet *= (1 - value / 100) ** (1 / THUNDER_HOURS);
+      if (!peak || value > peak.value) peak = { value, at };
+    }
+  });
+  return peak ? { value: 100 * (1 - quiet), at: new Date(peak.at) } : null;
 }
 
 /**

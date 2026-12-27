@@ -19,6 +19,18 @@ import { TranslocoDirective } from '@jsverse/transloco';
           {{ t('uncertainty') }}
         </p>
       }
+      @if (thunder()) {
+        <p class="uncertainty">
+          <span class="swatch hatch" aria-hidden="true"></span>
+          {{ t('thunder') }}
+        </p>
+        <p class="official">
+          {{ t('notWarning') }}
+          <a href="https://www.meteoalarm.org/" target="_blank" rel="noopener">{{
+            t('official')
+          }}</a>
+        </p>
+      }
     </figure>
   `,
   styles: `
@@ -67,12 +79,28 @@ import { TranslocoDirective } from '@jsverse/transloco';
         color-mix(in srgb, var(--mj-index-75) 50%, transparent)
       );
     }
+    .hatch {
+      block-size: var(--mj-space-3);
+      border-radius: var(--mj-radius-s);
+      background: repeating-linear-gradient(135deg, var(--mj-thunder) 0 2px, transparent 2px 5px);
+    }
+    .official {
+      max-inline-size: 14rem;
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--mj-text-muted);
+    }
+    a {
+      color: inherit;
+    }
   `,
 })
 export class Legend {
   readonly activity = input.required<string>();
   /** A térkép az index átlátszóságával mutatja a bizonytalanságot. */
   readonly uncertainty = input(false);
+  /** A térkép csíkozással mutatja a zivatar esélyét. */
+  readonly thunder = input(false);
 }
 
 const STOPS = [0, 25, 50, 75, 100];

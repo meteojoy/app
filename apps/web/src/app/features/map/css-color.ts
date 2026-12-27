@@ -10,3 +10,9 @@ export function cssColor(token: string): string {
   probe.remove();
   return color;
 }
+
+/** Ugyanaz a shadernek: 0–1 közötti sRGB-összetevők. */
+export function cssRgb(token: string): [number, number, number] {
+  const [r = 0, g = 0, b = 0] = (cssColor(token).match(/[\d.]+/g) ?? []).map(Number);
+  return [r / 255, g / 255, b / 255];
+}

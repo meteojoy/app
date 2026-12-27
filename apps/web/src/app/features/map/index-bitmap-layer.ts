@@ -1,15 +1,11 @@
 import type { DefaultProps } from '@deck.gl/core';
 import { BitmapLayer, type BitmapLayerProps } from '@deck.gl/layers';
 import type { Texture } from '@luma.gl/core';
+import { DATA_TILE_GLSL } from './data-tile';
 
 /**
  * Egy adatcsempe kirajzolása: két időkocka értékét keveri (`blend`), majd a színskálából színez.
- *
- * A csempe 257 × 257 mintás, és az i. minta a csempe i/256 pontjában van (sarokmintavétel), így a
- * szomszédos csempék széle közös. A bilineáris interpolációt kézzel végezzük, hogy a nodata
- * (tenger) ne keveredjen bele az értékekbe: a hiányzó mintákat kihagyjuk, a súlyt újranormáljuk,
- * és a pont csak akkor látszik, ha a súly legalább fele érvényes (a partvonal így a cellák között
- * félúton fut).
+ * A mintavétel: `data-tile.ts`.
  *
  * Bizonytalanság (ha a két kockának van predictability-csempéje): az átlátszatlanság a
  * predictability-ből jön, `mix(minOpacity, 1, p / 100)`: a biztos előrejelzés fed, a teljesen
@@ -39,40 +35,14 @@ uniform sampler2D colormapTexture;
 uniform sampler2D pCurrentTexture;
 uniform sampler2D pNextTexture;
 
-// (érték, érvényes súly) a csempe uv pontjában
-vec2 indexLayer_sample(sampler2D image, vec2 uv, float nodata) {
-  vec2 p = clamp(uv, 0.0, 1.0) * 256.0;
-  vec2 cell = min(floor(p), vec2(255.0));
-  vec2 f = p - cell;
-  ivec2 i = ivec2(cell);
-  float sum = 0.0;
-  float weight = 0.0;
-  for (int dy = 0; dy <= 1; dy++) {
-    for (int dx = 0; dx <= 1; dx++) {
-      float raw = floor(texelFetch(image, i + ivec2(dx, dy), 0).r * 255.0 + 0.5);
-      float w = (dx == 0 ? 1.0 - f.x : f.x) * (dy == 0 ? 1.0 - f.y : f.y);
-      if (raw != nodata) {
-        sum += raw * w;
-        weight += w;
-      }
-    }
-  }
-  return vec2(weight > 0.0 ? sum / weight : 0.0, weight);
-}
-
-// két kocka mintáinak keverése: ha az egyikben nincs érték, a másiké (x: nyers érték, y: lefedettség)
-vec2 indexLayer_blend(vec2 a, vec2 b) {
-  float wa = step(0.5, a.y);
-  float wb = step(0.5, b.y);
-  float raw = mix(wa > 0.0 ? a.x : b.x, wb > 0.0 ? b.x : a.x, indexLayer.blend);
-  return vec2(raw, mix(wa, wb, indexLayer.blend));
-}
+${DATA_TILE_GLSL}
 `;
 
 const filterColor = /* glsl */ `\
-  vec2 index = indexLayer_blend(
-    indexLayer_sample(currentTexture, geometry.uv, indexLayer.nodata),
-    indexLayer_sample(nextTexture, geometry.uv, indexLayer.nodata)
+  vec2 index = dataTile_blend(
+    dataTile_sample(currentTexture, geometry.uv, indexLayer.nodata),
+    dataTile_sample(nextTexture, geometry.uv, indexLayer.nodata),
+    indexLayer.blend
   );
   float coverage = index.y;
   if (coverage <= 0.0) discard;
@@ -81,9 +51,10 @@ const filterColor = /* glsl */ `\
   vec4 ramp = textureLod(colormapTexture, vec2((t * 255.0 + 0.5) / 256.0, 0.5), 0.0);
   float opacity = 1.0;
   if (indexLayer.uncertainty > 0.5) {
-    vec2 p = indexLayer_blend(
-      indexLayer_sample(pCurrentTexture, geometry.uv, indexLayer.pNodata),
-      indexLayer_sample(pNextTexture, geometry.uv, indexLayer.pNodata)
+    vec2 p = dataTile_blend(
+      dataTile_sample(pCurrentTexture, geometry.uv, indexLayer.pNodata),
+      dataTile_sample(pNextTexture, geometry.uv, indexLayer.pNodata),
+      indexLayer.blend
     );
     float certainty = clamp((p.x * indexLayer.pScale + indexLayer.pOffset) / 100.0, 0.0, 1.0);
     opacity = pow(p.y > 0.5 ? mix(indexLayer.opacity.x, 1.0, certainty) : indexLayer.opacity.y, 1.0 / 2.2);

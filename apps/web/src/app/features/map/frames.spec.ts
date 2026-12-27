@@ -12,6 +12,7 @@ import {
   type IndexLayer,
   positionToHours,
   predictabilityOf,
+  thunderOf,
 } from './frames';
 
 // a JSON-import típusa szerint a csúcscsomag üres `days` listája `never[]`, ezért nem szűkíthető közvetlenül
@@ -35,6 +36,13 @@ describe('frames', () => {
       });
     }
     expect(predictabilityOf(manifest, 'cycling').size).toBe(0);
+  });
+
+  it('finds the thunder layers by frame, and nothing where the run has none', () => {
+    const [layer] = framesOf(manifest, 'hiking', 'day');
+    const thunder = { ...layer!, kind: 'raw', variable: 'thunder' };
+    const layers = thunderOf({ ...manifest, layers: [layer!, thunder] } as unknown as Manifest);
+    expect([...layers.keys()]).toEqual([frameKey(layer!)]);
   });
 
   it('blends the two neighbouring frames of a slider position', () => {

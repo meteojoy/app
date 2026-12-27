@@ -36,7 +36,11 @@
             [lang]="lang()"
           />
         }
-        <mj-legend [activity]="activityName()" [uncertainty]="!!certainty()" />
+        <mj-legend
+          [activity]="activityName()"
+          [uncertainty]="!!certainty()"
+          [thunder]="!!thunder()"
+        />
         <mj-layer-selector [layers]="mapLayers" [(visible)]="visibleLayers" />
       </div>
     </div>

@@ -3,6 +3,7 @@ import { localDay, wallClock } from '../../core/time/local-day';
 
 export type IndexLayer = Extract<Layer, { kind: 'index' }>;
 export type PredictabilityLayer = Extract<Layer, { kind: 'predictability' }>;
+export type ThunderLayer = Extract<Layer, { kind: 'raw' }>;
 export type View = IndexLayer['time']['type'];
 
 /** Egy időkocka kulcsa, ez kerül az URL `d` paraméterébe: `2026-12-09` vagy `2026-12-09T12`. */
@@ -28,6 +29,18 @@ export function predictabilityOf(
       .filter(
         (l): l is PredictabilityLayer => l.kind === 'predictability' && l.activity === activity,
       )
+      .map((l) => [frameKey(l), l]),
+  );
+}
+
+/**
+ * A zivatar esélyének rétegei a kocka kulcsa szerint, minden tevékenységhez ugyanazok. Ahol a futás
+ * területén sehol nincs esély, a kockának nincs rétege.
+ */
+export function thunderOf(manifest: Manifest): ReadonlyMap<string, ThunderLayer> {
+  return new Map(
+    manifest.layers
+      .filter((l): l is ThunderLayer => l.kind === 'raw' && l.variable === 'thunder')
       .map((l) => [frameKey(l), l]),
   );
 }
