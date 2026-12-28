@@ -1,4 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
+import worker from '../worker';
 
 const MAP = 'a=hiking&d=2026-12-09&lat=47.15&lon=19.5&z=6';
 const POINT = 'p=47.873,20.008';
@@ -152,13 +153,11 @@ test('the Pages worker passes API calls on and leaves redirects to the browser',
     return Promise.resolve(new Response('ok'));
   };
   try {
-    // @ts-expect-error a worker sima JS-fájl, típus nélkül
-    const module = await import('../public/_worker.js');
-    // a Playwright CommonJS-re fordít, ott az alapértelmezett export egy szinttel lejjebb van
-    await (module.default.default ?? module.default).fetch(
+    await worker.fetch(
       new Request('https://meteojoy.pages.dev/api/auth/callback/google?code=1&state=2', {
         headers: { cookie: 'a=b' },
       }),
+      { ASSETS: { fetch: () => Promise.reject(new Error('not an asset')) } },
     );
   } finally {
     globalThis.fetch = original;

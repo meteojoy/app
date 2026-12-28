@@ -10,7 +10,7 @@ import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../places/places';
 
 /**
- * A fiókhoz tartozó kérések a web saját címén mennek (élesben a `public/_worker.js` továbbítja az
+ * A fiókhoz tartozó kérések a web saját címén mennek (élesben a `worker/index.ts` továbbítja az
  * API-nak), így a munkamenet sütije első féltől jön, és szkriptből nem olvasható.
  */
 const API = '/api/';
