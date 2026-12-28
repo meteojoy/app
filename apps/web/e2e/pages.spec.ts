@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { MountainIndex } from '@meteojoy/contracts';
+import { MountainIndex, MountainMonths } from '@meteojoy/contracts';
 import { expect, test } from '@playwright/test';
 import worker from '../worker';
 import { CHANGED } from '../worker/method';
@@ -13,11 +13,19 @@ import { WHERE } from '../worker/text';
  * futásból (ónos eső nélkül számolva): szombat (26.) és vasárnap (27.) is benne van.
  */
 const FILE = JSON.parse(readFileSync(join(__dirname, 'mountains.json'), 'utf8')) as MountainIndex;
+/** Az elmúlt év jó és kiváló napjai, szintén a pipeline kimenete (2026. január 1. – december 27.). */
+const MONTHS = JSON.parse(
+  readFileSync(join(__dirname, 'mountain-months.json'), 'utf8'),
+) as MountainMonths;
 const PUBLIC = join(__dirname, '../public');
 const ORIGIN = 'https://meteojoy.com';
 const TUESDAY = '2026-12-22T10:00:00Z';
 
-const data = (index = FILE): Data => ({ index, updated: '2026-12-22T11:20:00Z' });
+const data = (index = FILE): Data => ({
+  index,
+  updated: '2026-12-22T11:20:00Z',
+  months: MONTHS,
+});
 const html = (id: string | undefined, now = TUESDAY, index = FILE, lang: 'hu' | 'en' = 'hu') =>
   render({ lang, id }, data(index), Date.parse(now))!;
 /** A `main` szövege, ahogy egy szkript nélküli olvasó látja. */
@@ -38,6 +46,7 @@ const shifted = (first: string): MountainIndex => ({
 test.describe('the text', () => {
   test('the fixture follows the contract and every range has its phrase', () => {
     expect(MountainIndex.parse(FILE)).toEqual(FILE);
+    expect(MountainMonths.parse(MONTHS)).toEqual(MONTHS);
     expect(Object.keys(WHERE).sort()).toEqual(Object.keys(FILE.mountains).sort());
   });
 
@@ -75,7 +84,7 @@ test.describe('the text', () => {
     const page = html('bakony', '2026-12-27T09:00:00Z');
     expect(text(page)).toContain('Vasárnap (december 27.) közepes túraidő várható');
     expect(text(page)).not.toContain('Szombaton');
-    expect(page.match(/<th scope="col"/g)).toHaveLength(1 + 1 + 3); // nap + a közeli táblázat
+    expect(page.match(/<th scope="col"/g)).toHaveLength(1 + 1 + 3 + 3); // nap + a közeli + a havi táblázat
     expect(() => html('bakony', '2026-12-28T09:00:00Z')).toThrow('is over');
   });
 
@@ -101,6 +110,48 @@ test.describe('the text', () => {
     expect(page).not.toContain('°C');
     expect(html('bakony', TUESDAY, bare)).not.toContain('OpenStreetMap');
     expect(text(html(undefined, TUESDAY, bare))).toContain('93 a 100-ból');
+  });
+
+  test('the past year is a season, not a single best month', () => {
+    const bakony = text(html('bakony'));
+    expect(bakony).toContain('Mikor a legjobb túrázni a Bakonyban?');
+    expect(bakony).toContain(
+      'Az elmúlt évben márciustól októberig a napok többségén kiváló túraidő volt a Bakonyban: ' +
+        'havonta 21–30 napon. Novembertől februárig havonta 2–10 ilyen nap akadt.',
+    );
+    expect(bakony).toContain('2026. január 1. – 2026. december 27. Egyetlen év');
+    expect(text(html('bakony', TUESDAY, FILE, 'en'))).toContain(
+      'most days from March to October had excellent hiking weather in the Bakony: 21–30 a month. ' +
+        'From November to February there were 2–10 such days a month.',
+    );
+    const table = html('bakony').split('<table class="months">')[1]!;
+    const rows = [...table.matchAll(/<th scope="row">([^<]+)<\/th><td>(\d+)<\/td><td>(\d+)/g)];
+    expect(rows.map((r) => Number(r[2]))).toEqual(MONTHS.mountains['bakony']!.excellent);
+    expect(rows.map((r) => Number(r[3]))).toEqual(MONTHS.mountains['bakony']!.good);
+    expect([rows[0]![1], rows[11]![1]]).toEqual(['január', 'december']);
+  });
+
+  test('a broken season names the best and the worst month', () => {
+    const year = structuredClone(MONTHS);
+    year.mountains['bakony']!.excellent = [2, 6, 21, 3, 27, 27, 28, 26, 30, 26, 10, 1];
+    const page = render(
+      { lang: 'hu', id: 'bakony' },
+      { ...data(), months: year },
+      Date.parse(TUESDAY),
+    )!;
+    expect(text(page)).toContain(
+      'Az elmúlt évben szeptemberben volt a legtöbb kiváló túranap a Bakonyban: 30. A legkevesebb ' +
+        'decemberben volt: 1.',
+    );
+  });
+
+  test('a range that the coarse grid does not suit, and a missing file, leave the part out', () => {
+    expect(MONTHS.mountains['magas-tatra']).toBeUndefined();
+    expect(html('magas-tatra')).not.toContain('Mikor a legjobb');
+    const { months: _, ...without } = data();
+    const page = render({ lang: 'hu', id: 'bakony' }, without, Date.parse(TUESDAY))!;
+    expect(page).not.toContain('Mikor a legjobb');
+    expect(text(page)).toContain('a túrázás index 90, illetve 57');
   });
 
   test('the languages point to each other, and only data is in a script element', () => {
@@ -173,7 +224,7 @@ test.describe('the Worker', () => {
     globalThis.fetch = async (input) =>
       String(input).endsWith('/latest.json')
         ? Response.json({ run_id: FILE.run_id, published_at: TUESDAY })
-        : Response.json(index);
+        : Response.json(String(input).includes('/history/') ? MONTHS : index);
   });
   test.afterEach(() => {
     globalThis.fetch = network;

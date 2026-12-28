@@ -6,7 +6,7 @@
  *   tiltanák.
  * - `/hu/*`, `/en/*`, `/sitemap.xml`: a hegységek oldalai és a módszer (pages.ts, method.ts).
  */
-import type { Latest, MountainIndex } from '@meteojoy/contracts';
+import type { Latest, MountainIndex, MountainMonths } from '@meteojoy/contracts';
 import { type Data, METHOD_ID, methodPage, page, parse, sitemap, unavailable } from './pages';
 
 const API = 'https://api.meteojoy.com';
@@ -73,10 +73,12 @@ async function load(): Promise<Data> {
     if (!response.ok) throw new Error(`${path}: ${response.status}`);
     return response.json() as Promise<T>;
   };
+  // hetente frissül, és nélküle is van oldal
+  const months = get<MountainMonths>('history/mountains/hiking.json').catch(failed);
   const { run_id, published_at } = await get<Latest>('latest.json');
   // A futás fájljai egy évig a tárban maradnak; ha egy futást újra kiadunk, az új cím az újat hozza.
   const index = await get<MountainIndex>(`runs/${run_id}/mountains/hiking.json?v=${published_at}`);
-  return { index, updated: published_at };
+  return { index, updated: published_at, months: await months };
 }
 
 /** A hiba a Cloudflare naplójába megy, a látogató 503-at kap. */

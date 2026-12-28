@@ -26,6 +26,14 @@ export interface OverviewText {
   windy: number;
 }
 
+/** Az év kiváló napjai: az évszak, amikor a napok többsége az, és a többi hónap (0: január). */
+export interface SeasonText {
+  high: [from: number, to: number];
+  low: [from: number, to: number];
+  highDays: [least: number, most: number];
+  lowDays: [least: number, most: number];
+}
+
 /** Hol? A mondatokba; új hegységnél (pipeline: areas/mountains.csv) itt is kell egy sor. */
 export const WHERE: Record<string, Record<Lang, string>> = {
   aggtelek: { hu: 'az Aggteleki-karszton', en: 'in the Aggtelek Karst' },
@@ -58,6 +66,21 @@ export const WHERE: Record<string, Record<Lang, string>> = {
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const span = ([a, b]: [string, string], one: string, two: string) => (a === b ? one : two);
+
+/** Hónap a mondatban, raggal: „márciustól”, „szeptemberben”. */
+const huMonth = (month: number, back: string, front: string) =>
+  format(`2026-${String(month + 1).padStart(2, '0')}-01`, 'hu', { month: 'long' }) +
+  (month < 8 ? back : front);
+const huSpan = ([from, to]: [number, number]) =>
+  from === to
+    ? huMonth(from, 'ban', 'ben')
+    : `${huMonth(from, 'tól', 'től')} ${huMonth(to, 'ig', 'ig')}`;
+const enMonth = (month: number) =>
+  format(`2026-${String(month + 1).padStart(2, '0')}-01`, 'en', { month: 'long' });
+const enSpan = ([from, to]: [number, number]) =>
+  from === to ? `in ${enMonth(from)}` : `from ${enMonth(from)} to ${enMonth(to)}`;
+const counts = ([least, most]: [number, number]) =>
+  least === most ? String(least) : `${least}–${most}`;
 
 const HU_ON = ['vasárnap', 'hétfőn', 'kedden', 'szerdán', 'csütörtökön', 'pénteken', 'szombaton'];
 
@@ -122,6 +145,24 @@ const hu = {
   nearby: 'Hol lesz jobb idő a közelben?',
   nearbyNone: (km: number) => `${km} km-en belül nincs jobb hely a listánkon.`,
   distance: 'Távolság',
+  monthsQuestion: (where: string) => `Mikor a legjobb túrázni ${where}?`,
+  season: (s: SeasonText, where: string) =>
+    `Az elmúlt évben ${huSpan(s.high)} a napok többségén kiváló túraidő volt ${where}: ` +
+    `havonta ${counts(s.highDays)} napon. ${capital(huSpan(s.low))} havonta ` +
+    `${counts(s.lowDays)} ilyen nap akadt.`,
+  bestMonth: ([best, most]: [number, number], [worst, least]: [number, number], where: string) =>
+    `Az elmúlt évben ${huMonth(best, 'ban', 'ben')} volt a legtöbb kiváló túranap ${where}: ` +
+    `${most}. A legkevesebb ${huMonth(worst, 'ban', 'ben')} volt: ${least}.`,
+  month: 'Hónap',
+  excellentDays: 'Kiváló nap',
+  goodDays: 'Legalább jó',
+  monthsNote:
+    'Kiváló az a nap, amelynek az indexe legalább 80, jó, amelyiké legalább 60. Az időről szól, a ' +
+    'hóról és a sárról nem, és a hegység kedvezőbb részére jellemző: a csúcsokon rosszabb lehet.',
+  monthsSource: (first: string, last: string) =>
+    `Rövid távú előrejelzésekből, kb. 28 km-es rácson: ${first} – ${last} Egyetlen év, a következő ` +
+    'más lehet. 61 német állomás méréseihez képest a kiváló napok havi száma átlagosan 1,6 ' +
+    'nappal tért el.',
   all: 'Minden hegység rangsora',
   map: 'Óráról órára, a térképen',
 
@@ -231,6 +272,25 @@ const en: Text = {
   nearby: 'Where is it better nearby?',
   nearbyNone: (km) => `No range on our list is better within ${km} km.`,
   distance: 'Distance',
+  monthsQuestion: (where) => `When is the best time to hike ${where}?`,
+  season: (s, where) =>
+    `In the past year, most days ${enSpan(s.high)} had excellent hiking weather ${where}: ` +
+    `${counts(s.highDays)} a month. ${capital(enSpan(s.low))} there were ${counts(s.lowDays)} ` +
+    'such days a month.',
+  bestMonth: ([best, most], [worst, least], where) =>
+    `In the past year, ${enMonth(best)} had the most excellent hiking days ${where}: ${most}. ` +
+    `${enMonth(worst)} had the fewest: ${least}.`,
+  month: 'Month',
+  excellentDays: 'Excellent days',
+  goodDays: 'At least good',
+  monthsNote:
+    'A day is excellent with an index of at least 80 and good with at least 60. This is about the ' +
+    'weather, not about snow or mud on the trail, and stands for the better part of the range: it ' +
+    'can be worse on the summits.',
+  monthsSource: (first, last) =>
+    `From short-range forecasts on a grid of about 28 km: ${first} – ${last}. A single year; the ` +
+    'next one may be different. Compared with the measurements of 61 German stations, the monthly ' +
+    'number of excellent days was off by 1.6 days on average.',
   all: 'All ranges, ranked',
   map: 'Hour by hour, on the map',
 

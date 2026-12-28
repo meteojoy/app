@@ -8,7 +8,7 @@
  *   /hu/modszer /en/method  hogyan számoljuk, és mennyit tévedünk (method.ts)
  *   /sitemap.xml
  */
-import type { MountainDays, MountainIndex } from '@meteojoy/contracts';
+import type { MountainDays, MountainIndex, MountainMonths, RangeMonths } from '@meteojoy/contracts';
 import {
   type Lang,
   LANGS,
@@ -37,6 +37,8 @@ export interface Data {
   index: MountainIndex;
   /** A közzététel ideje, ISO. */
   updated: string;
+  /** Az elmúlt év jó és kiváló napjai; nélküle az a rész kimarad. */
+  months?: MountainMonths;
 }
 
 /** Egy nap és a sorszáma a fájl tömbjeiben. */
@@ -51,6 +53,7 @@ interface Context {
   t: Text;
   lang: Lang;
   updated: string;
+  months?: MountainMonths;
   ranges: Range[];
   /** A fájl napjai a mai naptól. */
   days: Day[];
@@ -84,7 +87,11 @@ export function parse(pathname: string): (Address & { canonical: string }) | nul
 }
 
 /** Az oldal HTML-je; `null`, ha nincs ilyen hegység. Hibát dob, ha a fájl napjai már elmúltak. */
-export function page(address: Address, { index, updated }: Data, now: number): string | null {
+export function page(
+  address: Address,
+  { index, updated, months }: Data,
+  now: number,
+): string | null {
   const { lang, id } = address;
   const today = localDay(now);
   const days = index.days.map((date, i) => ({ date, i })).filter(({ date }) => date >= today);
@@ -98,6 +105,7 @@ export function page(address: Address, { index, updated }: Data, now: number): s
     t: TEXT[lang],
     lang,
     updated,
+    months,
     ranges,
     days,
     weekend,
@@ -201,6 +209,7 @@ ${rangeTable(context, range)}
 <h2>${t.nearby}</h2>
 ${nearby(context, range)}
 </section>
+${monthsSection(context, range, where)}
 <p class="links"><a href="${path({ lang })}">${t.all}</a> <a href="${escape(map)}">${t.map}</a></p>`,
   });
 }
@@ -345,6 +354,59 @@ function nearby(context: Context, range: Range): string {
   );
   const head = dayHeads({ ...context, days: focus }, t.range, `<th scope="col">${t.distance}</th>`);
   return `<table class="near"><thead>${head}</thead><tbody>${rows.join('\n')}</tbody></table>`;
+}
+
+/** Hónaponként hány jó és kiváló nap volt az elmúlt évben; üres, ha a hegységről nincs adat. */
+function monthsSection({ t, lang, months }: Context, range: Range, where: string): string {
+  const counts = months?.mountains[range.id];
+  if (!months || !counts) return '';
+  const [good, excellent] = [70, 90].map((index) => /rgb\([^)]*\)/.exec(chip(index))![0]);
+  const rows = counts.excellent.map((n, i) => {
+    const least = counts.good[i]!;
+    const share = (value: number) => `${Math.round((100 * value) / Math.max(1, counts.days[i]!))}%`;
+    const bar = `linear-gradient(90deg,${excellent} ${share(n)},${good} 0 ${share(least)},transparent 0)`;
+    const name = format(`2026-${String(i + 1).padStart(2, '0')}-01`, lang, { month: 'long' });
+    return (
+      `<tr><th scope="row">${name}</th><td>${n}</td><td>${least}</td>` +
+      `<td class="bar" aria-hidden="true"><div style="background:${bar}"></div></td></tr>`
+    );
+  });
+  const day = (date: string) =>
+    format(date, lang, { year: 'numeric', month: 'long', day: 'numeric' });
+  return `<section>
+<h2>${escape(t.monthsQuestion(where))}</h2>
+<p>${escape(monthsText(t, counts, where))}</p>
+<table class="months"><thead><tr><th scope="col">${t.month}</th><th scope="col">${t.excellentDays}</th><th scope="col">${t.goodDays}</th><td aria-hidden="true"></td></tr></thead>
+<tbody>${rows.join('\n')}</tbody></table>
+<p class="note">${t.monthsNote}</p>
+<p class="note">${t.monthsSource(day(months.first), day(months.last))}</p>
+</section>`;
+}
+
+/**
+ * Az évszak, amikor a napok többsége kiváló; ha az nem egybefüggő, a legjobb és a legrosszabb
+ * hónap. Egy hónapot azért nem emelünk ki az évszakon belül, mert a szomszédos hónapok különbsége
+ * többnyire a darabszám hibáján belül van.
+ */
+function monthsText(t: Text, { days, excellent }: RangeMonths, where: string): string {
+  const most = excellent.map((n, i) => 2 * n > days[i]!);
+  const starts = most.flatMap((is, i) => (is && !most[(i + 11) % 12] ? [i] : []));
+  const span = (from: number, to: number): [number, number] => {
+    const values = Array.from({ length: ((to - from + 12) % 12) + 1 }, (_, k) => {
+      return excellent[(from + k) % 12]!;
+    });
+    return [Math.min(...values), Math.max(...values)];
+  };
+  if (starts.length === 1) {
+    const from = starts[0]!;
+    const next = most.findIndex((is, i) => !is && most[(i + 11) % 12]);
+    const high: [number, number] = [from, (next + 11) % 12];
+    const low: [number, number] = [next, (from + 11) % 12];
+    return t.season({ high, low, highDays: span(...high), lowDays: span(...low) }, where);
+  }
+  const known = excellent.map((n, i): [number, number] => [i, n]).filter(([i]) => days[i]! > 0);
+  const sorted = known.sort((a, b) => b[1] - a[1]);
+  return t.bestMonth(sorted[0]!, sorted.at(-1)!, where);
 }
 
 // ---- a rangsor
@@ -569,6 +631,12 @@ td.we{background:var(--weekend)}
 .near td,.near th{padding-inline:.5rem}
 .near th:first-child{padding-left:0}
 @media(max-width:30rem){table{font-size:.8125rem}thead th{font-size:.75rem}.month{display:none}}
+.months{width:100%;max-width:34rem}
+.months td,.months th{padding-inline:.5rem}
+.months th:first-child{padding-left:0}
+.months thead th{white-space:normal}
+.bar{width:45%}
+.bar div{height:.75rem}
 .note{margin-top:.5rem;color:var(--muted);font-size:.875rem}
 .links a{display:inline-flex;align-items:center;min-height:44px;margin-right:1.25rem}
 footer{margin-top:2.5rem;padding-top:.75rem;border-top:1px solid var(--text);font-size:.875rem}
