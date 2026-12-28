@@ -49,6 +49,18 @@ describe('localizeLabels', () => {
       ['get', 'name'],
     ]);
   });
+
+  it('rewrites its own names when the language changes', () => {
+    let textField: unknown = ['get', 'name_en'];
+    const map = {
+      setLayoutProperty: (_: string, __: string, value: unknown) => (textField = value),
+    };
+    for (const lang of ['hu', 'en']) {
+      const city = { id: 'city', type: 'symbol', layout: { 'text-field': textField } };
+      localizeLabels(map as unknown as MapLibre, [city as LayerSpecification], lang);
+      expect(textField).toContainEqual(['get', `name:${lang}`]);
+    }
+  });
 });
 
 describe('addWaterAbove', () => {

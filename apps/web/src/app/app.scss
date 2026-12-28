@@ -22,6 +22,7 @@
 }
 
 .brand {
+  min-inline-size: 0; // a legkeskenyebb kijelzőn a betűlogó enged, nem a gombok
   margin-inline-end: auto;
   height: var(--mj-logo-height);
   color: var(--mj-text);
@@ -41,6 +42,7 @@ main {
 // a panelek kapcsolói a fejléc jobb szélén; nyitva benyomódnak
 .tool {
   display: grid;
+  flex: none;
   place-items: center;
   inline-size: var(--mj-touch-target);
   block-size: var(--mj-touch-target);
@@ -61,4 +63,10 @@ main {
     box-shadow: var(--mj-shadow-pressed);
     color: var(--mj-surface-raised);
   }
+}
+
+.lang {
+  font: var(--mj-font-small);
+  font-weight: 600;
+  text-transform: uppercase;
 }

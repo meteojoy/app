@@ -64,10 +64,13 @@ test('signs in with an emailed code from the header button', async ({ page }) =>
   await expect(panel).toContainText(
     'By signing in you accept the terms of use. The privacy notice explains how we handle your data.',
   );
-  await expect(panel.getByRole('link', { name: 'terms of use' })).toHaveAttribute('href', '/terms');
+  await expect(panel.getByRole('link', { name: 'terms of use' })).toHaveAttribute(
+    'href',
+    /^\/terms\?/, // a nyelv és a térkép állása is átmegy az új lapra
+  );
   await expect(panel.getByRole('link', { name: 'privacy notice' })).toHaveAttribute(
     'href',
-    '/privacy',
+    /^\/privacy\?/,
   );
   await panel.getByRole('textbox', { name: 'Email address' }).fill('kata');
   await panel.getByRole('button', { name: 'Send a sign-in code' }).click();

@@ -17,10 +17,12 @@ type Problem = 'code' | 'tooMany' | 'failed';
       <!-- új lapon nyílnak, hogy a beírt cím és a kiküldött kód ne vesszen el -->
       <p>
         {{ t('consent.accept') }}
-        <a routerLink="/terms" target="_blank">{{ t('consent.terms') }}</a>{{ t('consent.about') }}
-        <a routerLink="/privacy" target="_blank">{{ t('consent.privacy') }}</a>{{
-          t('consent.end')
-        }}
+        <a routerLink="/terms" [queryParamsHandling]="'preserve'" target="_blank">{{
+          t('consent.terms')
+        }}</a>{{ t('consent.about') }}
+        <a routerLink="/privacy" [queryParamsHandling]="'preserve'" target="_blank">{{
+          t('consent.privacy')
+        }}</a>{{ t('consent.end') }}
       </p>
       @if (methods().includes('google') && !sent()) {
         <button type="button" class="primary" [disabled]="busy()" (click)="google()">

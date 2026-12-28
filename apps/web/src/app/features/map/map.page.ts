@@ -24,7 +24,7 @@ import { LngLatBounds, Map as MapLibre, Marker, Popup, type IControl } from 'map
 import type { PointSeries } from '../../core/data/points';
 import { RunService, SCHEMA_VERSION, checked } from '../../core/data/run.service';
 import { API_URL, nearestPlaceRequest, parsePoint } from '../../core/places/places';
-import type { Lang } from '../../core/i18n/i18n';
+import { type Lang, browserLang } from '../../core/i18n/i18n';
 import { type LatLon, PointPanel } from '../point/point-panel';
 import { PointSummary } from '../point/point-summary';
 import type { Manifest, PlaceNearestResponse } from '@meteojoy/contracts';
@@ -78,7 +78,7 @@ const REVEAL_MARGIN = 24; // ennyire a szabad rész szélétől már takartnak s
 const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockáról a másikra
 
 /**
- * Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=&m=`.
+ * Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=&m=&lang=`.
  * A gyerek-útvonalak (pl. `/trips`) panelként nyílnak fölötte, a térkép nem épül újra.
  */
 @Component({
@@ -467,6 +467,14 @@ export default class MapPage implements MapHost {
       const visible = this.visibleLayers().has('peaks');
       map.setLayoutProperty(PEAKS_LAYER, 'visibility', visible ? 'visible' : 'none');
       map.setLayoutProperty(PEAKS_LAYER, 'text-field', peakLabel(this.lang()));
+    });
+    // nyelvváltáskor az alaptérkép neveit is átírja; a csúcsréteg felirata a sajátja, fent
+    effect(() => {
+      const map = this.map();
+      const lang = this.lang();
+      if (this.beforeId() === undefined || !map) return;
+      const layers = map.getStyle().layers.filter(({ id }) => id !== PEAKS_LAYER);
+      localizeLabels(map, layers, lang);
     });
     effect(() => this.syncUrl());
     let marker: Marker | undefined;
@@ -860,6 +868,8 @@ export default class MapPage implements MapHost {
       z: center.z.toFixed(1),
       p: point ? `${point.lat},${point.lon}` : undefined,
       m: this.scientific() ? 'sci' : undefined,
+      // csak ha nem a böngésző nyelve: így a megosztott link nem erőlteti rá másra a sajátunkat
+      lang: this.lang() === browserLang() ? undefined : this.lang(),
       ...this.panelParams(),
     };
     // a nyitott gyerek-útvonal (pl. `/trips`) és a saját paraméterei maradnak

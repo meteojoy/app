@@ -1,8 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { type IsActiveMatchOptions, Router, RouterOutlet, isActive } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SignInMethods } from './core/account/account';
 import { Logo } from './core/brand/logo';
+import { LANGS } from './core/i18n/i18n';
 
 const PANEL: IsActiveMatchOptions = {
   paths: 'subset',
@@ -18,6 +20,15 @@ const PANEL: IsActiveMatchOptions = {
     <ng-container *transloco="let t">
       <header class="bar">
         <mj-logo class="brand" [label]="t('app.name')" />
+        <button
+          type="button"
+          class="tool lang"
+          [attr.lang]="otherLang()"
+          [attr.aria-label]="t('app.switchLang')"
+          (click)="switchLang()"
+        >
+          {{ otherLang() }}
+        </button>
         <!-- a panelek ki-be: a térkép állapota (URL-paraméterei) marad -->
         @if (accounts().length) {
           <button
@@ -68,6 +79,10 @@ const PANEL: IsActiveMatchOptions = {
 })
 export class App {
   private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+  private readonly lang = toSignal(this.transloco.langChanges$);
+  /** ponytail: két nyelv van, ezért kapcsoló; a harmadiknál lista kell */
+  protected readonly otherLang = computed(() => LANGS.find((lang) => lang !== this.lang())!);
   protected readonly accounts = inject(SignInMethods).list;
   protected readonly account = isActive('/account', this.router, PANEL);
   private readonly nearby = isActive('/nearby', this.router, PANEL);
@@ -77,6 +92,12 @@ export class App {
   private readonly terms = isActive('/terms', this.router, PANEL);
   private readonly privacy = isActive('/privacy', this.router, PANEL);
   protected readonly legal = computed(() => this.terms() || this.privacy());
+
+  /** Előbb a szövegek töltődnek le, hogy a nyelvre figyelő számítások már a fordítást kapják. */
+  protected switchLang(): void {
+    const lang = this.otherLang();
+    this.transloco.load(lang).subscribe(() => this.transloco.setActiveLang(lang));
+  }
 
   protected toggle(path: string, open: boolean): void {
     // ha a kattintás megelőzi a futó navigációt (a térkép még töltődik), annak a paraméterei is kellenek,

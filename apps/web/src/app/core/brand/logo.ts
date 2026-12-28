@@ -36,6 +36,7 @@ import { Component, input } from '@angular/core';
       display: block;
       height: 100%;
       width: auto;
+      max-width: 100%;
     }
     .meteo {
       fill: currentColor;
