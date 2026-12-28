@@ -199,6 +199,54 @@ export function sunshineHours(
 }
 
 /**
+ * „Mikor induljak?”: a nap legjobb, `length` órás összefüggő ablaka az órás indexből, egész órás
+ * indulással. A pipeline napi ablakának általánosítása: nappali tevékenységnél csak világos óra
+ * számít, a lépések között lineárisan. `after` előtt már nem lehet indulni. `null`: nincs ennyi óra.
+ */
+export function bestStart(
+  manifest: Manifest,
+  series: PointSeries,
+  activity: string,
+  day: string,
+  length: number,
+  point: { lat: number; lon: number },
+  after: number,
+  timeZone?: string,
+): { start: Date; end: Date; value: number } | null {
+  const index = series.values.get(`${activity}/index`);
+  if (!index) return null;
+  const steps = series.pack.steps.map((s) => Date.parse(s));
+  const valueAt = (at: number) => {
+    const k = steps.findIndex((step) => step >= at);
+    const next = index[k];
+    if (next == null || steps[k] === at) return next ?? null;
+    const previous = index[k - 1];
+    if (previous == null) return null;
+    return previous + ((at - steps[k - 1]!) / (steps[k]! - steps[k - 1]!)) * (next - previous);
+  };
+  const [midnight, end] = localDayBounds(day, timeZone);
+  const hours: { at: number; light: boolean }[] = [];
+  for (let at = midnight; at < end; at += HOUR) {
+    hours.push({ at, light: solarElevation(new Date(at), point.lat, point.lon) > 0 });
+  }
+  const daylight = manifest.activities.find((a) => a.id === activity)?.daily?.hours === 'daylight';
+  // sarki éjszakában minden óra számít, ahogy a pipeline napi értékében
+  const anyHour = !daylight || hours.every((h) => !h.light);
+  const values = hours.map((h) => (anyHour || h.light ? valueAt(h.at) : null));
+  let best: { start: Date; end: Date; value: number } | null = null;
+  for (let k = 0; k + length <= hours.length; k++) {
+    const { at } = hours[k]!;
+    const window = values.slice(k, k + length).filter((v) => v !== null);
+    if (at < after || window.length < length) continue;
+    const value = window.reduce((sum, v) => sum + v, 0) / length;
+    if (!best || value > best.value) {
+      best = { start: new Date(at), end: new Date(at + length * HOUR), value };
+    }
+  }
+  return best;
+}
+
+/**
  * Órás nézetben, nappali tevékenységnél (`daily.hours: daylight`) a pont az időpontban sötétben
  * van: az órás index ott nem értelmes. A határ ugyanaz, mint a pipeline napi értékénél (a nap a
  * horizont alatt), így a buborék azt jelöli éjszakának, amit a napi érték is kihagy.

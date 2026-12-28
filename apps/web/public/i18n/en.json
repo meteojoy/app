@@ -59,6 +59,13 @@
       "premium": "This day is part of Premium.",
       "best": "Best window starts at {{ time }} (index {{ value }})",
       "bestWindow": "Best window: {{ from }}–{{ to }} (index: {{ value }})",
+      "start": {
+        "title": "When should I start?",
+        "length": "How long will you be out?",
+        "hours": "{{ hours }} hours",
+        "best": "Best start {{ from }}, back by {{ to }} (index: {{ value }})",
+        "none": "That long a trip does not fit into the daylight of this day."
+      },
       "why": "Why? {{ activity }} at {{ time }}",
       "cutoff": "A limit is exceeded, so the index is capped.",
       "night": "Night",

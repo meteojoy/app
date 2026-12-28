@@ -59,6 +59,13 @@
       "premium": "Ez a nap a Premium része.",
       "best": "A legjobb idősáv kezdete: {{ time }} (index: {{ value }})",
       "bestWindow": "A legjobb idősáv: {{ from }}–{{ to }} (index: {{ value }})",
+      "start": {
+        "title": "Mikor induljak?",
+        "length": "Hány órára mész?",
+        "hours": "{{ hours }} óra",
+        "best": "Legjobb indulás {{ from }}, vége {{ to }} (index: {{ value }})",
+        "none": "Ennyi idő világosban nem fér bele ebbe a napba."
+      },
       "why": "Miért? {{ activity }}, {{ time }}",
       "cutoff": "Egy határérték túllépve, ezért az index korlátozva.",
       "night": "Éjszaka",

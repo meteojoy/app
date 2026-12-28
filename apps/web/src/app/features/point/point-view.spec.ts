@@ -1,7 +1,7 @@
 import type { Manifest, PointField, PointPack } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
-import { inDarkness, pointView, sunshineHours, thunderChance } from './point-view';
+import { bestStart, inDarkness, pointView, sunshineHours, thunderChance } from './point-view';
 
 const field = (f: Partial<PointField> & Pick<PointField, 'id' | 'kind'>): PointField => ({
   type: 'i16',
@@ -141,6 +141,31 @@ describe('inDarkness', () => {
   it('never marks daily frames or activities without a daylight requirement', () => {
     expect(inDarkness(manifest, 'hiking', day('2026-12-09'), budapest)).toBe(false);
     expect(inDarkness(manifest, 'cycling', hour('2026-12-09T18:00:00Z'), budapest)).toBe(false);
+  });
+});
+
+describe('bestStart', () => {
+  const budapest = { lat: 47.5, lon: 19.04 }; // sunrise 06:16, sunset 14:54 UTC
+  const start = (length: number, after = '2026-12-09T00:00:00Z', activity = 'hiking') =>
+    bestStart(manifest, series, activity, '2026-12-09', length, budapest, Date.parse(after), 'UTC');
+
+  it('finds the best start for the length, interpolating between the steps', () => {
+    // hourly index from 07 UTC: 63.3, 66.7, 70, 60, 50, 40
+    expect(start(2)).toEqual({
+      start: new Date('2026-12-09T08:00:00Z'),
+      end: new Date('2026-12-09T10:00:00Z'),
+      value: expect.closeTo(68.33, 1),
+    });
+    expect(start(4)!.start).toEqual(new Date('2026-12-09T07:00:00Z'));
+  });
+
+  it('never starts in the past or runs out of daylight and data', () => {
+    expect(start(2, '2026-12-09T09:30:00Z')!.start).toEqual(new Date('2026-12-09T10:00:00Z'));
+    expect(start(2, '2026-12-09T11:30:00Z')).toBeNull();
+    // 06 UTC is still dark: 7 hours would only fit from there
+    expect(start(6)).not.toBeNull();
+    expect(start(7)).toBeNull();
+    expect(start(2, undefined, 'cycling')).toBeNull();
   });
 });
 

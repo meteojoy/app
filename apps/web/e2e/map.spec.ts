@@ -236,6 +236,20 @@ test('the popup shows the best window as a range and marks night hours', async (
   await expect(summary).toContainText('not meaningful in the dark');
 });
 
+test('the details name the best start for the chosen length', async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-09T05:00:00Z');
+  await page.goto(
+    `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+  );
+  await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
+  const panel = page.locator('mj-point-panel');
+  await expect(panel).toContainText(/Best start .+, back by .+ \(index: \d+\)/);
+  const length = panel.getByLabel('How long will you be out?');
+  await expect(length).toHaveValue('4');
+  await length.selectOption('10');
+  await expect(panel).toContainText('does not fit into the daylight');
+});
+
 test('the sun path shows the sun at the map centre for the slider time', async ({ page }) => {
   await page.goto(`/?a=hiking&d=2026-12-09T09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}`);
   const sun = page.getByRole('img', { name: /^Sun at the map centre: rises .+, sets .+/ });

@@ -5,6 +5,7 @@ import {
   afterNextRender,
   computed,
   input,
+  linkedSignal,
   output,
   viewChild,
 } from '@angular/core';
@@ -20,7 +21,7 @@ import { Meteogram } from './meteogram';
 import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
 import { peakView } from './peak-view';
-import { pointView, sunshineHours } from './point-view';
+import { bestStart, pointView, sunshineHours } from './point-view';
 import { SunLine } from './sun-line';
 
 export interface LatLon {
@@ -96,21 +97,32 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                     </li>
                   }
                 </ul>
-                @if (view.best; as best) {
-                  @if (best.end) {
-                    <p>
+                <div class="start">
+                  <h3>{{ t('start.title') }}</h3>
+                  <label>
+                    {{ t('start.length') }}
+                    <select (change)="length.set(+$any($event.target).value)">
+                      @for (hours of lengths; track hours) {
+                        <option [value]="hours" [selected]="hours === length()">
+                          {{ t('start.hours', { hours }) }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                  <p role="status">
+                    @if (start(); as start) {
                       {{
-                        t('bestWindow', {
-                          from: time(best.start),
-                          to: time(best.end),
-                          value: format(best.value, 0),
+                        t('start.best', {
+                          from: time(start.start),
+                          to: time(start.end),
+                          value: format(start.value, 0),
                         })
                       }}
-                    </p>
-                  } @else {
-                    <p>{{ t('best', { time: time(best.start), value: format(best.value, 0) }) }}</p>
-                  }
-                }
+                    } @else {
+                      {{ t('start.none') }}
+                    }
+                  </p>
+                </div>
                 @if (view.why; as why) {
                   <h3>{{ t('why', { activity: name(activity()), time: time(why.at) }) }}</h3>
                   @if (why.cutoff) {
@@ -230,6 +242,22 @@ export function pointSubtitle(point: LatLon, lang: string): string {
       gap: var(--mj-space-2);
       align-content: start;
     }
+    .start label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--mj-space-2);
+    }
+    .start select {
+      min-block-size: var(--mj-touch-target);
+      padding-inline: var(--mj-space-2);
+      border: 1px solid transparent;
+      border-radius: var(--mj-radius-s);
+      background: var(--mj-glass);
+      box-shadow: var(--mj-shadow-well);
+      color: var(--mj-text);
+      font: var(--mj-font-body);
+    }
     .close {
       inline-size: var(--mj-touch-target);
       block-size: var(--mj-touch-target);
@@ -309,6 +337,29 @@ export class PointPanel {
   protected readonly sunshine = computed(() => {
     const series = this.series().value();
     return series ? sunshineHours(series, this.day(), this.point()) : null;
+  });
+
+  /** „Mikor induljak?”: a választható időtartamok és a legjobb indulás a kocka napján. */
+  protected readonly lengths = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  protected readonly length = linkedSignal(
+    () =>
+      this.manifest().activities.find((a) => a.id === this.activity())?.daily?.best_window_hours ??
+      4,
+  );
+  protected readonly start = computed(() => {
+    const series = this.series().value();
+    return (
+      series &&
+      bestStart(
+        this.manifest(),
+        series,
+        this.activity(),
+        this.day(),
+        this.length(),
+        this.point(),
+        Date.now(),
+      )
+    );
   });
 
   protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));
