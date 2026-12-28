@@ -359,12 +359,60 @@ test('opens the details with the meteogram and keeps them for the next point', a
   expect(errors).toEqual([]);
 });
 
+test('scientific mode splits the index into points that add up, and lives in the URL', async ({
+  page,
+}) => {
+  const url = (d: string, mode = '') =>
+    `/?a=hiking&d=${d}&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3${mode}`;
+  await page.goto(url('2026-12-09'));
+  await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
+  const table = page.locator('mj-breakdown table');
+  const mode = page.getByRole('button', { name: 'Scientific mode' });
+  await expect(mode).toHaveAttribute('aria-pressed', 'false');
+  await expect(table).toHaveCount(0);
+  await mode.click();
+  await expect(page).toHaveURL(/m=sci/);
+  await expect(table).toBeVisible(); // külön csomagban töltődik
+
+  // 100 − a tényezők = az index, és ez ugyanaz a szám, mint a buborékban
+  const numbers = async () =>
+    (await table.locator('td:last-child').allInnerTexts()).map((n) => Number(n.replace('−', '-')));
+  const adds = async () => {
+    const all = await numbers();
+    expect(all.length).toBeGreaterThanOrEqual(6); // ideális, négy tényező, index
+    expect(all.slice(0, -1).reduce((a, b) => a + b)).toBe(all.at(-1));
+    return all.at(-1);
+  };
+  const day = await adds();
+  await expect(page.locator('mj-point-summary .value')).toHaveText(String(day));
+  await expect(page.locator('mj-breakdown')).toContainText(/Biggest loss: .+ \(.+, \d{2}:\d{2}\)/);
+
+  // egy órára mutatva a számok arra az órára szólnak, elhagyva visszaállnak
+  const strip = table.locator('svg').first();
+  await strip.hover({ position: { x: 5, y: 10 } });
+  await expect(table.locator('caption')).toContainText(/Wed \d{2}:\d{2}|Wed, \d{2}:\d{2}/);
+  await adds();
+  await page.locator('mj-point-panel h2').hover();
+  await expect(table.locator('caption')).toContainText('Dec 9');
+
+  // megosztott link: a részleteknél nyílik; sötétben nincs mit boncolni
+  await page.goto(url('2026-12-09T18', '&m=sci'));
+  await expect(page.locator('mj-breakdown')).toContainText('not meaningful in the dark', {
+    timeout: 30_000,
+  });
+  await mode.click();
+  await expect(table).toHaveCount(0);
+  await expect(page).not.toHaveURL(/m=sci/);
+});
+
 test('the details fit the panel when it gets narrower', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 900 });
   await page.goto(
     `/?a=hiking&d=2026-12-09T12&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
   );
   await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
+  // a grafikon csak a látótérbe érve töltődik be
+  await page.locator('mj-point-panel mj-outlook').evaluate((el) => el.scrollIntoView());
   const chart = page.locator('mj-meteogram [role="img"]').first();
   await chart.scrollIntoViewIfNeeded({ timeout: 30_000 });
   await expect(page.locator('mj-meteogram canvas')).toHaveCount(3);

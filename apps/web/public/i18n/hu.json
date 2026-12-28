@@ -84,6 +84,7 @@
       "polarDay": "A nap nem nyugszik le.",
       "polarNight": "A nap nem kel fel.",
       "noPoints": "Ehhez az előrejelzési futáshoz még nincs pontrészlet.",
+      "scientific": "Tudományos mód",
       "chartLoading": "A grafikon betöltése…",
       "details": "Részletek",
       "trend": "Az index a nap folyamán: {{ min }}–{{ max }}",
@@ -162,6 +163,15 @@
         "temperature": "Hőmérséklet {{ min }} és {{ max }} °C között, csapadék legfeljebb {{ precip }} mm/h",
         "wind": "Széllökés legfeljebb {{ max }} km/h"
       }
+    },
+    "breakdown": {
+      "title": "Index-boncolás",
+      "ideal": "Ideális",
+      "index": "Index",
+      "cutoff": "Kizárás",
+      "worst": "Legnagyobb veszteség:",
+      "none": "Egyik tényező sem rontja érdemben.",
+      "note": "Az index a tényezők szorzata; a veszteség a logaritmusuk arányában oszlik meg köztük. A sávok óránként mutatják, a számok a kijelölt napra vagy órára szólnak. Mutass egy sávra az óra értékeiért."
     },
     "year": {
       "title": "Az elmúlt év itt",

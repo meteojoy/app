@@ -1,0 +1,111 @@
+import type { Manifest, PointField } from '@meteojoy/contracts';
+import type { PointSeries } from '../../core/data/points';
+import { localDay } from '../../core/time/local-day';
+import type { IndexLayer } from '../map/frames';
+import { solarElevation } from './sun';
+
+/** Egy szorzótényező (0–1) súlya a felbontásban; a 0-nak nincs logaritmusa, ezért van alsó korlát. */
+const weight = (score: number) => -Math.log(Math.min(1, Math.max(1e-6, score)));
+
+export interface LossStep {
+  /** A lépés sorszáma a pontcsomagban. */
+  k: number;
+  at: number;
+  day: string;
+  index: number;
+  /** Tételenként (a tényezők, végül a kizárás) hány pontot visz el az ideális 100-ból. */
+  losses: number[];
+}
+
+export interface LossSeries {
+  factors: PointField[];
+  /** Csak azok a lépések, amelyek a napi értékbe számítanak (nappali tevékenységnél a világosak). */
+  steps: LossStep[];
+}
+
+export interface Breakdown {
+  value: number;
+  /** Tételenként egész pontok; az összegük pontosan 100 − a kerekített index. */
+  points: number[];
+  /** A legtöbbet elvivő tétel sorszáma, és a lépés, ahol a legtöbbet viszi. */
+  worst: { item: number; step: LossStep };
+}
+
+const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
+
+/**
+ * Az index boncolása óránként. Az index a részpontszámok szorzata, ezért a veszteség (100 − index)
+ * a logaritmusok arányában oszlik szét maradék nélkül (LMDI-felbontás, Ang 2004).
+ */
+export function indexLosses(
+  manifest: Manifest,
+  { pack, values }: PointSeries,
+  activity: string,
+  point: { lat: number; lon: number },
+  timeZone?: string,
+): LossSeries {
+  const factors = (manifest.points?.fields ?? []).filter(
+    (f) => f.kind === 'score' && f.activity === activity,
+  );
+  const daylight = manifest.activities.find((a) => a.id === activity)?.daily?.hours === 'daylight';
+  const steps = pack.steps.flatMap((step, k) => {
+    const at = Date.parse(step);
+    const day = localDay(at, timeZone);
+    const index = values.get(`${activity}/index`)?.[k] ?? null;
+    const scores = factors.map((f) => values.get(f.id)?.[k] ?? null).filter((s) => s !== null);
+    if (index === null || scores.length < factors.length || !pack.days.includes(day)) return [];
+    const weights = scores.map(weight);
+    // a kizárás szorzója az, amit a részpontszámok nem magyaráznak meg az indexből
+    const cutoff = values.get(`${activity}/cutoff`)?.[k] === 1;
+    weights.push(cutoff ? Math.max(0, weight(index / 100) - sum(weights)) : 0);
+    const total = sum(weights);
+    const losses = weights.map((w) => (total ? ((100 - index) * w) / total : 0));
+    const light = !daylight || solarElevation(new Date(at), point.lat, point.lon) > 0;
+    return [{ k, at, day, index, losses, light }];
+  });
+  // sarki éjszakában minden óra számít, ahogy a pipeline napi értékében
+  const lit = new Set(steps.filter((s) => s.light).map((s) => s.day));
+  return { factors, steps: steps.filter((s) => s.light || !lit.has(s.day)) };
+}
+
+/** A kocka boncolása: órás nézetben a lépésé, napiban a nap óráinak átlaga; `null`: éjszaka. */
+export function frameBreakdown(
+  { steps }: LossSeries,
+  { pack, values }: PointSeries,
+  { time }: IndexLayer,
+  activity: string,
+): Breakdown | null {
+  if (time.type === 'hour') {
+    const step = steps.find((s) => s.at === Date.parse(time.valid));
+    return step ? breakdown([step], step.index) : null;
+  }
+  const mean = values.get(`${activity}/day_mean`)?.[pack.days.indexOf(time.date)] ?? null;
+  const hours = steps.filter((s) => s.day === time.date);
+  return mean === null || !hours.length ? null : breakdown(hours, mean);
+}
+
+/**
+ * Több lépés közös boncolása úgy, hogy a `value` indexet adja ki. A napi értéket a pipeline a
+ * teljes órás sorból számolja, a csomagban viszont 3 órás lépések is vannak: a különbséget a
+ * tételek arányosan viselik.
+ */
+export function breakdown(steps: readonly LossStep[], value: number): Breakdown {
+  const totals = steps[0]!.losses.map((_, item) => sum(steps.map((s) => s.losses[item]!)));
+  const all = sum(totals);
+  const exact = totals.map((t) => (all ? (t * (100 - value)) / all : 0));
+  const item = exact.indexOf(Math.max(...exact));
+  const step = steps.reduce((a, b) => (b.losses[item]! > a.losses[item]! ? b : a));
+  return { value, points: all ? wholePoints(exact, value) : exact, worst: { item, step } };
+}
+
+/** Egészre kerekítés a legnagyobb maradékok szerint, hogy a kiírt számok összege is kijöjjön. */
+function wholePoints(exact: readonly number[], value: number): number[] {
+  const points = exact.map(Math.floor);
+  const missing = 100 - Math.round(value) - sum(points);
+  exact
+    .map((x, item) => ({ item, rest: x - Math.floor(x) }))
+    .sort((a, b) => b.rest - a.rest)
+    .slice(0, Math.max(0, missing))
+    .forEach(({ item }) => points[item]!++);
+  return points;
+}

@@ -78,7 +78,7 @@ const REVEAL_MARGIN = 24; // ennyire a szabad rész szélétől már takartnak s
 const FRAME_MS = 1200; // lejátszáskor ennyi idő alatt ér át egyik kockáról a másikra
 
 /**
- * Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=`.
+ * Teljes képernyős térkép az index-réteggel. Az állapot az URL-ben: `?a=&d=&lat=&lon=&z=&p=&m=`.
  * A gyerek-útvonalak (pl. `/trips`) panelként nyílnak fölötte, a térkép nem épül újra.
  */
 @Component({
@@ -109,6 +109,8 @@ export default class MapPage implements MapHost {
   readonly z = input<string>();
   /** A kiválasztott pont: `lat,lon`. */
   readonly p = input<string>();
+  /** Nézetmód: `sci` a tudományos, máskor az egyszerű. */
+  readonly m = input<string>();
 
   protected readonly run = inject(RunService);
   private readonly router = inject(Router);
@@ -154,7 +156,13 @@ export default class MapPage implements MapHost {
   protected readonly selected = linkedSignal<LatLon | null>(() => parsePoint(untracked(this.p)));
   private readonly hasPoint = computed(() => !!this.selected());
   /** A részletes pontpanel (meteogram, „miért”); új pont kiválasztásakor nyitva marad. */
-  protected readonly expanded = linkedSignal({ source: this.hasPoint, computation: () => false });
+  protected readonly expanded = linkedSignal<boolean, boolean>({
+    source: this.hasPoint,
+    // a megosztott tudományos nézet a részleteknél nyílik
+    computation: (point, previous) => !previous && point && untracked(this.scientific),
+  });
+  /** Tudományos mód; csak az URL-ben van, a böngészőben nem tárolunk semmit. */
+  protected readonly scientific = linkedSignal(() => untracked(this.m) === 'sci');
   /** Mobilon a részletek lapja teljes magas; bezáráskor visszaáll. */
   protected readonly tall = linkedSignal({ source: this.expanded, computation: () => false });
   private readonly apiUrl = inject(API_URL);
@@ -851,6 +859,7 @@ export default class MapPage implements MapHost {
       lon: center.lon.toFixed(3),
       z: center.z.toFixed(1),
       p: point ? `${point.lat},${point.lon}` : undefined,
+      m: this.scientific() ? 'sci' : undefined,
       ...this.panelParams(),
     };
     // a nyitott gyerek-útvonal (pl. `/trips`) és a saját paraméterei maradnak

@@ -1,0 +1,22 @@
+# 15. A tudományos mód a részletekben kapcsolható, és az indexet pontokra bontja
+
+Állapot: elfogadva (2026-12-28)
+
+## Kontextus
+
+A tudományos mód célja, hogy egy külső olvasó el tudja magyarázni, miért annyi az index egy ponton. A „miért” lista eddig egy óra részpontszámait mutatta. Ebből nem derül ki, melyik tényező hány pontot visz el, és az sem, hogyan jön ki a napi érték.
+
+## Döntés
+
+- **Boncolás.** Az index a részpontszámok szorzata (100 · c · Π s), ezért a veszteség (100 − index) a logaritmusok arányában oszlik szét a tényezők között. Ez maradék nélküli felbontás (LMDI, Ang 2004), és nem függ a tényezők sorrendjétől. A kizárás ugyanilyen tétel: a szorzója az, amit a részpontszámok nem magyaráznak meg az indexből, így az értéke nem kerül át külön az appba.
+- **Napi érték.** A nap számító óráinak veszteségét átlagoljuk, ugyanazokból az órákból, mint a pipeline (nappali tevékenységnél a világosakból). A tételek összegét a pipeline napi értékéhez arányosítjuk, mert a csomagban 3 órás lépések is vannak. A kiírt egész számok pontosan összeadódnak.
+- **Forma.** Tényezőnként egy sáv, egyetlen színnel. Közös grafikonon a csapadék kékje és a széllökés lilája színtévesztéssel nem különböztethető meg.
+- **Adat.** Minden a meglévő pontcsomagból jön, a szerződés nem változik. Küszöbérték nem kerül a böngészőbe.
+- **Kapcsoló.** A részletek panelén van, a „miért” alatt. A fejlécbe akkor kerül, amikor a térképen is van hatása (nyers rétegek); addig ott látszólag nem csinálna semmit.
+- **Állapot.** Csak az URL-ben van (`m=sci`), így újratöltés után és megosztva is megmarad. A böngésző nem tárolja: az adatkezelési tájékoztató szerint belépés nélkül semmit nem teszünk el.
+
+## Következmények
+
+- Új tevékenységhez vagy tényezőhöz csak a tényező fordítása kell.
+- Az ideális sáv szövege („ideális: 12–21 °C”) kimarad, amíg nincs döntés a küszöbök láthatóságáról.
+- Ha a mód megjegyzése mégis kell, a tájékoztatót is módosítani kell.

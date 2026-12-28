@@ -6,6 +6,7 @@ import {
   computed,
   input,
   linkedSignal,
+  model,
   output,
   viewChild,
 } from '@angular/core';
@@ -17,6 +18,7 @@ import type { PointSeries } from '../../core/data/points';
 import { SheetHandle } from '../../core/ui/sheet-handle';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
+import { IndexBreakdown } from './breakdown';
 import { Meteogram } from './meteogram';
 import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
@@ -49,7 +51,16 @@ export function pointSubtitle(point: LatLon, lang: string): string {
  */
 @Component({
   selector: 'mj-point-panel',
-  imports: [TranslocoDirective, Meteogram, Outlook, PeakTable, SheetHandle, SunLine, YearChart],
+  imports: [
+    TranslocoDirective,
+    IndexBreakdown,
+    Meteogram,
+    Outlook,
+    PeakTable,
+    SheetHandle,
+    SunLine,
+    YearChart,
+  ],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -148,6 +159,28 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                       </li>
                     }
                   </ul>
+                }
+                <button
+                  type="button"
+                  class="mode"
+                  [attr.aria-pressed]="scientific()"
+                  (click)="scientific.set(!scientific())"
+                >
+                  {{ t('scientific') }}
+                </button>
+                @if (scientific() && series().value(); as data) {
+                  @defer (on immediate) {
+                    <mj-breakdown
+                      [manifest]="manifest()"
+                      [series]="data"
+                      [activity]="activity()"
+                      [frame]="frame()"
+                      [point]="point()"
+                      [lang]="lang()"
+                    />
+                  } @placeholder {
+                    <p>{{ t('chartLoading') }}</p>
+                  }
                 }
                 <mj-outlook
                   [days]="view.outlook"
@@ -272,6 +305,21 @@ export function pointSubtitle(point: LatLon, lang: string): string {
       color: var(--mj-text);
       font: var(--mj-font-body);
     }
+    .mode {
+      min-block-size: var(--mj-touch-target);
+      border: 0;
+      border-radius: var(--mj-radius-s);
+      background: var(--mj-glass);
+      box-shadow: var(--mj-shadow-rim);
+      color: var(--mj-text);
+      font: var(--mj-font-small);
+      cursor: pointer;
+    }
+    .mode[aria-pressed='true'] {
+      background: var(--mj-accent);
+      box-shadow: var(--mj-shadow-pressed);
+      color: var(--mj-surface-raised);
+    }
     .close {
       inline-size: var(--mj-touch-target);
       block-size: var(--mj-touch-target);
@@ -328,6 +376,8 @@ export class PointPanel {
   readonly lang = input.required<string>();
   /** Mobilon a lap teljes magas. */
   readonly tall = input(false);
+  /** Tudományos mód: az index boncolása a „miért” alatt. */
+  readonly scientific = model(false);
   readonly closed = output();
   /** A fogantyú: 1 nagyobb, -1 kisebb lap. */
   readonly resized = output<1 | -1>();

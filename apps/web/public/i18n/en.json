@@ -84,6 +84,7 @@
       "polarDay": "The sun does not set.",
       "polarNight": "The sun does not rise.",
       "noPoints": "Point details are not available for this forecast run yet.",
+      "scientific": "Scientific mode",
       "chartLoading": "Loading the chart…",
       "details": "Details",
       "trend": "Index through the day: {{ min }}–{{ max }}",
@@ -162,6 +163,15 @@
         "temperature": "Temperature from {{ min }} to {{ max }} °C, precipitation up to {{ precip }} mm/h",
         "wind": "Wind gusts up to {{ max }} km/h"
       }
+    },
+    "breakdown": {
+      "title": "Index breakdown",
+      "ideal": "Ideal",
+      "index": "Index",
+      "cutoff": "Cutoff",
+      "worst": "Biggest loss:",
+      "none": "No factor lowers it noticeably.",
+      "note": "The index is the product of the factors; the loss is shared among them in proportion to their logarithms. The bars show it hour by hour, the numbers are for the selected day or hour. Point at a bar for the values of that hour."
     },
     "year": {
       "title": "The past year here",
