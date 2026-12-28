@@ -163,6 +163,11 @@
         "wind": "Széllökés legfeljebb {{ max }} km/h"
       }
     },
+    "year": {
+      "title": "Az elmúlt év itt",
+      "summary": "{{ daylight }} világos órából {{ excellent }} volt kiváló.",
+      "note": "Egy csík egy nap, napkeltétől napnyugtáig. Modelladat (ECMWF, kb. 28 km-es rács), nem mérés."
+    },
     "soon": "Hamarosan",
     "planned": {
       "cycling": "Kerékpározás",

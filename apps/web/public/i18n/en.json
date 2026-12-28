@@ -163,6 +163,11 @@
         "wind": "Wind gusts up to {{ max }} km/h"
       }
     },
+    "year": {
+      "title": "The past year here",
+      "summary": "{{ excellent }} of {{ daylight }} daylight hours were excellent.",
+      "note": "One stripe, one day, from sunrise to sunset. Forecast model data (ECMWF, about 28 km grid), not measurements."
+    },
     "soon": "Coming soon",
     "planned": {
       "cycling": "Cycling",

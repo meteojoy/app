@@ -44,7 +44,7 @@ export function solarElevation(time: Date, lat: number, lon: number): number {
 }
 
 /** A látszó napkelte és -nyugta magassága: a fénytörés és a napkorong sugara miatt −0,833°. */
-const HORIZON = -0.833;
+export const HORIZON = -0.833;
 /** Az arany óra a fotósok szokásos határai között: a nap −4° és +6° magasságban. */
 const GOLDEN: readonly [number, number] = [-4, 6];
 

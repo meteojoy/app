@@ -11,12 +11,9 @@ import { indexColor } from '../map/legend';
 import { THUNDER_FROM } from '../map/thunder';
 import { type LatLon, pointSubtitle } from './point-panel';
 import { compass, formatValue, peakView } from './peak-view';
-import { inDarkness, pointView, sunshineHours, thunderChance } from './point-view';
+import { inDarkness, pointView, sunshineHours, thunderChance, verdict } from './point-view';
 import { SunLine } from './sun-line';
 import { WindArrow } from './wind-arrow';
-
-/** Értékelés az index ötödei szerint (a jelmagyarázat színsávjaihoz igazodva). */
-export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(value / 20)));
 
 /**
  * A kattintott pont buboréka: a kiválasztott tevékenység indexe értékeléssel, a legjobb ablak,

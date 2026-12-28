@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  History,
   Latest,
   historyJsonSchema,
   latestJsonSchema,
@@ -74,5 +75,11 @@ describe('manifest contract', () => {
     const latest = Latest.parse(read('../../../apps/web/sample-run/free/latest.json'));
     const manifest = Manifest.parse(read(`../../../apps/web/sample-run/${latest.manifest}`));
     expect(manifest.run.id).toBe(latest.run_id);
+  });
+
+  it('accepts the sample of the past year', () => {
+    const { points } = History.parse(read('../../../apps/web/sample-run/free/history/latest.json'));
+    expect(points.fields.map((f) => f.id)).toContain('hiking/index');
+    expect(points.packs).toHaveLength(1);
   });
 });

@@ -335,6 +335,17 @@ test('opens the details with the meteogram and keeps them for the next point', a
   await outlook.nth(1).click();
   await expect(page).toHaveURL(/d=2026-12-10/);
   await expect(outlook.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  // az elmúlt év: a minta ezen a környéken tartalmazza (sample-run/README.md)
+  const year = page.locator('mj-year-chart');
+  await year.scrollIntoViewIfNeeded();
+  await expect(year).toContainText(/[1-9][\d,]* of [34],\d{3} daylight hours were excellent/);
+  await expect(year.locator('.plot span')).toHaveCount(12);
+  expect(
+    await year.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+      const { data } = canvas.getContext('2d')!.getImageData(0, canvas.height / 2, canvas.width, 1);
+      return data.filter((_, i) => i % 4 === 3 && data[i] === 255).length / canvas.width;
+    }),
+  ).toBeGreaterThan(0.9); // délben (majdnem) minden napnak van csíkja
 
   // új pont a térkép bal felén: a részletek nyitva maradnak, az új pontra
   await page.locator('.map').click({ position: { x: 150, y: 450 } });

@@ -264,3 +264,6 @@ export function inDarkness(
     solarElevation(new Date(frame.time.valid), point.lat, point.lon) <= 0
   );
 }
+
+/** Értékelés az index ötödei szerint (a jelmagyarázat színsávjaihoz igazodva). */
+export const verdict = (value: number) => Math.min(4, Math.max(0, Math.floor(value / 20)));

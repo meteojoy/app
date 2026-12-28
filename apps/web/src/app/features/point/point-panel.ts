@@ -23,6 +23,7 @@ import { PeakTable } from './peak-table';
 import { peakView } from './peak-view';
 import { bestStart, pointView, sunshineHours } from './point-view';
 import { SunLine } from './sun-line';
+import { YearChart } from './year-chart';
 
 export interface LatLon {
   lat: number;
@@ -48,7 +49,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
  */
 @Component({
   selector: 'mj-point-panel',
-  imports: [TranslocoDirective, Meteogram, Outlook, PeakTable, SheetHandle, SunLine],
+  imports: [TranslocoDirective, Meteogram, Outlook, PeakTable, SheetHandle, SunLine, YearChart],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -172,6 +173,19 @@ export function pointSubtitle(point: LatLon, lang: string): string {
             @if (peakView(); as peak) {
               <mj-peak-table [view]="peak" [lang]="lang()" />
             }
+          }
+        }
+
+        @if (series().value()) {
+          @defer (on viewport) {
+            <mj-year-chart
+              [lat]="point().lat"
+              [lon]="point().lon"
+              [activity]="activity()"
+              [lang]="lang()"
+            />
+          } @placeholder {
+            <span></span>
           }
         }
 
