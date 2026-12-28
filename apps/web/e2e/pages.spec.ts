@@ -367,7 +367,8 @@ test.describe('the Worker', () => {
     for (const lang of ['hu', 'en'] as const)
       for (const id of [undefined, ...Object.keys(FILE.mountains)]) {
         const svg = picture({ lang, id, svg: true }, data(), Date.parse(TUESDAY))!;
-        await page.setContent(svg);
+        // a legszélesebb gyakori rendszerbetű Linuxon, illetve Windowson és macOS-en
+        await page.setContent(svg.replace('system-ui', "'DejaVu Sans',Verdana"));
         const outside = await page.evaluate(() => {
           const boxes = [...document.querySelectorAll('text')].map((text) => ({
             text: text.textContent,

@@ -13,10 +13,11 @@ const MARGIN = 16;
 const RIGHT = PICTURE_WIDTH - MARGIN;
 /** A rangsorban ennyi hely jut a hegység nevének. */
 const NAMES = 176;
-const TOP = 98;
+const TOP = 104;
 const LINE = 16;
-/** Egy betű átlagos szélessége a betűmérethez képest, széles rendszerbetűnél. */
-const LETTER = 0.6;
+/** Egy betű átlagos szélessége a betűmérethez képest, széles rendszerbetűnél (DejaVu Sans). */
+const LETTER = 0.62;
+const BOLD_LETTER = 0.72;
 
 /** A logó színei: a világos téma tokenjei (styles/_tokens.scss). */
 const TOKENS =
@@ -93,11 +94,11 @@ export function draw({ t, lang, title, updated, days, rows }: Picture): string {
   return svg(
     pictureHeight(rows.length),
     title,
-    `<text class="t" x="${MARGIN}" y="34" ${size(title, 22, RIGHT - MARGIN)}>${escape(title)}</text>
+    `<text class="t" x="${MARGIN}" y="34" ${size(title, 22, RIGHT - MARGIN, BOLD_LETTER)}>${escape(title)}</text>
 <text class="n" x="${MARGIN}" y="54">${escape(t.scale)}</text>
 ${[...heads, ...lines].join('\n')}
 ${notes.map((note, i) => `<text class="n" x="${MARGIN}" y="${bottom + 24 + i * LINE}">${escape(note)}</text>`).join('\n')}
-<svg x="${RIGHT - 110}" y="${bottom + 12}" width="110" height="24" viewBox="${box.x} ${box.y} ${box.width} ${box.height}" style="${TOKENS}">${LOGO}</svg>`,
+<svg x="${RIGHT - 110}" y="42" width="110" height="24" viewBox="${box.x} ${box.y} ${box.width} ${box.height}" style="${TOKENS}">${LOGO}</svg>`,
     rows.length > 1 ? 14 : 20,
   );
 }
@@ -117,5 +118,5 @@ ${body}
 
 const round = (value: number) => Math.round(value * 10) / 10;
 /** A megadott betűméret, vagy amekkorával a szöveg még elfér. */
-const size = (text: string, most: number, width: number) =>
-  `style="font-size:${round(Math.min(most, width / (text.length * LETTER)))}px"`;
+const size = (text: string, most: number, width: number, letter = LETTER) =>
+  `style="font-size:${round(Math.min(most, width / (text.length * letter)))}px"`;
