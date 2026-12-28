@@ -110,7 +110,6 @@
         "summit": "Summit, {{ time }}",
         "feels": "feels like {{ value }}",
         "gusts": "gusts {{ value }}",
-        "index": "index {{ value }}",
         "inCloud": "in cloud",
         "freezing": "freezing level {{ value }}",
         "title": "Peak forecast",

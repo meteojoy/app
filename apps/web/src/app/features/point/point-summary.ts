@@ -10,15 +10,15 @@ import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { THUNDER_FROM } from '../map/thunder';
 import { type LatLon, pointSubtitle } from './point-panel';
-import { compass, formatValue, peakView } from './peak-view';
-import { inDarkness, pointView, sunshineHours, thunderChance, verdict } from './point-view';
+import { compass, formatValue, peakView, ratedView } from './peak-view';
+import { inDarkness, sunshineHours, thunderChance, verdict } from './point-view';
 import { ShareButton } from './share-button';
 import { SunLine } from './sun-line';
 import { WindArrow } from './wind-arrow';
 
 /**
- * A kattintott pont buboréka: a kiválasztott tevékenység indexe értékeléssel, a legjobb ablak,
- * csúcsnál a csúcs időjárása, a nap görbéje és a napkelte. A részletek (meteogram, „miért”) a
+ * A kattintott pont buboréka: a kiválasztott tevékenység indexe értékeléssel (csúcson a csúcsé,
+ * lásd `ratedView`), a legjobb ablak, csúcsnál a csúcs időjárása, a nap görbéje és a napkelte. A részletek (meteogram, „miért”) a
  * pontpanelen vannak.
  */
 @Component({
@@ -45,7 +45,7 @@ import { WindArrow } from './wind-arrow';
         <p>{{ t('noPoints') }}</p>
       } @else if (series().error()) {
         <p role="alert">{{ t('error') }}</p>
-      } @else if (series().isLoading()) {
+      } @else if (series().isLoading() || peak().isLoading()) {
         <p role="status">{{ t('loading') }}</p>
       } @else if (!view()) {
         <p>{{ t('noData') }}</p>
@@ -70,7 +70,12 @@ import { WindArrow } from './wind-arrow';
             <strong class="value">{{ score.night ? '–' : format(score.value) }}</strong>
           </div>
           <div>
-            <p class="activity">{{ score.name }}</p>
+            <p class="activity">
+              {{ score.name }}
+              @if (view()?.summitAt; as at) {
+                · {{ t('peak.summit', { time: time(at) }) }}
+              }
+            </p>
             @if (score.night) {
               <p class="verdict">{{ t('night') }}</p>
             } @else if (score.verdict !== null) {
@@ -114,13 +119,6 @@ import { WindArrow } from './wind-arrow';
         @if (summit(); as summit) {
           <p class="summit">
             <strong>{{ t('peak.summit', { time: time(summit.at) }) }}</strong>&ngsp;
-            @if (summit.index !== null && !score.night) {
-              <span
-                ><span class="dot" [style.background]="summit.color"></span>
-                {{ t('peak.index', { value: format(summit.index) }) }}</span
-              >
-              ·
-            }
             <span
               >{{ value(summit.t) }} {{ summit.units['t'] }}
               @if (summit.feelsLike !== null) {
@@ -333,13 +331,6 @@ import { WindArrow } from './wind-arrow';
     .summit {
       font-variant-numeric: tabular-nums;
 
-      .dot {
-        display: inline-block;
-        inline-size: 0.5em;
-        block-size: 0.5em;
-        border-radius: 50%;
-      }
-
       strong {
         display: block;
       }
@@ -412,7 +403,17 @@ export class PointSummary {
 
   protected readonly view = computed(() => {
     const series = this.series().value();
-    return series ? pointView(this.manifest(), series, this.frame(), this.activity()) : null;
+    const peak = this.peak();
+    return series
+      ? ratedView(
+          this.manifest(),
+          series,
+          (peak.hasValue() && peak.value()) || null,
+          this.frame(),
+          this.activity(),
+          this.point(),
+        )
+      : null;
   });
 
   /** A zivatar esélye, ha a térképen is látszik (5% fölött). */
@@ -443,8 +444,6 @@ export class PointSummary {
       windDir: top.windDir[k] ?? null,
       gust: top.gust[k] ?? null,
       cloud: top.cloud[k] ?? null,
-      index: top.index[k] ?? null,
-      color: indexColor(top.index[k] ?? 0),
       freezingLevel: view.freezingLevel[k] ?? null,
       units: view.units,
     };
@@ -480,8 +479,9 @@ export class PointSummary {
       pen = 'L';
     });
     const { time } = this.frame();
-    const now =
-      time.type === 'hour' ? hours.findIndex((h) => h.at.toISOString() === iso(time.valid)) : -1;
+    // csúcson a csúcs legközelebbi lépése, különben a kocka órája
+    const at = this.view()?.summitAt?.toISOString() ?? (time.type === 'hour' && iso(time.valid));
+    const now = time.type === 'hour' ? hours.findIndex((h) => h.at.toISOString() === at) : -1;
     return {
       path,
       width: hours.length - 1,

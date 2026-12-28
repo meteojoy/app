@@ -8,16 +8,9 @@ import type { IndexLayer } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { modelNames } from '../map/sources';
 import { THUNDER_FROM } from '../map/thunder';
-import { formatValue, peakView } from './peak-view';
+import { formatValue, peakView, ratedView } from './peak-view';
 import { type LatLon, pointSubtitle } from './point-panel';
-import {
-  bestStart,
-  inDarkness,
-  pointView,
-  sunshineHours,
-  thunderChance,
-  verdict,
-} from './point-view';
+import { inDarkness, sunshineHours, thunderChance, verdict } from './point-view';
 import { sunTimes } from './sun';
 
 /** Fordítás a `map` kulcsai alól. */
@@ -62,40 +55,24 @@ export interface ShareCard {
 
 const HOUR = 3_600_000;
 
-/**
- * `null`: a kocka napja nincs az ingyenes csomagban.
- *
- * Csúcson, ha van saját indexe, a nagy szám, az órás oszlopok és a legjobb idősáv is a csúcsé, nem a
- * modell felszínéé: aki csak a képet kapja meg, a felszín „jó” értékét a csúcsra értené. A
- * megbízhatóság a felszín indexére szól, ezért ott kimarad.
- */
+/** `null`: a kocka napja nincs az ingyenes csomagban. Csúcson a csúcs értékeivel (`ratedView`). */
 export function shareCard(
   { manifest, point, series, peak, frame, activity }: CardSource,
   lang: string,
   t: Translate,
   timeZone?: string,
 ): ShareCard | null {
-  const view = pointView(manifest, series, frame, activity.id, timeZone);
+  const view = ratedView(manifest, series, peak, frame, activity.id, point, timeZone);
   if (view.premium) return null;
   const number = (value: number | null, digits = 0) => formatValue(value, lang, digits);
   const clock = (at: Date | null) =>
     at ? clockFormat(lang, { hour: '2-digit', minute: '2-digit', timeZone }).format(at) : '–';
 
-  const forecast = peak && peakView(manifest, peak, frame, timeZone);
-  const top = forecast?.levels[0];
-  const onSummit =
-    forecast && t('point.peak.summit', { time: clock(forecast.times[forecast.current]!) });
-  const summitIndex = (forecast && top?.index[forecast.current]) ?? null;
-  const ofSummit = summitIndex !== null;
-  const hours =
-    forecast && top && ofSummit
-      ? forecast.times.map((at, k) => ({ at, value: top.index[k] ?? null }))
-      : view.hours;
-
   const night = inDarkness(manifest, activity.id, frame, point);
-  const surfaceIndex = view.activities.find((a) => a.id === activity.id)?.value ?? null;
-  const index = night ? null : (summitIndex ?? surfaceIndex);
-  const label = ofSummit ? `${activity.name} · ${onSummit}` : activity.name;
+  const index = night ? null : (view.activities.find((a) => a.id === activity.id)?.value ?? null);
+  const label = view.summitAt
+    ? `${activity.name} · ${t('point.peak.summit', { time: clock(view.summitAt) })}`
+    : activity.name;
   const rating = night
     ? t('point.night')
     : index === null
@@ -111,7 +88,7 @@ export function shareCard(
   }).format(Date.parse(view.day));
   const when = frame.time.type === 'hour' ? `${date}, ${clock(new Date(frame.time.valid))}` : date;
 
-  const best = view.best && ofSummit ? summitWindow() : view.best;
+  const { best } = view;
   const window = best && { from: clock(best.start), value: number(best.value) };
   const chance = thunderChance(series, frame, point, timeZone);
 
@@ -125,7 +102,7 @@ export function shareCard(
     indexText: number(index),
     verdict: rating,
     certainty:
-      view.predictability === null || ofSummit
+      view.predictability === null
         ? null
         : t('point.predictability', { value: number(view.predictability) }),
     best:
@@ -160,21 +137,10 @@ export function shareCard(
     alt: `${title}, ${when}. ${label}: ${number(index)}${rating && ` (${rating})`}`,
   };
 
-  /** A nap legjobb idősávja a csúcs órás indexéből, ugyanolyan hosszú, mint a felszíné. */
-  function summitWindow() {
-    const length = manifest.activities.find((a) => a.id === activity.id)?.daily?.best_window_hours;
-    if (!peak || !length) return null;
-    const own: PointSeries = {
-      pack: { ...peak.pack, steps: hours.map((h) => h.at.toISOString()) },
-      values: new Map([[`${activity.id}/index`, hours.map((h) => h.value)]]),
-    };
-    return bestStart(manifest, own, activity.id, view.day, length, point, 0, timeZone);
-  }
-
   function bars() {
     const midnight = Date.parse(view.day);
-    const at = hours.map((h) => (wallClock(h.at.getTime(), timeZone) - midnight) / HOUR);
-    return hours.flatMap(({ at: time, value }, k) => {
+    const at = view.hours.map((h) => (wallClock(h.at.getTime(), timeZone) - midnight) / HOUR);
+    return view.hours.flatMap(({ at: time, value }, k) => {
       const valid = time.toISOString();
       if (value === null) return [];
       if (inDarkness(manifest, activity.id, { time: { type: 'hour', valid } }, point)) return [];
@@ -203,6 +169,8 @@ export function shareCard(
 
   /** Csúcson a csúcs időjárása: a rács felszíne több száz méterrel lejjebb lehet. */
   function summit(): ShareCard['weather'] | null {
+    const forecast = peak && peakView(manifest, peak, frame, timeZone);
+    const top = forecast?.levels[0];
     if (!forecast || !top) return null;
     const k = forecast.current;
     const fact = (label: string, value: number | null | undefined, unit: string) => ({
@@ -210,7 +178,7 @@ export function shareCard(
       value: `${number(value ?? null)} ${forecast.units[unit] ?? ''}`,
     });
     return {
-      title: onSummit ?? '',
+      title: t('point.peak.summit', { time: clock(forecast.times[k]!) }),
       facts: [
         fact('meteogram.temperature', top.t[k], 't'),
         fact('point.factors.temperature', top.feelsLike[k], 'feels_like'),

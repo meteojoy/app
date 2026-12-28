@@ -1,7 +1,9 @@
 import type { Manifest, PeakLevel } from '@meteojoy/contracts';
 import type { PeakSeries } from '../../core/data/peaks';
+import type { PointSeries } from '../../core/data/points';
 import { localDay, localDayBounds } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
+import { type PointView, bestStart, pointView } from './point-view';
 
 type Series = (number | null)[];
 
@@ -92,6 +94,51 @@ export function peakView(
     precip: series('precip'),
     cloudBase: series('cloud_base'),
     units: Object.fromEntries(fields.map((f) => [f.variable ?? f.id, f.unit])),
+  };
+}
+
+/** A pont nézete azzal az értékeléssel, amely nagyban látszik (a buborék és a megosztott kártya). */
+export interface RatedView extends PointView {
+  /** Az index a csúcsé, erre az időpontra; `null`: a modell felszínéé, mint a térképen. */
+  summitAt: Date | null;
+}
+
+/**
+ * Csúcson, ha van saját indexe, a kiválasztott tevékenység indexe, órái és legjobb idősávja a csúcsé:
+ * a modell felszíne több száz méterrel lejjebb lehet, és a „jó” értékét a csúcsra értenék. A
+ * megbízhatóság a felszín indexére szól, ezért ott nincs. A „miért” a felszíné marad.
+ */
+export function ratedView(
+  manifest: Manifest,
+  series: PointSeries,
+  peak: PeakSeries | null,
+  frame: IndexLayer,
+  activity: string,
+  point: { lat: number; lon: number },
+  timeZone?: string,
+): RatedView {
+  const view = pointView(manifest, series, frame, activity, timeZone);
+  const forecast = peak && !view.premium ? peakView(manifest, peak, frame, timeZone) : null;
+  const index = forecast?.levels[0]?.index;
+  const value = index?.[forecast!.current] ?? null;
+  if (!peak || !forecast || !index || value === null) return { ...view, summitAt: null };
+
+  const hours = forecast.times.map((at, k) => ({ at, value: index[k] ?? null }));
+  const own: PointSeries = {
+    pack: { ...peak.pack, steps: hours.map((h) => h.at.toISOString()) },
+    values: new Map([[`${activity}/index`, hours.map((h) => h.value)]]),
+  };
+  const length = manifest.activities.find((a) => a.id === activity)?.daily?.best_window_hours;
+  return {
+    ...view,
+    summitAt: forecast.times[forecast.current]!,
+    activities: view.activities.map((a) => (a.id === activity ? { ...a, value } : a)),
+    hours,
+    best:
+      view.best && length
+        ? bestStart(manifest, own, activity, view.day, length, point, 0, timeZone)
+        : null,
+    predictability: null,
   };
 }
 

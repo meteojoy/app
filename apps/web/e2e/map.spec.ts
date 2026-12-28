@@ -547,9 +547,15 @@ test('a listed peak shows its summit forecast and the three-level table', async 
   );
   const summit = page.locator('mj-point-summary .summit');
   await expect(summit).toHaveText(
-    'Summit, 12:00 index 18 · -1 °C (feels like -24) · 27 km/h (gusts 43) · freezing level 720 m',
+    'Summit, 12:00 -1 °C (feels like -24) · 27 km/h (gusts 43) · freezing level 720 m',
     { timeout: 30_000 },
   );
+  // a nagy szám a csúcs indexe, nem a modell felszínéé, és a megbízhatóság (a felszíné) kimarad
+  const score = page.locator('mj-point-summary .score');
+  await expect(score.locator('.value')).toHaveText('18');
+  await expect(score.locator('.activity')).toHaveText('Hiking · Summit, 12:00');
+  await expect(score.locator('.verdict')).toHaveText('Bad');
+  await expect(score.locator('.certainty')).toHaveCount(0);
   await expect(summit.getByRole('img')).toHaveAccessibleName('west wind');
 
   await page.getByRole('button', { name: 'Details' }).click();
