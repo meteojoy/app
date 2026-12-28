@@ -34,6 +34,22 @@ test('the production build renders the map under the Pages security headers', as
   expect(errors).toEqual([]);
 });
 
+test('the share card is drawn and shown under the Pages security headers', async ({
+  context,
+  page,
+}) => {
+  await serveProduction(context);
+  const errors: string[] = [];
+  page.on('console', (m) => /security policy/i.test(m.text()) && errors.push(m.text()));
+  await page.goto(`${ORIGIN}/?a=hiking&d=2026-12-09&lat=47.5&lon=19.5&z=7&p=47.5,19.3`);
+  await page.getByRole('button', { name: 'Share' }).click({ timeout: 30_000 });
+  const image = page.getByRole('dialog').getByRole('img');
+  await expect(image).toBeVisible({ timeout: 15_000 });
+  // a betöltött kép valódi mérete: a CSP a blob: címet is átengedi
+  await expect.poll(() => image.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1080);
+  expect(errors).toEqual([]);
+});
+
 test('every app route is rewritten to the app, so a direct visit does not get the 404 page', () => {
   const paths = routes[0].children?.flatMap(({ path }) => (path ? [`/${path}`] : []));
   expect(rewrites().sort()).toEqual(paths?.sort());

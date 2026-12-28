@@ -254,7 +254,7 @@ export function bestStart(
 export function inDarkness(
   manifest: Manifest,
   activity: string,
-  frame: IndexLayer,
+  frame: Pick<IndexLayer, 'time'>,
   point: { lat: number; lon: number },
 ): boolean {
   if (frame.time.type !== 'hour') return false;

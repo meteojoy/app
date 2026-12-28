@@ -12,6 +12,7 @@ import { THUNDER_FROM } from '../map/thunder';
 import { type LatLon, pointSubtitle } from './point-panel';
 import { compass, formatValue, peakView } from './peak-view';
 import { inDarkness, pointView, sunshineHours, thunderChance, verdict } from './point-view';
+import { ShareButton } from './share-button';
 import { SunLine } from './sun-line';
 import { WindArrow } from './wind-arrow';
 
@@ -22,7 +23,7 @@ import { WindArrow } from './wind-arrow';
  */
 @Component({
   selector: 'mj-point-summary',
-  imports: [RouterLink, TranslocoDirective, SunLine, WindArrow],
+  imports: [RouterLink, TranslocoDirective, ShareButton, SunLine, WindArrow],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -176,15 +177,29 @@ import { WindArrow } from './wind-arrow';
         [lang]="lang()"
         [sunshine]="sunshine()"
       />
-      @if (view()) {
-        <button
-          type="button"
-          class="details"
-          [attr.aria-expanded]="expanded()"
-          (click)="toggled.emit()"
-        >
-          {{ t('details') }}
-        </button>
+      @if (view(); as view) {
+        <div class="actions">
+          <button
+            type="button"
+            class="details"
+            [attr.aria-expanded]="expanded()"
+            (click)="toggled.emit()"
+          >
+            {{ t('details') }}
+          </button>
+          @if (!view.premium && !peak().isLoading()) {
+            <mj-share-button
+              [manifest]="manifest()"
+              [point]="point()"
+              [series]="series()"
+              [peak]="peak()"
+              [frame]="frame()"
+              [activity]="activity()"
+              [activities]="activities()"
+              [lang]="lang()"
+            />
+          }
+        </div>
       }
       @if (reportable()) {
         <a class="observe" routerLink="/observe" [queryParamsHandling]="'preserve'">{{
@@ -349,6 +364,12 @@ import { WindArrow } from './wind-arrow';
     .sun {
       color: var(--mj-text-muted);
       font-size: 0.75rem;
+    }
+    .actions {
+      display: grid;
+      grid-auto-columns: 1fr;
+      grid-auto-flow: column;
+      gap: var(--mj-space-2);
     }
     .details {
       min-block-size: var(--mj-touch-target);

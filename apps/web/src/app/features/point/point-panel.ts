@@ -24,6 +24,7 @@ import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
 import { peakView } from './peak-view';
 import { bestStart, pointView, sunshineHours } from './point-view';
+import { ShareButton } from './share-button';
 import { SunLine } from './sun-line';
 import { YearChart } from './year-chart';
 
@@ -57,6 +58,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
     Meteogram,
     Outlook,
     PeakTable,
+    ShareButton,
     SheetHandle,
     SunLine,
     YearChart,
@@ -181,6 +183,18 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                   } @placeholder {
                     <p>{{ t('chartLoading') }}</p>
                   }
+                }
+                @if (!peak().isLoading()) {
+                  <mj-share-button
+                    [manifest]="manifest()"
+                    [point]="point()"
+                    [series]="series()"
+                    [peak]="peak()"
+                    [frame]="frame()"
+                    [activity]="activity()"
+                    [activities]="activities()"
+                    [lang]="lang()"
+                  />
                 }
                 <mj-outlook
                   [days]="view.outlook"

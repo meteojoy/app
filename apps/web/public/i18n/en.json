@@ -149,6 +149,19 @@
       },
       "observe": "How was the weather here?"
     },
+    "share": {
+      "open": "Share",
+      "title": "Weather card",
+      "close": "Close",
+      "preparing": "Preparing the image…",
+      "download": "Download image",
+      "copy": "Copy link",
+      "copied": "The link is on your clipboard.",
+      "failed": "That did not work. Please try again later.",
+      "hours": "Index by hour",
+      "weather": "Weather at {{ time }}",
+      "issued": "Forecast issued: {{ time }}"
+    },
     "days": {
       "label": "Days",
       "index": "{{ day }}: index {{ value }}",

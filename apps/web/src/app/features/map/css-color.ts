@@ -2,13 +2,16 @@
  * Egy design token színe feloldva, a MapLibre-nek: a `light-dark()` a nyers egyedi tulajdonságban még
  * nincs kiértékelve, ezért egy próbaelem számolt színét olvassuk ki.
  */
-export function cssColor(token: string): string {
+export const cssColor = (token: string): string => resolveColor(`var(${token})`);
+
+/** Bármilyen CSS-szín feloldva (pl. az `indexColor` keveréke), ahogy a vászon is érti. */
+export function resolveColor(color: string): string {
   const probe = document.createElement('span');
-  probe.style.color = `var(${token})`;
+  probe.style.color = color;
   document.body.append(probe);
-  const color = getComputedStyle(probe).color;
+  const resolved = getComputedStyle(probe).color;
   probe.remove();
-  return color;
+  return resolved;
 }
 
 /** Ugyanaz a shadernek: 0–1 közötti sRGB-összetevők. */

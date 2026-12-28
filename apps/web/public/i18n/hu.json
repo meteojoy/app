@@ -149,6 +149,19 @@
       },
       "observe": "Milyen volt itt az idő?"
     },
+    "share": {
+      "open": "Megosztás",
+      "title": "Időjáráskártya",
+      "close": "Bezárás",
+      "preparing": "Készül a kép…",
+      "download": "Kép letöltése",
+      "copy": "Link másolása",
+      "copied": "A link a vágólapon van.",
+      "failed": "Ez most nem sikerült. Próbáld újra később.",
+      "hours": "Index óránként",
+      "weather": "Az idő {{ time }}-kor",
+      "issued": "Az előrejelzés kelte: {{ time }}"
+    },
     "days": {
       "label": "Napok",
       "index": "{{ day }}: {{ value }}-es index",
