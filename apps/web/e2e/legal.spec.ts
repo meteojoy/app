@@ -54,6 +54,21 @@ test('opens the panel even if the map updates the URL at the same moment', async
   await expect(page).toHaveURL(/\/terms\?.*d=2026-12-10/);
 });
 
+test('a panel opened before the map has loaded keeps the shared view', async ({ page }) => {
+  await mock(page);
+  // a térkép kódja külön darabban jön; lassítva a fejléc gombja biztosan előbb használható
+  await page.route(/chunk-[^/]*\.js/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await page.goto(`/?${MAP}`);
+  await page
+    .getByRole('button', { name: 'Data sources and legal information' })
+    .click({ timeout: 30_000 });
+  await expect(page.locator('mj-legal-page h3').first()).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/lat=47\.150&lon=19\.500&z=6\.0/);
+});
+
 test('leads from the terms to the privacy notice and back', async ({ page }) => {
   await mock(page);
   await page.goto('/terms');

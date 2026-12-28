@@ -79,6 +79,9 @@ export class App {
   protected readonly legal = computed(() => this.terms() || this.privacy());
 
   protected toggle(path: string, open: boolean): void {
-    void this.router.navigate([open ? '/' : path], { queryParamsHandling: 'preserve' });
+    // ha a kattintás megelőzi a futó navigációt (a térkép még töltődik), annak a paraméterei is kellenek,
+    // különben elveszne a megosztott hely és nap
+    const queryParams = this.router.currentNavigation()?.extractedUrl.queryParams;
+    void this.router.navigate([open ? '/' : path], { queryParams, queryParamsHandling: 'merge' });
   }
 }
