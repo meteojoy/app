@@ -163,6 +163,16 @@ const hu = {
     `Rövid távú előrejelzésekből, kb. 28 km-es rácson: ${first} – ${last} Egyetlen év, a következő ` +
     'más lehet. 61 német állomás méréseihez képest a kiváló napok havi száma átlagosan 1,6 ' +
     'nappal tért el.',
+  scale: 'Túrázás index: 0 rossz, 100 ideális',
+  pictureTitle: (where: string) => `Túraidő ${where}`,
+  embed: 'Tedd ki a saját honlapodra',
+  embedAlt: 'A beilleszthető kép',
+  embedText:
+    'Ez a kép ingyen kitehető bármelyik honlapra, és naponta kétszer magától frissül. Másold be ' +
+    'ezt a kódot az oldal HTML-jébe (WordPressben: „Egyéni HTML” blokk):',
+  embedNote:
+    'Kérjük, változatlanul hagyd: a képen lévő jelölést jogszabály írja elő. Szkriptet nem tölt ' +
+    'be, sütit nem használ.',
   all: 'Minden hegység rangsora',
   map: 'Óráról órára, a térképen',
 
@@ -297,6 +307,16 @@ const en: Text = {
     `From short-range forecasts on a grid of about 28 km: ${first} – ${last}. A single year; the ` +
     'next one may be different. Compared with the measurements of 61 German stations, the monthly ' +
     'number of excellent days was off by 1.6 days on average.',
+  scale: 'Hiking index: 0 bad, 100 ideal',
+  pictureTitle: (where) => `Hiking weather ${where}`,
+  embed: 'Put this on your own website',
+  embedAlt: 'The image to embed',
+  embedText:
+    'This image is free to use on any website, and it updates itself twice a day. Copy this code ' +
+    'into the HTML of your page (in WordPress: a “Custom HTML” block):',
+  embedNote:
+    'Please leave it unchanged: the notice in the image is required by law. It loads no script and ' +
+    'uses no cookies.',
   all: 'All ranges, ranked',
   map: 'Hour by hour, on the map',
 

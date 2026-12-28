@@ -14,17 +14,21 @@ import type {
   PlaceNearestResponse,
 } from '@meteojoy/contracts';
 import {
+  type Address,
   type Data,
   MAP_ID,
   METHOD_ID,
   methodPage,
   page,
   parse,
+  picture,
   sitemap,
   unavailable,
 } from './pages';
 import type { Lang } from './format';
+import { emptyPicture } from './picture';
 import { isPreview, pointOf, sharedPage } from './share';
+import { TEXT } from './text';
 
 const API = 'https://api.meteojoy.com';
 const DATA = 'https://data.meteojoy.com/free/';
@@ -66,6 +70,7 @@ export default {
     if (!address) return env.ASSETS.fetch(request); // a 404.html
     if (url.pathname !== address.canonical)
       return Response.redirect(new URL(address.canonical + url.search, url).href, 301);
+    if (address.svg) return image(address, request, env);
     if (address.id === MAP_ID) {
       if (!isPreview(request)) return Response.redirect(new URL(`/${url.search}`, url).href, 302);
       const place = await nearest(url.searchParams, address.lang).catch(failed);
@@ -82,6 +87,18 @@ export default {
     return html === null ? env.ASSETS.fetch(request) : reply(html, 'text/html');
   },
 };
+
+/** A más honlapokra kitett kép; ott a hibát is képként kell látni. */
+async function image(address: Address, request: Request, env: Env): Promise<Response> {
+  let svg: string | null;
+  try {
+    svg = picture(address, await load(), Date.now());
+  } catch (error) {
+    failed(error);
+    return reply(emptyPicture(TEXT[address.lang]), 'image/svg+xml', 503);
+  }
+  return svg === null ? env.ASSETS.fetch(request) : reply(svg, 'image/svg+xml');
+}
 
 /** JSON-fájl vagy API-válasz; `ttl` másodpercig a Cloudflare tárában marad. */
 async function get<T>(url: string, ttl = 300): Promise<T> {
@@ -124,6 +141,8 @@ function reply(body: string, type: string, status = 200): Response {
     status,
     headers: {
       ...SECURITY,
+      // enélkül a böngésző más webhelyen nem mutatná meg a képet
+      ...(type === 'image/svg+xml' && { 'cross-origin-resource-policy': 'cross-origin' }),
       'content-type': `${type}; charset=utf-8`,
       ...(status === 200
         ? { 'cache-control': `public, max-age=${MAX_AGE}` }

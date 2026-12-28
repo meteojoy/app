@@ -56,7 +56,7 @@ const SCALE = [
 ] as const;
 
 /** Az index színe, és rajta a fekete vagy fehér szám: amelyik jobban olvasható (mindig ≥ 4,5:1). */
-export function chip(index: number): string {
+export function chipColors(index: number): { background: string; color: string } {
   const at = Math.min(Math.max(index, 0), 99.99) / 25;
   const [low, high] = [SCALE[Math.floor(at)]!, SCALE[Math.floor(at) + 1]!];
   const rgb = low.map((c, i) => Math.round(c + (high[i]! - c) * (at % 1)));
@@ -64,5 +64,10 @@ export function chip(index: number): string {
     c / 255 <= 0.04045 ? c / 3294.6 : ((c / 255 + 0.055) / 1.055) ** 2.4,
   );
   const luminance = 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-  return `background:rgb(${rgb.join(' ')});color:${luminance > 0.179 ? '#000' : '#fff'}`;
+  return { background: `rgb(${rgb.join(' ')})`, color: luminance > 0.179 ? '#000' : '#fff' };
+}
+
+export function chip(index: number): string {
+  const { background, color } = chipColors(index);
+  return `background:${background};color:${color}`;
 }

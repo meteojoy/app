@@ -5,7 +5,7 @@ import { MountainIndex, MountainMonths } from '@meteojoy/contracts';
 import { expect, test } from '@playwright/test';
 import worker from '../worker';
 import { CHANGED } from '../worker/method';
-import { type Data, methodPage, page as render, sitemap } from '../worker/pages';
+import { type Data, methodPage, page as render, picture, sitemap } from '../worker/pages';
 import { WHERE } from '../worker/text';
 
 /**
@@ -154,6 +154,53 @@ test.describe('the text', () => {
     expect(text(page)).toContain('a túrázás index 90, illetve 57');
   });
 
+  test('the picture has the numbers of the file, the notice and the source', () => {
+    const draw = (id?: string, now = TUESDAY) =>
+      picture({ lang: 'hu', id, svg: true }, data(), Date.parse(now))!;
+    const numbers = (svg: string) =>
+      [...svg.matchAll(/class="v"[^>]*>(\d+|–)</g)].map((m) =>
+        m[1] === '–' ? null : Number(m[1]),
+      );
+    const bakony = draw('bakony');
+    expect(bakony).toContain('Túraidő a Bakonyban');
+    expect(numbers(bakony)).toEqual(FILE.mountains['bakony']!.index);
+    for (const required of [
+      'Nem hiteles adat, nem veszélyjelzés.',
+      'ECMWF',
+      'CC BY 4.0',
+      'Frissítve: 2026',
+    ])
+      expect(bakony).toContain(required);
+    // vasárnap a mai nappal kezdődik, az elmúlt napok nélkül
+    expect(numbers(draw('bakony', '2026-12-27T09:00:00Z'))).toEqual(
+      FILE.mountains['bakony']!.index.slice(FILE.days.indexOf('2026-12-27')),
+    );
+    // a rangsoré ugyanaz az öt, ugyanabban a sorrendben, mint az oldalon
+    const names = [...draw().matchAll(/px">([^<]+)<\/text><rect/g)].map((m) => m[1]);
+    const ranking = [...html(undefined).matchAll(/<th scope="row"><a[^>]*>([^<]+)</g)];
+    expect(names).toEqual(ranking.slice(0, 5).map((m) => m[1]));
+    expect(
+      picture({ lang: 'hu', id: 'nowhere', svg: true }, data(), Date.parse(TUESDAY)),
+    ).toBeNull();
+  });
+
+  test('the code to copy names the brand only, and has the size of the picture', () => {
+    for (const [id, page, image] of [
+      ['bakony', '/hu/bakony', '/hu/bakony.svg'],
+      [undefined, '/hu/', '/hu/top5.svg'],
+    ] as const) {
+      const code = /<pre>(.*)<\/pre>/
+        .exec(html(id))![1]!
+        .replace(/&#(\d+);/g, (_, c) => String.fromCharCode(Number(c)));
+      const svg = picture({ lang: 'hu', id, svg: true }, data(), Date.parse(TUESDAY))!;
+      const size = / (width="\d+" height="\d+") /.exec(svg)![1];
+      expect(code).toBe(
+        `<a href="${ORIGIN}${page}"><img src="${ORIGIN}${image}" alt="MeteoJoy" ${size} ` +
+          'style="max-width:100%;height:auto"></a>',
+      );
+    }
+  });
+
   test('the languages point to each other, and only data is in a script element', () => {
     const page = html('bakony');
     expect(page).toContain(`<link rel="canonical" href="${ORIGIN}/hu/bakony">`);
@@ -279,6 +326,74 @@ test.describe('the Worker', () => {
     expect((await visit('/hu/modszer')).status).toBe(200); // ehhez nem kell a futás
   });
 
+  test('lets other websites show the picture, but not the page', async () => {
+    const policy = async (path: string) => {
+      const { status, headers } = await visit(path);
+      return [status, headers.get('content-type'), headers.get('cross-origin-resource-policy')];
+    };
+    const svg = 'image/svg+xml; charset=utf-8';
+    expect(await policy('/hu/bakony')).toEqual([200, 'text/html; charset=utf-8', 'same-origin']);
+    expect(await policy('/hu/bakony.svg')).toEqual([200, svg, 'cross-origin']);
+    expect(await policy('/en/top5.svg')).toEqual([200, svg, 'cross-origin']);
+    for (const path of ['/hu/nowhere.svg', '/hu/method.svg', '/hu/map.svg', '/hu/.svg'])
+      expect((await visit(path)).status, path).toBe(404);
+
+    globalThis.fetch = async () => new Response('', { status: 500 });
+    const failed = await visit('/hu/bakony.svg');
+    expect([failed.status, failed.headers.get('cache-control')]).toEqual([503, 'no-store']);
+    expect(await failed.text()).toContain('Az előrejelzés most nem érhető el');
+  });
+
+  test('every picture appears on another website, and its texts fit', async ({ page }) => {
+    await page.route('**/*', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== ORIGIN)
+        return route.fulfill({
+          contentType: 'text/html',
+          body: `<img src="${ORIGIN}/hu/bakony.svg" alt="MeteoJoy">`,
+        });
+      const response = await visit(url.pathname);
+      return route.fulfill({
+        status: response.status,
+        headers: Object.fromEntries(response.headers),
+        body: await response.text(),
+      });
+    });
+    await page.goto('https://example.org/');
+    await expect
+      .poll(() => page.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBe(440);
+
+    for (const lang of ['hu', 'en'] as const)
+      for (const id of [undefined, ...Object.keys(FILE.mountains)]) {
+        const svg = picture({ lang, id, svg: true }, data(), Date.parse(TUESDAY))!;
+        await page.setContent(svg);
+        const outside = await page.evaluate(() => {
+          const boxes = [...document.querySelectorAll('text')].map((text) => ({
+            text: text.textContent,
+            box: text.getBoundingClientRect(),
+          }));
+          const frame = document.querySelector('svg')!.getBoundingClientRect();
+          const logo = document.querySelector('svg svg')!.getBoundingClientRect();
+          return boxes
+            .filter(
+              ({ box }) =>
+                box.right > frame.right - 12 ||
+                boxes.some(
+                  (other) =>
+                    other.box.top === box.top &&
+                    other.box.left > box.left &&
+                    other.box.left < box.right + 2,
+                ) ||
+                box.bottom > frame.bottom ||
+                (box.right > logo.left && box.bottom > logo.top && box.top < logo.bottom),
+            )
+            .map(({ text }) => text);
+        });
+        expect(outside, `${lang} ${id}`).toEqual([]);
+      }
+  });
+
   test.describe('the shared link of the map', () => {
     const QUERY = '?a=hiking&d=2026-12-26T23&lat=47.8&lon=19.9&z=9&p=47.872,20.013';
     const BROWSER = { 'sec-fetch-dest': 'document', 'user-agent': 'Mozilla/5.0' };
@@ -368,6 +483,8 @@ test.describe('the Worker', () => {
       const errors: string[] = [];
       page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
       await page.goto(ORIGIN + path);
+      // a beágyazás része is, kinyitva
+      for (const part of await page.locator('summary').all()) await part.click();
       for (const [width, colorScheme] of [
         [360, 'light'],
         [1280, 'dark'],

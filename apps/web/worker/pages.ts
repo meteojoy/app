@@ -5,6 +5,7 @@
  *
  *   /hu/        /en/        a hegységek rangsora a hétvégére
  *   /hu/bakony  /en/bakony  egy hegység a futás hat napján
+ *   /hu/bakony.svg, /hu/top5.svg  ugyanez képként, más honlapokra (picture.ts)
  *   /hu/modszer /en/method  hogyan számoljuk, és mennyit tévedünk (method.ts)
  *   /hu/map     /en/map     a térkép megosztott linkje (share.ts)
  *   /sitemap.xml
@@ -15,6 +16,7 @@ import {
   LANGS,
   addDays,
   chip,
+  chipColors,
   dateTime,
   escape,
   format,
@@ -24,6 +26,7 @@ import {
   weekday,
 } from './format';
 import { CHANGED, METHOD } from './method';
+import { type Picture, PICTURE_WIDTH, draw, pictureHeight } from './picture';
 import { type DayText, TEXT, type Text, WHERE, type WeatherText } from './text';
 
 export const ORIGIN = 'https://meteojoy.com';
@@ -33,6 +36,7 @@ const DAYS_AHEAD = 5;
 const GOOD = 50;
 const NEARBY_KM = 150;
 const NEARBY_ROWS = 5;
+const TOP = 5;
 
 export interface Data {
   index: MountainIndex;
@@ -69,6 +73,8 @@ export interface Address {
   lang: Lang;
   /** A hegység azonosítója, `METHOD_ID` vagy `MAP_ID`; nélküle a rangsor. */
   id?: string;
+  /** A beágyazható kép, nem az oldal; a rangsoré `TOP_ID`. */
+  svg?: boolean;
 }
 
 /** A módszer oldala; a címe nyelvenként más. */
@@ -76,26 +82,27 @@ export const METHOD_ID = 'method';
 const METHOD_PATH: Record<Lang, string> = { hu: 'modszer', en: 'method' };
 /** A megosztott térképlink (share.ts); hegység nem kaphatja ezt az azonosítót. */
 export const MAP_ID = 'map';
+const TOP_ID = 'top5';
 
-const path = ({ lang, id = '' }: Address) =>
-  `/${lang}/${id === METHOD_ID ? METHOD_PATH[lang] : id}`;
+const path = ({ lang, id = '', svg }: Address) =>
+  `/${lang}/${svg ? `${id || TOP_ID}.svg` : id === METHOD_ID ? METHOD_PATH[lang] : id}`;
 
-/** `/hu/`, `/en/bakony`; más címre `null`. A záró perjel hibája is itt derül ki (`canonical`). */
+/** `/hu/`, `/en/bakony`, `/hu/bakony.svg`; más címre `null`. A záró perjel hibája is itt derül ki (`canonical`). */
 export function parse(pathname: string): (Address & { canonical: string }) | null {
-  const match = /^\/(hu|en)(?:\/([a-z0-9-]+))?\/?$/.exec(pathname);
+  const match = /^\/(hu|en)(?:\/([a-z0-9-]+)(\.svg)?)?\/?$/.exec(pathname);
+  if (match?.[3]) {
+    const id = match[2] === TOP_ID ? undefined : match[2];
+    const address = { lang: match[1] as Lang, id, svg: true };
+    return { ...address, canonical: path(address) };
+  }
   if (!match) return null;
   const method = Object.values(METHOD_PATH).includes(match[2] ?? '');
   const address = { lang: match[1] as Lang, id: method ? METHOD_ID : match[2] };
   return { ...address, canonical: path(address) };
 }
 
-/** Az oldal HTML-je; `null`, ha nincs ilyen hegység. Hibát dob, ha a fájl napjai már elmúltak. */
-export function page(
-  address: Address,
-  { index, updated, months }: Data,
-  now: number,
-): string | null {
-  const { lang, id } = address;
+/** Hibát dob, ha a fájl napjai már elmúltak. */
+function contextOf(lang: Lang, { index, updated, months }: Data, now: number): Context {
   const today = localDay(now);
   const days = index.days.map((date, i) => ({ date, i })).filter(({ date }) => date >= today);
   if (!days.length) throw new Error(`the run ${index.run_id} is over`);
@@ -104,7 +111,7 @@ export function page(
   const weekend = weekday(today) === 0 ? [today] : [saturday, addDays(saturday, 1)];
   const known = days.filter(({ date }) => weekend.includes(date));
   const ranges = Object.entries(index.mountains).map(([id, range]) => ({ ...range, id }));
-  const context: Context = {
+  return {
     t: TEXT[lang],
     lang,
     updated,
@@ -115,9 +122,51 @@ export function page(
     focus: known.length ? known : days,
     today,
   };
+}
+
+/** Az oldal HTML-je; `null`, ha nincs ilyen hegység. */
+export function page({ lang, id }: Address, data: Data, now: number): string | null {
+  const context = contextOf(lang, data, now);
   if (!id) return hub(context);
-  const range = ranges.find((r) => r.id === id);
+  const range = context.ranges.find((r) => r.id === id);
   return range ? rangePage(context, range) : null;
+}
+
+/** A beágyazható kép; `null`, ha nincs ilyen hegység. */
+export function picture({ lang, id }: Address, data: Data, now: number): string | null {
+  const { t, updated, ranges, days, weekend, focus } = contextOf(lang, data, now);
+  const range = ranges.find((r) => r.id === id);
+  if (id && !range) return null;
+  const top = range ? [range] : ranked(ranges, focus).slice(0, TOP);
+  const rows: Picture['rows'] = top.map((r) => ({
+    name: range ? undefined : r.name[lang],
+    values: days.map((d) => valueOn(r, d)),
+  }));
+  return draw({
+    t,
+    lang,
+    title: range ? t.pictureTitle(whereOf(range, lang)) : t.hubTitle,
+    updated,
+    days: days.map(({ date }) => ({ date, weekend: weekend.includes(date) })),
+    rows,
+  });
+}
+
+/** A kép a kész kóddal, amelyet más a saját honlapjára másolhat; csukva egyetlen sor. */
+function embed(t: Text, address: Address, rows: number): string {
+  const image = path({ ...address, svg: true });
+  const size = `width="${PICTURE_WIDTH}" height="${pictureHeight(rows)}"`;
+  // csak a márkanév, mert a kulcsszavas link a beágyazott elemekben a Google szerint spam
+  const code =
+    `<a href="${ORIGIN}${path(address)}"><img src="${ORIGIN}${image}" alt="MeteoJoy" ` +
+    `${size} style="max-width:100%;height:auto"></a>`;
+  return `<details>
+<summary>${t.embed}</summary>
+<p><img src="${image}" alt="${t.embedAlt}" ${size} loading="lazy"></p>
+<p>${t.embedText}</p>
+<pre>${escape(code)}</pre>
+<p class="note">${t.embedNote}</p>
+</details>`;
 }
 
 export function sitemap({ index, updated }: Data): string {
@@ -174,7 +223,7 @@ export function unavailable(address: Address): string {
 function rangePage(context: Context, range: Range): string {
   const { t, lang, days, focus } = context;
   const name = range.name[lang];
-  const where = WHERE[range.id]?.[lang] ?? `(${name})`;
+  const where = whereOf(range, lang);
   const best = bestOf(range, focus);
   const map = `/?${new URLSearchParams({
     a: 'hiking',
@@ -213,6 +262,7 @@ ${rangeTable(context, range)}
 ${nearby(context, range)}
 </section>
 ${monthsSection(context, range, where)}
+${embed(t, { lang, id: range.id }, 1)}
 <p class="links"><a href="${path({ lang })}">${t.all}</a> <a href="${escape(map)}">${t.map}</a></p>`,
   });
 }
@@ -363,7 +413,7 @@ function nearby(context: Context, range: Range): string {
 function monthsSection({ t, lang, months }: Context, range: Range, where: string): string {
   const counts = months?.mountains[range.id];
   if (!months || !counts) return '';
-  const [good, excellent] = [70, 90].map((index) => /rgb\([^)]*\)/.exec(chip(index))![0]);
+  const [good, excellent] = [70, 90].map((index) => chipColors(index).background);
   const rows = counts.excellent.map((n, i) => {
     const least = counts.good[i]!;
     const share = (value: number) => `${Math.round((100 * value) / Math.max(1, counts.days[i]!))}%`;
@@ -421,7 +471,7 @@ function hub(context: Context): string {
   if (!top) throw new Error('no mountain range has a value');
   const day = bestOf(top, focus)!;
   const best = dayText(t, top, day);
-  const where = WHERE[top.id]?.[lang] ?? `(${top.name[lang]})`;
+  const where = whereOf(top, lang);
   const known = focus.filter((d) => weekend.includes(d.date));
   const lead = !known.length
     ? t.hubNext(best, where)
@@ -453,6 +503,7 @@ ${weather.length ? `<p>${weather.join(' ')}</p>` : ''}
 </div>
 <p class="note">${t.hubNote}</p>
 </section>
+${embed(t, { lang }, TOP)}
 <p class="links"><a href="/?a=hiking&amp;lang=${lang}">${t.map}</a></p>`,
   });
 }
@@ -483,6 +534,9 @@ function overview({ t, lang, ranges }: Context, { date, i }: Day): string | null
 }
 
 // ---- közös
+
+/** „a Bakonyban” */
+const whereOf = ({ id, name }: Range, lang: Lang) => WHERE[id]?.[lang] ?? `(${name[lang]})`;
 
 const valueOn = (range: Range, { i }: Day) => range.index[i] ?? null;
 
@@ -641,6 +695,10 @@ td.we{background:var(--weekend)}
 .bar{width:45%}
 .bar div{height:.75rem}
 .note{margin-top:.5rem;color:var(--muted);font-size:.875rem}
+.note+details,section+details{margin-top:2rem}
+summary{display:flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.15em;cursor:pointer}
+details img{max-width:100%;height:auto}
+pre{padding:.75rem;border:1px solid var(--line);font:.8125rem/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
 .links a{display:inline-flex;align-items:center;min-height:44px;margin-right:1.25rem}
 footer{margin-top:2.5rem;padding-top:.75rem;border-top:1px solid var(--text);font-size:.875rem}
 footer p{margin-bottom:.375rem}
