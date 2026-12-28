@@ -31,7 +31,11 @@ export function placeSearchRequest(apiUrl: string, query: SearchQuery): HttpReso
   };
 }
 
-/** A pont települése vagy a legközelebbi (`GET /api/places/nearest`), két tizedesre kerekítve. */
+/**
+ * A pont neve (`GET /api/places/nearest`): csúcs vagy település. Három tizedessel, mint a térképen
+ * választott pont: két tizedes (~1 km) mellett a csúcs nem volna felismerhető. A saját helyzetet a
+ * `locate-button` már előtte ~1 km-re kerekíti.
+ */
 export function nearestPlaceRequest(
   apiUrl: string,
   point: { lat: number; lon: number },
@@ -40,8 +44,8 @@ export function nearestPlaceRequest(
   return {
     url: `${apiUrl}places/nearest`,
     params: {
-      lat: point.lat.toFixed(2),
-      lon: point.lon.toFixed(2),
+      lat: point.lat.toFixed(3),
+      lon: point.lon.toFixed(3),
       lang: lang === 'hu' ? 'hu' : 'en',
     },
   };

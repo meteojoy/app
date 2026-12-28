@@ -22,7 +22,7 @@ export class PlacesController {
     return { places: await this.places.search(query) };
   }
 
-  /** A pont neve: a települése vagy a legközelebbi. */
+  /** A pont neve: a csúcs, amelyen van, a települése vagy a legközelebbi. */
   @Get('nearest')
   @Header('Cache-Control', 'public, max-age=86400')
   @Header('Access-Control-Allow-Origin', '*')

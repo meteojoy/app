@@ -9,7 +9,7 @@ import type {
 import { type SQL, sql } from 'drizzle-orm';
 import type { Database } from '../db/database.js';
 import { type PlaceRow, presentPlace, type SearchText, searchText } from './place-text.js';
-import { isSettlement, SETTLEMENT_REACH_KM } from './places.schema.js';
+import { isPeak, isSettlement, PEAK_REACH_KM, SETTLEMENT_REACH_KM } from './places.schema.js';
 
 export const SEARCH_LIMIT = 8;
 
@@ -50,33 +50,45 @@ export class PlacesService {
   }
 
   /**
-   * A pont települése vagy a legközelebbi. A távolságból a település sugara levonódik: Budapest
-   * szélén Budapest az eredmény, nem a közelebbi szomszéd falu, a Kékesen viszont Parádsasvár,
-   * nem a 27 km-re lévő Eger.
+   * A csúcs, ha a pont azon van; különben a települése vagy a legközelebbi. A távolságból a település
+   * sugara levonódik: Budapest szélén Budapest az eredmény, nem a közelebbi szomszéd falu, a Kékes
+   * oldalában viszont Parádsasvár, nem a 27 km-re lévő Eger.
    */
-  async nearest({ lat, lon, lang }: PlaceNearestQuery): Promise<PlaceNearestResponse> {
-    const kmPerLonDegree = KM_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
-    const dLat = NEAREST_KM / KM_PER_DEGREE;
-    const dLon = Math.min(NEAREST_KM / kmPerLonDegree, 360); // a sarkoknál a teljes kör
-    const reach = sql.join(
+  async nearest(query: PlaceNearestQuery): Promise<PlaceNearestResponse> {
+    const settlementReach = sql.join(
       Object.entries(SETTLEMENT_REACH_KM).map(
         ([kind, km]) => sql`WHEN kind = ${kind} THEN ${km}::real`,
       ),
       sql` `,
     );
+    const row =
+      (await this.closest(query, PEAK_REACH_KM, isPeak, sql`${PEAK_REACH_KM}::real`)) ??
+      (await this.closest(query, NEAREST_KM, isSettlement, sql`CASE ${settlementReach} END`));
+    return row
+      ? { place: presentPlace(row, query.lang), within: row.beyond <= 0 }
+      : { place: null, within: false };
+  }
+
+  /** A `kind` feltétel legközelebbi helye egy `km` sugarú dobozban; `beyond`: a `reach`-en túli km. */
+  private async closest(
+    { lat, lon }: PlaceNearestQuery,
+    km: number,
+    kind: SQL,
+    reach: SQL,
+  ): Promise<(PlaceRow & { beyond: number }) | undefined> {
+    const kmPerLonDegree = KM_PER_DEGREE * Math.cos((lat * Math.PI) / 180);
+    const dLat = km / KM_PER_DEGREE;
+    const dLon = Math.min(km / kmPerLonDegree, 360); // a sarkoknál a teljes kör
     const { rows } = await this.db.execute<PlaceRow & { beyond: number }>(sql`
       SELECT id, kind, name, name_en, name_hu, lat, lon, country, region, region_en, region_hu,
         sqrt(((lat - ${lat}) * ${KM_PER_DEGREE})^2 + ((lon - ${lon}) * ${kmPerLonDegree})^2)
-          - CASE ${reach} END AS beyond
+          - ${reach} AS beyond
       FROM place
-      WHERE ${isSettlement}
+      WHERE ${kind}
         AND lat BETWEEN ${lat - dLat} AND ${lat + dLat}
         AND lon BETWEEN ${lon - dLon} AND ${lon + dLon}
       ORDER BY beyond, id LIMIT 1`);
-    const row = rows[0];
-    return row
-      ? { place: presentPlace(row, lang), within: row.beyond <= 0 }
-      : { place: null, within: false };
+    return rows[0];
   }
 }
 

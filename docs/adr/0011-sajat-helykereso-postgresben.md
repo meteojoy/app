@@ -25,7 +25,7 @@ A Photon nyilvános keresője nem használható (ADR-0005, felülvizsgálat), a 
 
 A súlyokat 31 arany keresés rögzíti (`apps/api/test/places.golden.ts`), az e2e teszt Testcontainers-Postgresen fut a teljes listából kivágott fixture-rel.
 
-**A pont neve** (`GET /api/places/nearest?lat=&lon=&lang=`): a kattintott pont vagy a saját helyzet települése, ha azon belül van, különben a legközelebbi („Parádsasvár közelében”). A távolságból a település sugara levonódik (város 8, kisváros 3, falu 1,5 km), így Budapest szélén Budapest a név, a Kékesen viszont nem a 27 km-re lévő Eger. A városrész és a tanya kimarad. 30 km-es doboz, részleges B-fa a településeken; a teljes listán kb. 5 ms. A saját helyzetet a web kb. 1 km-re kerekíti, mielőtt bárhová (URL, API) kerülne.
+**A pont neve** (`GET /api/places/nearest?lat=&lon=&lang=`): a kattintott pont vagy a saját helyzet települése, ha azon belül van, különben a legközelebbi („Parádsasvár közelében”). A távolságból a település sugara levonódik (város 8, kisváros 3, falu 1,5 km), így Budapest szélén Budapest a név, a Kékesen viszont nem a 27 km-re lévő Eger. A városrész és a tanya kimarad. 30 km-es doboz, részleges B-fa a településeken; a teljes listán kb. 5 ms. Ha a ponttól 200 m-en belül csúcs van, az a név, nem a település (2026-12-28): a megosztott csúcs linkjén is „Kékes” áll. A saját helyzetet a web kb. 1 km-re kerekíti, mielőtt bárhová (URL, API) kerülne.
 
 **Web.** A böngésző közvetlenül az `api.meteojoy.com`-ot hívja (CORS: `*`, nyilvános adat, süti nélkül), fejlesztéskor a dev-server a helyi API-ra továbbít. A Photon kikerül, tartalék nélkül: a saját kereső nem függ külső szolgáltatótól, és a keresőszöveg nem jut harmadik félhez.
 
@@ -34,5 +34,5 @@ A súlyokat 31 arany keresés rögzíti (`apps/api/test/places.golden.ts`), az e
 - A teljes listán az arany keresések melegen 30 ms (medián) és 60 ms (leglassabb) alatt válaszolnak (fejlesztői gép, Docker). A trigram több szóra nem fut, mert ott a GIN-keresés 50–80 ms; a többszavas elgépelést („mont blnc”) csak a szócsatorna kezeli, gyengébben.
 - Az első betű elgépelését a szótáras javítás nem javítja (a jelöltek az azonos betűvel kezdődő szavak).
 - Az angol név csak az OSM `name:en` címkéjéből jön: ahol hiányzik, az angol keresés nem talál (pl. „tatra mountains”).
-- A válasz egy óráig gyorsítótárazható (`Cache-Control`); a webkliens a koordinátát két tizedesre kerekíti, hogy a kérések ismétlődjenek.
+- A válasz egy óráig gyorsítótárazható (`Cache-Control`); a webkliens a keresésnél a térkép közepét két tizedesre kerekíti, hogy a kérések ismétlődjenek. A pont nevénél három tizedes megy, mert a csúcs csak így ismerhető fel.
 - A webes kereső az éles API első kiadásáig nem működik (az éles API a release-please kiadásával települ).

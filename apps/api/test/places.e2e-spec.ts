@@ -86,11 +86,17 @@ describe.skipIf(!databaseUrl)('places', () => {
     it.each([
       { at: 'edge of Budapest', lat: 47.5, lon: 18.96, name: 'Budapest', within: true },
       { at: 'south of Budapest', lat: 47.36, lon: 19.05, name: 'Budapest', within: false },
+      { at: 'the summit of Kékes', lat: 47.873, lon: 20.008, name: 'Kékes', within: true },
     ])('$at → $name', async ({ lat, lon, name, within }) => {
       const res = await nearest({ lat, lon, lang: 'hu' }).expect(200);
       const body = PlaceNearestResponse.parse(res.body);
       expect(body).toMatchObject({ place: { name }, within });
       expect(res.headers['access-control-allow-origin']).toBe('*');
+    });
+
+    it('names a settlement on the side of a summit', async () => {
+      const res = await nearest({ lat: 47.873, lon: 20.012 }).expect(200); // 300 m-re
+      expect(res.body.place?.kind ?? '').not.toContain('natural=');
     });
 
     it('answers in the language of the interface', async () => {

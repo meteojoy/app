@@ -480,7 +480,7 @@ test('names the point after the settlement it is in or near', async ({ page }) =
   await page.goto(url);
   const title = page.locator('mj-point-summary h2');
   await expect(title).toHaveText(/^\s*Near Eger\s+47\.81, 20\.30\s*$/, { timeout: 30_000 });
-  expect(asked[0]).toBe('?lat=47.81&lon=20.30&lang=en');
+  expect(asked[0]).toBe('?lat=47.812&lon=20.304&lang=en');
 
   within = true;
   await page.reload();

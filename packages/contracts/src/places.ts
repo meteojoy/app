@@ -46,9 +46,12 @@ export const PlaceNearestQuery = z.object({
 export type PlaceNearestQuery = z.infer<typeof PlaceNearestQuery>;
 
 export const PlaceNearestResponse = z.object({
-  /** A pont települése, vagy a hozzá legközelebbi; `null`, ha kb. 30 km-en belül nincs. */
+  /**
+   * A csúcs, ha a pont azon van (200 m-en belül); különben a települése vagy a hozzá legközelebbi.
+   * `null`, ha kb. 30 km-en belül nincs.
+   */
   place: Place.nullable(),
-  /** A pont a településen van (a fajtája szerinti körzetében), nem csak a közelében. */
+  /** A pont a csúcson vagy a településen van (a fajtája szerinti körzetében), nem csak a közelében. */
   within: z.boolean(),
 });
 export type PlaceNearestResponse = z.infer<typeof PlaceNearestResponse>;

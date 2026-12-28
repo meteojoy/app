@@ -18,6 +18,10 @@ export const isSettlement = sql.raw(
     .join(', ')})`,
 );
 
+/** A csúcs a pont neve, ha ennyi km-en belül van; ugyanennyi az app csúcs-párosítása (ADR-0010). */
+export const PEAK_REACH_KM = 0.2;
+export const isPeak = sql.raw(`kind IN ('natural=peak', 'natural=volcano')`);
+
 /** Egy hely: település, táj vagy csúcs; az azonosító az OSM-típus betűje és száma (`N123`). */
 export const place = pgTable(
   'place',
@@ -38,8 +42,11 @@ export const place = pgTable(
     regionEn: text().notNull().default(''),
     regionHu: text().notNull().default(''),
   },
-  // a ponthoz legközelebbi település (`GET /api/places/nearest`)
-  (t) => [index('place_settlement_lat_lon').on(t.lat, t.lon).where(isSettlement)],
+  // a ponthoz legközelebbi település és csúcs (`GET /api/places/nearest`)
+  (t) => [
+    index('place_settlement_lat_lon').on(t.lat, t.lon).where(isSettlement),
+    index('place_peak_lat_lon').on(t.lat, t.lon).where(isPeak),
+  ],
 );
 
 const ranking = {

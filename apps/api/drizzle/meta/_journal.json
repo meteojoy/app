@@ -29,6 +29,13 @@
       "when": 1798389106931,
       "tag": "0003_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798483835875,
+      "tag": "0004_peak_index",
+      "breakpoints": true
     }
   ]
 }

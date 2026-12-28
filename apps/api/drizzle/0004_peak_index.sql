@@ -1,0 +1,1 @@
+CREATE INDEX "place_peak_lat_lon" ON "place" USING btree ("lat","lon") WHERE kind IN ('natural=peak', 'natural=volcano');

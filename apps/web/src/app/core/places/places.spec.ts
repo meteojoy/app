@@ -12,10 +12,10 @@ describe('places', () => {
     });
   });
 
-  it('asks the name of a point with a rounded position', () => {
+  it('asks the name of a point precisely enough to find a summit', () => {
     expect(nearestPlaceRequest('/api/', { lat: 47.4979, lon: 19.0402 }, 'hu')).toEqual({
       url: '/api/places/nearest',
-      params: { lat: '47.50', lon: '19.04', lang: 'hu' },
+      params: { lat: '47.498', lon: '19.040', lang: 'hu' },
     });
   });
 
