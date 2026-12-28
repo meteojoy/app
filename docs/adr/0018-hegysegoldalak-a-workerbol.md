@@ -12,6 +12,7 @@ A térkép JavaScript nélkül üres oldal: a keresők és a szöveges eszközö
 - **A meglévő Worker készíti őket** (`apps/web/worker/`), kérésenként, a legutóbbi futás fájljából. Így futásonként frissek, telepítés nélkül. Az Angular SSR kiesett: a térkép a szerveren nem fut, és egy táblázathoz nem kell keretrendszer.
 - **TypeScript-forrás, a build csomagolja** (`esbuild`) a `dist/web/browser/_worker.js` fájlba. A `_routes.json` csak az `/api`, a `/hu`, az `/en` és a sitemap címeit adja a Workernek, a többi fájlt a Pages közvetlenül szolgálja ki.
 - **Az időjárás a futás fájljából jön** (`weather`, `peak`), a Worker nem számol újra semmit. A két mező opcionális: nélkülük az oldal az indexet mutatja.
+- **A módszer oldala** (`/hu/modszer`, `/en/method`, `worker/method.ts`) rögzített szöveg, adat nélkül is működik. Csak lezárt mérésből származó szám kerülhet rá, a mérés idejével és korlátaival együtt.
 - **Ha nincs adat, 503 a válasz**, nem üres oldal, hogy a kereső később újra próbálja. Ismeretlen hegységnél a közös 404.
 - **A `/hu/` saját nyelvű címek**, nem a `?lang=` paraméter (ADR-0016): a keresőnek nyelvenként külön cím kell (`hreflang`).
 

@@ -4,7 +4,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { MountainIndex } from '@meteojoy/contracts';
 import { expect, test } from '@playwright/test';
 import worker from '../worker';
-import { type Data, page as render, sitemap } from '../worker/pages';
+import { CHANGED } from '../worker/method';
+import { type Data, methodPage, page as render, sitemap } from '../worker/pages';
 import { WHERE } from '../worker/text';
 
 /**
@@ -79,7 +80,7 @@ test.describe('the text', () => {
   });
 
   test('the ranking starts with the best range of the weekend, or says that none is good', () => {
-    const order = [...html(undefined).matchAll(/href="\/hu\/([a-z-]+)"/g)].map((m) => m[1]);
+    const order = [...html(undefined).matchAll(/row"><a href="\/hu\/([a-z-]+)"/g)].map((m) => m[1]);
     expect(order.slice(0, 3)).toEqual(['matra', 'borzsony', 'aggtelek']);
     expect(new Set(order)).toEqual(new Set(Object.keys(FILE.mountains)));
     const poor = structuredClone(FILE);
@@ -120,9 +121,32 @@ test.describe('the text', () => {
 
   test('the sitemap lists every page in both languages with the time of the run', () => {
     const urls = [...sitemap(data()).matchAll(/<loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g)];
-    expect(urls).toHaveLength(2 * (Object.keys(FILE.mountains).length + 1));
+    expect(urls).toHaveLength(2 * (Object.keys(FILE.mountains).length + 2));
     expect(urls.map((u) => u[1])).toContain(`${ORIGIN}/hu/bakony`);
-    expect(new Set(urls.map((u) => u[2]))).toEqual(new Set([data().updated]));
+    // a módszer oldala nem a futással változik
+    const method = [`${ORIGIN}/hu/modszer`, `${ORIGIN}/en/method`];
+    for (const [, url, changed] of urls)
+      expect(changed, url).toBe(method.includes(url!) ? CHANGED : data().updated);
+    expect(urls.map((u) => u[1])).toEqual(expect.arrayContaining(method));
+  });
+
+  test('the method page gives the measured errors, the same in both languages', () => {
+    const rows = (lang: 'hu' | 'en') =>
+      [...methodPage(lang).matchAll(/<th scope="row">.*?<\/tr>/gs)].map((row) =>
+        [...row[0].matchAll(/<td>(.*?)<\/td>/g)].map((cell) => cell[1]!.replace(',', '.')),
+      );
+    expect(rows('hu')).toEqual([
+      ['8.3', '11.0', '3.9', '4.9'],
+      ['12.2', '16.8', '5.1', '6.8'],
+      ['11.5', '11.5', '5.3', '5.3'],
+      ['67', '56', '91', '84'],
+    ]);
+    expect(rows('en')).toEqual(rows('hu'));
+    expect(text(methodPage('hu'))).toContain('átlagosan 8 ponttal tért el ősszel');
+    expect(methodPage('hu')).toContain('Nem hiteles adat');
+    expect(methodPage('hu')).toContain(`hreflang="en" href="${ORIGIN}/en/method">`);
+    expect(methodPage('en')).toContain(`hreflang="hu" href="${ORIGIN}/hu/modszer">`);
+    expect(html('bakony')).toContain('href="/hu/modszer"');
   });
 });
 
@@ -171,9 +195,16 @@ test.describe('the Worker', () => {
     const statuses = async () =>
       Object.fromEntries(
         await Promise.all(
-          ['/hu/', '/hu', '/en/bakony/', '/hu/nowhere', '/hu/a/b', '/sitemap.xml'].map(
-            async (path) => [path, (await visit(path)).status] as const,
-          ),
+          [
+            '/hu/',
+            '/hu',
+            '/en/bakony/',
+            '/hu/nowhere',
+            '/hu/a/b',
+            '/sitemap.xml',
+            '/en/method',
+            '/en/modszer',
+          ].map(async (path) => [path, (await visit(path)).status] as const),
         ),
       );
     expect(await statuses()).toEqual({
@@ -183,17 +214,21 @@ test.describe('the Worker', () => {
       '/hu/nowhere': 404,
       '/hu/a/b': 404,
       '/sitemap.xml': 200,
+      '/en/method': 200,
+      '/en/modszer': 301,
     });
     expect((await visit('/hu')).headers.get('location')).toBe(`${ORIGIN}/hu/`);
+    expect((await visit('/en/modszer')).headers.get('location')).toBe(`${ORIGIN}/en/method`);
 
     globalThis.fetch = async () => new Response('', { status: 500 });
     const failed = await visit('/hu/bakony');
     expect([failed.status, failed.headers.get('retry-after')]).toEqual([503, '300']);
     expect(await failed.text()).toContain('noindex');
     expect((await visit('/sitemap.xml')).status).toBe(503);
+    expect((await visit('/hu/modszer')).status).toBe(200); // ehhez nem kell a futás
   });
 
-  for (const path of ['/hu/', '/hu/bakony', '/en/rax-schneeberg'])
+  for (const path of ['/hu/', '/hu/bakony', '/en/rax-schneeberg', '/hu/modszer', '/en/method'])
     test(`${path} is readable on a phone and a desktop, in light and dark`, async ({ page }) => {
       await page.route(`${ORIGIN}/**`, async (route) => {
         const response = await worker.fetch(new Request(route.request().url()), env);

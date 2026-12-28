@@ -5,6 +5,7 @@
  *
  *   /hu/        /en/        a hegységek rangsora a hétvégére
  *   /hu/bakony  /en/bakony  egy hegység a futás hat napján
+ *   /hu/modszer /en/method  hogyan számoljuk, és mennyit tévedünk (method.ts)
  *   /sitemap.xml
  */
 import type { MountainDays, MountainIndex } from '@meteojoy/contracts';
@@ -21,6 +22,7 @@ import {
   number,
   weekday,
 } from './format';
+import { CHANGED, METHOD } from './method';
 import { type DayText, TEXT, type Text, WHERE, type WeatherText } from './text';
 
 export const ORIGIN = 'https://meteojoy.com';
@@ -61,17 +63,23 @@ interface Context {
 
 export interface Address {
   lang: Lang;
-  /** A hegység azonosítója; nélküle a rangsor. */
+  /** A hegység azonosítója vagy `METHOD_ID`; nélküle a rangsor. */
   id?: string;
 }
 
-const path = ({ lang, id = '' }: Address) => `/${lang}/${id}`;
+/** A módszer oldala; a címe nyelvenként más. */
+export const METHOD_ID = 'method';
+const METHOD_PATH: Record<Lang, string> = { hu: 'modszer', en: 'method' };
+
+const path = ({ lang, id = '' }: Address) =>
+  `/${lang}/${id === METHOD_ID ? METHOD_PATH[lang] : id}`;
 
 /** `/hu/`, `/en/bakony`; más címre `null`. A záró perjel hibája is itt derül ki (`canonical`). */
 export function parse(pathname: string): (Address & { canonical: string }) | null {
   const match = /^\/(hu|en)(?:\/([a-z0-9-]+))?\/?$/.exec(pathname);
   if (!match) return null;
-  const address = { lang: match[1] as Lang, id: match[2] };
+  const method = Object.values(METHOD_PATH).includes(match[2] ?? '');
+  const address = { lang: match[1] as Lang, id: method ? METHOD_ID : match[2] };
   return { ...address, canonical: path(address) };
 }
 
@@ -102,10 +110,11 @@ export function page(address: Address, { index, updated }: Data, now: number): s
 }
 
 export function sitemap({ index, updated }: Data): string {
-  const urls = [undefined, ...Object.keys(index.mountains)].flatMap((id) =>
+  const urls = [undefined, METHOD_ID, ...Object.keys(index.mountains)].flatMap((id) =>
     LANGS.map(
       (lang) =>
-        `<url><loc>${ORIGIN}${path({ lang, id })}</loc><lastmod>${updated}</lastmod>` +
+        `<url><loc>${ORIGIN}${path({ lang, id })}</loc>` +
+        `<lastmod>${id === METHOD_ID ? CHANGED : updated}</lastmod>` +
         LANGS.map(
           (l) =>
             `<xhtml:link rel="alternate" hreflang="${l}" href="${ORIGIN}${path({ lang: l, id })}"/>`,
@@ -118,6 +127,24 @@ export function sitemap({ index, updated }: Data): string {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" ' +
     `xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`
   );
+}
+
+/** A módszer oldala; a futás adata nem kell hozzá. */
+export function methodPage(lang: Lang): string {
+  const t = TEXT[lang];
+  const { title, description, heading, main } = METHOD[lang];
+  const address = { lang, id: METHOD_ID };
+  return layout({
+    address,
+    t,
+    title,
+    description,
+    crumbs: [
+      [t.ranges, path({ lang })],
+      [t.method, path(address)],
+    ],
+    main: `\n<h1>${heading}</h1>${main}`,
+  });
 }
 
 /** Az adat nélküli válasz oldala (503). */
@@ -483,7 +510,7 @@ ${head}
 <footer>
 <p><strong>${t.notice}</strong></p>
 <p>${t.source}${osm ? ` ${t.osm}` : ''}${updated ? ` ${t.updated} <time datetime="${updated}">${dateTime(updated, lang)}</time>.` : ''}</p>
-<p class="links"><a href="/terms?lang=${lang}">${t.terms}</a> <a href="/privacy?lang=${lang}">${t.privacy}</a></p>
+<p class="links"><a href="${path({ lang, id: METHOD_ID })}">${t.method}</a> <a href="/terms?lang=${lang}">${t.terms}</a> <a href="/privacy?lang=${lang}">${t.privacy}</a></p>
 </footer>
 </body>
 </html>
@@ -525,7 +552,9 @@ nav{display:flex;gap:1.25rem}
 h1,h2{font-weight:600;font-stretch:85%;text-wrap:balance}
 h1{margin:1.5rem 0 .75rem;font-size:clamp(1.75rem,6vw,2.5rem);line-height:1.1}
 h2{margin:2rem 0 .5rem;font-size:1.25rem;line-height:1.25}
-p{margin:0 0 .75rem;max-width:40rem}
+p,ul{margin:0 0 .75rem;max-width:40rem}
+ul{padding-left:1.25rem}
+li{margin-bottom:.25rem}
 .wide{overflow-x:auto}
 table{width:100%;border-collapse:collapse;border-block:1px solid var(--text);font-size:.875rem;font-stretch:85%;line-height:1.25}
 th,td{padding:.375rem .125rem;border-bottom:1px solid var(--line);font-weight:400;text-align:center;white-space:nowrap}

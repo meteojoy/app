@@ -4,10 +4,10 @@
  * - `/api/*`: továbbítás az API-nak. Így a munkamenet sütije a web saját címéé: a meteojoy.pages.dev
  *   és az api.meteojoy.com két külön webhely, ezért az API sütijét a böngészők harmadik félként
  *   tiltanák.
- * - `/hu/*`, `/en/*`, `/sitemap.xml`: a hegységek oldalai (pages.ts).
+ * - `/hu/*`, `/en/*`, `/sitemap.xml`: a hegységek oldalai és a módszer (pages.ts, method.ts).
  */
 import type { Latest, MountainIndex } from '@meteojoy/contracts';
-import { type Data, page, parse, sitemap, unavailable } from './pages';
+import { type Data, METHOD_ID, methodPage, page, parse, sitemap, unavailable } from './pages';
 
 const API = 'https://api.meteojoy.com';
 const DATA = 'https://data.meteojoy.com/free/';
@@ -49,6 +49,7 @@ export default {
     if (!address) return env.ASSETS.fetch(request); // a 404.html
     if (url.pathname !== address.canonical)
       return Response.redirect(new URL(address.canonical + url.search, url).href, 301);
+    if (address.id === METHOD_ID) return reply(methodPage(address.lang), 'text/html');
     let html: string | null;
     try {
       html = page(address, await load(), Date.now());
