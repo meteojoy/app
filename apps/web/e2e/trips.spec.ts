@@ -8,6 +8,8 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({ json: { version: 8, sources: {}, layers: [] } }),
   );
   await stubApi(page);
+  // a minta napjai előtti nap: a tervező csak a holnaputól kezdődő indulásokat mutatja
+  await page.clock.setFixedTime('2026-12-08T10:00:00Z');
 });
 
 test('ranks the destinations from the URL and keeps the form in the URL', async ({ page }) => {

@@ -82,6 +82,17 @@ describe('rankTrips', () => {
     });
   });
 
+  it('departs only after the given day', () => {
+    const net = network({ BUD: [{ to: 'AGP', airline: 'W6' }] });
+    const idx = index({ AGP: [90, 90, 90, 40, 50, 60] });
+    const query = { from: 'BUD', nights: 2 };
+    expect(rankTrips(net, idx, query)[0]).toMatchObject({ depart: '2026-12-21' });
+    expect(rankTrips(net, idx, { ...query, after: '2026-12-21' })[0]).toMatchObject({
+      depart: '2026-12-22',
+    });
+    expect(rankTrips(net, idx, { ...query, after: '2026-12-24' })).toEqual([]);
+  });
+
   it('departs and returns only on the days of the week with a flight', () => {
     // hétfőn, szerdán és pénteken repül
     const net = network({ BUD: [{ to: 'AGP', airline: 'W6', days: [1, 3, 5] }] });

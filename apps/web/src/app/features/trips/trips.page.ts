@@ -20,6 +20,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { AirportIndex, RouteNetwork, TripCategory } from '@meteojoy/contracts';
 import { Marker } from 'maplibre-gl';
 import { RunService, checked } from '../../core/data/run.service';
+import { localDay } from '../../core/time/local-day';
 import { SheetHandle } from '../../core/ui/sheet-handle';
 import { indexColor } from '../map/legend';
 import { MapHost, type MapPanel } from '../map/map-host';
@@ -127,10 +128,10 @@ export default class TripsPage implements MapPanel {
       nights: Number.isInteger(nights) && nights >= 1 ? nights : DEFAULT_NIGHTS,
     };
   });
-  /** A tartózkodás legfeljebb az előrejelzés utolsó napjáig tart. */
+  /** A tartózkodás holnaptól (aznapra már késő szervezni) az előrejelzés utolsó napjáig tarthat. */
   protected readonly maxNights = computed(() => {
-    const days = this.days()?.days.length;
-    return days ? Math.max(days - 1, 1) : MAX_NIGHTS;
+    const days = this.days()?.days.filter((day) => day > localDay(Date.now())).length;
+    return days === undefined ? MAX_NIGHTS : Math.max(days - 1, 1);
   });
   /** Az URL-ből jöhet több éjszaka, mint amennyit az előrejelzés lefed. */
   protected readonly nights = computed(() => Math.min(this.query().nights, this.maxNights()));
@@ -145,7 +146,8 @@ export default class TripsPage implements MapPanel {
     const index = this.days();
     const { from } = this.query();
     if (!net || !index || !from) return [];
-    return rankTrips(net, index, { from, nights: this.nights(), tags: this.tags() });
+    const query = { from, nights: this.nights(), tags: this.tags() };
+    return rankTrips(net, index, { ...query, after: localDay(Date.now()) });
   });
   protected readonly shown = computed(() => this.trips().slice(0, FREE_RESULTS));
 

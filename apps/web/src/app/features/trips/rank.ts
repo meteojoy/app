@@ -4,6 +4,8 @@ export interface TripQuery {
   /** Kiinduló reptér (IATA). */
   from: string;
   nights: number;
+  /** Csak az ennél a napnál (`YYYY-MM-DD`) későbbi indulások jöhetnek szóba. */
+  after?: string;
   /** Csak az ezekkel a címkékkel (mindegyikkel) jelölt célpontok jöhetnek szóba. */
   tags?: readonly TripCategory[];
 }
@@ -92,6 +94,7 @@ export function rankTrips(network: RouteNetwork, index: AirportIndex, query: Tri
     for (let i = 0; i + n < index.days.length; i++) {
       const depart = index.days[i]!;
       const back = index.days[i + n]!;
+      if (query.after && depart <= query.after) continue;
       const usable = options.filter((r) => flies(r, depart, back, originHasDays));
       const days = area.index.slice(i, i + n + 1);
       if (!usable.length || days.some((v) => v === null)) continue;
