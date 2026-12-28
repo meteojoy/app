@@ -3,8 +3,7 @@
 # ./backup.sh. A helykereső táblái (place*) csak a szerkezetükkel kerülnek bele, mert a helylista
 # bármikor újra importálható. A 30 napnál régebbi mentéseket a bucket lifecycle-szabálya törli.
 #
-# Visszaállítás (utána helylista-import):
-#   docker compose exec -T db-prod pg_restore -U meteojoy -d meteojoy --clean --if-exists < FILE
+# Visszaállítás: restore.sh (docs/runbooks/visszaallitas.md).
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
