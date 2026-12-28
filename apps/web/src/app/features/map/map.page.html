@@ -151,6 +151,9 @@
         t('sources', { names: modelNames() })
       }}</a>
       ·
+      <!-- az 547/2023. Korm. rendelet 11. § (2) szó szerint ezt a jelölést kéri az adat mellé -->
+      <a routerLink="/terms" [queryParamsHandling]="'preserve'">{{ t('uncertified') }}</a>
+      ·
       @for (source of basemapAttribution; track source.url) {
         <a [href]="source.url" target="_blank" rel="noopener">{{ source.name }}</a>
       }

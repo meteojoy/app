@@ -76,7 +76,7 @@ test.describe('in a Hungarian browser on a phone', () => {
     await expect(page.getByRole('heading', { name: 'Felhasználási feltételek' })).toBeVisible({
       timeout: 30_000,
     });
-    await expect(page.getByText('nem veszélyjelzés')).toBeVisible();
+    await expect(page.getByText('nem hiteles adat, és nem veszélyjelzés')).toBeVisible();
     await page.getByText('a magyar az irányadó').scrollIntoViewIfNeeded();
     await expect(page.getByText('a magyar az irányadó')).toBeInViewport();
   });
@@ -105,6 +105,7 @@ test.describe('in a Hungarian browser on a phone', () => {
     });
     await page.goto(`/?${MAP}`);
     await expect(page.locator('.attribution')).toContainText('MeteoSwiss', { timeout: 30_000 });
+    await expect(page.locator('.attribution')).toContainText('Nem hiteles adat');
     const line = await page.locator('.attribution').boundingBox();
     const dock = await page.locator('.dock .bottom').boundingBox();
     expect(line!.y).toBeGreaterThanOrEqual(dock!.y + dock!.height);

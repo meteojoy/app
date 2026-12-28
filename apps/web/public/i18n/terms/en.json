@@ -1,6 +1,6 @@
 {
   "title": "Terms of use",
-  "effective": "Effective: 27 December 2026",
+  "effective": "Effective: 28 December 2026",
   "sources": {
     "title": "Data sources and licences",
     "lead": "This site is built from the public data below. We modify the data: we convert it to our own grid and calculate the index from it. The sources do not check or endorse this site.",
@@ -11,7 +11,7 @@
       "title": "1. What is MeteoJoy?",
       "blocks": [
         {
-          "strong": "The data on this site is not certified meteorological data and not a weather warning."
+          "strong": "The data on this site is not certified data and not a weather warning."
         },
         {
           "text": "MeteoJoy is a free website. It uses public data from weather models (ECMWF, DWD, MeteoSwiss) to calculate how pleasant the weather will be for an activity. The values are calculated by software and are not checked by a meteorologist."

@@ -9,6 +9,7 @@
     "activity": "Activity",
     "updated": "Updated {{ ago }}",
     "sources": "Data: {{ names }}",
+    "uncertified": "Not certified data",
     "loading": "Loading the forecast…",
     "error": "The forecast could not be loaded. Please try again later.",
     "premium": "Premium",

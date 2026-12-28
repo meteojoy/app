@@ -1,6 +1,6 @@
 {
   "title": "Felhasználási feltételek",
-  "effective": "Hatályos: 2026. december 27.",
+  "effective": "Hatályos: 2026. december 28.",
   "sources": {
     "title": "Adatforrások és licencek",
     "lead": "Az oldal ezekből a nyilvános adatokból készül. Az adatokat módosítjuk: átszámoljuk őket a saját rácsunkra, és ebből számoljuk az indexet. A források nem ellenőrzik és nem ajánlják az oldalt.",
@@ -11,7 +11,7 @@
       "title": "1. Mi a MeteoJoy?",
       "blocks": [
         {
-          "strong": "Az oldalon látható adat nem hiteles meteorológiai adat és nem veszélyjelzés."
+          "strong": "Az oldalon látható adat nem hiteles adat, és nem veszélyjelzés."
         },
         {
           "text": "A MeteoJoy ingyenes oldal. Időjárási modellek (ECMWF, DWD, MeteoSwiss) nyilvános adataiból számolja ki, mennyire kellemes az idő egy tevékenységhez. Az értékeket program számolja, meteorológus nem ellenőrzi őket."

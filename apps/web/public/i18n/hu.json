@@ -9,6 +9,7 @@
     "activity": "Tevékenység",
     "updated": "Frissítve: {{ ago }}",
     "sources": "Adat: {{ names }}",
+    "uncertified": "Nem hiteles adat",
     "loading": "Az előrejelzés betöltése…",
     "error": "Az előrejelzést nem sikerült betölteni. Próbáld újra később.",
     "premium": "Premium",
