@@ -1,4 +1,9 @@
-import type { FillLayerSpecification, LayerSpecification, Map as MapLibre } from 'maplibre-gl';
+import type {
+  ExpressionSpecification,
+  FillLayerSpecification,
+  LayerSpecification,
+  Map as MapLibre,
+} from 'maplibre-gl';
 import { cssColor } from './css-color';
 
 /**
@@ -10,6 +15,24 @@ export function topLabels(layers: LayerSpecification[]): LayerSpecification[] {
   let start = layers.length;
   while (start > 0 && layers[start - 1]!.type === 'symbol') start--;
   return layers.slice(start);
+}
+
+/**
+ * Az alaptérkép nevei a felület nyelvén (Bécs, Szlovénia), ennek híján latin betűkkel; a stílus
+ * angolul és helyi írással írná ki őket. Az útszámok (`ref`) maradnak.
+ */
+export function localizeLabels(map: MapLibre, layers: LayerSpecification[], lang: string): void {
+  const name: ExpressionSpecification = [
+    'coalesce',
+    ['get', `name:${lang}`],
+    ['get', 'name:latin'],
+    ['get', 'name'],
+  ];
+  for (const layer of layers) {
+    if (layer.type !== 'symbol') continue;
+    if (!JSON.stringify(layer.layout?.['text-field'] ?? '').includes('"name')) continue;
+    map.setLayoutProperty(layer.id, 'text-field', name);
+  }
 }
 
 /**

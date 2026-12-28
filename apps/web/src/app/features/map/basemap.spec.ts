@@ -1,5 +1,5 @@
 import type { LayerSpecification, Map as MapLibre } from 'maplibre-gl';
-import { addWaterAbove, topLabels } from './basemap';
+import { addWaterAbove, localizeLabels, topLabels } from './basemap';
 
 const layer = (id: string, type: string) => ({ id, type }) as LayerSpecification;
 
@@ -21,6 +21,33 @@ describe('topLabels', () => {
   it('is empty when the style ends without labels', () => {
     expect(topLabels([layer('water', 'fill')])).toEqual([]);
     expect(topLabels([])).toEqual([]);
+  });
+});
+
+describe('localizeLabels', () => {
+  it('writes names in the language of the page and leaves road numbers and icons alone', () => {
+    const changed = new Map<string, unknown>();
+    const map = {
+      setLayoutProperty: (id: string, _: string, value: unknown) => changed.set(id, value),
+    };
+    const label = (id: string, textField?: unknown) =>
+      ({ id, type: 'symbol', layout: { 'text-field': textField } }) as LayerSpecification;
+    const layers = [
+      layer('water', 'fill'),
+      label('road_oneway'),
+      label('highway-shield', ['to-string', ['get', 'ref']]),
+      label('label_city', ['coalesce', ['get', 'name_en'], ['get', 'name']]),
+    ];
+
+    localizeLabels(map as unknown as MapLibre, layers, 'hu');
+
+    expect([...changed.keys()]).toEqual(['label_city']);
+    expect(changed.get('label_city')).toEqual([
+      'coalesce',
+      ['get', 'name:hu'],
+      ['get', 'name:latin'],
+      ['get', 'name'],
+    ]);
   });
 });
 

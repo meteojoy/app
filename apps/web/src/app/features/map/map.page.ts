@@ -30,7 +30,7 @@ import { PointSummary } from '../point/point-summary';
 import type { Manifest, PlaceNearestResponse } from '@meteojoy/contracts';
 import { LocateButton } from '../search/locate-button';
 import { PlaceSearch } from '../search/place-search';
-import { addWaterAbove, brightenLabels, topLabels } from './basemap';
+import { addWaterAbove, brightenLabels, localizeLabels, topLabels } from './basemap';
 import { DayStrip } from './day-strip';
 import { clockFormat, localDay } from '../../core/time/local-day';
 import { MapHost, type MapPanel } from './map-host';
@@ -673,6 +673,8 @@ export default class MapPage implements MapHost {
       const colors = this.colormap.getContext('2d')?.getImageData(0, 0, 256, 1).data;
       if (colors) this.fallback = new RasterIndexFallback(map, this.cache, colors);
     }
+    // az első csempék előtt, hogy a nevek ne villanjanak át angolból
+    map.once('style.load', () => localizeLabels(map, map.getStyle().layers, untracked(this.lang)));
     map.once('load', () => {
       // az index a vízfelületek és a felirattömb alá, a fátyol és a csúcsréteg a stílus végére kerül
       const layers = map.getStyle().layers;
