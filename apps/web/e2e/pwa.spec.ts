@@ -5,7 +5,7 @@ import { DIST, ORIGIN, expectColoredMap, serveProduction } from './production';
 
 /** A telepített app az éles builden (ADR-0017). Előfeltétel: `pnpm build`. */
 
-test.describe.configure({ timeout: 90_000 }); // az ngsw csak nyugalomban tölt le, lásd lent
+test.describe.configure({ timeout: 120_000 }); // az ngsw csak nyugalomban tölt le, lásd lent
 
 /** Amit az oldal a böngészőben hagyott: service worker, gyorsítótár, helyi tárhely. */
 const stored = (page: Page) =>
@@ -63,6 +63,13 @@ test('the installed app opens without a connection, at the last view', async ({
   await page.reload(); // innentől a service worker is látja, mit néz a felhasználó
   await expectColoredMap(page);
   await expect(page).toHaveURL(/z=6\.0/);
+  // ha a service worker menet közben veszi át az oldalt, a csempék már mentve vannak, a futás
+  // mutatója még nem; a következő indulás ezért egyetlen új csempét sem tölt le
+  await page.evaluate(async () =>
+    (await caches.open('mj-data')).delete('https://data.meteojoy.com/free/latest.json'),
+  );
+  await page.reload();
+  await expectColoredMap(page);
 
   connected = false;
   await context.setOffline(true);

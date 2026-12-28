@@ -35,12 +35,21 @@ async function answer(event, cacheName) {
   const key = range ? `${request.url}?${range}` : request.url;
   const cache = await caches.open(cacheName);
   const saved = await cache.match(key, { ignoreVary: true });
-  if (saved && IMMUTABLE.test(request.url)) return restore(saved);
+  if (saved && IMMUTABLE.test(request.url)) {
+    event.waitUntil(switchTo(key, cache)); // a futás minden csempéje lehet már mentve
+    return restore(saved);
+  }
 
   const fresh = fetch(request);
   // a megtelt tárhely ne vigye el a választ; a mentés a válasz után is befejeződhet
   event.waitUntil(
-    fresh.then((response) => response.ok && save(cache, key, response.clone())).catch(() => {}),
+    fresh
+      .then(async (response) => {
+        if (!response.ok) return;
+        await save(cache, key, response.clone());
+        await switchTo(key, cache);
+      })
+      .catch(() => {}),
   );
   if (!saved) return fresh;
   const inTime = await Promise.race([
@@ -58,8 +67,6 @@ async function save(cache, key, response) {
   } else {
     await cache.put(key === LATEST ? PENDING : key, response);
   }
-  const run = TILE.exec(key)?.[1];
-  if (run) await switchTo(run, cache);
 }
 
 function restore(saved) {
@@ -67,9 +74,13 @@ function restore(saved) {
   return partial ? new Response(saved.body, { status: 206, headers: saved.headers }) : saved;
 }
 
-/** Az új futás lép a régi helyére; az alaptérképből a legutóbb letöltött csempék maradnak. */
-async function switchTo(run, data) {
-  const pending = await data.match(PENDING, { ignoreVary: true });
+/**
+ * Ha egy új futás csempéje megvan, a futás a régi helyére lép; az alaptérképből a legutóbb letöltött
+ * csempék maradnak.
+ */
+async function switchTo(key, data) {
+  const run = TILE.exec(key)?.[1];
+  const pending = run && (await data.match(PENDING, { ignoreVary: true }));
   if (!pending || (await pending.clone().json()).run_id !== run) return;
   await data.put(LATEST, pending);
   await data.delete(PENDING, { ignoreVary: true });

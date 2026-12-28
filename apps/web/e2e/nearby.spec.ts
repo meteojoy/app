@@ -85,7 +85,8 @@ test('a chosen starting point stays between the tabs', async ({ page }) => {
   await expect(names(page)).toContainText(['Mecsek']);
 
   await panel(page).getByRole('link', { name: 'By plane' }).click();
-  await expect(page).toHaveURL(/\/trips\?.*from=[A-Z]{3}/);
+  // a panel kódja most töltődik le; terhelt gépen, CPU-n futó WebGL mellett ez 5 s is lehet
+  await expect(page).toHaveURL(/\/trips\?.*from=[A-Z]{3}/, { timeout: 15_000 });
   await expect(page).not.toHaveURL(/[?&](o|r)=/);
   await page.getByRole('link', { name: 'Nearby' }).click();
   await expect(from).toHaveValue('Pécs');
