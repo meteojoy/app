@@ -6,6 +6,7 @@
  *   /hu/        /en/        a hegységek rangsora a hétvégére
  *   /hu/bakony  /en/bakony  egy hegység a futás hat napján
  *   /hu/modszer /en/method  hogyan számoljuk, és mennyit tévedünk (method.ts)
+ *   /hu/map     /en/map     a térkép megosztott linkje (share.ts)
  *   /sitemap.xml
  */
 import type { MountainDays, MountainIndex, MountainMonths, RangeMonths } from '@meteojoy/contracts';
@@ -66,13 +67,15 @@ interface Context {
 
 export interface Address {
   lang: Lang;
-  /** A hegység azonosítója vagy `METHOD_ID`; nélküle a rangsor. */
+  /** A hegység azonosítója, `METHOD_ID` vagy `MAP_ID`; nélküle a rangsor. */
   id?: string;
 }
 
 /** A módszer oldala; a címe nyelvenként más. */
 export const METHOD_ID = 'method';
 const METHOD_PATH: Record<Lang, string> = { hu: 'modszer', en: 'method' };
+/** A megosztott térképlink (share.ts); hegység nem kaphatja ezt az azonosítót. */
+export const MAP_ID = 'map';
 
 const path = ({ lang, id = '' }: Address) =>
   `/${lang}/${id === METHOD_ID ? METHOD_PATH[lang] : id}`;
@@ -548,7 +551,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${path(
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${ORIGIN}/share.png">
+<meta property="og:image" content="${ORIGIN}${t.shareImage}">
 <script type="application/ld+json">${structured(crumbs ?? [])}</script>`
     : '<meta name="robots" content="noindex">';
   return `<!doctype html>
@@ -600,7 +603,7 @@ function structured(crumbs: [string, string][]): string {
 }
 
 /** Az app nélkül töltődik be, ezért a tokenek értékei ide másolva (styles/_tokens.scss). */
-const CSS = `
+export const CSS = `
 @font-face{font-family:Plex;src:url(/fonts/plex-sans-latin.woff2) format('woff2');font-weight:100 700;font-stretch:85% 100%;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
 @font-face{font-family:Plex;src:url(/fonts/plex-sans-latin-ext.woff2) format('woff2');font-weight:100 700;font-stretch:85% 100%;font-display:swap;unicode-range:U+0100-02BA}
 :root{color-scheme:light dark;--text:light-dark(#15191e,#e6e9ec);--muted:light-dark(#59626c,#9aa4ae);--line:light-dark(#d5dadf,#2a323b);--weekend:light-dark(#e6e9ec,#1c232a)}

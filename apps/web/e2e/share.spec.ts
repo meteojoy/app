@@ -46,6 +46,7 @@ test('shares the card of a point as an image with the link of the view', async (
   const shared = () => page.evaluate(() => (window as { shared?: Shared }).shared);
   await expect.poll(shared).toMatchObject({ name: NAME, type: 'image/png' });
   const link = (await shared())!.url;
+  expect(link).toContain('/en/map?'); // ezt a címet a Worker látja el felirattal (worker/share.ts)
   expect(link).toContain('p=47.5,19.3');
   expect(link).toContain('d=2026-12-09');
 

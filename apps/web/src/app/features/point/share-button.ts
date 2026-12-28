@@ -189,7 +189,9 @@ export class ShareButton {
   protected async open(): Promise<void> {
     const series = this.series().value();
     if (!series) return;
-    const link = location.href; // a térkép állapota az URL-ben van
+    // A térkép állapota az URL-ben van. Ezen a címen a link előnézete a helyet és a napot írja
+    // ki, a megnyitót pedig a Worker azonnal a térképre viszi (docs/adr/0019).
+    const link = `${location.origin}/${this.lang()}/map${location.search}`;
     this.status.set('preparing');
     this.dialog().nativeElement.showModal();
     try {

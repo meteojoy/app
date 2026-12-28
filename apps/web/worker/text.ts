@@ -166,6 +166,12 @@ const hu = {
   all: 'Minden hegység rangsora',
   map: 'Óráról órára, a térképen',
 
+  near: (name: string) => `${name} közelében`,
+  sharedTitle: 'Hol lesz jó idő túrázni?',
+  sharedDescription:
+    'Mennyire lesz jó az idő a túrázáshoz? A térkép óráról órára, 0-tól 100-ig pontozza.',
+  shareImage: '/share-hu.png',
+
   hubTitle: 'Hol lesz jó idő a hétvégén?',
   hubHead: (n: number) => `Hol lesz jó idő a hétvégén? Túraidő ${n} hegységben | MeteoJoy`,
   hubDescription: (n: number) =>
@@ -293,6 +299,12 @@ const en: Text = {
     'number of excellent days was off by 1.6 days on average.',
   all: 'All ranges, ranked',
   map: 'Hour by hour, on the map',
+
+  near: (name) => `Near ${name}`,
+  sharedTitle: 'Where will the weather be good for hiking?',
+  sharedDescription:
+    'How good will the weather be for hiking? The map scores it hour by hour, from 0 to 100.',
+  shareImage: '/share.png',
 
   hubTitle: 'Where will the weather be good this weekend?',
   hubHead: (n) => `Where will the weather be good this weekend? ${n} mountain ranges | MeteoJoy`,

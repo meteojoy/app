@@ -4,10 +4,27 @@
  * - `/api/*`: továbbítás az API-nak. Így a munkamenet sütije a web saját címéé: a meteojoy.pages.dev
  *   és az api.meteojoy.com két külön webhely, ezért az API sütijét a böngészők harmadik félként
  *   tiltanák.
- * - `/hu/*`, `/en/*`, `/sitemap.xml`: a hegységek oldalai és a módszer (pages.ts, method.ts).
+ * - `/hu/*`, `/en/*`, `/sitemap.xml`: a hegységek oldalai és a módszer (pages.ts, method.ts),
+ *   valamint a térkép megosztott linkje (share.ts).
  */
-import type { Latest, MountainIndex, MountainMonths } from '@meteojoy/contracts';
-import { type Data, METHOD_ID, methodPage, page, parse, sitemap, unavailable } from './pages';
+import type {
+  Latest,
+  MountainIndex,
+  MountainMonths,
+  PlaceNearestResponse,
+} from '@meteojoy/contracts';
+import {
+  type Data,
+  MAP_ID,
+  METHOD_ID,
+  methodPage,
+  page,
+  parse,
+  sitemap,
+  unavailable,
+} from './pages';
+import type { Lang } from './format';
+import { isPreview, pointOf, sharedPage } from './share';
 
 const API = 'https://api.meteojoy.com';
 const DATA = 'https://data.meteojoy.com/free/';
@@ -49,6 +66,11 @@ export default {
     if (!address) return env.ASSETS.fetch(request); // a 404.html
     if (url.pathname !== address.canonical)
       return Response.redirect(new URL(address.canonical + url.search, url).href, 301);
+    if (address.id === MAP_ID) {
+      if (!isPreview(request)) return Response.redirect(new URL(`/${url.search}`, url).href, 302);
+      const place = await nearest(url.searchParams, address.lang).catch(failed);
+      return reply(sharedPage(address.lang, url.search, place), 'text/html');
+    }
     if (address.id === METHOD_ID) return reply(methodPage(address.lang), 'text/html');
     let html: string | null;
     try {
@@ -61,29 +83,40 @@ export default {
   },
 };
 
-/** A legutóbbi futás hegységfájlja; a letöltések 5 percig a Cloudflare tárában maradnak. */
-async function load(): Promise<Data> {
-  const get = async <T>(path: string): Promise<T> => {
-    const options: RequestInit & { cf: object } = {
-      headers: { 'user-agent': 'MeteoJoy-pages/1.0' },
-      signal: AbortSignal.timeout(8000),
-      cf: { cacheEverything: true, cacheTtl: 300 },
-    };
-    const response = await fetch(DATA + path, options);
-    if (!response.ok) throw new Error(`${path}: ${response.status}`);
-    return response.json() as Promise<T>;
+/** JSON-fájl vagy API-válasz; `ttl` másodpercig a Cloudflare tárában marad. */
+async function get<T>(url: string, ttl = 300): Promise<T> {
+  const options: RequestInit & { cf: object } = {
+    headers: { 'user-agent': 'MeteoJoy-pages/1.0' },
+    signal: AbortSignal.timeout(8000),
+    cf: { cacheEverything: true, cacheTtl: ttl },
   };
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response.json() as Promise<T>;
+}
+
+/** A megosztott pont neve; pont nélkül `null`. */
+async function nearest(params: URLSearchParams, lang: Lang): Promise<PlaceNearestResponse | null> {
+  const point = pointOf(params);
+  if (!point) return null;
+  return get(`${API}/api/places/nearest?${new URLSearchParams({ ...point, lang })}`, 86_400);
+}
+
+/** A legutóbbi futás hegységfájlja. */
+async function load(): Promise<Data> {
   // hetente frissül, és nélküle is van oldal
-  const months = get<MountainMonths>('history/mountains/hiking.json').catch(failed);
-  const { run_id, published_at } = await get<Latest>('latest.json');
+  const months = get<MountainMonths>(`${DATA}history/mountains/hiking.json`).catch(failed);
+  const { run_id, published_at } = await get<Latest>(`${DATA}latest.json`);
   // A futás fájljai egy évig a tárban maradnak; ha egy futást újra kiadunk, az új cím az újat hozza.
-  const index = await get<MountainIndex>(`runs/${run_id}/mountains/hiking.json?v=${published_at}`);
+  const index = await get<MountainIndex>(
+    `${DATA}runs/${run_id}/mountains/hiking.json?v=${published_at}`,
+  );
   return { index, updated: published_at, months: await months };
 }
 
 /** A hiba a Cloudflare naplójába megy, a látogató 503-at kap. */
 function failed(error: unknown): undefined {
-  console.error('mountain pages:', error);
+  console.error('worker:', error);
 }
 
 function reply(body: string, type: string, status = 200): Response {

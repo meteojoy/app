@@ -279,7 +279,83 @@ test.describe('the Worker', () => {
     expect((await visit('/hu/modszer')).status).toBe(200); // ehhez nem kell a futás
   });
 
-  for (const path of ['/hu/', '/hu/bakony', '/en/rax-schneeberg', '/hu/modszer', '/en/method'])
+  test.describe('the shared link of the map', () => {
+    const QUERY = '?a=hiking&d=2026-12-26T23&lat=47.8&lon=19.9&z=9&p=47.872,20.013';
+    const BROWSER = { 'sec-fetch-dest': 'document', 'user-agent': 'Mozilla/5.0' };
+    const open = (path: string, headers: Record<string, string> = {}) =>
+      worker.fetch(new Request(ORIGIN + path, { headers }), env);
+    const card = async (response: Response) => {
+      const page = await response.text();
+      const tag = (name: string) =>
+        new RegExp(`property="og:${name}" content="([^"]*)"`).exec(page)?.[1];
+      return { page, title: tag('title'), image: tag('image'), url: tag('url') };
+    };
+    let asked: string[];
+    const answer = (body: unknown) => {
+      asked = [];
+      globalThis.fetch = async (input) => {
+        asked.push(String(input));
+        return Response.json(body);
+      };
+    };
+
+    test('takes a browser to the same view of the map, without asking for the name', async () => {
+      answer(null);
+      const response = await open(`/hu/map${QUERY}`, BROWSER);
+      expect(response.status).toBe(302);
+      expect(response.headers.get('location')).toBe(`${ORIGIN}/${QUERY}`);
+      expect(asked).toEqual([]);
+      // más oldalra nem vihet
+      const away = await open('/hu/map?//evil.example/', BROWSER);
+      expect(new URL(away.headers.get('location')!).origin).toBe(ORIGIN);
+    });
+
+    test('gives a crawler the place and the local day in the language of the link', async () => {
+      answer({ place: { name: 'Mátraháza' }, within: false });
+      const hu = await card(await open(`/hu/map${QUERY}`));
+      // 23 óra UTC itthon már a következő nap
+      expect(hu.title).toBe('Mátraháza közelében · december 27., vasárnap');
+      expect(hu.image).toBe(`${ORIGIN}/share-hu.png`);
+      expect(asked).toEqual([
+        'https://api.meteojoy.com/api/places/nearest?lat=47.872&lon=20.013&lang=hu',
+      ]);
+      // a Facebook az `og:url` címére vinne, a kereső pedig a térképet minden pontra felvenné
+      expect(hu.url).toBeUndefined();
+      expect(hu.page).toContain('<meta name="robots" content="noindex">');
+
+      answer({ place: { name: 'Kékes' }, within: true });
+      const iMessage = {
+        ...BROWSER,
+        'user-agent': 'facebookexternalhit/1.1 Facebot Twitterbot/1.0',
+      };
+      const en = await card(await open(`/en/map${QUERY}`, iMessage));
+      expect(en.title).toBe('Kékes · Sunday, December 27');
+      expect(en.image).toBe(`${ORIGIN}/share.png`);
+      for (const image of ['share.png', 'share-hu.png'])
+        expect(readFileSync(join(PUBLIC, image)).readUInt32BE(16), image).toBe(1640);
+    });
+
+    test('still answers without a name, a day or a valid parameter', async () => {
+      globalThis.fetch = async () => new Response('', { status: 500 });
+      expect((await card(await open(`/hu/map${QUERY}`))).title).toBe(
+        'Hol lesz jó idő túrázni? · december 27., vasárnap',
+      );
+      answer({ place: { name: '<b>"&' }, within: true });
+      expect((await card(await open('/hu/map?p=47.5,19'))).title).toBe('&#60;b&#62;&#34;&#38;');
+      const broken = await card(await open('/hu/map?p=1,2,3&d=2026-99-99&x="><script>'));
+      expect(broken.title).toBe('Hol lesz jó idő túrázni?');
+      expect(broken.page).not.toContain('<script');
+    });
+  });
+
+  for (const path of [
+    '/hu/',
+    '/hu/bakony',
+    '/en/rax-schneeberg',
+    '/hu/modszer',
+    '/en/method',
+    '/hu/map?d=2026-12-26',
+  ])
     test(`${path} is readable on a phone and a desktop, in light and dark`, async ({ page }) => {
       await page.route(`${ORIGIN}/**`, async (route) => {
         const response = await worker.fetch(new Request(route.request().url()), env);
