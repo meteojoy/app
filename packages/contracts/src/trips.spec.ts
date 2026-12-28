@@ -6,6 +6,7 @@ import {
   airportIndexJsonSchema,
   MountainIndex,
   mountainIndexJsonSchema,
+  mountainMonthsJsonSchema,
   RouteAirport,
   RouteNetwork,
   routeNetworkJsonSchema,
@@ -42,6 +43,12 @@ describe('trips contract', () => {
       airports: { bud: { index: [60], best: [[47.9, 19.9]] } },
     };
     expect(AirportIndex.safeParse(trips).success).toBe(false);
+  });
+});
+
+describe('mountain months contract', () => {
+  it('committed JSON Schema matches the Zod schema (run `pnpm schemas` after a change)', () => {
+    expect(read('../schemas/mountain-months.schema.json')).toEqual(mountainMonthsJsonSchema());
   });
 });
 

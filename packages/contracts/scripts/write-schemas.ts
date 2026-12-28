@@ -9,6 +9,7 @@ import {
 import {
   airportIndexJsonSchema,
   mountainIndexJsonSchema,
+  mountainMonthsJsonSchema,
   routeNetworkJsonSchema,
 } from '../src/trips.ts';
 
@@ -20,6 +21,7 @@ for (const [name, schema] of [
   ['trips', airportIndexJsonSchema()],
   ['routes', routeNetworkJsonSchema()],
   ['mountains', mountainIndexJsonSchema()],
+  ['mountain-months', mountainMonthsJsonSchema()],
 ] as const) {
   writeFileSync(
     new URL(`../schemas/${name}.schema.json`, import.meta.url),

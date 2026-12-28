@@ -113,6 +113,40 @@ export type MountainIndex = z.infer<typeof MountainIndex>;
 export const mountainIndexJsonSchema = () =>
   z.toJSONSchema(MountainIndex, { target: 'draft-2020-12', io: 'input' });
 
+// A jó és a kiváló napok száma hónaponként az elmúlt évben, hetente frissül, rögzített útvonalon
+// (`free/history/mountains/{activity}.json`); a manifest nem hivatkozik rá.
+export const MOUNTAIN_MONTHS_SCHEMA_VERSION = 1;
+
+const perMonth = z.array(z.int().min(0).max(31)).length(12);
+
+export const RangeMonths = z
+  .object({
+    days: perMonth.describe('Days with a value.'),
+    good: perMonth.describe('Days with an index of at least 60, the excellent ones included.'),
+    excellent: perMonth.describe('Days with an index of at least 80.'),
+  })
+  .describe('Number of days per calendar month, January first.');
+export type RangeMonths = z.infer<typeof RangeMonths>;
+
+export const MountainMonths = z
+  .object({
+    schema_version: z.literal(MOUNTAIN_MONTHS_SCHEMA_VERSION),
+    activity: z.string().regex(/^[a-z][a-z0-9_]*$/),
+    first: z.iso.date().describe('First UTC day; at most a year before `last`.'),
+    last: z.iso.date(),
+    mountains: z
+      .record(z.string().regex(/^[a-z][a-z0-9-]*$/), RangeMonths)
+      .describe('Mountain ranges by id; a range that the coarse grid does not suit is missing.'),
+  })
+  .describe(
+    'Good and excellent days of the past year per mountain range, from short-range forecasts on ' +
+      'a coarser grid than the map; not measurements.',
+  );
+export type MountainMonths = z.infer<typeof MountainMonths>;
+
+export const mountainMonthsJsonSchema = () =>
+  z.toJSONSchema(MountainMonths, { target: 'draft-2020-12', io: 'input' });
+
 // Fapados közvetlen útvonalak: a pipeline havonta írja a `free/trips/routes.json`-t (rögzített
 // útvonal, a manifest nem hivatkozik rá). A forrás licence (`source`) forrásmegjelölést kér.
 export const ROUTES_SCHEMA_VERSION = 1;
