@@ -165,6 +165,7 @@
     },
     "year": {
       "title": "The past year here",
+      "day": "{{ day }}: index {{ value }}",
       "summary": "{{ excellent }} of {{ daylight }} daylight hours were excellent.",
       "note": "One stripe, one day, from sunrise to sunset. Forecast model data (ECMWF, about 28 km grid), not measurements."
     },

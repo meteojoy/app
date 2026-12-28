@@ -165,6 +165,7 @@
     },
     "year": {
       "title": "Az elmúlt év itt",
+      "day": "{{ day }}: index {{ value }}",
       "summary": "{{ daylight }} világos órából {{ excellent }} volt kiváló.",
       "note": "Egy csík egy nap, napkeltétől napnyugtáig. Modelladat (ECMWF, kb. 28 km-es rács), nem mérés."
     },

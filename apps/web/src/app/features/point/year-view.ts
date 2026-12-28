@@ -10,6 +10,8 @@ export interface YearDay {
   date: number;
   /** Napkelte és napnyugta helyi órában (0–24); `null`: a nap nem kel fel. */
   light: readonly [number, number] | null;
+  /** A napi index: a világos órák átlaga, mint a pipeline `day_mean` értéke. */
+  value: number | null;
 }
 
 /** Egy világos óra (vagy a napkelte és -nyugta óráinak világos része) a nap oszlopában. */
@@ -55,8 +57,10 @@ export function yearView(
     const noon = date + DAY / 2;
     const offset = wallClock(noon, timeZone) - noon; // az óraátállítás éjjel van, ott nincs cella
     const light = daylight(noon, date - offset, lat, lon);
-    view.days.push({ date, light });
+    const column: YearDay = { date, light, value: null };
+    view.days.push(column);
     if (!light) continue;
+    let [sum, hours] = [0, 0];
     for (let hour = 0; hour < 24; hour++) {
       const [from, to] = [Math.max(hour, light[0]), Math.min(hour + 1, light[1])];
       if (from >= to) continue;
@@ -65,9 +69,12 @@ export function yearView(
       if (value === null) continue;
       view.cells.push({ day, from, to, value });
       if (middle < light[0] || middle > light[1]) continue;
-      view.daylight++;
+      sum += value;
+      hours++;
       if (verdict(value) === 4) view.excellent++;
     }
+    if (hours > 0) column.value = sum / hours;
+    view.daylight += hours;
   }
   return view;
 }

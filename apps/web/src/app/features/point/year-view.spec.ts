@@ -57,6 +57,23 @@ describe('yearView', () => {
     expect(at(18)).toBe(100);
   });
 
+  it('gives the mean of the daylight hours as the index of the day', () => {
+    const times = steps('2026-03-20', 1);
+    const index = [0, 0, 40, 80, 80, 40, 0, 0]; // 3, 6, 9, 12, 15, 18, 21, 24 UTC
+    const { days, cells } = yearView(times, index, ...RAX, 'UTC');
+    // napkelte 5:00, napnyugta 17:08: a 17. óra közepe már sötét, nem számít bele
+    const light = cells.filter((c) => c.from < 17).map((c) => c.value);
+    expect(light).toHaveLength(12);
+    expect(days[0]!.value).toBeCloseTo(light.reduce((sum, v) => sum + v, 0) / 12);
+    const missing = yearView(
+      times,
+      index.map(() => null),
+      ...RAX,
+      'UTC',
+    );
+    expect(missing.days[0]!.value).toBeNull();
+  });
+
   it('leaves out the polar night', () => {
     const times = steps('2026-12-21', 1);
     const { days, cells } = yearView(

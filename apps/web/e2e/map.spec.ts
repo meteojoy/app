@@ -346,6 +346,11 @@ test('opens the details with the meteogram and keeps them for the next point', a
       return data.filter((_, i) => i % 4 === 3 && data[i] === 255).length / canvas.width;
     }),
   ).toBeGreaterThan(0.9); // délben (majdnem) minden napnak van csíkja
+  // rámutatásra a nap dátuma és indexe, a kurzor elhagyja: eltűnik
+  await year.locator('canvas').hover();
+  await expect(year.locator('.day')).toHaveText(/[A-Z][a-z]{2} \d{1,2}, 2026: index \d+/);
+  await year.locator('figcaption').hover();
+  await expect(year.locator('.day')).toBeEmpty();
 
   // új pont a térkép bal felén: a részletek nyitva maradnak, az új pontra
   await page.locator('.map').click({ position: { x: 150, y: 450 } });

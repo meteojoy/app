@@ -42,11 +42,21 @@ const SHORT_NAMES_FROM = 480;
           }}
         </p>
         <div class="plot" aria-hidden="true">
-          <canvas #canvas></canvas>
+          <canvas
+            #canvas
+            (pointerdown)="point($event)"
+            (pointermove)="point($event)"
+            (pointerleave)="leave($event)"
+          ></canvas>
           @for (month of months(); track month.left) {
             <span [style.left.%]="month.left" [style.top.%]="month.top">{{ month.name }}</span>
           }
         </div>
+        <p class="day" aria-hidden="true">
+          @if (pointed(); as day) {
+            {{ t('day', day) }}
+          }
+        </p>
         <p class="note">{{ t('note') }}</p>
       </figure>
     }
@@ -81,9 +91,17 @@ const SHORT_NAMES_FROM = 480;
     canvas {
       inline-size: 100%;
       block-size: 100%;
+      touch-action: pan-y; /* vízszintes húzásra a napok között lépked, függőlegesre görget */
+    }
+    /* üresen is tartja a sor helyét, hogy rámutatáskor ne ugorjon a tartalom */
+    .day {
+      min-block-size: 1lh;
+      font-size: 0.75rem;
+      text-align: end;
     }
     span {
       position: absolute;
+      pointer-events: none;
       translate: -50% 0.125rem;
     }
   `,
@@ -97,6 +115,7 @@ export class YearChart {
   private readonly run = inject(RunService);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly width = signal(0);
+  private readonly pointedDay = signal(-1);
 
   private readonly history = httpResource(() => `${this.run.baseUrl}free/history/latest.json`, {
     parse: checked<History>(SCHEMA_VERSION),
@@ -142,6 +161,19 @@ export class YearChart {
     );
   });
 
+  /** A kurzor vagy az ujj alatti nap dátuma és napi indexe. */
+  protected readonly pointed = computed(() => {
+    const day = this.view()?.days[this.pointedDay()];
+    return (
+      day && {
+        day: new Intl.DateTimeFormat(this.lang(), { dateStyle: 'medium', timeZone: 'UTC' }).format(
+          day.date,
+        ),
+        value: day.value === null ? '–' : Math.round(day.value),
+      }
+    );
+  });
+
   constructor() {
     const resize = new ResizeObserver(([entry]) => this.width.set(entry!.contentRect.width));
     resize.observe(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
@@ -151,6 +183,16 @@ export class YearChart {
       const view = this.view();
       if (canvas && view && this.width() > 0) draw(canvas, view, this.hours());
     });
+  }
+
+  protected point({ offsetX }: PointerEvent) {
+    const days = this.view()?.days.length ?? 0;
+    this.pointedDay.set(Math.floor((offsetX / this.width()) * days));
+  }
+
+  /** Érintésnél az ujj felemelése után is látszik a nap, különben nem lehetne elolvasni. */
+  protected leave({ pointerType }: PointerEvent) {
+    if (pointerType !== 'touch') this.pointedDay.set(-1);
   }
 }
 
