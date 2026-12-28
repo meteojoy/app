@@ -1,0 +1,233 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
+import { MountainIndex } from '@meteojoy/contracts';
+import { expect, test } from '@playwright/test';
+import worker from '../worker';
+import { type Data, page as render, sitemap } from '../worker/pages';
+import { WHERE } from '../worker/text';
+
+/**
+ * A hegységek oldalai (`worker/`). A `mountains.json` a pipeline kimenete a 2026-12-22-i, keddi
+ * futásból (ónos eső nélkül számolva): szombat (26.) és vasárnap (27.) is benne van.
+ */
+const FILE = JSON.parse(readFileSync(join(__dirname, 'mountains.json'), 'utf8')) as MountainIndex;
+const PUBLIC = join(__dirname, '../public');
+const ORIGIN = 'https://meteojoy.com';
+const TUESDAY = '2026-12-22T10:00:00Z';
+
+const data = (index = FILE): Data => ({ index, updated: '2026-12-22T11:20:00Z' });
+const html = (id: string | undefined, now = TUESDAY, index = FILE, lang: 'hu' | 'en' = 'hu') =>
+  render({ lang, id }, data(index), Date.parse(now))!;
+/** A `main` szövege, ahogy egy szkript nélküli olvasó látja. */
+const text = (page: string) =>
+  /<main>(.*)<\/main>/s
+    .exec(page)![1]!
+    .replace(/<br>/g, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+/** A fájl más napokkal: a hétvége helyzete a futáshoz képest. */
+const shifted = (first: string): MountainIndex => ({
+  ...FILE,
+  days: FILE.days.map((_, i) =>
+    new Date(Date.parse(first) + i * 86_400_000).toISOString().slice(0, 10),
+  ),
+});
+
+test.describe('the text', () => {
+  test('the fixture follows the contract and every range has its phrase', () => {
+    expect(MountainIndex.parse(FILE)).toEqual(FILE);
+    expect(Object.keys(WHERE).sort()).toEqual(Object.keys(FILE.mountains).sort());
+  });
+
+  test('the first sentence answers the weekend question with the numbers of the file', () => {
+    const [saturday, sunday] = FILE.mountains['bakony']!.index.slice(4);
+    expect([saturday, sunday]).toEqual([90, 57]);
+    const page = html('bakony');
+    expect(page).toContain('<h1>Bakony időjárás: mikor érdemes túrázni?</h1>');
+    expect(text(page)).toContain(
+      'Szombaton (december 26.) kiváló, vasárnap (december 27.) közepes túraidő várható a ' +
+        'Bakonyban: a túrázás index 90, illetve 57 a 100-ból.',
+    );
+    expect(text(page)).toContain('Vasárnap 3 és 7 °C közötti hőmérséklet, 0,2 mm csapadék');
+    expect(text(html('bakony', TUESDAY, FILE, 'en'))).toContain(
+      'The weather in the Bakony looks excellent for hiking on Saturday (December 26) and fair ' +
+        'on Sunday (December 27): the hiking index is 90 and 57 out of 100.',
+    );
+  });
+
+  test('on Monday it says when the forecast of Sunday arrives', () => {
+    const monday = text(html('bakony', '2026-12-21T12:00:00Z', shifted('2026-12-21')));
+    expect(monday).toContain('Szombaton (december 26.) közepes túraidő várható a Bakonyban');
+    expect(monday).toContain('A vasárnapi előrejelzés kedden érkezik.');
+    // hétfő reggel még a vasárnapi futás van kint: egyik nap sincs meg
+    const early = text(html('bakony', '2026-12-21T05:00:00Z', shifted('2026-12-20')));
+    expect(early).toContain(
+      'A szombati előrejelzés ma érkezik. A vasárnapi előrejelzés kedden érkezik.',
+    );
+    expect(text(html(undefined, '2026-12-21T05:00:00Z', shifted('2026-12-20')))).toContain(
+      'A következő napokban',
+    );
+  });
+
+  test('on Sunday the weekend is the day itself, and past days are gone', () => {
+    const page = html('bakony', '2026-12-27T09:00:00Z');
+    expect(text(page)).toContain('Vasárnap (december 27.) közepes túraidő várható');
+    expect(text(page)).not.toContain('Szombaton');
+    expect(page.match(/<th scope="col"/g)).toHaveLength(1 + 1 + 3); // nap + a közeli táblázat
+    expect(() => html('bakony', '2026-12-28T09:00:00Z')).toThrow('is over');
+  });
+
+  test('the ranking starts with the best range of the weekend, or says that none is good', () => {
+    const order = [...html(undefined).matchAll(/href="\/hu\/([a-z-]+)"/g)].map((m) => m[1]);
+    expect(order.slice(0, 3)).toEqual(['matra', 'borzsony', 'aggtelek']);
+    expect(new Set(order)).toEqual(new Set(Object.keys(FILE.mountains)));
+    const poor = structuredClone(FILE);
+    for (const range of Object.values(poor.mountains)) range.index.fill(40);
+    expect(text(html(undefined, TUESDAY, poor))).toContain('sehol sem ígérkezik');
+  });
+
+  test('a run without the weather and the summit still gives the index', () => {
+    const bare = structuredClone(FILE);
+    for (const range of Object.values(bare.mountains)) {
+      delete range.weather;
+      delete range.peak;
+      range.predictability = [95, 90, null, null, null, null];
+    }
+    const page = text(html('bakony', TUESDAY, bare));
+    expect(page).toContain('a túrázás index 90, illetve 57');
+    expect(page).toContain('Megbízhatóság, %9590–');
+    expect(page).not.toContain('°C');
+    expect(html('bakony', TUESDAY, bare)).not.toContain('OpenStreetMap');
+    expect(text(html(undefined, TUESDAY, bare))).toContain('93 a 100-ból');
+  });
+
+  test('the languages point to each other, and only data is in a script element', () => {
+    const page = html('bakony');
+    expect(page).toContain(`<link rel="canonical" href="${ORIGIN}/hu/bakony">`);
+    for (const [lang, path] of [
+      ['hu', 'hu'],
+      ['en', 'en'],
+      ['x-default', 'en'],
+    ])
+      expect(page).toContain(`hreflang="${lang}" href="${ORIGIN}/${path}/bakony">`);
+    const scripts = [...page.matchAll(/<script([^>]*)>(.*?)<\/script>/gs)];
+    expect(scripts.map((s) => s[1])).toEqual([' type="application/ld+json"']);
+    expect(JSON.parse(scripts[0]![2]!)['@graph'][1].itemListElement).toHaveLength(3);
+    // a napi számok elavulnának a találati listán
+    expect(/<meta name="description" content="([^"]*)"/.exec(page)![1]).not.toMatch(/\d/);
+  });
+
+  test('the sitemap lists every page in both languages with the time of the run', () => {
+    const urls = [...sitemap(data()).matchAll(/<loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g)];
+    expect(urls).toHaveLength(2 * (Object.keys(FILE.mountains).length + 1));
+    expect(urls.map((u) => u[1])).toContain(`${ORIGIN}/hu/bakony`);
+    expect(new Set(urls.map((u) => u[2]))).toEqual(new Set([data().updated]));
+  });
+});
+
+test.describe('the Worker', () => {
+  const network = globalThis.fetch;
+  /** A `public` mappa fájljai, minden másra 404. */
+  const env = {
+    ASSETS: {
+      fetch: async (request: Request) => {
+        const file = join(PUBLIC, new URL(request.url).pathname);
+        return existsSync(file) && !file.endsWith('public')
+          ? new Response(readFileSync(file), {
+              headers: file.endsWith('.svg') ? { 'content-type': 'image/svg+xml' } : {},
+            })
+          : new Response('not found', { status: 404 });
+      },
+    },
+  };
+  const visit = (path: string) => worker.fetch(new Request(ORIGIN + path), env);
+
+  test.beforeEach(() => {
+    // ma kezdődő futás: a Worker az órát nézi
+    const index = shifted(new Date().toISOString().slice(0, 10));
+    globalThis.fetch = async (input) =>
+      String(input).endsWith('/latest.json')
+        ? Response.json({ run_id: FILE.run_id, published_at: TUESDAY })
+        : Response.json(index);
+  });
+  test.afterEach(() => {
+    globalThis.fetch = network;
+  });
+
+  test('sends the security headers of the static files, with a CSP that allows no script', async () => {
+    const headers = (await visit('/hu/bakony')).headers;
+    const expected = readFileSync(join(PUBLIC, '_headers'), 'utf8').matchAll(
+      /^ {2}([\w-]+): (.+)$/gm,
+    );
+    for (const [, name, value] of expected)
+      if (name === 'Content-Security-Policy')
+        expect(headers.get(name!)).not.toContain('script-src');
+      else expect(headers.get(name!), name).toBe(value!.trim());
+    expect(headers.get('content-type')).toBe('text/html; charset=utf-8');
+  });
+
+  test('answers 301 to the other spelling, 404 to an unknown range, 503 without data', async () => {
+    const statuses = async () =>
+      Object.fromEntries(
+        await Promise.all(
+          ['/hu/', '/hu', '/en/bakony/', '/hu/nowhere', '/hu/a/b', '/sitemap.xml'].map(
+            async (path) => [path, (await visit(path)).status] as const,
+          ),
+        ),
+      );
+    expect(await statuses()).toEqual({
+      '/hu/': 200,
+      '/hu': 301,
+      '/en/bakony/': 301,
+      '/hu/nowhere': 404,
+      '/hu/a/b': 404,
+      '/sitemap.xml': 200,
+    });
+    expect((await visit('/hu')).headers.get('location')).toBe(`${ORIGIN}/hu/`);
+
+    globalThis.fetch = async () => new Response('', { status: 500 });
+    const failed = await visit('/hu/bakony');
+    expect([failed.status, failed.headers.get('retry-after')]).toEqual([503, '300']);
+    expect(await failed.text()).toContain('noindex');
+    expect((await visit('/sitemap.xml')).status).toBe(503);
+  });
+
+  for (const path of ['/hu/', '/hu/bakony', '/en/rax-schneeberg'])
+    test(`${path} is readable on a phone and a desktop, in light and dark`, async ({ page }) => {
+      await page.route(`${ORIGIN}/**`, async (route) => {
+        const response = await worker.fetch(new Request(route.request().url()), env);
+        await route.fulfill({
+          status: response.status,
+          headers: Object.fromEntries(response.headers),
+          body: Buffer.from(await response.arrayBuffer()),
+        });
+      });
+      const errors: string[] = [];
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      await page.goto(ORIGIN + path);
+      for (const [width, colorScheme] of [
+        [360, 'light'],
+        [1280, 'dark'],
+      ] as const) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.emulateMedia({ colorScheme });
+        // a hat nap görgetés nélkül kifér: a hétvége az utolsó oszlopokban van
+        const overflow = await page.evaluate(() =>
+          [document.documentElement, ...document.querySelectorAll('.wide')].map(
+            (element) => element.scrollWidth - element.clientWidth,
+          ),
+        );
+        expect(overflow).toEqual(overflow.map(() => 0));
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+        await page.screenshot({
+          path: test.info().outputPath(`${width}-${colorScheme}.png`),
+          fullPage: true,
+        });
+      }
+      expect(errors).toEqual([]);
+    });
+});

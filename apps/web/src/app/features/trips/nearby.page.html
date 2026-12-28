@@ -112,7 +112,11 @@
           }
         </ol>
       }
-      <p class="source">{{ t('nearby.note') }}</p>
+      <p class="source">
+        {{ t('nearby.note') }}
+        <!-- valódi hivatkozás, nem útvonal: az oldalt a Worker adja (worker/) -->
+        <a [href]="'/' + map.lang() + '/'">{{ t('app.rangePages') }}</a>
+      </p>
     }
   </div>
 </ng-container>

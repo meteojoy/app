@@ -3,10 +3,11 @@
   "version": "0.0.0",
   "scripts": {
     "start": "ng serve",
-    "build": "ng build",
+    "build": "ng build && pnpm run build:worker",
+    "build:worker": "esbuild worker/index.ts --bundle --format=esm --target=es2022 --outfile=dist/web/browser/_worker.js",
     "watch": "ng build --watch --configuration development",
-    "lint": "ng lint",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json && tsc --noEmit -p e2e/tsconfig.json",
+    "lint": "ng lint && eslint worker",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json && tsc --noEmit -p worker/tsconfig.json && tsc --noEmit -p e2e/tsconfig.json",
     "test": "ng test --watch=false",
     "e2e": "playwright test"
   },
@@ -45,6 +46,7 @@
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "angular-eslint": "22.9.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",

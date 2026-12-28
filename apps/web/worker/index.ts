@@ -1,0 +1,97 @@
+/**
+ * A web Cloudflare Workere (Pages „advanced mode”: `_worker.js`); a `_routes.json` csak ezeket a
+ * címeket adja neki, a fájlokat és az appot a Pages maga szolgálja ki.
+ * - `/api/*`: továbbítás az API-nak. Így a munkamenet sütije a web saját címéé: a meteojoy.pages.dev
+ *   és az api.meteojoy.com két külön webhely, ezért az API sütijét a böngészők harmadik félként
+ *   tiltanák.
+ * - `/hu/*`, `/en/*`, `/sitemap.xml`: a hegységek oldalai (pages.ts).
+ */
+import type { Latest, MountainIndex } from '@meteojoy/contracts';
+import { type Data, page, parse, sitemap, unavailable } from './pages';
+
+const API = 'https://api.meteojoy.com';
+const DATA = 'https://data.meteojoy.com/free/';
+/** Ennyi ideig (mp) marad egy oldal a böngészőben és a keresők tárában. */
+const MAX_AGE = 600;
+
+interface Env {
+  ASSETS: { fetch(request: Request): Promise<Response> };
+}
+
+/** A `_headers` a Worker válaszaira nem érvényes; ezek ugyanazok, szűkebb CSP-vel (nincs szkript). */
+const SECURITY = {
+  'content-security-policy':
+    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; " +
+    "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests",
+  'strict-transport-security': 'max-age=63072000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy':
+    'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=()',
+  'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-resource-policy': 'same-origin',
+};
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/'))
+      // a Google-belépés átirányítását a böngészőnek kell követnie, nem a workernek
+      return fetch(new Request(API + url.pathname + url.search, request), { redirect: 'manual' });
+
+    if (url.pathname === '/sitemap.xml') {
+      const data = await load().catch(failed);
+      return data ? reply(sitemap(data), 'application/xml') : reply('', 'text/plain', 503);
+    }
+
+    const address = parse(url.pathname);
+    if (!address) return env.ASSETS.fetch(request); // a 404.html
+    if (url.pathname !== address.canonical)
+      return Response.redirect(new URL(address.canonical + url.search, url).href, 301);
+    let html: string | null;
+    try {
+      html = page(address, await load(), Date.now());
+    } catch (error) {
+      failed(error);
+      return reply(unavailable(address), 'text/html', 503);
+    }
+    return html === null ? env.ASSETS.fetch(request) : reply(html, 'text/html');
+  },
+};
+
+/** A legutóbbi futás hegységfájlja; a letöltések 5 percig a Cloudflare tárában maradnak. */
+async function load(): Promise<Data> {
+  const get = async <T>(path: string): Promise<T> => {
+    const options: RequestInit & { cf: object } = {
+      headers: { 'user-agent': 'MeteoJoy-pages/1.0' },
+      signal: AbortSignal.timeout(8000),
+      cf: { cacheEverything: true, cacheTtl: 300 },
+    };
+    const response = await fetch(DATA + path, options);
+    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    return response.json() as Promise<T>;
+  };
+  const { run_id, published_at } = await get<Latest>('latest.json');
+  // A futás fájljai egy évig a tárban maradnak; ha egy futást újra kiadunk, az új cím az újat hozza.
+  const index = await get<MountainIndex>(`runs/${run_id}/mountains/hiking.json?v=${published_at}`);
+  return { index, updated: published_at };
+}
+
+/** A hiba a Cloudflare naplójába megy, a látogató 503-at kap. */
+function failed(error: unknown): undefined {
+  console.error('mountain pages:', error);
+}
+
+function reply(body: string, type: string, status = 200): Response {
+  return new Response(body, {
+    status,
+    headers: {
+      ...SECURITY,
+      'content-type': `${type}; charset=utf-8`,
+      ...(status === 200
+        ? { 'cache-control': `public, max-age=${MAX_AGE}` }
+        : { 'cache-control': 'no-store', 'retry-after': '300' }),
+    },
+  });
+}

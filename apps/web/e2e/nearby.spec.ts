@@ -38,6 +38,7 @@ test('ranks the nearby ranges by the day of the map', async ({ page }) => {
   await expect(rows).toHaveCount(Object.keys(SAMPLE.mountains).length, { timeout: 30_000 });
   await expect(page.locator('.mj-trip-marker')).toHaveCount(await rows.count());
   await expect(panel(page).getByRole('combobox', { name: 'From' })).toHaveValue('Budapest');
+  await expect(panel(page).getByRole('link', { name: /by range/ })).toHaveAttribute('href', '/en/');
 
   const byName = new Map(Object.values(SAMPLE.mountains).map((r) => [r.name.en, r.index]));
   const values = async (day: number) =>

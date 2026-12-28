@@ -1,3 +1,5 @@
 # Every crawler is welcome, including AI search and AI training.
 User-agent: *
 Allow: /
+
+Sitemap: https://meteojoy.com/sitemap.xml

@@ -34,6 +34,8 @@ type Doc = 'terms' | 'privacy';
         <a class="other" [routerLink]="'/' + other()" [queryParamsHandling]="'preserve'">{{
           t('legal.' + other())
         }}</a>
+        <!-- valódi hivatkozás, nem útvonal: az oldalt a Worker adja (worker/) -->
+        <a class="other" [href]="'/' + map.lang() + '/'">{{ t('app.rangePages') }}</a>
         @if (doc() === 'terms') {
           <details #sources>
             <summary>{{ t('terms.sources.title') }}</summary>
@@ -97,7 +99,7 @@ export default class LegalPage implements MapPanel {
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly sources = viewChild<ElementRef<HTMLDetailsElement>>('sources');
   private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
-  private readonly map = inject(MapHost);
+  protected readonly map = inject(MapHost);
   protected readonly list = computed(() => allSources(this.map.manifest()?.attribution ?? []));
 
   constructor() {

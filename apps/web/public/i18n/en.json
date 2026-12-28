@@ -3,7 +3,8 @@
     "name": "MeteoJoy",
     "switchLang": "HU: váltás magyarra",
     "title": "MeteoJoy: where and when is the weather good for hiking?",
-    "description": "When and where will the weather be good? A map that scores hiking weather from 0 to 100, so you can pick the day and the mountain."
+    "description": "When and where will the weather be good? A map that scores hiking weather from 0 to 100, so you can pick the day and the mountain.",
+    "rangePages": "Hiking weather by range, in a table"
   },
   "map": {
     "label": "Map of the weather index",
