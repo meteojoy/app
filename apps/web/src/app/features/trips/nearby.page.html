@@ -1,0 +1,118 @@
+<ng-container *transloco="let t">
+  <!-- mobilon: koppintásra a következő lapméret, húzásra egy lépés fel vagy le -->
+  <mj-sheet-handle
+    [label]="t('trips.sheet')"
+    [expanded]="sheet.size() !== 'peek'"
+    (stepped)="sheet.step($event)"
+    (tapped)="sheet.cycle()"
+  />
+  <header>
+    <h2 #heading tabindex="-1">{{ t('trips.title') }}</h2>
+    <mj-trip-tabs [active]="'near'" />
+    <a
+      class="close"
+      routerLink="/"
+      [queryParamsHandling]="'preserve'"
+      [attr.aria-label]="t('trips.close')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </a>
+  </header>
+  <!-- mobilon a behúzott lapon csak ez látszik -->
+  <p class="summary">
+    <span>{{
+      t('nearby.summary', {
+        place: originName(),
+        radius: query().radius,
+        day: labels()[current()]?.full,
+      })
+    }}</span>
+    <button type="button" (click)="sheet.size.set('half')">{{ t('nearby.list') }}</button>
+  </p>
+
+  <div class="body">
+    @if (!file()) {
+      <p role="status">{{ t('nearby.unavailable') }}</p>
+    } @else {
+      <form (submit)="$event.preventDefault()">
+        <div class="origin">
+          <span class="caption" aria-hidden="true">{{ t('trips.from') }}</span>
+          @if (origin(); as origin) {
+            <mj-place-search
+              [label]="t('trips.from')"
+              [value]="originName()"
+              [near]="origin"
+              [lang]="map.lang()"
+              (picked)="start($event)"
+            />
+          }
+          <mj-locate-button (located)="start($event)" />
+        </div>
+        <label>
+          <span
+            >{{ t('nearby.radius') }}
+            <span class="value">{{ t('nearby.km', { km: query().radius }) }}</span></span
+          >
+          <input type="range" step="25" [formField]="form.radius" />
+        </label>
+      </form>
+
+      @if (index.error()) {
+        <p role="alert">{{ t('nearby.error') }}</p>
+      } @else if (index.isLoading()) {
+        <p role="status">{{ t('nearby.loading') }}</p>
+      } @else if (!ranked().length) {
+        <p role="status">{{ t('nearby.empty') }}</p>
+      } @else {
+        <div class="days" role="group" [attr.aria-label]="t('nearby.day')">
+          @for (label of labels(); track label.day; let i = $index) {
+            <button
+              type="button"
+              [attr.aria-label]="label.full"
+              [attr.aria-pressed]="i === current()"
+              (click)="map.pickDay(label.day)"
+            >
+              <span class="weekday">{{ label.weekday }}</span>
+              <span class="number">{{ label.number }}</span>
+            </button>
+          }
+        </div>
+        <ol class="results" [attr.aria-label]="t('nearby.results')">
+          @for (range of ranked(); track range.id; let i = $index) {
+            @let share = range.predictability?.[current()];
+            <li>
+              <!-- a gomb felülete az egész sor -->
+              <button type="button" class="range" (click)="show(range)">
+                <span
+                  class="rank"
+                  [style.--ring]="indexColor(range.index[current()] ?? 0)"
+                  aria-hidden="true"
+                  >{{ i + 1 }}</span
+                >
+                <span class="name">{{ name(range) }}</span>
+                <span class="meta">
+                  {{ t('nearby.km', { km: range.km.toFixed(0) }) }}
+                  @if (share !== null && share !== undefined) {
+                    · {{ t('nearby.share', { value: share }) }}
+                  }
+                </span>
+              </button>
+              <mj-day-band
+                [numbers]="true"
+                [dates]="days()"
+                [values]="range.index"
+                [predictability]="range.predictability"
+                [lang]="map.lang()"
+                [label]="t('nearby.days', { place: name(range) })"
+                [current]="current()"
+              />
+            </li>
+          }
+        </ol>
+      }
+      <p class="source">{{ t('nearby.note') }}</p>
+    }
+  </div>
+</ng-container>

@@ -1,0 +1,142 @@
+// A lapméretek közösek a repülős füllel (trips.page.scss); itt a kiindulópont és a rangsor sorai.
+form {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// a távolság egy sorban: felirat és érték, mellette a csúszka
+label {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--mj-space-3);
+
+  > span {
+    gap: var(--mj-space-2);
+    align-items: baseline;
+  }
+}
+
+.value {
+  min-inline-size: 7ch; // a csúszka ne ugráljon két- és háromjegyű értéknél
+  text-transform: none;
+}
+
+// felirat, alatta a kereső és a saját helyzet gombja; a gomb üzenete a sor alá kerül
+.origin {
+  position: relative;
+  z-index: 2; // a találati lista a ragadós napsor fölé nyílik
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--mj-space-1);
+}
+
+.caption {
+  grid-column: 1 / -1;
+  color: var(--mj-text-muted);
+  font: var(--mj-font-label);
+  letter-spacing: var(--mj-label-tracking);
+  text-transform: uppercase;
+}
+
+// a napválasztó a lista oszlopfejléce: görgetéskor a helyén marad
+.days {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  background: var(--mj-surface-raised);
+
+  button {
+    display: grid;
+    flex: 1 1 0;
+    place-items: center;
+    align-content: center;
+    min-block-size: var(--mj-touch-target);
+    padding: 0;
+    border: 1px solid transparent; // nagy kontrasztú módban látszik
+    border-radius: var(--mj-radius-s);
+    background: none;
+    box-shadow: var(--mj-shadow-rim);
+    color: var(--mj-text);
+    font: var(--mj-font-small);
+    line-height: 1.1;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--mj-accent);
+    box-shadow: var(--mj-shadow-pressed);
+    color: var(--mj-surface-raised);
+  }
+}
+
+.weekday {
+  font-size: 0.6875rem;
+}
+
+.number {
+  font-weight: 600;
+}
+
+.results li {
+  position: relative;
+  display: grid;
+  gap: var(--mj-space-1);
+  padding-block: var(--mj-space-2);
+  border-block-end: 1px solid var(--mj-chart-grid);
+
+  &:hover {
+    background: color-mix(in srgb, var(--mj-accent) 6%, transparent);
+  }
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: var(--mj-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mj-text);
+  text-align: start;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--mj-text);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.rank {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 3px solid var(--ring);
+  border-radius: var(--mj-radius-full);
+  background: var(--mj-surface-raised);
+  font: var(--mj-font-data);
+}
+
+.name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font: var(--mj-font-title);
+}
+
+.meta {
+  flex: none;
+  color: var(--mj-text-muted);
+  font: var(--mj-font-label);
+}

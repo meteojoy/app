@@ -19,6 +19,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/legal/legal.page'),
         data: { doc: 'terms' },
       },
+      { path: 'nearby', loadComponent: () => import('./features/trips/nearby.page') },
       { path: 'trips', loadComponent: () => import('./features/trips/trips.page') },
     ],
   },

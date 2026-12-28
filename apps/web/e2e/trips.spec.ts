@@ -45,10 +45,13 @@ test('shows a destination on the map', async ({ page }) => {
   );
 });
 
-test('the header button opens and closes the planner, the map state stays', async ({ page }) => {
+test('the header button opens and closes the panel, the map state stays', async ({ page }) => {
   await page.goto(`/?${MAP}`);
-  const toggle = page.getByRole('button', { name: 'Trip planner' });
+  const toggle = page.getByRole('button', { name: 'Where to go?' });
   await toggle.click({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/nearby\?/);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'By plane' }).click();
   await expect(page).toHaveURL(/\/trips\?/);
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL(/from=[A-Z]{3}/);

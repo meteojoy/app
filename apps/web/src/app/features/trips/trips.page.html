@@ -2,12 +2,13 @@
   <!-- mobilon: koppintásra a következő lapméret, húzásra egy lépés fel vagy le -->
   <mj-sheet-handle
     [label]="t('sheet')"
-    [expanded]="sheet() !== 'peek'"
-    (stepped)="step($event)"
-    (tapped)="cycle()"
+    [expanded]="sheet.size() !== 'peek'"
+    (stepped)="sheet.step($event)"
+    (tapped)="sheet.cycle()"
   />
   <header>
     <h2 #heading tabindex="-1">{{ t('title') }}</h2>
+    <mj-trip-tabs [active]="'fly'" />
     <a
       class="close"
       routerLink="/"
@@ -22,7 +23,7 @@
   <!-- mobilon a behúzott lapon csak ez látszik -->
   <p class="summary">
     <span>{{ t('summary', { from: query().from, nights: nights() }) }}</span>
-    <button type="button" (click)="sheet.set('half')">{{ t('edit') }}</button>
+    <button type="button" (click)="sheet.size.set('half')">{{ t('edit') }}</button>
   </p>
 
   <div class="body">

@@ -2,18 +2,18 @@ import { Component, computed, input, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { RouteAirport } from '@meteojoy/contracts';
 import { indexColor } from '../map/legend';
+import { DayBand } from './day-band';
 import { flightsUrl, staysUrl } from './partner-links';
 import { type Trip, stayPredictability } from './rank';
 
 const DAY_MS = 86_400_000;
 
 /**
- * Egy célpont a rangsorban: időpontok, légitársaságok, a tartózkodás napi indexe, foglalás. A
- * napi cella a térképhez hasonlóan halványul a bizonytalansággal (100 % → fed, 0 % → 50 %).
+ * Egy célpont a rangsorban: időpontok, légitársaságok, a tartózkodás napi indexe, foglalás.
  */
 @Component({
   selector: 'mj-trip-card',
-  imports: [TranslocoDirective],
+  imports: [DayBand, TranslocoDirective],
   template: `
     <article *transloco="let t; prefix: 'trips'">
       <header>
@@ -33,14 +33,13 @@ const DAY_MS = 86_400_000;
         <span>{{ dates() }}</span>
         <span>{{ airlines().join(', ') }}</span>
       </p>
-      <ol class="band" [attr.aria-label]="t('days')">
-        @for (day of band(); track day.date) {
-          @let label = day.share === null ? t('day', day) : t('dayShare', day);
-          <li [style.background]="day.color" [style.opacity]="day.opacity" [attr.title]="label">
-            <span class="visually-hidden">{{ label }}</span>
-          </li>
-        }
-      </ol>
+      <mj-day-band
+        [dates]="days()"
+        [values]="trip().days"
+        [predictability]="trip().predictability"
+        [lang]="lang()"
+        [label]="t('days')"
+      />
       @if (share() !== null) {
         <p class="note">{{ t('predictability', { value: share() }) }}</p>
       }
@@ -87,21 +86,10 @@ export class TripCard {
       timeZone: 'UTC',
     }).formatRange(utc(this.trip().depart), utc(this.trip().back)),
   );
-  protected readonly band = computed(() => {
-    const format = new Intl.DateTimeFormat(this.lang(), { weekday: 'short', timeZone: 'UTC' });
+  /** A tartózkodás napjai (`YYYY-MM-DD`). */
+  protected readonly days = computed(() => {
     const start = utc(this.trip().depart).getTime();
-    return this.trip().days.map((value, i) => {
-      const date = new Date(start + i * DAY_MS);
-      const share = this.trip().predictability?.[i] ?? null;
-      return {
-        date: date.toISOString(),
-        day: format.format(date),
-        value,
-        share,
-        color: indexColor(value),
-        opacity: share === null ? 1 : 0.5 + share / 200,
-      };
-    });
+    return this.trip().days.map((_, i) => new Date(start + i * DAY_MS).toISOString().slice(0, 10));
   });
   protected readonly share = computed(() => {
     const value = stayPredictability(this.trip().predictability ?? []);

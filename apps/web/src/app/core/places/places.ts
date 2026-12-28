@@ -51,3 +51,11 @@ export function nearestPlaceRequest(
 export function parsePlaces(body: unknown): Place[] {
   return (body as PlaceSearchResponse | null)?.places ?? [];
 }
+
+/** Pont az URL-ből: `lat,lon`. */
+export function parsePoint(value: string | undefined): { lat: number; lon: number } | null {
+  const [lat, lon] = (value ?? '').split(',').map(Number);
+  return value && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat!) <= 90
+    ? { lat: lat!, lon: lon! }
+    : null;
+}

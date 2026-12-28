@@ -24,6 +24,8 @@ export abstract class MapHost {
   abstract readonly mapInstance: Signal<MapLibre | undefined>;
   /** Kiválaszt egy pontot a buborékkal, és odarepül; a nappal a térképet is arra a napra állítja. */
   abstract show(point: LatLon, day?: string): void;
+  /** A térkép napja; a nézet első kockájára áll azon a napon. */
+  abstract pickDay(date: string): void;
   /** A pontok a térkép szabadon látszó részébe kerülnek (a panelek és a vezérlők nem takarják). */
   abstract fit(points: readonly { lat: number; lon: number }[]): void;
   /**

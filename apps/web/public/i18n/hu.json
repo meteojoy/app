@@ -191,9 +191,8 @@
     }
   },
   "trips": {
-    "open": "Utazástervező",
-    "close": "Az utazástervező bezárása",
-    "title": "Hova repüljek a következő napokban?",
+    "close": "A panel bezárása",
+    "title": "Hova menjek?",
     "lead": "Közvetlen fapados járatok, a tartózkodás előrejelzése szerint rangsorolva ({{ activity }}).",
     "from": "Honnan",
     "main": "Fő repterek",
@@ -219,7 +218,7 @@
     "flights": "Repülőjegy",
     "stays": "Szállás",
     "more": "A teljes lista és a 15 napos előretekintés Premiumban érhető el.",
-    "marker": "{{ rank }}. {{ city }}",
+    "marker": "{{ rank }}. {{ place }}",
     "source": "Útvonalak:",
     "filter": "Szűrés programra",
     "emptyFilter": "Ezzel a szűréssel erre a tartózkodásra nincs célpont.",
@@ -230,7 +229,27 @@
       "sightseeing": "Városnézés",
       "sailing": "Vitorlázás",
       "surf": "Szörf"
+    },
+    "tabs": {
+      "label": "Úti célok",
+      "near": "Közel",
+      "fly": "Repülővel"
     }
+  },
+  "nearby": {
+    "radius": "Távolság",
+    "km": "{{ km }} km",
+    "day": "Melyik nap?",
+    "summary": "{{ place }}, {{ radius }} km · {{ day }}",
+    "list": "Lista",
+    "loading": "A rangsor betöltése…",
+    "error": "A rangsort nem sikerült betölteni. Próbáld újra később.",
+    "unavailable": "Ehhez a tevékenységhez most nincs közeli rangsor.",
+    "empty": "Ezen a távolságon belül nincs hegyvidék a listán. Növeld a távolságot, vagy nézd meg a repülős célpontokat.",
+    "results": "Hegyvidékek, elöl a legjobb",
+    "share": "megbízhatóság {{ value }}%",
+    "days": "Napi index: {{ place }}",
+    "note": "Magyarország és a környéke hegyvidékei, a légvonalbeli távolsággal. Az index a hegyvidék kedvezőbb részére jellemző."
   },
   "observe": {
     "open": "Észlelés beküldése",

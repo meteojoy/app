@@ -1,4 +1,4 @@
-// Hajszálvonalas lista-elem: a helyezés gyűrűje és a napi sáv kapja az index színét.
+// Hajszálvonalas lista-elem: a helyezés gyűrűje az index színe.
 :host {
   display: block;
 }
@@ -64,25 +64,6 @@ p {
   }
 }
 
-// napi sáv: egy cella naponta; az érkezés és a hazaút napja keskenyebb (fél súllyal számít)
-.band {
-  display: flex;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    flex: 2 1 0;
-    block-size: var(--mj-space-2);
-    border-radius: var(--mj-radius-s);
-  }
-  li:first-child,
-  li:last-child {
-    flex-grow: 1;
-  }
-}
-
 .note {
   color: var(--mj-text-muted);
   font: var(--mj-font-small);
@@ -114,13 +95,4 @@ p {
     box-shadow: var(--mj-shadow-raised);
     color: var(--mj-surface-raised);
   }
-}
-
-.visually-hidden {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

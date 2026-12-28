@@ -9,8 +9,19 @@
   background: var(--mj-surface); // a felső vezérlőket takarja: az üvegen át zavaróan átütnének
 }
 
+header {
+  gap: var(--mj-space-2);
+  margin-block-end: var(--mj-space-2);
+}
+
+h2 {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
 // behúzva csak a cím és az összefoglaló sor látszik
 :host([data-sheet='peek']) .body,
+:host([data-sheet='peek']) mj-trip-tabs,
 :host(:not([data-sheet='peek'])) .summary {
   display: none;
 }
@@ -90,5 +101,9 @@ input[type='range'] {
 
   :host([data-sheet]) .body {
     display: flex;
+  }
+
+  :host([data-sheet]) mj-trip-tabs {
+    display: block;
   }
 }

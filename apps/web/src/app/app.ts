@@ -37,14 +37,12 @@ const PANEL: IsActiveMatchOptions = {
         <button
           type="button"
           class="tool"
-          [attr.aria-label]="t('trips.open')"
+          [attr.aria-label]="t('trips.title')"
           [attr.aria-pressed]="trips()"
-          (click)="toggle('/trips', trips())"
+          (click)="toggle('/nearby', trips())"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"
-            />
+            <path d="M1.5 19 9 6.5l3.7 6.2L14.8 9.5 22.5 19z" />
           </svg>
         </button>
         <button
@@ -72,7 +70,10 @@ export class App {
   private readonly router = inject(Router);
   protected readonly accounts = inject(SignInMethods).list;
   protected readonly account = isActive('/account', this.router, PANEL);
-  protected readonly trips = isActive('/trips', this.router, PANEL);
+  private readonly nearby = isActive('/nearby', this.router, PANEL);
+  private readonly fly = isActive('/trips', this.router, PANEL);
+  /** A „Hova menjek?” panel, bármelyik füle. */
+  protected readonly trips = computed(() => this.nearby() || this.fly());
   private readonly terms = isActive('/terms', this.router, PANEL);
   private readonly privacy = isActive('/privacy', this.router, PANEL);
   protected readonly legal = computed(() => this.terms() || this.privacy());

@@ -10,7 +10,6 @@ import {
   inject,
   input,
   linkedSignal,
-  signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -18,14 +17,15 @@ import { FormField, form, max, min, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { AirportIndex, RouteNetwork, TripCategory } from '@meteojoy/contracts';
-import { Marker } from 'maplibre-gl';
 import { RunService, checked } from '../../core/data/run.service';
 import { localDay } from '../../core/time/local-day';
 import { SheetHandle } from '../../core/ui/sheet-handle';
-import { indexColor } from '../map/legend';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { type Trip, rankTrips } from './rank';
+import { addRankMarkers } from './rank-markers';
+import { Sheet } from './sheet';
 import { TripCard } from './trip-card';
+import { TripTabs } from './trip-tabs';
 
 /** A szerződésverziók (`ROUTES_SCHEMA_VERSION`, `TRIPS_SCHEMA_VERSION`); a Zod nem kerül a csomagba. */
 const ROUTES_VERSION = 1;
@@ -49,21 +49,19 @@ const CATEGORIES = [
 const FILTER_ACCESS: 'free' | 'premium' = 'free';
 /** A csúszka felső határa, amíg a napok nem töltődtek be (a böngésző ehhez vágja az értéket). */
 const MAX_NIGHTS = 14;
-const SHEETS = ['peek', 'half', 'full'] as const;
-type Sheet = (typeof SHEETS)[number];
 const DAY_MS = 86_400_000;
 
 /**
- * Utazástervező (M7): honnan, hány éjszakára; a közvetlen fapados célpontok a tartózkodás
- * előrejelzése szerint rangsorolva. A térkép fölött nyílik: asztalon bal oldali sáv, mobilon alsó
- * lap (csík, fél, teljes). Állapota az URL-ben: `/trips?from=&n=`.
+ * „Hova menjek?”, a repülős fül (M7): honnan, hány éjszakára; a közvetlen fapados célpontok a
+ * tartózkodás előrejelzése szerint rangsorolva. A térkép fölött nyílik: asztalon bal oldali sáv,
+ * mobilon alsó lap (csík, fél, teljes). Állapota az URL-ben: `/trips?from=&n=`.
  */
 @Component({
   selector: 'mj-trips-page',
-  imports: [FormField, RouterLink, SheetHandle, TranslocoDirective, TripCard],
+  imports: [FormField, RouterLink, SheetHandle, TranslocoDirective, TripCard, TripTabs],
   templateUrl: './trips.page.html',
   styleUrls: ['../../core/ui/panel.scss', '../../core/ui/form.scss', './trips.page.scss'],
-  host: { '[attr.data-sheet]': 'sheet()' },
+  host: { '[attr.data-sheet]': 'sheet.size()' },
 })
 export default class TripsPage implements MapPanel {
   // URL-paraméterek: csak a kezdőállapotot adják
@@ -171,8 +169,7 @@ export default class TripsPage implements MapPanel {
   protected readonly airports = computed(() => this.net()?.airports ?? {});
   protected readonly source = computed(() => this.net()?.source);
 
-  /** Mobilon az alsó lap mérete; asztalon nincs szerepe. */
-  protected readonly sheet = signal<Sheet>('half');
+  protected readonly sheet = new Sheet();
 
   constructor() {
     afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
@@ -186,34 +183,24 @@ export default class TripsPage implements MapPanel {
       this.map.setParams({ from: undefined, n: undefined, t: undefined }),
     );
 
-    // számozott jelölők a célpontokon, a helyezés gyűrűje az index színe
     effect((onCleanup) => {
       const map = this.map.mapInstance();
       const airports = this.airports();
-      const trips = this.shown();
       this.map.lang(); // nyelvváltáskor új felirat
-      if (!map) return;
-      const markers = trips.map((trip, i) => {
+      const places = this.shown().map((trip, i) => {
         const airport = airports[trip.to]!;
-        const element = document.createElement('button');
-        element.type = 'button';
-        element.className = 'mj-trip-marker';
-        element.textContent = String(i + 1);
-        element.style.setProperty('--ring', indexColor(trip.score));
-        element.setAttribute(
-          'aria-label',
-          this.transloco.translate('trips.marker', {
+        return {
+          lat: airport.lat,
+          lon: airport.lon,
+          score: trip.score,
+          label: this.transloco.translate('trips.marker', {
             rank: i + 1,
-            city: airport.city || airport.name,
+            place: airport.city || airport.name,
           }),
-        );
-        element.addEventListener('click', (event) => {
-          event.stopPropagation(); // a térkép saját kattintása ne válasszon pontot alatta
-          this.showTrip(trip);
-        });
-        return new Marker({ element }).setLngLat([airport.lon, airport.lat]).addTo(map);
+          pick: () => this.showTrip(trip),
+        };
       });
-      onCleanup(() => markers.forEach((m) => m.remove()));
+      if (map) onCleanup(addRankMarkers(map, places));
     });
 
     // új eredménynél a kiinduló reptér és a célpontok a térkép szabad részébe kerülnek
@@ -238,17 +225,7 @@ export default class TripsPage implements MapPanel {
     const best = trip.days.indexOf(Math.max(...trip.days));
     const day = new Date(Date.parse(`${trip.depart}T00:00:00Z`) + best * DAY_MS);
     this.map.show({ lat, lon }, day.toISOString().slice(0, 10));
-    if (!this.map.desktop()) this.sheet.set('peek');
-  }
-
-  /** A fogantyú húzására egy lépés, a két végén megáll. */
-  protected step(by: 1 | -1): void {
-    const i = SHEETS.indexOf(this.sheet()) + by;
-    this.sheet.set(SHEETS[Math.min(Math.max(i, 0), SHEETS.length - 1)]!);
-  }
-
-  protected cycle(): void {
-    this.sheet.set(SHEETS[(SHEETS.indexOf(this.sheet()) + 1) % SHEETS.length]!);
+    if (!this.map.desktop()) this.sheet.size.set('peek');
   }
 }
 

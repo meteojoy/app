@@ -23,7 +23,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LngLatBounds, Map as MapLibre, Marker, Popup, type IControl } from 'maplibre-gl';
 import type { PointSeries } from '../../core/data/points';
 import { RunService, SCHEMA_VERSION, checked } from '../../core/data/run.service';
-import { API_URL, nearestPlaceRequest } from '../../core/places/places';
+import { API_URL, nearestPlaceRequest, parsePoint } from '../../core/places/places';
 import type { Lang } from '../../core/i18n/i18n';
 import { type LatLon, PointPanel } from '../point/point-panel';
 import { PointSummary } from '../point/point-summary';
@@ -542,7 +542,8 @@ export default class MapPage implements MapHost {
   }
 
   setParams(params: Record<string, string | undefined>): void {
-    this.panelParams.set(params);
+    // összefésülve: fülváltáskor a bezárt panel törlése a nyíló panel paraméterei mellett is megmarad
+    this.panelParams.update((current) => ({ ...current, ...params }));
   }
 
   protected panelOpened(component: Partial<MapPanel>): void {
@@ -563,7 +564,7 @@ export default class MapPage implements MapHost {
   }
 
   /** Naptárnap: a nézet első kockája azon a napon. */
-  protected pickDay(date: string): void {
+  pickDay(date: string): void {
     this.playing.set(false);
     this.position.set(firstOfDay(this.frames(), date));
   }
@@ -864,13 +865,6 @@ export default class MapPage implements MapHost {
 }
 
 const round3 = (x: number) => Math.round(x * 1000) / 1000;
-
-function parsePoint(value: string | undefined): LatLon | null {
-  const [lat, lon] = (value ?? '').split(',').map(Number);
-  return value && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat!) <= 90
-    ? { lat: lat!, lon: lon! }
-    : null;
-}
 
 /** Egy CSS-médiafeltétel jelként. */
 function mediaQuery(query: string) {

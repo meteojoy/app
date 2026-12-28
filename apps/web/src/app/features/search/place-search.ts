@@ -39,7 +39,7 @@ const MIN_LENGTH = 2;
         aria-autocomplete="list"
         autocomplete="off"
         enterkeyhint="search"
-        [attr.aria-label]="t('label')"
+        [attr.aria-label]="label() ?? t('label')"
         [attr.placeholder]="t('placeholder')"
         [attr.aria-expanded]="open()"
         [attr.aria-controls]="listId"
@@ -47,8 +47,8 @@ const MIN_LENGTH = 2;
         [value]="text()"
         (input)="type(input.value)"
         (keydown)="key($event)"
-        (focus)="open.set(places().length > 0)"
-        (blur)="open.set(false)"
+        (focus)="enter(input)"
+        (blur)="leave(input)"
       />
       <ul role="listbox" [id]="listId" [attr.aria-label]="t('results')" [hidden]="!open()">
         @for (place of places(); track place.id; let i = $index) {
@@ -110,6 +110,7 @@ const MIN_LENGTH = 2;
       inset-block-start: calc(100% + var(--mj-space-1));
       inset-inline: 0;
       z-index: 1;
+      min-inline-size: 16rem; /* keskeny mezőnél is kifér a hely és a megyéje */
       max-block-size: 60dvh;
       overflow-y: auto;
       margin: 0;
@@ -150,11 +151,15 @@ export class PlaceSearch {
   /** A térkép közepe: a közeli találatok előrébb kerülnek (keresés közbeni mozgatás nem indít új kérést). */
   readonly near = input.required<SearchQuery['near']>();
   readonly lang = input.required<string>();
+  /** A mező neve, ha nem általános keresés (pl. „Honnan”). */
+  readonly label = input<string>();
+  /** A mező kezdőszövege: a már kiválasztott hely. */
+  readonly value = input('');
   readonly picked = output<Place>();
 
   private readonly apiUrl = inject(API_URL);
   protected readonly listId = `mj-places-${nextId++}`;
-  protected readonly text = signal('');
+  protected readonly text = linkedSignal(() => this.value());
   /** A begépelt szöveg kis késleltetéssel: nem indul kérés minden leütésre. */
   private readonly query = signal('');
   protected readonly searched = computed(() => this.query().trim().length >= MIN_LENGTH);
@@ -180,6 +185,22 @@ export class PlaceSearch {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+  }
+
+  protected enter(field: HTMLInputElement): void {
+    this.open.set(this.places().length > 0);
+    if (this.value()) field.select(); // a kiválasztott hely neve egy leütéssel felülírható
+  }
+
+  protected leave(field: HTMLInputElement): void {
+    this.open.set(false);
+    if (!this.value()) return;
+    // félbehagyott keresés után újra a kiválasztott hely látszik
+    clearTimeout(this.timer);
+    this.query.set('');
+    this.text.set(this.value());
+    // ha a gépelés is ebbe a frissítésbe esett, a kötés nem lát változást
+    field.value = this.value();
   }
 
   protected type(value: string): void {

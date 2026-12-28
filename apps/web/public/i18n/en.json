@@ -191,9 +191,8 @@
     }
   },
   "trips": {
-    "open": "Trip planner",
-    "close": "Close the trip planner",
-    "title": "Where to fly in the next days?",
+    "close": "Close the panel",
+    "title": "Where to go?",
     "lead": "Direct low-cost flights, ranked by the {{ activity }} forecast of your stay.",
     "from": "From",
     "main": "Main airports",
@@ -219,7 +218,7 @@
     "flights": "Flights",
     "stays": "Stays",
     "more": "Premium shows the full list, 15 days ahead.",
-    "marker": "{{ rank }}. {{ city }}",
+    "marker": "{{ rank }}. {{ place }}",
     "source": "Routes:",
     "filter": "Filter by activity",
     "emptyFilter": "No destination with this filter for this stay.",
@@ -230,7 +229,27 @@
       "sightseeing": "Sightseeing",
       "sailing": "Sailing",
       "surf": "Surfing"
+    },
+    "tabs": {
+      "label": "Destinations",
+      "near": "Nearby",
+      "fly": "By plane"
     }
+  },
+  "nearby": {
+    "radius": "Distance",
+    "km": "{{ km }} km",
+    "day": "Which day?",
+    "summary": "{{ place }}, {{ radius }} km · {{ day }}",
+    "list": "List",
+    "loading": "Loading the ranking…",
+    "error": "The ranking could not be loaded. Please try again later.",
+    "unavailable": "There is no nearby ranking for this activity right now.",
+    "empty": "No mountain range on the list within this distance. Increase the distance or look at the destinations by plane.",
+    "results": "Mountain ranges, best first",
+    "share": "predictability {{ value }}%",
+    "days": "Daily index: {{ place }}",
+    "note": "Mountain ranges of Hungary and its surroundings, with straight-line distances. The index describes the better part of the range."
   },
   "observe": {
     "open": "Send an observation",

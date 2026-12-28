@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const port = 4321;
+// a `PW_PORT` kell, ha a 4321-en másik munkapéldány szervere fut (különben azt tesztelné)
+const port = Number(process.env['PW_PORT'] ?? 4321);
 const ci = !!process.env['CI'];
 
 /**
