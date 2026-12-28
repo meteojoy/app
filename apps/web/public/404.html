@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page not found | MeteoJoy</title>
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- az app nélkül töltődik be, ezért a tokenek értékei ide másolva (styles/_tokens.scss) -->
+    <style>
+      @font-face {
+        font-family: 'IBM Plex Sans';
+        src: url('/fonts/plex-sans-latin.woff2') format('woff2');
+        font-weight: 100 700;
+        font-stretch: 85% 100%;
+      }
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        max-width: 34rem;
+        margin: 20vh auto 0;
+        padding: 0 1.25rem;
+        font:
+          400 1rem/1.45 'IBM Plex Sans',
+          system-ui,
+          sans-serif;
+        color: light-dark(#15191e, #e6e9ec);
+        background: light-dark(#f3f4f5, #0e1216);
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 2.25rem;
+        font-weight: 600;
+        font-stretch: 85%;
+        line-height: 1.15;
+      }
+      a {
+        display: inline-block;
+        padding: 0.75rem 0;
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Page not found</h1>
+      <p>There is nothing at this address. <a href="/">Open the map</a></p>
+      <p lang="hu">Ezen a címen nincs semmi. <a href="/">Vissza a térképhez</a></p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+# Cloudflare Pages: a 404.html miatt az ismeretlen cím valódi 404-et kap, nem az appot. Ezért az
+# app útvonalait (app.routes.ts) itt fel kell sorolni; az e2e/csp.spec.ts ellenőrzi az egyezést.
+/account / 200
+/observe / 200
+/privacy / 200
+/terms / 200
+/nearby / 200
+/trips / 200
+# záró perjellel is megnyíljon
+/:page/ /:page 301

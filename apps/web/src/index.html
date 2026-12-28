@@ -2,11 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>MeteoJoy</title>
+    <title>MeteoJoy: where and when is the weather good for hiking?</title>
     <!--
       A keresők és a megosztott linkek kártyája szkript nélkül olvassa, ezért nem a fordításból jön:
       a tartalék nyelven, angolul van. `og:url` szándékosan nincs: a Facebook arra a címre vinne,
-      és elveszne a megosztott hely és nap.
+      és elveszne a megosztott hely és nap. Ugyanezért a `canonical` sincs itt: azt az app teszi be a
+      címmel és a leírással együtt, a felület nyelvén (`core/head/page-head.ts`).
     -->
     <meta
       name="description"
@@ -45,6 +46,19 @@
     />
   </head>
   <body>
+    <noscript>
+      <div style="padding: 1rem">
+        <h1>MeteoJoy</h1>
+        <p>
+          A map that scores hiking weather in Europe from 0 to 100, for every hour of the coming
+          days. It needs JavaScript.
+        </p>
+        <p lang="hu">
+          Térkép, amely 0-tól 100-ig pontozza, mennyire jó az idő a túrázáshoz Európában, a
+          következő napok minden órájára. A működéséhez JavaScript kell.
+        </p>
+      </div>
+    </noscript>
     <mj-root></mj-root>
   </body>
 </html>

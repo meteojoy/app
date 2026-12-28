@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { type Route, expect, test } from '@playwright/test';
+import { routes } from '../src/app/app.routes';
 import { decodePng } from './reference';
 
 /**
@@ -34,10 +35,24 @@ function isFile(path: string): boolean {
   return existsSync(path) && statSync(path).isFile();
 }
 
-/** Pages: létező fájl, különben az index.html (SPA). */
+/** Az app útvonalai a `_redirects` fájlból: ezekre a Pages a kezdőlapot adja, 200-zal. */
+function rewrites(): string[] {
+  return readFileSync(join(DIST, '_redirects'), 'utf8')
+    .split('\n')
+    .flatMap((line) => /^(\/\S+) \/ 200\s*$/.exec(line)?.[1] ?? []);
+}
+
+/** Pages: létező fájl, az app útvonalaira az index.html, minden másra a 404.html. */
 function servePages(route: Route, headers: Record<string, string>) {
-  const file = join(DIST, decodeURIComponent(new URL(route.request().url()).pathname));
-  return route.fulfill({ path: isFile(file) ? file : join(DIST, 'index.html'), headers });
+  const { pathname } = new URL(route.request().url());
+  const file = join(DIST, decodeURIComponent(pathname));
+  if (isFile(file)) return route.fulfill({ path: file, headers });
+  const known = pathname === '/' || rewrites().includes(pathname);
+  return route.fulfill({
+    path: join(DIST, known ? 'index.html' : '404.html'),
+    status: known ? 200 : 404,
+    headers,
+  });
 }
 
 /** R2: CORS és Range, ahogy a bucketben be van állítva. */
@@ -115,5 +130,21 @@ test('the production build renders the map under the Pages security headers', as
     .toBeLessThan(250);
   // a fiókgomb az API válaszából jelenik meg: a CSP az API-t is átengedi
   await expect(page.getByRole('button', { name: 'Account' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('every app route is rewritten to the app, so a direct visit does not get the 404 page', () => {
+  const paths = routes[0].children?.flatMap(({ path }) => (path ? [`/${path}`] : []));
+  expect(rewrites().sort()).toEqual(paths?.sort());
+});
+
+test('an unknown address gets a real 404 page that leads to the map', async ({ page }) => {
+  await page.route(`${ORIGIN}/**`, (route) => servePages(route, pagesHeaders()));
+  const errors: string[] = [];
+  page.on('console', (m) => /security policy/i.test(m.text()) && errors.push(m.text()));
+  const response = await page.goto(`${ORIGIN}/hu/nowhere`);
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open the map' })).toHaveAttribute('href', '/');
   expect(errors).toEqual([]);
 });
