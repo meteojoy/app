@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.14.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.13.0...meteojoy-app-v0.14.0) (2026-12-28)
+
+
+### Features
+
+* **api:** a point on a summit is named after the summit ([512ba9e](https://github.com/meteojoy/app/commit/512ba9e80d33d294b2eb5c6a90c50bed51988ffd))
+* **contracts:** good and excellent days per month for a mountain range ([975d4d8](https://github.com/meteojoy/app/commit/975d4d834710a0696ec355aca7fd18f9fd106072))
+* **contracts:** optional daily weather and a chosen summit per mountain range ([c423c17](https://github.com/meteojoy/app/commit/c423c1767b88d1d54bbc07df841a4bb98c274d8e))
+* **infra:** restore script that keeps the current database, tested with the real backup ([c1bda25](https://github.com/meteojoy/app/commit/c1bda25b53b285d4c889f763c5e06548442e551f))
+* **web:** a page on how the index is made and how accurate it is ([f3cef67](https://github.com/meteojoy/app/commit/f3cef67312153d3b9be00d3db7bbc02eff4bf056))
+* **web:** a picture of the hiking days that other websites can embed ([e4b08f8](https://github.com/meteojoy/app/commit/e4b08f86515ac3c3d5d172435fa6880f09dda372))
+* **web:** installable app that opens offline at the last view ([55546c8](https://github.com/meteojoy/app/commit/55546c872b054e5e3f05e471a6de5838dde380e0))
+* **web:** language switch in the header ([05f5b60](https://github.com/meteojoy/app/commit/05f5b609f0de6ed127ad5c9f79b086409d914a45))
+* **web:** map labels in the language of the page ([1f41cc2](https://github.com/meteojoy/app/commit/1f41cc2ee6e6ea05ace1e221409fc674d0a8dd72))
+* **web:** mark the data as not certified next to its sources ([4b3d9e5](https://github.com/meteojoy/app/commit/4b3d9e5b9a5c3a65b30c094d8a1c32af2ff15dfb))
+* **web:** page title and description per language, robots.txt and a real 404 ([04ad1e8](https://github.com/meteojoy/app/commit/04ad1e8d8faea282e75df687b07be58671d27a61))
+* **web:** preview card for shared links ([9e4a42d](https://github.com/meteojoy/app/commit/9e4a42df694b5b5ea1166054fb1d86642294e696))
+* **web:** readable weather pages for every mountain range, with a sitemap ([493c532](https://github.com/meteojoy/app/commit/493c53224f3824d73324edf850a2bb27c51c5470))
+* **web:** scientific mode with the index split into points per factor ([2495251](https://github.com/meteojoy/app/commit/2495251c6def363ab79fdf9f4ab03c9e217c5366))
+* **web:** share the weather of a point as an image card ([255e1dd](https://github.com/meteojoy/app/commit/255e1dd7ecb0ef1e975580f0e7801aeb2b3f2409))
+* **web:** shared links show the place and the day in the sender's language ([df4bf2f](https://github.com/meteojoy/app/commit/df4bf2f97f22cd4b243ae33d5d7c2a42834e99ac))
+* **web:** the bubble of a peak rates the summit itself ([a15070b](https://github.com/meteojoy/app/commit/a15070b0021bbe9954e41f759ba5bcc017ff0b41))
+* **web:** the share card of a peak rates the summit itself ([225d926](https://github.com/meteojoy/app/commit/225d9263c5d76467b53d3a16d5d3384a52754ac3))
+* **web:** when is the best time to hike, month by month ([b4bb12c](https://github.com/meteojoy/app/commit/b4bb12cc235ed0791707d69bbc1e2468a2fd2671))
+
+
+### Bug Fixes
+
+* **web:** clearer English texts ([56b2021](https://github.com/meteojoy/app/commit/56b20215891007f4f77c77773c32814fbcbdbfa9))
+* **web:** earlier connections to the data, metres in lower case ([a1b9f28](https://github.com/meteojoy/app/commit/a1b9f28dd85e52f463ea9b5e293eea23e5349dd8))
+* **web:** keep the shared view when a panel opens before the map has loaded ([92bddec](https://github.com/meteojoy/app/commit/92bddec76ca0077e9c9347ac9119189d2b27031a))
+* **web:** the installed app opens offline right after the first visit ([caf3955](https://github.com/meteojoy/app/commit/caf3955d6d297ed10674ec9c2e2286da1676f164))
+* **web:** the texts of the embedded picture fit with wide system fonts ([060c869](https://github.com/meteojoy/app/commit/060c8697c0471af571707ee4c3214f7e55d78844))
+
+
+### Performance Improvements
+
+* **api:** common search prefixes skip the typo matching, load test added ([afaadba](https://github.com/meteojoy/app/commit/afaadba465075352fc995bbaa2d225ffec06f908))
+
 ## [0.13.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.12.0...meteojoy-app-v0.13.0) (2026-12-28)
 
 
