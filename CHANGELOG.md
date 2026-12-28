@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.12.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.11.0...meteojoy-app-v0.12.0) (2026-12-27)
+
+
+### Features
+
+* **web:** crosshair over the map, hand over a selectable peak ([44e6f83](https://github.com/meteojoy/app/commit/44e6f83ef4bee20e5dc2bf2f02632bd3529404fb))
+
+
+### Bug Fixes
+
+* **web:** keep the details panel free of sideways scrolling, one card per chart ([5f07f10](https://github.com/meteojoy/app/commit/5f07f108b9d335159960d9a3cea15c7c8a01a401))
+* **web:** show every time in 24-hour format and keep the slider bubble whole ([607801a](https://github.com/meteojoy/app/commit/607801ae0678fa5d8fcd989e50f9af56483346dd))
+
 ## [0.11.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.10.0...meteojoy-app-v0.11.0) (2026-12-27)
 
 
