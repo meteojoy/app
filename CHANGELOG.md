@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.13.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.12.0...meteojoy-app-v0.13.0) (2026-12-28)
+
+
+### Features
+
+* **contracts:** daily index of the mountain ranges ([8b86cb0](https://github.com/meteojoy/app/commit/8b86cb051eed21ae10448d40f9b87b17298db711))
+* **contracts:** the index of the past year ([98d4d6f](https://github.com/meteojoy/app/commit/98d4d6f6877984ad65377a3d62a923953cf9dcab))
+* **infra:** daily database backup to R2 ([839b939](https://github.com/meteojoy/app/commit/839b93960c172cb156123e914b032139af102642))
+* **web:** best start of the day for the chosen length ([31e6219](https://github.com/meteojoy/app/commit/31e621925640c064997741d6521f2026410b2ea7))
+* **web:** nearby mountain ranges ranked by the day's index ([97baaf3](https://github.com/meteojoy/app/commit/97baaf37009e96d6511efefff277ba50c9938730))
+* **web:** show the day under the cursor on the chart of the past year ([81de4bb](https://github.com/meteojoy/app/commit/81de4bbbaf1d29f26bc8250b195705e8b482b7b1))
+* **web:** sunshine hours as a map layer ([7eea27b](https://github.com/meteojoy/app/commit/7eea27bfef52d4e2bab30fd835d169bd3f0d809b))
+* **web:** the past year of a point as a chart in the details ([824d195](https://github.com/meteojoy/app/commit/824d1952176ec85062477cd3cb48e5d5840ba3c8))
+
+
+### Bug Fixes
+
+* **web:** keep the layer list on the screen on phones ([3e17d20](https://github.com/meteojoy/app/commit/3e17d20f9069b4a16b1634dee1a3f023e715ab8c))
+* **web:** offer trips from tomorrow on, not for today ([06a65ae](https://github.com/meteojoy/app/commit/06a65aef1b3eecaee2a10cbffea6582ce553904c))
+
 ## [0.12.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.11.0...meteojoy-app-v0.12.0) (2026-12-27)
 
 
