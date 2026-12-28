@@ -6,7 +6,11 @@ import {
   manifestJsonSchema,
   peakTileJsonSchema,
 } from '../src/manifest.ts';
-import { airportIndexJsonSchema, routeNetworkJsonSchema } from '../src/trips.ts';
+import {
+  airportIndexJsonSchema,
+  mountainIndexJsonSchema,
+  routeNetworkJsonSchema,
+} from '../src/trips.ts';
 
 for (const [name, schema] of [
   ['manifest', manifestJsonSchema()],
@@ -15,6 +19,7 @@ for (const [name, schema] of [
   ['history', historyJsonSchema()],
   ['trips', airportIndexJsonSchema()],
   ['routes', routeNetworkJsonSchema()],
+  ['mountains', mountainIndexJsonSchema()],
 ] as const) {
   writeFileSync(
     new URL(`../schemas/${name}.schema.json`, import.meta.url),

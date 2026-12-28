@@ -286,6 +286,10 @@ export const Manifest = z.object({
     .array(TripsFile)
     .optional()
     .describe('Only for activities that are offered in the trip planner.'),
+  mountains: z
+    .array(TripsFile)
+    .optional()
+    .describe('Daily index per mountain range (see the mountains contract); free days only.'),
   regions: z
     .array(Region)
     .optional()

@@ -1360,5 +1360,12 @@
    "access": "free",
    "path": "free/runs/2026120900/trips/hiking.json"
   }
+ ],
+ "mountains": [
+  {
+   "activity": "hiking",
+   "access": "free",
+   "path": "free/runs/2026120900/mountains/hiking.json"
+  }
  ]
 }

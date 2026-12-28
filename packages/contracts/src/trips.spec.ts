@@ -4,6 +4,8 @@ import { Latest, Manifest } from './manifest.js';
 import {
   AirportIndex,
   airportIndexJsonSchema,
+  MountainIndex,
+  mountainIndexJsonSchema,
   RouteAirport,
   RouteNetwork,
   routeNetworkJsonSchema,
@@ -40,6 +42,26 @@ describe('trips contract', () => {
       airports: { bud: { index: [60], best: [[47.9, 19.9]] } },
     };
     expect(AirportIndex.safeParse(trips).success).toBe(false);
+  });
+});
+
+describe('mountains contract', () => {
+  it('committed JSON Schema matches the Zod schema (run `pnpm schemas` after a change)', () => {
+    expect(read('../schemas/mountains.schema.json')).toEqual(mountainIndexJsonSchema());
+  });
+
+  it('accepts the mountain index files of the sample run', () => {
+    const latest = Latest.parse(read('../../../apps/web/sample-run/free/latest.json'));
+    const manifest = Manifest.parse(read(`../../../apps/web/sample-run/${latest.manifest}`));
+    expect(manifest.mountains?.length).toBeGreaterThan(0);
+    for (const file of manifest.mountains ?? []) {
+      const index = MountainIndex.parse(read(`../../../apps/web/sample-run/${file.path}`));
+      expect(index.activity).toBe(file.activity);
+      for (const range of Object.values(index.mountains)) {
+        expect(range.index).toHaveLength(index.days.length);
+        expect(range.best).toHaveLength(index.days.length);
+      }
+    }
   });
 });
 

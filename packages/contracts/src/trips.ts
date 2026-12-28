@@ -1,7 +1,7 @@
 // Utazástervező (ADR-0007): a pipeline futásonként és tevékenységenként írja a reptéri napi
 // indexeket (`{free|premium}/runs/{run}/trips/{activity}.json`); a manifest `trips` listája mutatja.
 import { z } from 'zod';
-import { RunId } from './manifest.ts';
+import { LocalizedText, RunId } from './manifest.ts';
 
 export const TRIPS_SCHEMA_VERSION = 1;
 
@@ -45,6 +45,36 @@ export type AirportIndex = z.infer<typeof AirportIndex>;
 
 export const airportIndexJsonSchema = () =>
   z.toJSONSchema(AirportIndex, { target: 'draft-2020-12', io: 'input' });
+
+// Hegyvidékek napi indexe a közeli úti célok rangsorához („Hova menjek?”) és a heti képhez
+// (`free/runs/{run}/mountains/{activity}.json`); a manifest `mountains` listája mutatja.
+export const MOUNTAINS_SCHEMA_VERSION = 1;
+
+export const MountainDays = AirportDays.extend({
+  name: LocalizedText,
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+}).describe('Centre of the range and its values per day, in the order of `days`.');
+export type MountainDays = z.infer<typeof MountainDays>;
+
+export const MountainIndex = z
+  .object({
+    schema_version: z.literal(MOUNTAINS_SCHEMA_VERSION),
+    run_id: RunId,
+    activity: z.string().regex(/^[a-z][a-z0-9_]*$/),
+    days: z.array(z.iso.date()).min(1).describe('UTC days of the values.'),
+    mountains: z
+      .record(z.string().regex(/^[a-z][a-z0-9-]*$/), MountainDays)
+      .describe('Mountain ranges with at least one value, by id.'),
+  })
+  .describe(
+    'Daily activity index per mountain range: the same percentile of the cells as for an ' +
+      'airport, within the radius of the range.',
+  );
+export type MountainIndex = z.infer<typeof MountainIndex>;
+
+export const mountainIndexJsonSchema = () =>
+  z.toJSONSchema(MountainIndex, { target: 'draft-2020-12', io: 'input' });
 
 // Fapados közvetlen útvonalak: a pipeline havonta írja a `free/trips/routes.json`-t (rögzített
 // útvonal, a manifest nem hivatkozik rá). A forrás licence (`source`) forrásmegjelölést kér.
