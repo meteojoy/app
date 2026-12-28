@@ -50,6 +50,20 @@
   }
 }
 
+.offline:empty {
+  position: absolute; // online ne foglaljon helyet, de a képernyőolvasónak ott legyen
+}
+
+// kapcsolat nélkül a régi előrejelzés félrevezethet, ezért feltűnő, teli színű sáv
+.offline p {
+  margin: 0;
+  padding: var(--mj-space-2) var(--mj-space-3);
+  border-radius: var(--mj-radius-m);
+  background: var(--mj-accent);
+  color: var(--mj-surface-raised);
+  font: var(--mj-font-small);
+}
+
 .card {
   position: relative; // a rétegválasztó listája ehhez igazodik
   display: flex;
@@ -125,22 +139,28 @@
     inset-inline: var(--mj-space-4);
   }
 
+  // tableten a kártya külön sorban, különben a chipeknek nem maradna hely
   .toolbar {
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template: 'search chips' 'card card' 'offline offline' / 18rem minmax(0, 1fr);
+    justify-items: start;
   }
 
   .toolbar .search {
-    flex: 0 0 18rem;
+    grid-area: search;
   }
 
-  // a kártya nem törik meg, inkább a chipsor görget
   .toolbar .card {
-    flex: none;
+    grid-area: card;
   }
 
   .chips {
-    flex: 1 1 auto;
-    min-inline-size: 0;
+    grid-area: chips;
+    max-inline-size: 100%;
+  }
+
+  .offline {
+    grid-area: offline;
   }
 
   .dock .panel {
@@ -353,5 +373,12 @@
 @media (min-width: 48rem) {
   .attribution {
     max-inline-size: calc((100% - 2 * var(--mj-space-4)) / 3 - var(--mj-space-4));
+  }
+}
+
+// itt már egy sorban is elférnek; a kártya nem törik meg, inkább a chipsor görget
+@media (min-width: 70rem) {
+  .toolbar {
+    grid-template: 'search chips card' auto 'search offline card' 1fr / 18rem minmax(0, 1fr) auto;
   }
 }

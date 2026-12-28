@@ -1,6 +1,6 @@
 {
   "title": "Adatkezelési tájékoztató",
-  "effective": "Hatályos: 2026. december 27.",
+  "effective": "Hatályos: 2026. december 28.",
   "sections": [
     {
       "title": "1. Ki kezeli az adataidat?",
@@ -15,6 +15,9 @@
       "blocks": [
         {
           "strong": "Nem teszünk sütit a böngésződbe, és nem mérjük a látogatásaidat."
+        },
+        {
+          "text": "Ha az oldalt alkalmazásként telepíted, a böngésződ az eszközödön elmenti az oldal fájljait, a megnézett előrejelzést és az utolsó térképnézetet, hogy kapcsolat nélkül is megnyíljon. Ezt mi nem látjuk, és a webhely adatainak törlésével eltűnik."
         },
         {
           "text": "Az oldalt a Cloudflare és az Oracle gépei szolgálják ki. Az IP-címedet azért kezelik, hogy az oldal eljusson hozzád, és hogy kivédjék a támadásokat. A jogalap a jogos érdekünk az oldal biztonságos működtetésére, GDPR 6. cikk (1) f). Mi nem naplózzuk a látogatásokat, a Cloudflare pedig a saját szabályai szerint őrzi a naplóit."

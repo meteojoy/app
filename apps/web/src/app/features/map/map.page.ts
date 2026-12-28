@@ -24,6 +24,7 @@ import { LngLatBounds, Map as MapLibre, Marker, Popup, type IControl } from 'map
 import type { PointSeries } from '../../core/data/points';
 import { RunService, SCHEMA_VERSION, checked } from '../../core/data/run.service';
 import { API_URL, nearestPlaceRequest, parsePoint } from '../../core/places/places';
+import { rememberView } from '../../core/pwa/pwa';
 import { type Lang, browserLang } from '../../core/i18n/i18n';
 import { type LatLon, PointPanel } from '../point/point-panel';
 import { PointSummary } from '../point/point-summary';
@@ -180,6 +181,8 @@ export default class MapPage implements MapHost {
   });
   /** Asztalon a pont buborékja a térképen lebeg, mobilon az alsó dokkban van. */
   readonly desktop = mediaQuery('(min-width: 48rem)');
+  /** Nincs internetkapcsolat: csak a már letöltött részek látszanak. */
+  protected readonly offline = offlineSignal();
   protected readonly frame = computed(() => this.frames()[Math.round(this.position())]);
   protected readonly dayFrames = computed(() => {
     const manifest = this.manifest();
@@ -872,6 +875,7 @@ export default class MapPage implements MapHost {
       lang: this.lang() === browserLang() ? undefined : this.lang(),
       ...this.panelParams(),
     };
+    rememberView(queryParams);
     // a nyitott gyerek-útvonal (pl. `/trips`) és a saját paraméterei maradnak
     void untracked(() =>
       this.router.navigate([], {
@@ -893,6 +897,14 @@ function mediaQuery(query: string) {
   const matches = signal(list.matches);
   list.addEventListener('change', (e) => matches.set(e.matches));
   return matches.asReadonly();
+}
+
+function offlineSignal() {
+  const offline = signal(!navigator.onLine);
+  for (const type of ['online', 'offline']) {
+    addEventListener(type, () => offline.set(!navigator.onLine));
+  }
+  return offline.asReadonly();
 }
 
 function supportsWebGL2(): boolean {

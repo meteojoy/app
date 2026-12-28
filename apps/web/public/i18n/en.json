@@ -12,6 +12,7 @@
     "sources": "Data: {{ names }}",
     "uncertified": "Not certified data",
     "loading": "Loading the forecast…",
+    "offline": "You are offline. Only the parts you have viewed before are shown, updated {{ ago }}.",
     "error": "The forecast could not be loaded. Please try again later.",
     "premium": "Premium",
     "pause": "Pause",

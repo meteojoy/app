@@ -4,6 +4,9 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 import { providePageHead } from './core/head/page-head';
 import { provideI18n } from './core/i18n/i18n';
+import { restoreLastView } from './core/pwa/pwa';
+
+restoreLastView(); // a nyelv és a router is az URL-ből indul, ezért előttük
 
 export const appConfig: ApplicationConfig = {
   providers: [

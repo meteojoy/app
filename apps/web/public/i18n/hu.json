@@ -12,6 +12,7 @@
     "sources": "Adat: {{ names }}",
     "uncertified": "Nem hiteles adat",
     "loading": "Az előrejelzés betöltése…",
+    "offline": "Nincs internetkapcsolat. Csak a korábban megnézett részek látszanak, frissítve {{ ago }}.",
     "error": "Az előrejelzést nem sikerült betölteni. Próbáld újra később.",
     "premium": "Premium",
     "pause": "Szünet",

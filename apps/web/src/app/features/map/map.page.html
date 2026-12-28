@@ -25,6 +25,11 @@
           </button>
         }
       </div>
+      <div class="offline" role="status">
+        @if (offline()) {
+          <p>{{ t('offline', { ago: updatedAgo() }) }}</p>
+        }
+      </div>
       <!-- mobilon a kiválasztott pontnál a buborék értékel, a jelmagyarázat helyet ad a térképnek -->
       <div class="card" [hidden]="!!selected() && !desktop()">
         @if (sunPlace(); as sun) {

@@ -68,7 +68,12 @@ export class RunService {
     (this.current() ? undefined : this.latest.error()) ?? this.manifest.error();
 
   constructor() {
-    const id = setInterval(() => this.latest.reload(), REFRESH_MS);
-    inject(DestroyRef).onDestroy(() => clearInterval(id));
+    const reload = () => void this.latest.reload();
+    const id = setInterval(reload, REFRESH_MS);
+    addEventListener('online', reload); // offline a mentett futás látszik, ne várjon tovább
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(id);
+      removeEventListener('online', reload);
+    });
   }
 }
