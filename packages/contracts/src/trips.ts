@@ -50,10 +50,47 @@ export const airportIndexJsonSchema = () =>
 // (`free/runs/{run}/mountains/{activity}.json`); a manifest `mountains` listája mutatja.
 export const MOUNTAINS_SCHEMA_VERSION = 1;
 
+const perDay = <T extends z.ZodType>(value: T) => z.array(value.nullable());
+
+export const RangeWeather = z
+  .object({
+    t_min: perDay(z.number()).describe('Lowest temperature, °C.'),
+    t_max: perDay(z.number()).describe('Highest temperature, °C.'),
+    precip: perDay(z.number().min(0)).describe('Precipitation, mm.'),
+    gust: perDay(z.int().min(0)).describe('Strongest gust, km/h.'),
+    sunshine: perDay(z.number().min(0).max(24)).describe('Hours of sunshine.'),
+    window: perDay(z.tuple([z.iso.datetime(), z.iso.datetime()])).describe(
+      'Start and end of the best hours of the day (UTC).',
+    ),
+    limiting: perDay(z.string().regex(/^[a-z][a-z0-9_]*$/)).describe(
+      'What takes the most points from the index: a factor id of the activity, or `cutoff`; ' +
+        'null: nothing takes a noticeable part.',
+    ),
+  })
+  .describe(
+    'Weather of the hours that count in the daily index (daylight for a daytime activity): ' +
+      'the median of the cells of the range.',
+  );
+export type RangeWeather = z.infer<typeof RangeWeather>;
+
+export const RangePeak = z
+  .object({
+    name: LocalizedText,
+    elevation: z.number().describe('Metres above sea level (OpenStreetMap, ODbL).'),
+    t_min: perDay(z.number()).describe('Lowest temperature on the summit, °C.'),
+    t_max: perDay(z.number()).describe('Highest temperature on the summit, °C.'),
+    wind: perDay(z.int().min(0)).describe('Strongest mean wind on the summit, km/h.'),
+    gust: perDay(z.int().min(0)).describe('Strongest gust on the summit, km/h.'),
+  })
+  .describe('A chosen summit of the range from the peak forecast, over the same hours.');
+export type RangePeak = z.infer<typeof RangePeak>;
+
 export const MountainDays = AirportDays.extend({
   name: LocalizedText,
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),
+  weather: RangeWeather.optional(),
+  peak: RangePeak.optional().describe('Missing: no peak forecast for the run or the range.'),
 }).describe('Centre of the range and its values per day, in the order of `days`.');
 export type MountainDays = z.infer<typeof MountainDays>;
 

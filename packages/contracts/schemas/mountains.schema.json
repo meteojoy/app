@@ -113,6 +113,189 @@
             "type": "number",
             "minimum": -180,
             "maximum": 180
+          },
+          "weather": {
+            "type": "object",
+            "properties": {
+              "t_min": {
+                "type": "array",
+                "items": {
+                  "type": ["number", "null"]
+                },
+                "description": "Lowest temperature, °C."
+              },
+              "t_max": {
+                "type": "array",
+                "items": {
+                  "type": ["number", "null"]
+                },
+                "description": "Highest temperature, °C."
+              },
+              "precip": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": "Precipitation, mm."
+              },
+              "gust": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": "Strongest gust, km/h."
+              },
+              "sunshine": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 24
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": "Hours of sunshine."
+              },
+              "window": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": "Start and end of the best hours of the day (UTC)."
+              },
+              "limiting": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": "What takes the most points from the index: a factor id of the activity, or `cutoff`; null: nothing takes a noticeable part."
+              }
+            },
+            "required": ["t_min", "t_max", "precip", "gust", "sunshine", "window", "limiting"],
+            "description": "Weather of the hours that count in the daily index (daylight for a daytime activity): the median of the cells of the range."
+          },
+          "peak": {
+            "description": "Missing: no peak forecast for the run or the range.",
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "object",
+                "properties": {
+                  "hu": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["hu", "en"]
+              },
+              "elevation": {
+                "type": "number",
+                "description": "Metres above sea level (OpenStreetMap, ODbL)."
+              },
+              "t_min": {
+                "type": "array",
+                "items": {
+                  "type": ["number", "null"]
+                },
+                "description": "Lowest temperature on the summit, °C."
+              },
+              "t_max": {
+                "type": "array",
+                "items": {
+                  "type": ["number", "null"]
+                },
+                "description": "Highest temperature on the summit, °C."
+              },
+              "wind": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": "Strongest mean wind on the summit, km/h."
+              },
+              "gust": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": "Strongest gust on the summit, km/h."
+              }
+            },
+            "required": ["name", "elevation", "t_min", "t_max", "wind", "gust"]
           }
         },
         "required": ["index", "best", "name", "lat", "lon"],
