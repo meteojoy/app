@@ -228,6 +228,7 @@
     "all": "Minden reptér",
     "nights": "Éjszakák",
     "summary": "{{ from }}, {{ nights }} éjszaka",
+    "summaryOne": "{{ from }}, 1 éjszaka",
     "edit": "Módosítás",
     "sheet": "A panel mérete",
     "loading": "Az útvonalak betöltése…",

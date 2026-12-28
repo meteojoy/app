@@ -25,7 +25,7 @@
     },
     "legend": {
       "title": "{{ activity }} index",
-      "poor": "poor",
+      "poor": "bad",
       "good": "ideal",
       "uncertainty": "Fainter: less certain forecast",
       "thunder": "Red stripes: chance of thunder (above 5%)",
@@ -70,7 +70,7 @@
         "length": "How long will you be out?",
         "hours": "{{ hours }} hours",
         "best": "Best start {{ from }}, back by {{ to }} (index: {{ value }})",
-        "none": "That long a trip does not fit into the daylight of this day."
+        "none": "There is not enough daylight on this day for a trip that long."
       },
       "why": "Why? {{ activity }} at {{ time }}",
       "cutoff": "A limit is exceeded, so the index is capped.",
@@ -196,7 +196,7 @@
       "title": "The past year here",
       "day": "{{ day }}: index {{ value }}",
       "summary": "{{ excellent }} of {{ daylight }} daylight hours were excellent.",
-      "note": "One stripe, one day, from sunrise to sunset. Forecast model data (ECMWF, about 28 km grid), not measurements."
+      "note": "Each stripe is one day, from sunrise to sunset. Forecast model data (ECMWF, about 28 km grid), not measurements."
     },
     "soon": "Coming soon",
     "planned": {
@@ -216,25 +216,26 @@
       "results": "Places",
       "error": "The search is not available right now.",
       "none": "No places found.",
-      "count": "{{ count }} places found."
+      "count": "Places found: {{ count }}"
     }
   },
   "trips": {
     "close": "Close the panel",
     "title": "Where to go?",
-    "lead": "Direct low-cost flights, ranked by the {{ activity }} forecast of your stay.",
+    "lead": "Direct low-cost flights, ranked by the forecast for your stay ({{ activity }}).",
     "from": "From",
     "main": "Main airports",
     "all": "All airports",
     "nights": "Nights",
     "summary": "From {{ from }}, {{ nights }} nights",
+    "summaryOne": "From {{ from }}, 1 night",
     "edit": "Change",
     "sheet": "Panel size",
     "loading": "Loading the routes…",
     "error": "The routes could not be loaded. Please try again later.",
     "noActivity": "The trip planner does not cover this activity yet.",
     "empty": "No direct low-cost flight fits this stay within the forecast.",
-    "count": "{{ count }} destinations, best first.",
+    "count": "Destinations, best first: {{ count }}",
     "results": "Destinations",
     "score": "Index {{ value }} for the stay",
     "days": "Daily index of the stay",
@@ -274,11 +275,11 @@
     "loading": "Loading the ranking…",
     "error": "The ranking could not be loaded. Please try again later.",
     "unavailable": "There is no nearby ranking for this activity right now.",
-    "empty": "No mountain range on the list within this distance. Increase the distance or look at the destinations by plane.",
+    "empty": "No mountain range on the list within this distance. Increase the distance or try the destinations by plane.",
     "results": "Mountain ranges, best first",
     "share": "predictability {{ value }}%",
     "days": "Daily index: {{ place }}",
-    "note": "Mountain ranges of Hungary and its surroundings, with straight-line distances. The index describes the better part of the range."
+    "note": "Mountain ranges of Hungary and its surroundings, with straight-line distances. The index describes the parts of the range with the better weather."
   },
   "observe": {
     "open": "Send an observation",
@@ -293,7 +294,7 @@
     "rating": "How well did the weather suit you?",
     "worst": "0: not at all",
     "best": "5: perfect",
-    "phenomena": "What was it like? (choose any)",
+    "phenomena": "What was it like? (select all that apply)",
     "seen": {
       "sun": "Sunshine",
       "cloud": "Overcast",
@@ -314,7 +315,7 @@
       "incomplete": "Fill in the day and the times.",
       "order": "The end must be after the start.",
       "future": "This time has not passed yet.",
-      "tooMany": "You have reached the number of observations for today.",
+      "tooMany": "You have reached today's limit for observations.",
       "failed": "It could not be saved. Please try again."
     }
   },
@@ -334,7 +335,7 @@
     "email": "Email address",
     "emailInvalid": "Enter a valid email address.",
     "sendCode": "Send a sign-in code",
-    "codeSent": "We sent a code to {{ email }}. It works for 5 minutes.",
+    "codeSent": "We sent a code to {{ email }}. It is valid for 5 minutes.",
     "code": "Six-digit code",
     "signIn": "Sign in",
     "otherEmail": "Use another email address",
@@ -360,7 +361,7 @@
     "deleteConfirm": "Delete your account and all your observations? This cannot be undone.",
     "problem": {
       "code": "The code is wrong or has expired. Check it, or ask for a new one.",
-      "tooMany": "Too many tries. Wait a minute and try again.",
+      "tooMany": "Too many attempts. Wait a minute and try again.",
       "failed": "That did not work. Please try again later."
     }
   }

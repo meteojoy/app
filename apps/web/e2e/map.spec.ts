@@ -247,7 +247,7 @@ test('the details name the best start for the chosen length', async ({ page }) =
   const length = panel.getByLabel('How long will you be out?');
   await expect(length).toHaveValue('4');
   await length.selectOption('10');
-  await expect(panel).toContainText('does not fit into the daylight');
+  await expect(panel).toContainText('not enough daylight');
 });
 
 test('the sun path shows the sun at the map centre for the slider time', async ({ page }) => {
