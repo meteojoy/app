@@ -162,7 +162,6 @@ import { WindArrow } from './wind-arrow';
       font: var(--mj-font-label);
       letter-spacing: var(--mj-label-tracking);
       text-align: start;
-      text-transform: uppercase;
     }
     .current {
       background: var(--mj-chart-grid);
