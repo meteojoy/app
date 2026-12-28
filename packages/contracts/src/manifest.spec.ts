@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   Latest,
+  historyJsonSchema,
   latestJsonSchema,
   Manifest,
   manifestJsonSchema,
@@ -41,6 +42,7 @@ describe('manifest contract', () => {
     expect(read('../schemas/manifest.schema.json')).toEqual(manifestJsonSchema());
     expect(read('../schemas/latest.schema.json')).toEqual(latestJsonSchema());
     expect(read('../schemas/peak-tile.schema.json')).toEqual(peakTileJsonSchema());
+    expect(read('../schemas/history.schema.json')).toEqual(historyJsonSchema());
   });
 
   it('accepts a peak section whose fields line up with the example peak tile', () => {

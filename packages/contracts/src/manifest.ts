@@ -302,6 +302,20 @@ export const Latest = z.object({
 });
 export type Latest = z.infer<typeof Latest>;
 
+export const History = z
+  .object({
+    schema_version: z.literal(MANIFEST_SCHEMA_VERSION),
+    points: Points,
+  })
+  .describe(
+    'free/history/latest.json: the index of the past year, independent of the runs. The point ' +
+      'pack has one index field per activity on a coarser grid (IFS 0.25°), every 3 hours, from ' +
+      'the first 12 hours of each run. The steps are evenly spaced; a missing run is nodata.',
+  );
+export type History = z.infer<typeof History>;
+
+export const historyJsonSchema = () =>
+  z.toJSONSchema(History, { target: 'draft-2020-12', io: 'input' });
 export const manifestJsonSchema = () =>
   z.toJSONSchema(Manifest, { target: 'draft-2020-12', io: 'input' });
 export const latestJsonSchema = () =>
