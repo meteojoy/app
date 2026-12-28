@@ -5,7 +5,7 @@ describe('places', () => {
     const query = { text: 'kkees', near: { lat: 47.4979, lon: 19.0402 } };
     expect(placeSearchRequest('/api/', { ...query, lang: 'hu' })).toEqual({
       url: '/api/places/search',
-      params: { q: 'kkees', lat: '47.50', lon: '19.04', lang: 'hu' },
+      params: { q: 'kkees', lat: '47.5', lon: '19.0', lang: 'hu' },
     });
     expect(placeSearchRequest('/api/', { ...query, lang: 'de' }).params).toMatchObject({
       lang: 'en',

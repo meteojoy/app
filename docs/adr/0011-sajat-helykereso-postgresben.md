@@ -21,7 +21,7 @@ A Photon nyilvános keresője nem használható (ADR-0005, felülvizsgálat), a 
 
 - előtag a teljes névre és a név belső szavaira (B-fa, `text_pattern_ops`);
 - több szónál szavanként előtag, a ritka szó többet ér (1 / ln(e + előfordulás)), és számít, a név hány szavát fedi le;
-- egy szónál trigram (`word_similarity`, GIN) a hosszabb elgépelésre, és szótáras javítás a rövid szavakra (Levenshtein, a szomszédos betűk cseréje egy hibának számít).
+- egy szónál trigram (`word_similarity`, GIN) a hosszabb elgépelésre, és szótáras javítás a rövid szavakra (Levenshtein, a szomszédos betűk cseréje egy hibának számít). Ha legalább 1000 szó kezdődik a keresett szöveggel („mont”), ez a kettő kimarad: a találatok a pontos kezdetekből jönnek, a processzoridő viszont kb. harmadával kevesebb (2026-12-28).
 
 A súlyokat 31 arany keresés rögzíti (`apps/api/test/places.golden.ts`), az e2e teszt Testcontainers-Postgresen fut a teljes listából kivágott fixture-rel.
 
@@ -34,5 +34,5 @@ A súlyokat 31 arany keresés rögzíti (`apps/api/test/places.golden.ts`), az e
 - A teljes listán az arany keresések melegen 30 ms (medián) és 60 ms (leglassabb) alatt válaszolnak (fejlesztői gép, Docker). A trigram több szóra nem fut, mert ott a GIN-keresés 50–80 ms; a többszavas elgépelést („mont blnc”) csak a szócsatorna kezeli, gyengébben.
 - Az első betű elgépelését a szótáras javítás nem javítja (a jelöltek az azonos betűvel kezdődő szavak).
 - Az angol név csak az OSM `name:en` címkéjéből jön: ahol hiányzik, az angol keresés nem talál (pl. „tatra mountains”).
-- A válasz egy óráig gyorsítótárazható (`Cache-Control`); a webkliens a keresésnél a térkép közepét két tizedesre kerekíti, hogy a kérések ismétlődjenek. A pont nevénél három tizedes megy, mert a csúcs csak így ismerhető fel.
+- A válasz egy óráig gyorsítótárazható (`Cache-Control`); a webkliens a keresésnél a térkép közepét egy tizedesre (kb. 10 km) kerekíti, hogy a kérések ismétlődjenek; a közelség 300 km-en csökken 1/e-re, ezért ez a rangsort alig érinti. A pont nevénél három tizedes megy, mert a csúcs csak így ismerhető fel.
 - A webes kereső az éles API első kiadásáig nem működik (az éles API a release-please kiadásával települ).

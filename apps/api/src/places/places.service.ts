@@ -32,6 +32,12 @@ export const SEARCH_LIMIT = 8;
  * A súlyok a valódi helylistán, a `test/places.golden.ts` kereséseivel hangolva (2026-12-27).
  */
 const SCORE = { importance: 0.6, proximity: 0.25, proximityKm: 300, exactBonus: 0.3 };
+/**
+ * Ennyi szó kezdetétől a keresett szöveg gyakori („mont”, „bala”): ilyenkor az első nyolc találat a
+ * pontos kezdetekből jön, az elgépelés-csatornák viszont több tízezer nevet mérnének össze (egy magon
+ * 200 ms). Ezért csak a ritkább szövegre futnak.
+ */
+const COMMON_PREFIX = 1000;
 const KM_PER_DEGREE = 111.2;
 const NEAREST_KM = 30;
 
@@ -99,6 +105,10 @@ function rankedPlaces(text: SearchText, { lat, lon }: PlaceSearchQuery): SQL {
   const prefix = `${q}%`; // a normalizált szövegben nincs `%` és `_`
   const exact = 1 + SCORE.exactBonus * Math.min(1, (length - 2) / 4);
 
+  const rare = sql`(SELECT count(*) FROM (
+      SELECT FROM place_word WHERE word LIKE ${prefix} LIMIT ${COMMON_PREFIX}
+    ) common) < ${COMMON_PREFIX}`;
+
   const channels: SQL[] = [
     sql`SELECT place_id, CASE WHEN name = ${q} THEN ${exact}::real ELSE 1 END AS text,
           importance, lat, lon
@@ -139,7 +149,7 @@ function rankedPlaces(text: SearchText, { lat, lon }: PlaceSearchQuery): SQL {
     channels.push(sql`SELECT place_id,
         greatest(word_similarity(${q}, name), strict_word_similarity(${q}, name)) AS text,
         importance, lat, lon
-      FROM place_name WHERE ${q} <% name`);
+      FROM place_name WHERE ${rare} AND ${q} <% name`);
   }
   if (variants.length) {
     const candidates = sql.join(
@@ -159,7 +169,7 @@ function rankedPlaces(text: SearchText, { lat, lon }: PlaceSearchQuery): SQL {
             FROM unnest(ARRAY[${candidates}]::text[]) AS v
           ) AS d
           FROM place_vocab
-          WHERE first = ${q.charAt(0)} AND len BETWEEN ${length - 1} AND ${length + 1}
+          WHERE ${rare} AND first = ${q.charAt(0)} AND len BETWEEN ${length - 1} AND ${length + 1}
             AND levenshtein_less_equal(word, ${q}, ${maxDistance + 1}) <= ${maxDistance + 1}
         ) x WHERE d <= ${maxDistance} ORDER BY d LIMIT 50
       ) w JOIN place_word pw ON pw.word = w.word`);

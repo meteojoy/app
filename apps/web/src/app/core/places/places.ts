@@ -23,9 +23,9 @@ export function placeSearchRequest(apiUrl: string, query: SearchQuery): HttpReso
     url: `${apiUrl}places/search`,
     params: {
       q: query.text,
-      // két tizedes (~1 km) elég a súlyozáshoz, és a válasz így gyorsítótárazható
-      lat: query.near.lat.toFixed(2),
-      lon: query.near.lon.toFixed(2),
+      // egy tizedes (~10 km) elég a súlyozáshoz, és a válasz így gyorsítótárazható
+      lat: query.near.lat.toFixed(1),
+      lon: query.near.lon.toFixed(1),
       lang: query.lang === 'hu' ? 'hu' : 'en',
     },
   };

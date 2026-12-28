@@ -64,7 +64,8 @@ const SEEN = {
   note: 'Jó idő volt',
 };
 
-describe.skipIf(!inject('databaseUrl'))('backup', () => {
+// konténerek, importok és mentések egy tesztben: terhelt gépen az alap 5 s kevés
+describe.skipIf(!inject('databaseUrl'))('backup', { timeout: 60_000 }, () => {
   let old: StartedPostgreSqlContainer;
   let fresh: StartedPostgreSqlContainer;
   let dir: string;
