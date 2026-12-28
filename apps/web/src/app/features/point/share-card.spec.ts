@@ -41,6 +41,7 @@ const manifest = {
     fields: [
       { id: 'summit/t', kind: 'variable', variable: 't', level: 'summit', unit: '°C' },
       { id: 'summit/gust', kind: 'variable', variable: 'gust', level: 'summit', unit: 'km/h' },
+      { id: 'summit/hiking/index', kind: 'index', activity: 'hiking', level: 'summit' },
     ] as PeakField[],
   },
 } as unknown as Manifest;
@@ -72,12 +73,14 @@ const peak = {
     values: [
       [-4, -1, 0],
       [60, 70, 80],
+      [10, 30, 24],
     ],
   },
 } as unknown as PeakSeries;
 
-const day = (date: string) => ({ time: { type: 'day', date } }) as IndexLayer;
-const hour = (valid: string) => ({ time: { type: 'hour', valid } }) as IndexLayer;
+const day = (date: string) => ({ activity: 'hiking', time: { type: 'day', date } }) as IndexLayer;
+const hour = (valid: string) =>
+  ({ activity: 'hiking', time: { type: 'hour', valid } }) as IndexLayer;
 /** A kulcs és a paraméterek, hogy a teszt ne függjön a szövegtől. */
 const t = (key: string, params?: Record<string, unknown>) =>
   [key, ...Object.values(params ?? {})].join('|');
@@ -136,6 +139,25 @@ describe('shareCard', () => {
     expect(title).toBe('point.peak.summit|12:00');
     expect(facts[0]).toEqual({ label: 'meteogram.temperature', value: '0 °C' });
     expect(facts[2]).toEqual({ label: 'point.factors.gust', value: '80 km/h' });
+  });
+
+  it('rates the summit itself on a peak: index, hours and best window', () => {
+    const shown = card({ peak })!;
+    expect(shown.activity).toBe('Hiking · point.peak.summit|12:00');
+    expect(shown.indexText).toBe('24');
+    expect(shown.verdict).toBe('point.verdict.1');
+    expect(shown.alt).toContain('Hiking · point.peak.summit|12:00: 24 (point.verdict.1)');
+    expect(shown.hours.bars.map((b) => b.value)).toEqual([30, 24]);
+    // a felszín 82-es sávja és a rá vonatkozó megbízhatóság nem kerülhet a csúcs száma mellé
+    // 8–12 óra: (27,8 + 30 + 28 + 26) / 4
+    expect(shown.best).toBe('point.bestWindow|08:00|28|12:00');
+    expect(shown.certainty).toBeNull();
+  });
+
+  it('keeps the index of the surface where the peak has none for the activity', () => {
+    const other = { ...day('2026-06-09'), activity: 'cycling' } as IndexLayer;
+    expect(card({ peak, frame: other })!.indexText).toBe('73');
+    expect(card({ peak, frame: other })!.activity).toBe('Hiking');
   });
 
   it('gives no index in the dark', () => {
