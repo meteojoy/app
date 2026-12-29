@@ -29,9 +29,10 @@ export function createAuth(db: Database, env: NodeJS.ProcessEnv = process.env) {
       : undefined;
   // fejlesztéskor levelezőszolgáltató nélkül a kód a naplóba kerül
   const logCodes = !mailer && env.NODE_ENV !== 'production';
+  const byEmail = mailer !== undefined || logCodes;
   const methods: SignInMethod[] = [
     ...(google ? (['google'] as const) : []),
-    ...(mailer || logCodes ? (['email'] as const) : []),
+    ...(byEmail ? (['email'] as const) : []),
   ];
 
   const auth = betterAuth({
@@ -70,25 +71,27 @@ export function createAuth(db: Database, env: NodeJS.ProcessEnv = process.env) {
         '/sign-in/email-otp': { window: 60, max: 30 }, // egy kódra így is csak 3 próba jut
       },
     },
-    plugins: [
-      emailOTP({
-        disableSignUp: false,
-        storeOTP: 'hashed',
-        async sendVerificationOTP({ email, otp, type }, ctx) {
-          if (type !== 'sign-in') return; // jelszó nincs, így visszaállító kód sem
-          if (mailer) {
-            const lang = ctx?.request?.headers.get('accept-language')?.startsWith('hu')
-              ? 'hu'
-              : 'en';
-            await sendCode(mailer, email, otp, lang);
-          } else if (logCodes) {
-            logger.log(`Sign-in code for ${email}: ${otp}`);
-          } else {
-            throw new Error('Email sign-in is not set up');
-          }
-        },
-      }),
-    ],
+    // Levelező nélkül a végpontok sem élhetnek: a plugin a küldés előtt menti a kódot, a küldés
+    // hibáját pedig elnyeli, így a soha ki nem küldött kód is próbálgatható lenne.
+    plugins: byEmail
+      ? [
+          emailOTP({
+            disableSignUp: false,
+            storeOTP: 'hashed',
+            async sendVerificationOTP({ email, otp, type }, ctx) {
+              if (type !== 'sign-in') return; // jelszó nincs, így visszaállító kód sem
+              if (mailer) {
+                const lang = ctx?.request?.headers.get('accept-language')?.startsWith('hu')
+                  ? 'hu'
+                  : 'en';
+                await sendCode(mailer, email, otp, lang);
+              } else {
+                logger.log(`Sign-in code for ${email}: ${otp}`);
+              }
+            },
+          }),
+        ]
+      : [],
   });
   return { auth, methods };
 }

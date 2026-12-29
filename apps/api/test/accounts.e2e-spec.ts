@@ -1,9 +1,10 @@
 import { Logger } from '@nestjs/common';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { AccountExport, Observation, ObservationsResponse } from '@meteojoy/contracts';
+import { eq } from 'drizzle-orm';
 import request, { type Test } from 'supertest';
 import { inject, vi } from 'vitest';
-import { account, session, user } from '../src/accounts/accounts.schema.js';
+import { account, session, user, verification } from '../src/accounts/accounts.schema.js';
 import { AccountsService } from '../src/accounts/accounts.service.js';
 import { createAuth } from '../src/accounts/auth.js';
 import { connect } from '../src/db/database.js';
@@ -103,6 +104,26 @@ describe.skipIf(!databaseUrl)('accounts', () => {
         await internalAdapter.updateAccount(id, token);
         const rows = await db.select().from(account);
         expect(rows).toMatchObject([{ accessToken: null, refreshToken: null, idToken: null }]);
+      } finally {
+        await db.$client.end();
+      }
+    });
+
+    it('has no code endpoints in production without an email provider', async () => {
+      const db = await connect(databaseUrl);
+      try {
+        const { auth, methods } = createAuth(db, { ...ACCOUNTS, NODE_ENV: 'production' })!;
+        expect(methods).toEqual(['google']);
+        const email = 'nocode@example.com';
+        const call = async (path: string, body: object) => {
+          const headers = { origin: WEB_URL, 'content-type': 'application/json' };
+          const init = { method: 'POST', headers, body: JSON.stringify(body) };
+          return (await auth.handler(new Request(`${WEB_URL}/api/auth/${path}`, init))).status;
+        };
+        expect(await call('email-otp/send-verification-otp', { email, type: 'sign-in' })).toBe(404);
+        expect(await call('sign-in/email-otp', { email, otp: '123456' })).toBe(404);
+        const stored = eq(verification.identifier, `sign-in-otp-${email}`);
+        expect(await db.$count(verification, stored)).toBe(0);
       } finally {
         await db.$client.end();
       }
