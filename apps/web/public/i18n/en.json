@@ -310,7 +310,7 @@
     "results": "Mountain ranges, best first",
     "share": "predictability {{ value }}%",
     "days": "Daily index: {{ place }}",
-    "note": "Mountain ranges of Hungary and its surroundings, with straight-line distances. The index describes the parts of the range with the better weather."
+    "note": "The better-known mountain ranges of Europe, with straight-line distances. The index describes the parts of the range with the better weather."
   },
   "extremes": {
     "open": "Extremes by country",

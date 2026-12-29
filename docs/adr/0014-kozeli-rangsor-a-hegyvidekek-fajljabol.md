@@ -1,6 +1,6 @@
 # 14. A „Hova menjek?” közeli rangsora a hegyvidékek napi fájljából készül
 
-Állapot: elfogadva (2026-12-28)
+Állapot: elfogadva (2026-12-28); a lista 2026-12-29 óta Európára szól
 
 ## Kontextus
 
@@ -22,6 +22,7 @@ A rangsorolt helyek forrásának lehetőségei:
 
 ## Következmények
 
-- A lista most Magyarországot és a környékét fedi le. Máshol a panel kiírja, hogy a közelben nincs hegyvidék. A bővítéshez a pipeline listájába (`areas/mountains.csv`) kell sort felvenni.
+- A lista 2026-12-29 óta Európa 207 ismertebb hegyvidéke (addig 23, Magyarország és a környéke). Ahol a megadott távolságon belül nincs egy sem, a panel kiírja. A bővítéshez a pipeline listájába (`areas/mountains.csv`) kell sort felvenni, az appot nem kell módosítani.
+- A fájl így tömörítve 5 helyett 13 kB. A nap időjárása és a kijelölt csúcs (`weather`, `peak`) csak annál a 23 hegységnél van benne, amelynek saját oldala is van (ADR-0018).
 - A `mountains` előtti futásoknál a közeli fül azt írja, hogy nincs rangsor; a repülős fül ettől függetlenül működik.
 - A rangsor az API nélkül is működik. Az API csak a kiindulópont kereséséhez és nevéhez kell.

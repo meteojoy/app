@@ -21,7 +21,7 @@ A térkép JavaScript nélkül üres oldal: a keresők és a szöveges eszközö
 ## Következmények
 
 - A `_headers` a Worker válaszaira nem érvényes, ezért a biztonsági fejlécek a `worker/index.ts`-ben is szerepelnek. Az egyezést az `e2e/pages.spec.ts` ellenőrzi.
-- Új hegységnél a `worker/text.ts` `WHERE` listájába is kell egy sor („a Bakonyban”); teszt jelzi, ha hiányzik a mintafájl egyik hegysége. Nélküle az oldal működik, csak zárójelben írja a nevet.
+- Csak annak a hegységnek van oldala, naptára, képe és helye a rangsorban, amelyik a `worker/text.ts` `WHERE` listájában szerepel („a Bakonyban”). A futás fájljában 2026-12-29 óta Európa többi hegyvidéke is benne van, a térkép közeli rangsorához (ADR-0014). Új oldalhoz egy sor kell ide, és a `page` jelölés a pipeline listájába (`areas/mountains.csv`), mert az időjárás csak azoknál kerül a fájlba.
 - A design tokenek értékei az oldalak stílusában meg vannak ismételve, mint a `404.html`-ben.
 - Az oldalak kérései is a Worker napi ingyenes keretéből mennek. Az oldalt a böngésző 10 percig, a Worker az adatot 5 percig tárolja.
 - Az appból sima hivatkozás (`href`) visz ide, nem útvonal. A service workernek ezeket a címeket ki kell hagynia.

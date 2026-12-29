@@ -63,6 +63,16 @@ test.describe('the text', () => {
     expect(Object.keys(WHERE).sort()).toEqual(Object.keys(FILE.mountains).sort());
   });
 
+  test('a range without a phrase has no page and is nowhere on the others', () => {
+    const file = structuredClone(FILE);
+    file.mountains['dolomitok'] = { ...file.mountains['bakony']!, index: Array(6).fill(100) };
+    const now = Date.parse(TUESDAY);
+    expect(html(undefined, TUESDAY, file)).toBe(html(undefined));
+    expect(sitemap(data(file), now)).toBe(sitemap(data(), now));
+    for (const make of [render, feed, picture])
+      expect(make({ lang: 'hu', id: 'dolomitok' }, data(file), now)).toBeNull();
+  });
+
   test('the first sentence answers the weekend question with the numbers of the file', () => {
     const [saturday, sunday] = FILE.mountains['bakony']!.index.slice(4);
     expect([saturday, sunday]).toEqual([90, 57]);

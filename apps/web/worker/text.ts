@@ -34,7 +34,10 @@ export interface SeasonText {
   lowDays: [least: number, most: number];
 }
 
-/** Hol? A mondatokba; új hegységnél (pipeline: areas/mountains.csv) itt is kell egy sor. */
+/**
+ * Hol? A mondatokba. Csak annak a hegységnek van oldala, amelyik itt szerepel; a pipeline
+ * listájában (areas/mountains.csv) ugyanezeknél áll a `page` jelölés.
+ */
 export const WHERE: Record<string, Record<Lang, string>> = {
   aggtelek: { hu: 'az Aggteleki-karszton', en: 'in the Aggtelek Karst' },
   'alacsony-tatra': { hu: 'az Alacsony-Tátrában', en: 'in the Low Tatras' },

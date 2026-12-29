@@ -134,7 +134,9 @@ function contextOf(lang: Lang, { index, updated, months }: Data, now: number): C
   const saturday = addDays(today, (6 - weekday(today)) % 7);
   const weekend = weekday(today) === 0 ? [today] : [saturday, addDays(saturday, 1)];
   const known = days.filter(({ date }) => weekend.includes(date));
-  const ranges = Object.entries(index.mountains).map(([id, range]) => ({ ...range, id }));
+  const ranges = Object.entries(index.mountains)
+    .filter(([id]) => hasPage(id))
+    .map(([id, range]) => ({ ...range, id }));
   return {
     t: TEXT[lang],
     lang,
@@ -237,17 +239,18 @@ function embed(t: Text, address: Address, rows: number): string {
 
 export function sitemap({ index, updated }: Data, now: number): string {
   const texts = Object.keys(TEXT_PATHS).filter((id) => !isLearn(id) || isPublished(now));
-  const urls = [undefined, ...texts, ...Object.keys(index.mountains)].flatMap((id) =>
-    LANGS.map(
-      (lang) =>
-        `<url><loc>${ORIGIN}${path({ lang, id })}</loc>` +
-        `<lastmod>${id === METHOD_ID ? CHANGED : isLearn(id) ? PUBLISHED : updated}</lastmod>` +
-        LANGS.map(
-          (l) =>
-            `<xhtml:link rel="alternate" hreflang="${l}" href="${ORIGIN}${path({ lang: l, id })}"/>`,
-        ).join('') +
-        '</url>',
-    ),
+  const urls = [undefined, ...texts, ...Object.keys(index.mountains).filter(hasPage)].flatMap(
+    (id) =>
+      LANGS.map(
+        (lang) =>
+          `<url><loc>${ORIGIN}${path({ lang, id })}</loc>` +
+          `<lastmod>${id === METHOD_ID ? CHANGED : isLearn(id) ? PUBLISHED : updated}</lastmod>` +
+          LANGS.map(
+            (l) =>
+              `<xhtml:link rel="alternate" hreflang="${l}" href="${ORIGIN}${path({ lang: l, id })}"/>`,
+          ).join('') +
+          '</url>',
+      ),
   );
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -635,8 +638,10 @@ function overview({ t, lang, ranges }: Context, { date, i }: Day): string | null
 
 // ---- közös
 
+/** A fájlban Európa többi hegyvidéke is benne van, a térkép rangsorához; oldaluk nincs. */
+const hasPage = (id: string) => Object.hasOwn(WHERE, id);
 /** „a Bakonyban” */
-const whereOf = ({ id, name }: Range, lang: Lang) => WHERE[id]?.[lang] ?? `(${name[lang]})`;
+const whereOf = ({ id }: Range, lang: Lang) => WHERE[id]![lang];
 
 const valueOn = (range: Range, { i }: Day) => range.index[i] ?? null;
 

@@ -310,7 +310,7 @@
     "results": "Hegyvidékek, elöl a legjobb",
     "share": "megbízhatóság {{ value }}%",
     "days": "Napi index: {{ place }}",
-    "note": "Magyarország és a környéke hegyvidékei, a légvonalbeli távolsággal. Az index a hegyvidék kedvezőbb részére jellemző."
+    "note": "Európa ismertebb hegyvidékei, a légvonalbeli távolsággal. Az index a hegyvidék kedvezőbb részére jellemző."
   },
   "extremes": {
     "open": "Legek országonként",

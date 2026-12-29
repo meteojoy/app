@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { MountainIndex } from '@meteojoy/contracts';
 import { type Page, expect, test } from '@playwright/test';
+import { rangesAround } from '../src/app/features/trips/nearby';
 import { stubApi } from './api';
 
 const MAP = 'a=hiking&d=2026-12-09&lat=47.15&lon=19.5&z=5';
@@ -9,6 +10,7 @@ const BUDAPEST = 'o=47.5,19.04';
 const SAMPLE = JSON.parse(
   readFileSync(join(__dirname, '../sample-run/free/runs/2026120900/mountains/hiking.json'), 'utf8'),
 ) as MountainIndex;
+const NEAR = rangesAround(SAMPLE, { lat: 47.5, lon: 19.04 }, 300);
 
 const panel = (page: Page) => page.locator('mj-nearby-page');
 const names = (page: Page) => panel(page).locator('.results .name');
@@ -35,12 +37,12 @@ test.beforeEach(async ({ page }) => {
 test('ranks the nearby ranges by the day of the map', async ({ page }) => {
   await page.goto(`/nearby?${MAP}&${BUDAPEST}&r=300`);
   const rows = panel(page).locator('.results > li');
-  await expect(rows).toHaveCount(Object.keys(SAMPLE.mountains).length, { timeout: 30_000 });
+  await expect(rows).toHaveCount(NEAR.length, { timeout: 30_000 });
   await expect(page.locator('.mj-trip-marker')).toHaveCount(await rows.count());
   await expect(panel(page).getByRole('combobox', { name: 'From' })).toHaveValue('Budapest');
   await expect(panel(page).getByRole('link', { name: /by range/ })).toHaveAttribute('href', '/en/');
 
-  const byName = new Map(Object.values(SAMPLE.mountains).map((r) => [r.name.en, r.index]));
+  const byName = new Map(NEAR.map((r) => [r.name.en, r.index]));
   const values = async (day: number) =>
     (await names(page).allTextContents()).map((name) => byName.get(name)![day]!);
   const descending = (list: number[]) => [...list].sort((a, b) => b - a);
@@ -107,7 +109,7 @@ test('on a phone a range opens on the map and the list steps aside', async ({ pa
 });
 
 test('says when no range is near', async ({ page }) => {
-  await page.goto(`/nearby?${MAP}&o=40.4,-3.7`);
+  await page.goto(`/nearby?${MAP}&o=51.5,-0.12`);
   await expect(panel(page).getByText(/No mountain range on the list/)).toBeVisible({
     timeout: 30_000,
   });
