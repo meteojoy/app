@@ -1,6 +1,6 @@
 {
   "title": "Adatkezelési tájékoztató",
-  "effective": "Hatályos: 2026. december 28.",
+  "effective": "Hatályos: 2026. december 29.",
   "sections": [
     {
       "title": "1. Ki kezeli az adataidat?",
@@ -97,6 +97,10 @@
       "blocks": [
         {
           "text": "A leveledet azért kezeljük, hogy válaszolni tudjunk. Jogalap: jogos érdek, 6. cikk (1) f). Az utolsó levél után egy évig őrizzük. A postafiókunk a Gmailnél van, a Google a leveleket önálló adatkezelőként, a saját tájékoztatója szerint kezeli."
+        },
+        {
+          "strong": "Ha a Facebook-oldalunkat nézed,",
+          "text": "a Meta összesített statisztikát készít nekünk a látogatásokról, például arról, hány emberhez jutott el egy poszt. Ebből nem látjuk, ki vagy. Ezért az adatkezelésért a Meta Platforms Ireland Limiteddel közösen felelünk. Jogalap: jogos érdek, 6. cikk (1) f), hogy lássuk, hasznosak-e a posztjaink. A jogaidat a Metánál és nálunk is gyakorolhatod, a részletek: facebook.com/legal/terms/information_about_page_insights_data. A hozzászólásodat és az üzenetedet arra használjuk, hogy válaszoljunk."
         }
       ]
     },

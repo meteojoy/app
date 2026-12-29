@@ -1,6 +1,6 @@
 {
   "title": "Privacy notice",
-  "effective": "Effective: 28 December 2026",
+  "effective": "Effective: 29 December 2026",
   "sections": [
     {
       "title": "1. Who handles your data?",
@@ -97,6 +97,10 @@
       "blocks": [
         {
           "text": "We process your message so that we can reply (legitimate interest, Article 6(1)(f)). We keep it for one year after the last message. Our mailbox is at Gmail, and Google handles the messages as an independent controller under its own privacy policy."
+        },
+        {
+          "strong": "If you visit our Facebook page,",
+          "text": "Meta gives us aggregated statistics about the visits, for example how many people a post reached. We cannot see from them who you are. We are joint controllers of this processing with Meta Platforms Ireland Limited. The legal basis is legitimate interest, Article 6(1)(f): to see whether our posts are useful. You can exercise your rights with Meta or with us; the details are at facebook.com/legal/terms/information_about_page_insights_data. We use your comments and messages to reply to you."
         }
       ]
     },

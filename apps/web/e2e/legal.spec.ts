@@ -105,6 +105,10 @@ test.describe('in a Hungarian browser on a phone', () => {
       timeout: 30_000,
     });
     await expect(page.getByText('Nem teszünk sütit a böngésződbe')).toBeVisible();
+    // a hosszú webcím is törik: a panel nem görgethető oldalra
+    const body = page.locator('mj-legal-page .body');
+    await expect(body).toContainText('information_about_page_insights_data');
+    expect(await body.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
   });
 
   test('the source line stays below the timeline', async ({ page }) => {

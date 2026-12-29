@@ -1,5 +1,6 @@
 :host {
   max-block-size: 70dvh;
+  overflow-wrap: anywhere; // a szövegben lévő webcímek a telefonon is elférnek
 }
 
 summary,
