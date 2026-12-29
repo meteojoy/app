@@ -58,6 +58,8 @@ export const GOLDEN: GoldenSearch[] = [
   search('mallorca', 'Mallorca', 'R6803636'),
   search('hvar', 'Hvar (sziget)', 'R6114691'),
   search('london', 'London', 'N107775', { lang: 'en' }),
+  // alternatív név (OSM `alt_name`)
+  search('naranjo de bulnes', 'Picu Urriellu', 'N129959999'),
   // közelség: azonos név, a térkép közepéhez közelebbi előbb
   search('visegrad', 'Visegrád (Budapestről)', 'N243682125'),
   search('visegrad', 'Višegrad (Szarajevóból)', 'N170724373', { near: SARAJEVO }),

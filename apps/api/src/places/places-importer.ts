@@ -23,8 +23,13 @@ export interface ImportResult {
 // miatt a COPY elutasítja a más fejlécű fájlt.
 const STAGING = `CREATE TEMP TABLE place_import (
   id text, kind text, name text, name_en text, name_hu text, lat real, lon real,
-  importance real, country text, region text, region_en text, region_hu text
+  importance real, country text, region text, region_en text, region_hu text,
+  aliases text
 ) ON COMMIT DROP`;
+
+/** Egy hely minden neve; az alternatív nevek (OSM `alt_name`) pontosvesszővel elválasztva jönnek. */
+const EVERY_NAME = `place_import p CROSS JOIN LATERAL
+  unnest(ARRAY[p.name, p.name_en, p.name_hu] || string_to_array(p.aliases, ';')) AS n`;
 
 const REPLACE = [
   'DELETE FROM place_vocab',
@@ -39,7 +44,7 @@ const REPLACE = [
   // minden név normalizálva, a többszavasak szóköz nélkül is („dobogoko” → Dobogó-kő)
   `WITH names AS (
      SELECT DISTINCT p.id, mj_normalize(n) AS name
-     FROM place p CROSS JOIN LATERAL unnest(ARRAY[p.name, p.name_en, p.name_hu]) AS n
+     FROM ${EVERY_NAME}
      WHERE n <> ''
    ), variants AS (
      SELECT id, name FROM names WHERE name <> ''
@@ -50,7 +55,7 @@ const REPLACE = [
   // a szószám az eredeti nevekből (a szóköz nélküli változat egy szónak látszana)
   `WITH name_words AS (
      SELECT p.id, min(array_length(string_to_array(mj_normalize(n), ' '), 1)) AS words
-     FROM place p CROSS JOIN LATERAL unnest(ARRAY[p.name, p.name_en, p.name_hu]) AS n
+     FROM ${EVERY_NAME}
      WHERE mj_normalize(n) <> ''
      GROUP BY p.id
    )

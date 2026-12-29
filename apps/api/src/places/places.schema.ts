@@ -55,7 +55,7 @@ const ranking = {
   lon: real().notNull(),
 };
 
-/** A hely minden neve (helyi, angol, magyar) normalizálva, a többszavasak szóköz nélkül is. */
+/** A hely minden neve (helyi, angol, magyar, alternatív) normalizálva, a többszavasak szóköz nélkül is. */
 export const placeName = pgTable(
   'place_name',
   {
