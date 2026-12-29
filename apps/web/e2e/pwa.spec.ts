@@ -78,6 +78,7 @@ test('the installed app opens without a connection, at the last view', async ({
   await expect(page).toHaveURL(/lat=47\.150&lon=19\.500&z=6\.0/);
   await expect(page.getByText('You are offline.')).toBeVisible();
   // a még meg nem nyitott panelek kódja és szövege is megvan
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Data sources and legal information' }).click();
   await expect(page.getByRole('heading', { name: 'Terms of use' })).toBeVisible();
   // az alaptérkép csempéit a MapLibre külön workere kéri; azok is a gyorsítótárba kerülnek

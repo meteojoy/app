@@ -1,0 +1,138 @@
+<ng-container *transloco="let t; prefix: 'extremes'">
+  <!-- mobilon: koppintásra a következő lapméret, húzásra egy lépés fel vagy le -->
+  <mj-sheet-handle
+    [label]="t('sheet')"
+    [expanded]="sheet.size() !== 'peek'"
+    (stepped)="sheet.step($event)"
+    (tapped)="sheet.cycle()"
+  />
+  <header>
+    <h2 #heading tabindex="-1">{{ t('title') }}</h2>
+    <span class="period">{{ period() }}</span>
+    <a
+      class="close"
+      routerLink="/"
+      [queryParamsHandling]="'preserve'"
+      [attr.aria-label]="t('close')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </a>
+  </header>
+  <!-- mobilon a behúzott lapon csak ez látszik -->
+  <p class="summary">
+    <span>{{ countryName() ?? t('all') }}</span>
+    <button type="button" (click)="sheet.size.set('half')">{{ t('list') }}</button>
+  </p>
+
+  <div class="body">
+    @if (!file()) {
+      <p role="status">{{ t('unavailable') }}</p>
+    } @else if (extremes.error()) {
+      <p role="alert">{{ t('error') }}</p>
+    } @else if (area(); as area) {
+      <label class="country">
+        <span>{{ t('country') }}</span>
+        <select (change)="pick($event)">
+          <option [value]="wholeMap" [selected]="country() === wholeMap">{{ t('all') }}</option>
+          @for (option of countries(); track option.code) {
+            <option [value]="option.code" [selected]="country() === option.code">
+              {{ option.name }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <section class="overview">
+        <h3>{{ t('overview') }}</h3>
+        <mj-day-band
+          [numbers]="true"
+          [weekdays]="true"
+          [dates]="data()!.days"
+          [values]="area.index"
+          [lang]="map.lang()"
+          [label]="t('days', { place: countryName() ?? t('all') })"
+        />
+        @if (bestAndWorst(); as days) {
+          <p>{{ t('best', days) }}</p>
+        }
+      </section>
+
+      @for (group of groups; track group.id) {
+        <section>
+          <h3>{{ t('groups.' + group.id, { activity: map.activityName() }) }}</h3>
+          @if (group.id === 'temperature' && contrast(); as contrast) {
+            <div class="contrast">
+              <span class="title">{{ t('contrast') }}</span>
+              <span class="value">{{ contrast.difference }}</span>
+              <span class="text">{{ contrast.text }}</span>
+            </div>
+          }
+          <ul class="results">
+            @for (style of group.records; track style.id) {
+              @let places = area.records[style.id];
+              <li>
+                @if (places?.[0]; as first) {
+                  <button
+                    type="button"
+                    class="record"
+                    [attr.aria-expanded]="open() === style.id"
+                    (click)="toggle(style.id)"
+                  >
+                    <span class="title">{{ t('names.' + style.id) }}</span>
+                    <span class="value">{{ value(first.value, style) }}</span>
+                    <span class="text">
+                      {{ name(first) }}
+                      @if (first.day) {
+                        · {{ day(first.day) }}
+                      }
+                    </span>
+                  </button>
+                  @if (open() === style.id) {
+                    <div class="podium">
+                      @if (style.hint) {
+                        <p>{{ t('hints.' + style.id) }}</p>
+                      }
+                      <ol>
+                        @for (place of places; track $index) {
+                          <li>
+                            <button type="button" (click)="show(place)">
+                              <span class="rank" aria-hidden="true">{{ $index + 1 }}</span>
+                              <span class="place">{{ name(place) }}</span>
+                              <span class="text">{{ place.day ? day(place.day) : '' }}</span>
+                              <span class="value">{{ value(place.value, style) }}</span>
+                            </button>
+                            @if (place.index; as index) {
+                              <mj-day-band
+                                [numbers]="true"
+                                [weekdays]="true"
+                                [dates]="data()!.days"
+                                [values]="index"
+                                [lang]="map.lang()"
+                                [label]="t('days', { place: name(place) })"
+                              />
+                            }
+                          </li>
+                        }
+                      </ol>
+                    </div>
+                  }
+                } @else {
+                  <p class="record">
+                    <span class="title">{{ t('names.' + style.id) }}</span>
+                    <span class="value">–</span>
+                    <span class="text">{{ t('none') }}</span>
+                  </p>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      <p class="source">{{ t('note') }}</p>
+    } @else {
+      <p role="status">{{ t('loading') }}</p>
+    }
+  </div>
+</ng-container>

@@ -23,6 +23,7 @@ const VIEWS: [string, string, string, boolean?][] = [
   ['the scientific details', `/?${POINT}&m=sci`, 'mj-breakdown'],
   ['the nearby ranges', `/nearby?${MAP}&o=47.5,19.04`, 'mj-nearby-page .results .name'],
   ['the trips', `/trips?${MAP}`, 'mj-trips-page h2'],
+  ['the extremes', `/extremes?${MAP}&c=HU`, 'mj-extremes-page .record'],
   ['the sign-in', `/account?${MAP}`, 'mj-sign-in input[type=email]'],
   ['the account', `/account?${MAP}`, 'mj-account-page li', true],
   ['the observation form', `/observe?${POINT}`, 'mj-observe-page textarea', true],
@@ -80,6 +81,15 @@ async function violations(page: Page): Promise<string[]> {
   }
   return found;
 }
+
+test('the open menu passes the WCAG rules', async ({ page }) => {
+  await mock(page, false);
+  await page.goto(`/?${MAP}`);
+  await expect(page.locator('.attribution')).toContainText('ECMWF', { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(page.locator('.menu')).toBeVisible();
+  await expect.poll(() => violations(page), { timeout: 15_000 }).toEqual([]);
+});
 
 for (const [name, url, ready, signedIn = false] of VIEWS) {
   test(`${name} passes the WCAG rules on a desktop and a phone`, async ({ page }) => {

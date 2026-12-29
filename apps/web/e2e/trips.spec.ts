@@ -45,14 +45,17 @@ test('shows a destination on the map', async ({ page }) => {
   );
 });
 
-test('the header button opens and closes the panel, the map state stays', async ({ page }) => {
+test('the menu opens and closes the panel, the map state stays', async ({ page }) => {
   await page.goto(`/?${MAP}`);
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
   const toggle = page.getByRole('button', { name: 'Where to go?' });
-  await toggle.click({ timeout: 30_000 });
+  await menu.click({ timeout: 30_000 });
+  await toggle.click();
   await expect(page).toHaveURL(/\/nearby\?/);
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toBeHidden(); // a választás után a menü bezárul
   await page.getByRole('link', { name: 'By plane' }).click();
   await expect(page).toHaveURL(/\/trips\?/);
+  await menu.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL(/from=[A-Z]{3}/);
 

@@ -1,0 +1,140 @@
+// A lapméretek közösek az utazástervezővel (trips.page.scss); itt a „legek” sűrű, táblázatos sorai.
+.period {
+  color: var(--mj-text-muted);
+  font: var(--mj-font-data);
+}
+
+// felirat és mező egy sorban
+.country {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--mj-space-3);
+}
+
+h3 {
+  margin: 0;
+  padding-block-end: var(--mj-space-1);
+  border-block-end: 1px solid var(--mj-text-muted);
+  color: var(--mj-text-muted);
+  font: var(--mj-font-label);
+  letter-spacing: var(--mj-label-tracking);
+  text-transform: uppercase;
+}
+
+.overview {
+  display: grid;
+  gap: var(--mj-space-2);
+}
+
+.results > li,
+.contrast {
+  border-block-end: 1px solid var(--mj-chart-grid);
+}
+
+// egy „leg”: balra a neve és alatta a győztes, jobbra a szám
+.record,
+.contrast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--mj-space-3);
+  inline-size: 100%;
+  min-block-size: var(--mj-touch-target);
+  padding: var(--mj-space-2) 0;
+  color: var(--mj-text);
+  text-align: start;
+
+  .title {
+    font: var(--mj-font-title);
+  }
+
+  .value {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.contrast {
+  .value {
+    grid-row: 1;
+  }
+
+  .text {
+    grid-column: 1 / -1;
+  }
+}
+
+.value {
+  white-space: nowrap;
+}
+
+.text {
+  color: var(--mj-text-muted);
+  font: var(--mj-font-small);
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--mj-accent) 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mj-text);
+    outline-offset: -2px;
+  }
+}
+
+.record[aria-expanded='true'] .title {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+// a kinyitott sor három helye, ugyanazokkal a sorszámokkal, mint a térkép jelölői
+.podium {
+  padding: 0 0 var(--mj-space-2) var(--mj-space-3);
+  border-inline-start: 2px solid var(--mj-text);
+
+  p {
+    color: var(--mj-text-muted);
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: var(--mj-space-2);
+    inline-size: 100%;
+    min-block-size: var(--mj-touch-target);
+    padding: 0;
+    color: var(--mj-text);
+    font: var(--mj-font-body);
+    text-align: start;
+  }
+}
+
+.rank {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 2px solid var(--mj-accent);
+  border-radius: var(--mj-radius-full);
+  font: var(--mj-font-data);
+}
+
+.place {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}

@@ -9,12 +9,14 @@ async function mock(page: Page): Promise<void> {
   await page.route('**/api/**', (route) => route.fulfill({ json: { methods: [] } }));
 }
 
+const openMenu = (page: Page) =>
+  page.getByRole('button', { name: 'Menu', exact: true }).click({ timeout: 30_000 });
+
 test('opens the terms of use in English from the header and closes them', async ({ page }) => {
   await mock(page);
   await page.goto(`/?${MAP}`);
-  await page
-    .getByRole('button', { name: 'Data sources and legal information' })
-    .click({ timeout: 30_000 });
+  await openMenu(page);
+  await page.getByRole('button', { name: 'Data sources and legal information' }).click();
   await expect(page.getByRole('heading', { name: 'Terms of use' })).toBeFocused();
   await expect(page.getByText('not a weather warning')).toBeVisible();
   await expect(page.locator('mj-legal-page h3')).toHaveCount(6);
@@ -41,6 +43,7 @@ test('the source line on the map opens the full list of sources', async ({ page 
 test('opens the panel even if the map updates the URL at the same moment', async ({ page }) => {
   await mock(page);
   await page.goto(`/?${MAP}`);
+  await openMenu(page);
   const open = page.getByRole('button', { name: 'Data sources and legal information' });
   const nextDay = page.getByRole('button', { name: /^Thursday, December 10/ });
   await expect(nextDay).toBeVisible({ timeout: 30_000 });
@@ -62,9 +65,8 @@ test('a panel opened before the map has loaded keeps the shared view', async ({ 
     await route.continue();
   });
   await page.goto(`/?${MAP}`);
-  await page
-    .getByRole('button', { name: 'Data sources and legal information' })
-    .click({ timeout: 30_000 });
+  await openMenu(page);
+  await page.getByRole('button', { name: 'Data sources and legal information' }).click();
   await expect(page.locator('mj-legal-page h3').first()).toBeVisible({ timeout: 30_000 });
   await expect(page).toHaveURL(/lat=47\.150&lon=19\.500&z=6\.0/);
 });

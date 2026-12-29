@@ -11,27 +11,27 @@ import termsEn from '../../public/i18n/terms/en.json';
 import termsHu from '../../public/i18n/terms/hu.json';
 import { App } from './app';
 
-describe('App', () => {
-  /** Az app, miután az API megadta a belépési módokat. */
-  async function render(methods: string[]): Promise<HTMLElement> {
-    TestBed.configureTestingModule({
-      imports: [
-        App,
-        TranslocoTestingModule.forRoot({
-          langs: { hu },
-          translocoConfig: { availableLangs: ['hu'], defaultLang: 'hu' },
-          preloadLangs: true,
-        }),
-      ],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
-    });
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    TestBed.inject(HttpTestingController).expectOne('/api/account/methods').flush({ methods });
-    await fixture.whenStable();
-    return fixture.nativeElement as HTMLElement;
-  }
+/** Az app, miután az API megadta a belépési módokat. */
+async function render(methods: string[]): Promise<HTMLElement> {
+  TestBed.configureTestingModule({
+    imports: [
+      App,
+      TranslocoTestingModule.forRoot({
+        langs: { hu },
+        translocoConfig: { availableLangs: ['hu'], defaultLang: 'hu' },
+        preloadLangs: true,
+      }),
+    ],
+    providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+  });
+  const fixture = TestBed.createComponent(App);
+  fixture.detectChanges();
+  TestBed.inject(HttpTestingController).expectOne('/api/account/methods').flush({ methods });
+  await fixture.whenStable();
+  return fixture.nativeElement as HTMLElement;
+}
 
+describe('App', () => {
   it('labels the logo with the brand name from translations', async () => {
     const app = await render([]);
     expect(app.querySelector('.brand svg')?.getAttribute('aria-label')).toBe(hu.app.name);
@@ -42,6 +42,20 @@ describe('App', () => {
     expect((await render([])).querySelector(button)).toBeNull();
     TestBed.resetTestingModule();
     expect((await render(['email'])).querySelector(button)).not.toBeNull();
+  });
+});
+
+describe('the menu', () => {
+  it('names every item in words', async () => {
+    const app = await render([]);
+    const items = [...app.querySelectorAll('#mj-menu > *')].map((e) => e.textContent?.trim());
+    expect(items).toEqual([
+      hu.trips.title,
+      hu.extremes.open,
+      hu.app.rangePages,
+      hu.app.method,
+      hu.legal.open,
+    ]);
   });
 });
 

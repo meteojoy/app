@@ -45,7 +45,7 @@ module.exports = defineConfig([
           checkText: true,
           checkAttributes: true,
           requireDescription: false,
-          // nem felületi szöveg: SVG-útvonal, linkkapcsolat, csúszka lépésköze, beviteli módok,
+          // nem felületi szöveg: SVG-útvonal, linkkapcsolat, csúszka lépésköze, beviteli módok, popover,
           // táblázatfejléc hatóköre
           ignoreAttributes: [
             'd',
@@ -54,6 +54,8 @@ module.exports = defineConfig([
             'aria-autocomplete',
             'enterkeyhint',
             'inputmode',
+            'popovertarget',
+            'popovertargetaction',
             'scope',
           ],
         },

@@ -56,7 +56,7 @@ test('the header fits the narrowest phone, with every button in reach', async ({
   );
   await page.goto(`/?${MAP}`);
   const buttons = page.locator('header .tool');
-  await expect(buttons).toHaveCount(4, { timeout: 30_000 });
+  await expect(buttons).toHaveCount(3, { timeout: 30_000 });
   for (const button of await buttons.all()) {
     const box = (await button.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(44);

@@ -20,6 +20,9 @@ import { indexColor } from '../map/legend';
             <span class="value" aria-hidden="true">{{ day.value }}</span>
           }
           <span class="bar" [style.background]="day.color" [style.opacity]="day.opacity"></span>
+          @if (weekdays()) {
+            <span class="value" aria-hidden="true">{{ day.day }}</span>
+          }
         </li>
       }
     </ol>
@@ -77,6 +80,8 @@ export class DayBand {
   /** A kiemelt nap sorszáma. */
   readonly current = input<number>();
   readonly numbers = input(false);
+  /** A napok rövid neve a sáv alatt. */
+  readonly weekdays = input(false);
 
   protected readonly days = computed(() => {
     const format = new Intl.DateTimeFormat(this.lang(), { weekday: 'short', timeZone: 'UTC' });

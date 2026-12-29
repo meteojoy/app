@@ -4,8 +4,8 @@ import { indexColor } from '../map/legend';
 export interface RankedPlace {
   lat: number;
   lon: number;
-  /** A jelölő gyűrűje az index színe. */
-  score: number;
+  /** Az index, ettől színes a jelölő gyűrűje; nélküle semleges. */
+  score?: number;
   label: string;
   pick: () => void;
 }
@@ -17,7 +17,10 @@ export function addRankMarkers(map: MapLibre, places: readonly RankedPlace[]): (
     element.type = 'button';
     element.className = 'mj-trip-marker';
     element.textContent = String(i + 1);
-    element.style.setProperty('--ring', indexColor(score));
+    element.style.setProperty(
+      '--ring',
+      score === undefined ? 'var(--mj-accent)' : indexColor(score),
+    );
     element.setAttribute('aria-label', label);
     element.addEventListener('click', (event) => {
       event.stopPropagation(); // a térkép saját kattintása ne válasszon pontot alatta

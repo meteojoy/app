@@ -4,7 +4,9 @@
     "switchLang": "HU: váltás magyarra",
     "title": "MeteoJoy: where and when is the weather good for hiking?",
     "description": "When and where will the weather be good? A map that scores hiking weather from 0 to 100, so you can pick the day and the mountain.",
-    "rangePages": "Hiking weather by range, in a table"
+    "rangePages": "Hiking weather by range, in a table",
+    "menu": "Menu",
+    "method": "How we calculate the index"
   },
   "map": {
     "label": "Map of the weather index",
@@ -309,6 +311,70 @@
     "share": "predictability {{ value }}%",
     "days": "Daily index: {{ place }}",
     "note": "Mountain ranges of Hungary and its surroundings, with straight-line distances. The index describes the parts of the range with the better weather."
+  },
+  "extremes": {
+    "open": "Extremes by country",
+    "title": "Extremes",
+    "close": "Close the panel",
+    "sheet": "Panel size",
+    "list": "List",
+    "country": "Country",
+    "all": "The whole map",
+    "loading": "Loading the extremes…",
+    "error": "The extremes could not be loaded. Please try again later.",
+    "unavailable": "There are no extremes for this activity right now.",
+    "days": "Daily index: {{ place }}",
+    "overview": "A typical place, day by day",
+    "best": "The best day is {{ best }}, the weakest is {{ worst }}.",
+    "contrast": "Two worlds at once",
+    "contrastText": "{{ warm }}: {{ warmValue }}, {{ cold }}: {{ coldValue }}. {{ time }}",
+    "none": "nowhere now",
+    "marker": "{{ rank }}. {{ place }}, {{ value }}",
+    "note": "A forecast for towns and villages, not measurements or records. Mountain tops can be harsher. For a country that reaches beyond the map, only the part on the map counts.",
+    "groups": {
+      "index": "Index ({{ activity }})",
+      "temperature": "Temperature",
+      "rain": "Rain and snow",
+      "sky": "Sunshine and wind"
+    },
+    "units": {
+      "days": "{{ value }} of {{ total }} days",
+      "index": "{{ value }}",
+      "points": "{{ value }} points",
+      "celsius": "{{ value }} °C",
+      "mm": "{{ value }} mm",
+      "hours": "{{ value }} h",
+      "kmh": "{{ value }} km/h"
+    },
+    "names": {
+      "good_days": "Most good days",
+      "bad_days": "Most bad days",
+      "best_day": "Best day",
+      "index_turn": "Biggest turnaround",
+      "warmest": "Warmest",
+      "coldest": "Coldest",
+      "daily_range": "Widest daily range",
+      "temperature_turn": "Biggest temperature jump",
+      "wind_chill": "Most deceptive thermometer",
+      "precipitation": "Most rain and snow",
+      "wettest_day": "Wettest day",
+      "sunniest": "Sunniest",
+      "gloomiest": "Gloomiest",
+      "gust": "Strongest gust"
+    },
+    "hints": {
+      "good_days": "A daily index of at least 60.",
+      "bad_days": "A daily index below 40.",
+      "best_day": "The highest daily index.",
+      "index_turn": "Change of the daily index from one day to the next.",
+      "daily_range": "Between the warmest and the coldest hour of the day.",
+      "temperature_turn": "Change of the daily high from the day before.",
+      "wind_chill": "How much colder it feels in the wind than the thermometer says.",
+      "precipitation": "Over the whole period, snow as melted water.",
+      "wettest_day": "In a single day, snow as melted water.",
+      "sunniest": "Hours of sunshine over the whole period.",
+      "gloomiest": "Fewest hours of sunshine over the whole period."
+    }
   },
   "observe": {
     "open": "Send an observation",

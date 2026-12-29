@@ -58,7 +58,8 @@ main {
     fill: currentColor;
   }
 
-  &[aria-pressed='true'] {
+  &[aria-pressed='true'],
+  &:has(+ .menu:popover-open) {
     background: var(--mj-accent);
     box-shadow: var(--mj-shadow-pressed);
     color: var(--mj-surface-raised);
@@ -69,4 +70,52 @@ main {
   font: var(--mj-font-small);
   font-weight: 600;
   text-transform: uppercase;
+}
+
+// a menü a fejléc alatt, a jobb szélen; a felső rétegben van, ezért a képernyőhöz igazodik
+.menu {
+  position: fixed;
+  inset: calc(var(--mj-bar-size) + var(--mj-space-2)) var(--mj-space-2) auto auto;
+  min-inline-size: min(17rem, 100vw - 2 * var(--mj-space-2));
+  max-inline-size: calc(100vw - 2 * var(--mj-space-2));
+  margin: 0;
+  padding: var(--mj-space-1);
+  border: 0;
+  border-radius: var(--mj-radius-m);
+  background: var(--mj-surface-raised); // tömör: a térkép feliratai a sorok között zavarnának
+  box-shadow: var(--mj-shadow-1);
+
+  button,
+  a {
+    display: flex;
+    align-items: center;
+    gap: var(--mj-space-3);
+    inline-size: 100%;
+    min-block-size: var(--mj-touch-target);
+    padding: var(--mj-space-1) var(--mj-space-3);
+    border: 0;
+    border-radius: var(--mj-radius-s);
+    background: none;
+    color: var(--mj-text);
+    font: var(--mj-font-body);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--mj-accent) 8%, transparent);
+    }
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--mj-accent);
+    box-shadow: var(--mj-shadow-pressed);
+    color: var(--mj-surface-raised);
+  }
+
+  svg {
+    flex: none;
+    inline-size: 1.25rem;
+    fill: currentColor;
+  }
 }

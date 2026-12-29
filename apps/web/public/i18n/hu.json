@@ -4,7 +4,9 @@
     "switchLang": "EN: switch to English",
     "title": "MeteoJoy: hol és mikor lesz jó idő túrázni?",
     "description": "Hol lesz jó idő a hétvégén? Ez a térkép 0-tól 100-ig pontozza, mennyire jó az idő a túrázáshoz, így könnyű napot és hegyet választani.",
-    "rangePages": "Túraidő hegységenként, táblázatban"
+    "rangePages": "Túraidő hegységenként, táblázatban",
+    "menu": "Menü",
+    "method": "Hogyan számoljuk az indexet?"
   },
   "map": {
     "label": "Az időjárás-index térképe",
@@ -309,6 +311,70 @@
     "share": "megbízhatóság {{ value }}%",
     "days": "Napi index: {{ place }}",
     "note": "Magyarország és a környéke hegyvidékei, a légvonalbeli távolsággal. Az index a hegyvidék kedvezőbb részére jellemző."
+  },
+  "extremes": {
+    "open": "Legek országonként",
+    "title": "Legek",
+    "close": "A panel bezárása",
+    "sheet": "A panel mérete",
+    "list": "Lista",
+    "country": "Ország",
+    "all": "Az egész térkép",
+    "loading": "A legek betöltése…",
+    "error": "A legeket nem sikerült betölteni. Próbáld újra később.",
+    "unavailable": "Ehhez a tevékenységhez most nincsenek legek.",
+    "days": "Napi index: {{ place }}",
+    "overview": "Átlagos hely, napról napra",
+    "best": "A legjobb nap {{ best }}, a leggyengébb {{ worst }}.",
+    "contrast": "Két világ egyszerre",
+    "contrastText": "{{ warm }}: {{ warmValue }}, {{ cold }}: {{ coldValue }}. {{ time }}",
+    "none": "most sehol",
+    "marker": "{{ rank }}. {{ place }}, {{ value }}",
+    "note": "Előrejelzés a települések között, nem mérés és nem rekord. A hegycsúcsokon ennél zordabb is lehet. Ha egy ország átnyúlik a térkép szélén, csak a térképre eső része számít.",
+    "groups": {
+      "index": "Index ({{ activity }})",
+      "temperature": "Hőmérséklet",
+      "rain": "Csapadék",
+      "sky": "Napsütés és szél"
+    },
+    "units": {
+      "days": "{{ value }} / {{ total }} nap",
+      "index": "{{ value }}",
+      "points": "{{ value }} pont",
+      "celsius": "{{ value }} °C",
+      "mm": "{{ value }} mm",
+      "hours": "{{ value }} óra",
+      "kmh": "{{ value }} km/h"
+    },
+    "names": {
+      "good_days": "Legtöbb jó nap",
+      "bad_days": "Legtöbb rossz nap",
+      "best_day": "Legjobb nap",
+      "index_turn": "Legnagyobb fordulat",
+      "warmest": "Legmelegebb",
+      "coldest": "Leghidegebb",
+      "daily_range": "Legnagyobb napi hőingás",
+      "temperature_turn": "Legnagyobb hőmérséklet-ugrás",
+      "wind_chill": "Legcsalókább hőmérő",
+      "precipitation": "Legtöbb csapadék",
+      "wettest_day": "Legcsapadékosabb nap",
+      "sunniest": "Legnaposabb",
+      "gloomiest": "Legborúsabb",
+      "gust": "Legerősebb széllökés"
+    },
+    "hints": {
+      "good_days": "A napi index legalább 60.",
+      "bad_days": "A napi index 40 alatt van.",
+      "best_day": "A legmagasabb napi index.",
+      "index_turn": "Ennyit változik a napi index egyik napról a másikra.",
+      "daily_range": "A nap legmelegebb és leghidegebb órája között.",
+      "temperature_turn": "Ennyivel más a napi csúcshőmérséklet, mint előző nap.",
+      "wind_chill": "A szélben ennyivel érződik hidegebbnek, mint amit a hőmérő mutat.",
+      "precipitation": "Az egész időszakban, a hó olvadékvízként.",
+      "wettest_day": "Egyetlen nap alatt, a hó olvadékvízként.",
+      "sunniest": "Napsütéses órák az egész időszakban.",
+      "gloomiest": "A legkevesebb napsütéses óra az egész időszakban."
+    }
   },
   "observe": {
     "open": "Észlelés beküldése",
