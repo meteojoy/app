@@ -73,6 +73,23 @@
         "none": "There is not enough daylight on this day for a trip that long."
       },
       "why": "Why? {{ activity }} at {{ time }}",
+      "reason": {
+        "main": "The index is held back mostly by {{ what }}",
+        "also": "Also by {{ what }}",
+        "none": "No factor lowers it noticeably.",
+        "what": {
+          "temperature": "the feels-like temperature ({{ value }})",
+          "precipitation": "precipitation (up to {{ value }})",
+          "gust": "the wind (gusts of {{ value }})",
+          "cloud": "cloud cover ({{ value }})",
+          "cutoff": "an exceeded limit"
+        },
+        "all": "all day",
+        "from": "from {{ from }}",
+        "until": "until {{ to }}",
+        "between": "between {{ from }} and {{ to }}",
+        "at": "around {{ from }}"
+      },
       "cutoff": "A limit is exceeded, so the index is capped.",
       "night": "Night",
       "nightNote": "The index is not meaningful in the dark.",
@@ -191,7 +208,6 @@
       "index": "Index",
       "cutoff": "Cutoff",
       "worst": "Biggest loss:",
-      "none": "No factor lowers it noticeably.",
       "note": "The index is the product of the factors; the loss is shared among them in proportion to their logarithms. The bars show it hour by hour, the numbers are for the selected day or hour. Point at a bar for the values of that hour."
     },
     "year": {

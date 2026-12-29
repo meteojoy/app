@@ -1,7 +1,7 @@
 import type { Manifest, PointField } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
-import { frameBreakdown, indexLosses } from './breakdown-view';
+import { type LossStep, breakdown, frameBreakdown, indexLosses, reasons } from './breakdown-view';
 
 const score = (factor: string) =>
   ({ id: `hiking/score/${factor}`, kind: 'score', activity: 'hiking', factor }) as PointField;
@@ -60,6 +60,27 @@ describe('index breakdown', () => {
   it('gives nothing for an hour in the dark, but uses every hour of a polar night', () => {
     expect(at(hour('03'))).toBeNull();
     expect(at(hour('03'), SVALBARD)!.points).toEqual([99, 0, 0]);
+  });
+
+  it('names what holds the index back and in which part of the day', () => {
+    // óránként a két tényező és a kizárás vesztesége
+    const steps = (...losses: number[][]) =>
+      losses.map((l, k) => ({ k, at: k, day: '', index: 100 - l[0]! - l[1]!, losses: [...l, 0] }));
+    const told = (...losses: number[][]) => {
+      const hours: LossStep[] = steps(...losses);
+      const mean = hours.reduce((a, s) => a + s.index, 0) / hours.length;
+      return reasons(breakdown(hours, mean)).map((r) => [r.item, r.when, r.from, r.to]);
+    };
+    // a második tényező a nagyobb; 10 pont a 40 felénél kevesebb, ezért nem része a sávnak
+    expect(told([20, 0], [20, 10], [20, 40], [20, 30])).toEqual([
+      [0, 'all', 0, 3],
+      [1, 'from', 2, 3],
+    ]);
+    expect(told([0, 40], [0, 30], [0, 0])).toEqual([[1, 'until', 0, 1]]);
+    expect(told([0, 0], [0, 30], [0, 40], [0, 0])).toEqual([[1, 'between', 1, 2]]);
+    expect(told([0, 0], [0, 40], [0, 0])).toEqual([[1, 'at', 1, 1]]);
+    expect(told([30, 4])).toEqual([[0, null, 0, 0]]); // egyetlen óra; a 4 pont nem említésre méltó
+    expect(told([2, 3], [1, 0])).toEqual([]);
   });
 
   it('survives a zero score and an ideal hour', () => {

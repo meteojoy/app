@@ -19,10 +19,11 @@ import { SheetHandle } from '../../core/ui/sheet-handle';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { IndexBreakdown } from './breakdown';
+import { frameBreakdown, indexLosses, reasons } from './breakdown-view';
 import { Meteogram } from './meteogram';
 import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
-import { peakView } from './peak-view';
+import { formatValue, peakView } from './peak-view';
 import { bestStart, pointView, sunshineHours } from './point-view';
 import { ShareButton } from './share-button';
 import { SunLine } from './sun-line';
@@ -111,6 +112,17 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                     </li>
                   }
                 </ul>
+                <p class="reason">
+                  @for (r of reasons(); track r.id) {
+                    {{
+                      t($first ? 'reason.main' : 'reason.also', {
+                        what: t('reason.what.' + r.id, { value: r.value }),
+                      })
+                    }}{{ r.when ? ' ' + t('reason.' + r.when, r) : '' }}.
+                  } @empty {
+                    {{ reasons() ? t('reason.none') : t('nightNote') }}
+                  }
+                </p>
                 <div class="start">
                   <h3>{{ t('start.title') }}</h3>
                   <label>
@@ -404,6 +416,30 @@ export class PointPanel {
   protected readonly view = computed(() => {
     const series = this.series().value();
     return series ? pointView(this.manifest(), series, this.frame(), this.activity()) : null;
+  });
+
+  /** A magyarázó mondatok: mi húzza le az indexet és mikor; `null`: sötétben nincs mit magyarázni. */
+  protected readonly reasons = computed(() => {
+    const series = this.series().value();
+    if (!series) return null;
+    const losses = indexLosses(this.manifest(), series, this.activity(), this.point());
+    const shown = frameBreakdown(losses, series, this.frame(), this.activity());
+    const fields = this.manifest().points?.fields ?? [];
+    return (
+      shown &&
+      reasons(shown).map(({ item, step, when, from, to }) => {
+        const { factor, variable } = losses.factors[item] ?? {};
+        const unit = fields.find((f) => f.id === variable)?.unit;
+        const value = (variable && series.values.get(variable)?.[step.k]) ?? null;
+        return {
+          id: factor ?? 'cutoff',
+          value: `${formatValue(value || 0, this.lang(), unit === 'mm/h' ? 1 : 0)} ${unit}`,
+          when,
+          from: this.time(new Date(from)),
+          to: this.time(new Date(to)),
+        };
+      })
+    );
   });
 
   protected readonly peakView = computed(() => {

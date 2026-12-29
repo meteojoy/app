@@ -5,10 +5,8 @@ import type { PointSeries } from '../../core/data/points';
 import { clockFormat, localDayBounds } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
-import { type LossStep, breakdown, frameBreakdown, indexLosses } from './breakdown-view';
+import { type LossStep, NOTABLE, breakdown, frameBreakdown, indexLosses } from './breakdown-view';
 
-/** Ennél kisebb veszteséget (pont) nem nevezünk meg a mondatban. */
-const NOTABLE = 5;
 /** Két nap sávja közti rés, a nap szélességéhez képest. */
 const DAY_GAP = 0.12;
 
@@ -102,7 +100,7 @@ const DAY_GAP = 0.12;
           }}</strong>
           ({{ worst.detail }})
         } @else {
-          {{ shown() ? t('breakdown.none') : t('point.nightNote') }}
+          {{ shown() ? t('point.reason.none') : t('point.nightNote') }}
         }
       </p>
       <p class="note">{{ t('breakdown.note') }}</p>

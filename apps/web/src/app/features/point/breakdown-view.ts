@@ -4,6 +4,9 @@ import { localDay } from '../../core/time/local-day';
 import type { IndexLayer } from '../map/frames';
 import { solarElevation } from './sun';
 
+/** Ennél kisebb veszteséget (pont) nem nevezünk meg mondatban. */
+export const NOTABLE = 5;
+
 /** Egy szorzótényező (0–1) súlya a felbontásban; a 0-nak nincs logaritmusa, ezért van alsó korlát. */
 const weight = (score: number) => -Math.log(Math.min(1, Math.max(1e-6, score)));
 
@@ -29,6 +32,20 @@ export interface Breakdown {
   points: number[];
   /** A legtöbbet elvivő tétel sorszáma, és a lépés, ahol a legtöbbet viszi. */
   worst: { item: number; step: LossStep };
+  /** Miből áll: egy óra, vagy a nap számító órái. */
+  steps: readonly LossStep[];
+}
+
+/** Egy magyarázó mondat tartalma. */
+export interface Reason {
+  /** A tétel sorszáma: a tényezők, végül a kizárás. */
+  item: number;
+  /** A legrosszabb órája. */
+  step: LossStep;
+  /** A nap mely részén húzza le; `null`: a boncolás egyetlen óráról szól. */
+  when: 'all' | 'from' | 'until' | 'between' | 'at' | null;
+  from: number;
+  to: number;
 }
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
@@ -95,7 +112,42 @@ export function breakdown(steps: readonly LossStep[], value: number): Breakdown 
   const exact = totals.map((t) => (all ? (t * (100 - value)) / all : 0));
   const item = exact.indexOf(Math.max(...exact));
   const step = steps.reduce((a, b) => (b.losses[item]! > a.losses[item]! ? b : a));
-  return { value, points: all ? wholePoints(exact, value) : exact, worst: { item, step } };
+  return { value, points: all ? wholePoints(exact, value) : exact, worst: { item, step }, steps };
+}
+
+/**
+ * Mi húzza le az indexet: a legtöbbet elvivő (legfeljebb két) tétel, és az a legrosszabb órája
+ * körüli összefüggő idősáv, ahol a veszteség legalább a fele a legrosszabbénak.
+ */
+export function reasons({ points, steps }: Breakdown): Reason[] {
+  return points
+    .map((lost, item) => ({ lost, item }))
+    .filter(({ lost }) => lost >= NOTABLE)
+    .sort((a, b) => b.lost - a.lost)
+    .slice(0, 2)
+    .map(({ item }) => {
+      const losses = steps.map((s) => s.losses[item]!);
+      const peak = losses.indexOf(Math.max(...losses));
+      const bad = (k: number) => k >= 0 && k < losses.length && losses[k]! >= losses[peak]! / 2;
+      let first = peak;
+      let last = peak;
+      while (bad(first - 1)) first--;
+      while (bad(last + 1)) last++;
+      const [starts, ends] = [first === 0, last === losses.length - 1];
+      const when =
+        losses.length === 1
+          ? null
+          : starts && ends
+            ? 'all'
+            : first === last
+              ? 'at'
+              : starts
+                ? 'until'
+                : ends
+                  ? 'from'
+                  : 'between';
+      return { item, step: steps[peak]!, when, from: steps[first]!.at, to: steps[last]!.at };
+    });
 }
 
 /** Egészre kerekítés a legnagyobb maradékok szerint, hogy a kiírt számok összege is kijöjjön. */

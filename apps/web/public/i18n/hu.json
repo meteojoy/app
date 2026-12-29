@@ -73,6 +73,23 @@
         "none": "Ennyi idő világosban nem fér bele ebbe a napba."
       },
       "why": "Miért? {{ activity }}, {{ time }}",
+      "reason": {
+        "main": "Az indexet leginkább {{ what }} húzza le",
+        "also": "Emellett {{ what }} is",
+        "none": "Egyik tényező sem rontja érdemben.",
+        "what": {
+          "temperature": "a hőérzet ({{ value }})",
+          "precipitation": "a csapadék (legfeljebb {{ value }})",
+          "gust": "a szél ({{ value }}-s lökések)",
+          "cloud": "a felhőzet ({{ value }})",
+          "cutoff": "egy túllépett határérték"
+        },
+        "all": "egész nap",
+        "from": "{{ from }}-tól",
+        "until": "{{ to }}-ig",
+        "between": "{{ from }} és {{ to }} között",
+        "at": "{{ from }} körül"
+      },
       "cutoff": "Egy határérték túllépve, ezért az index korlátozva.",
       "night": "Éjszaka",
       "nightNote": "Sötétben az index nem értelmezhető.",
@@ -191,7 +208,6 @@
       "index": "Index",
       "cutoff": "Kizárás",
       "worst": "Legnagyobb veszteség:",
-      "none": "Egyik tényező sem rontja érdemben.",
       "note": "Az index a tényezők szorzata; a veszteség a logaritmusuk arányában oszlik meg köztük. A sávok óránként mutatják, a számok a kijelölt napra vagy órára szólnak. Mutass egy sávra az óra értékeiért."
     },
     "year": {

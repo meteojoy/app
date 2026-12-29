@@ -389,6 +389,9 @@ test('scientific mode splits the index into points that add up, and lives in the
   };
   const day = await adds();
   await expect(page.locator('mj-point-summary .value')).toHaveText(String(day));
+  await expect(page.locator('mj-point-panel .reason')).toContainText(
+    /^\s*The index is held back mostly by .+ \(.+\) (all day|(from|until|around|between) \d{2}:\d{2}.*)\./,
+  );
   await expect(page.locator('mj-breakdown')).toContainText(/Biggest loss: .+ \(.+, \d{2}:\d{2}\)/);
 
   // a meteogram negyedik sávja: konvektív energia és zivatar esélye
