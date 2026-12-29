@@ -36,7 +36,7 @@ export const place = pgTable(
     lon: real().notNull(),
     /** 0–1: fajta, Wikipedia-népszerűség és méret (pipeline: places.py). */
     importance: real().notNull(),
-    /** ISO 3166-1 alpha-2; üres, ha a hely egyik országban sincs (nyílt tenger). */
+    /** ISO 3166-1 alpha-2, határon álló helynél több, szóközzel; üres nyílt tengeren és nagy tájnál. */
     country: text().notNull().default(''),
     region: text().notNull().default(''),
     regionEn: text().notNull().default(''),

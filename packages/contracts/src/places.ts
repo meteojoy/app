@@ -25,7 +25,7 @@ export type PlaceSearchQuery = z.infer<typeof PlaceSearchQuery>;
 export const Place = z.object({
   id: z.string(),
   name: z.string(),
-  /** Pontosító sor: település, megye, ország (vesszővel). */
+  /** Pontosító sor: megye, ország (vesszővel); a határon álló helynél az országok (`/` jellel). */
   detail: z.string(),
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),

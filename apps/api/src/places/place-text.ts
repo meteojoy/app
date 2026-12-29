@@ -70,6 +70,7 @@ export type PlaceRow = {
   name_hu: string;
   lat: number;
   lon: number;
+  /** ISO 3166-1 alpha-2; a határon álló helyé több, szóközzel elválasztva (`AT HU`). */
   country: string;
   region: string;
   region_en: string;
@@ -98,7 +99,8 @@ export function presentPlace(row: PlaceRow, lang: PlaceLanguage): Place {
   const name = lang === 'hu' ? row.name_hu || localName : row.name_en || row.name;
   const region =
     lang === 'hu' ? row.region_hu || row.region_en || row.region : row.region_en || row.region;
-  const parts = [region, row.country ? countryName(row.country, lang) : ''].filter(
+  const countries = row.country.split(' ').filter(Boolean);
+  const parts = [region, countries.map((code) => countryName(code, lang)).join(' / ')].filter(
     (part) => part && part !== name,
   );
   return {

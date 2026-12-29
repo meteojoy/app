@@ -82,6 +82,19 @@ describe('presentPlace', () => {
     expect(presentPlace({ ...moscow, name_hu: 'Moszkva' }, 'hu').name).toBe('Moszkva');
   });
 
+  it('names every country of a place on the border', () => {
+    const peak = row({
+      name: 'Geschriebenstein / Írott-kő',
+      name_hu: 'Írott-kő',
+      country: 'AT HU',
+      region: '',
+      region_en: '',
+      region_hu: '',
+    });
+    expect(presentPlace(peak, 'hu').detail).toBe('Ausztria / Magyarország');
+    expect(presentPlace(peak, 'en').detail).toBe('Austria / Hungary');
+  });
+
   it('leaves out an unknown country and an empty region', () => {
     expect(
       presentPlace(row({ country: '', region: '', region_en: '', region_hu: '' }), 'en').detail,
