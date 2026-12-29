@@ -39,7 +39,7 @@ interface Drawn {
   edge?: 'low' | 'high';
 }
 interface Chart {
-  id: 'index' | 'temperature' | 'wind' | 'storm';
+  id: 'index' | 'temperature' | 'wind' | 'radiation' | 'storm';
   lines: Line[];
   /** Bal és (ha van) jobb tengely: skála és legalább ekkora tartomány (az adat tágíthatja). */
   axes: { scale: string; range?: [number, number] }[];
@@ -47,7 +47,7 @@ interface Chart {
 
 /**
  * A pont idősorai összekapcsolt sávokban: index, hőmérséklet és csapadék, szél és felhőzet;
- * tudományos módban a zivatar is (konvektív energia és esély).
+ * tudományos módban a napsugárzás és a zivatar is (konvektív energia és esély).
  */
 @Component({
   selector: 'mj-meteogram',
@@ -90,6 +90,11 @@ export class Meteogram {
   protected readonly charts = computed<Chart[]>(() => {
     this.lang(); // a feliratok nyelve
     const t = (key: string) => this.transloco.translate(`map.meteogram.${key}`);
+    const radiation: Chart = {
+      id: 'radiation',
+      lines: [{ field: 'radiation', label: t('radiation'), color: '--mj-chart-radiation' }],
+      axes: [{ scale: 'y', range: [0, 400] }],
+    };
     const storm: Chart = {
       id: 'storm',
       lines: [
@@ -143,7 +148,9 @@ export class Meteogram {
           { scale: 'c', range: [0, 100] },
         ],
       },
-      ...(this.scientific() && this.series().values.has('cape') ? [storm] : []),
+      ...(this.scientific()
+        ? [radiation, storm].filter((c) => this.series().values.has(c.lines[0]!.field))
+        : []),
     ];
   });
 
@@ -173,6 +180,7 @@ export class Meteogram {
         precip: Math.max(0, ...precip).toFixed(1),
       }),
       wind: t('wind', { max: round(Math.max(0, ...gust)) }),
+      radiation: t('radiation', { max: round(Math.max(0, ...finite('radiation'))) }),
       storm: t('storm', {
         cape: round(Math.max(0, ...finite('cape'))),
         max: round(Math.max(0, ...finite('thunder'))),

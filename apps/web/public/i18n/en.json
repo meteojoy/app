@@ -236,6 +236,7 @@
       "wind": "Wind",
       "gust": "Gusts",
       "cloud": "Cloud cover",
+      "radiation": "Solar radiation",
       "cape": "Convective energy (CAPE)",
       "thunder": "Chance of thunder",
       "band": "Shaded band: ENS range 10–90%",
@@ -243,6 +244,7 @@
         "index": "Index between {{ min }} and {{ max }}",
         "temperature": "Temperature from {{ min }} to {{ max }} °C, precipitation up to {{ precip }} mm/h",
         "wind": "Wind gusts up to {{ max }} km/h",
+        "radiation": "Solar radiation up to {{ max }} W/m²",
         "storm": "Convective energy (CAPE) up to {{ cape }} J/kg, chance of thunder up to {{ max }}%"
       }
     },

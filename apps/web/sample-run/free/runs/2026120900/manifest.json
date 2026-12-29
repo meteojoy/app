@@ -828,6 +828,18 @@
     "nodata": -32768
    },
    {
+    "id": "radiation",
+    "kind": "variable",
+    "variable": "radiation",
+    "unit": "W/m²",
+    "time": "step",
+    "interpolation": "bilinear",
+    "type": "i16",
+    "scale": 5.0,
+    "offset": 0.0,
+    "nodata": -32768
+   },
+   {
     "id": "utci_shade",
     "kind": "variable",
     "variable": "utci_shade",
