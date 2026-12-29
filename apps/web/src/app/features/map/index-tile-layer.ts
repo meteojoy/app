@@ -1,6 +1,6 @@
 import { TileLayer, type TileLayerProps } from '@deck.gl/geo-layers';
 import type { Manifest } from '@meteojoy/contracts';
-import type { Blend, IndexLayer, PredictabilityLayer, RawLayer } from './frames';
+import type { Blend, ChangeLayer, IndexLayer, PredictabilityLayer, RawLayer } from './frames';
 import { IndexBitmapLayer } from './index-bitmap-layer';
 import { type Bounds, tileClip } from './region';
 import type { TileCache } from './tile-cache';
@@ -28,7 +28,7 @@ interface Bbox {
 export interface IndexTileLayerOptions {
   id: string;
   tiles: Manifest['tiles'];
-  blend: Blend<IndexLayer> | Blend<RawLayer>;
+  blend: Blend<IndexLayer> | Blend<RawLayer | ChangeLayer>;
   /** A színskála két vége a réteg mértékegységében; alapból az index 0–100-a. */
   domain?: [number, number];
   /** A két kocka predictability-rétege, ha a bizonytalanság be van kapcsolva és mindkettőnek van. */

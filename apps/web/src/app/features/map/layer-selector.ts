@@ -13,11 +13,7 @@ import type { MapLayerOption } from './map-layers';
         <legend class="visually-hidden">{{ t('title') }}</legend>
         @for (layer of layers(); track layer.id) {
           <label>
-            <input
-              type="checkbox"
-              [checked]="visible().has(layer.id)"
-              (change)="toggle(layer.id)"
-            />
+            <input type="checkbox" [checked]="visible().has(layer.id)" (change)="toggle(layer)" />
             {{ t(layer.label) }}
           </label>
         }
@@ -73,9 +69,12 @@ export class LayerSelector {
   readonly layers = input.required<readonly MapLayerOption[]>();
   readonly visible = model.required<ReadonlySet<string>>();
 
-  protected toggle(id: string): void {
+  protected toggle({ id, replacesIndex }: MapLayerOption): void {
     const next = new Set(this.visible());
-    if (!next.delete(id)) next.add(id);
+    if (!next.delete(id)) {
+      if (replacesIndex) for (const l of this.layers()) if (l.replacesIndex) next.delete(l.id);
+      next.add(id);
+    }
     this.visible.set(next);
   }
 }

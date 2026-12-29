@@ -36,9 +36,12 @@ import { DayStrip } from './day-strip';
 import { clockFormat, localDay } from '../../core/time/local-day';
 import { MapHost, type MapPanel } from './map-host';
 import {
+  type ChangeLayer,
   type IndexLayer,
+  type RawLayer,
   type View,
   blendAt,
+  changeOf,
   firstOfDay,
   frameDay,
   frameIndex,
@@ -47,11 +50,11 @@ import {
   predictabilityOf,
   rawOf,
 } from './frames';
-import { cssRgb } from './css-color';
+import { cssColor, cssRgb } from './css-color';
 import { emptyTile } from './data-tile';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
-import { FULL_SUN_HOURS, Legend } from './legend';
+import { Legend, REPLACEMENT_DOMAIN, type Replacement } from './legend';
 import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
 import { addNightLayer, showNight } from './night';
 import { PEAKS_LAYER, addPeaksLayer, peakAt, peakLabel } from './peaks';
@@ -310,10 +313,12 @@ export default class MapPage implements MapHost {
   protected readonly searchNear = computed(() => this.center() ?? { lat: 47.5, lon: 15 });
   protected readonly mapLayers = computed(() =>
     MAP_LAYERS.filter(
-      ({ id }) =>
+      ({ id, replacesIndex }) =>
         (id !== 'detail' || this.region()) &&
-        (id !== 'sunshine' ||
-          (this.overlay() && this.view() === 'day' && this.sunshineLayers().size)),
+        (!replacesIndex ||
+          (this.overlay() &&
+            this.view() === 'day' &&
+            this.replacements()[id as Replacement].size > 0)),
     ),
   );
   protected readonly visibleLayers = signal(defaultVisibleLayers());
@@ -339,20 +344,27 @@ export default class MapPage implements MapHost {
     const manifest = this.manifest();
     return manifest ? rawOf(manifest, 'thunder') : new Map<string, never>();
   });
-  private readonly sunshineLayers = computed(() => {
-    const manifest = this.manifest();
-    return manifest ? rawOf(manifest, 'sunshine') : new Map<string, never>();
-  });
-  /** A két kocka napsütésrétege, ha be van kapcsolva; ilyenkor az index színei helyett látszik. */
-  protected readonly sunshine = computed(() => {
+  /** Az index helyett kapcsolható rétegek; csak a napi kockákhoz vannak. */
+  private readonly replacements = computed(
+    (): Record<Replacement, ReadonlyMap<string, RawLayer | ChangeLayer>> => {
+      const manifest = this.manifest();
+      const activity = this.activity();
+      return {
+        change: manifest && activity ? changeOf(manifest, activity) : new Map(),
+        sunshine: manifest ? rawOf(manifest, 'sunshine') : new Map(),
+      };
+    },
+  );
+  /** A két kocka rétege, amelyik az index színei helyett látszik, ha be van kapcsolva ilyen. */
+  protected readonly replacement = computed(() => {
     const blend = this.blend();
     // a WebGL2 nélküli tartalék csak az index skáláját ismeri
-    if (!blend || !this.overlay() || !this.visibleLayers().has('sunshine') || this.premium()) {
-      return undefined;
-    }
-    const from = this.sunshineLayers().get(frameKey(blend.from));
-    const to = this.sunshineLayers().get(frameKey(blend.to));
-    return from && to ? { from, to, mix: blend.mix } : undefined;
+    if (!blend || !this.overlay() || this.premium()) return undefined;
+    const id = (['change', 'sunshine'] as const).find((l) => this.visibleLayers().has(l));
+    const layers = id && this.replacements()[id];
+    const from = layers?.get(frameKey(blend.from));
+    const to = layers?.get(frameKey(blend.to));
+    return id && from && to ? { id, blend: { from, to, mix: blend.mix } } : undefined;
   });
   /** A két kocka zivatarrétege, ha be van kapcsolva és legalább az egyiknek van. */
   protected readonly thunder = computed(() => {
@@ -437,9 +449,12 @@ export default class MapPage implements MapHost {
   private readonly shown = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownDetail = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownThunder = new Map<string, readonly (ImageBitmap | null)[]>();
-  private readonly shownSunshine = new Map<string, readonly (ImageBitmap | null)[]>();
+  private readonly shownReplacement: Record<
+    Replacement,
+    Map<string, readonly (ImageBitmap | null)[]>
+  > = { change: new Map(), sunshine: new Map() };
   private colormap?: HTMLCanvasElement;
-  private sunColormap?: HTMLCanvasElement;
+  private replacementColormaps?: Record<Replacement, HTMLCanvasElement>;
   private noTile?: HTMLCanvasElement;
   private stripe: [number, number, number] = [1, 0, 0];
   /** A következő igazítás ráközelít (keresési találat). */
@@ -654,13 +669,10 @@ export default class MapPage implements MapHost {
   }
 
   private createMap(): void {
-    const root = getComputedStyle(document.documentElement);
     const ramp = (name: string) =>
-      colormapCanvas(
-        [0, 25, 50, 75, 100].map((v) => root.getPropertyValue(`--mj-${name}-${v}`).trim()),
-      );
+      colormapCanvas([0, 25, 50, 75, 100].map((v) => cssColor(`--mj-${name}-${v}`)));
     this.colormap = ramp('index');
-    this.sunColormap = ramp('sunshine');
+    this.replacementColormaps = { change: ramp('change'), sunshine: ramp('sunshine') };
     this.noTile = emptyTile();
     this.stripe = cssRgb('--mj-thunder');
     const dark = matchMedia('(prefers-color-scheme: dark)').matches;
@@ -735,8 +747,8 @@ export default class MapPage implements MapHost {
     if (!manifest || !blend || !this.colormap || this.beforeId() === undefined) return;
     const frames = this.frames();
     const certainty = this.certainty();
-    const sunshine = this.sunshine();
-    const showIndex = this.visibleLayers().has('index') && !this.premium() && !sunshine;
+    const replacement = this.replacement();
+    const showIndex = this.visibleLayers().has('index') && !this.premium() && !replacement;
     if (this.fallback) {
       const frame = this.frame();
       this.fallback.show(manifest.tiles, showIndex ? frame : undefined, beforeId);
@@ -775,18 +787,17 @@ export default class MapPage implements MapHost {
           prefetch: next ? detail.pathsOf(next) : [],
           shown: this.shownDetail,
         }),
-      sunshine &&
+      replacement &&
         indexTileLayer({
           ...index,
-          id: 'sunshine',
+          ...replacement,
           tiles: manifest.tiles,
-          blend: sunshine,
-          colormap: this.sunColormap!,
-          domain: [0, FULL_SUN_HOURS],
-          prefetch: [next && this.sunshineLayers().get(frameKey(next))?.path].filter(
+          colormap: this.replacementColormaps![replacement.id],
+          domain: REPLACEMENT_DOMAIN[replacement.id],
+          prefetch: [next && this.replacements()[replacement.id].get(frameKey(next))?.path].filter(
             (p) => p !== undefined,
           ),
-          shown: this.shownSunshine,
+          shown: this.shownReplacement[replacement.id],
         }),
       thunder &&
         thunderTileLayer({

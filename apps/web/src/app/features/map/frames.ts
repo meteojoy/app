@@ -4,6 +4,7 @@ import { localDay, wallClock } from '../../core/time/local-day';
 export type IndexLayer = Extract<Layer, { kind: 'index' }>;
 export type PredictabilityLayer = Extract<Layer, { kind: 'predictability' }>;
 export type RawLayer = Extract<Layer, { kind: 'raw' }>;
+export type ChangeLayer = Extract<Layer, { kind: 'change' }>;
 export type View = IndexLayer['time']['type'];
 
 /** Egy időkocka kulcsa, ez kerül az URL `d` paraméterébe: `2026-12-09` vagy `2026-12-09T12`. */
@@ -17,6 +18,18 @@ export function framesOf(manifest: Manifest, activity: string, view: View): Inde
       (l): l is IndexLayer => l.kind === 'index' && l.activity === activity && l.time.type === view,
     )
     .sort((a, b) => frameKey(a).localeCompare(frameKey(b)));
+}
+
+/**
+ * A napi index változása tegnap óta (pont), a kocka kulcsa szerint. Csak az ingyenes napokra van, és
+ * csak ha volt egy nappal korábbi futás.
+ */
+export function changeOf(manifest: Manifest, activity: string): ReadonlyMap<string, ChangeLayer> {
+  return new Map(
+    manifest.layers
+      .filter((l): l is ChangeLayer => l.kind === 'change' && l.activity === activity)
+      .map((l) => [frameKey(l), l]),
+  );
 }
 
 /** A tevékenység predictability-rétegei (ENS) a kocka kulcsa szerint; a kockának nem mindig van. */

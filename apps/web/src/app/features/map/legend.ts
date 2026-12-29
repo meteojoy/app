@@ -7,13 +7,30 @@ import { TranslocoDirective } from '@jsverse/transloco';
  */
 export const FULL_SUN_HOURS = 12;
 
+/** A változás-skála két vége, pont. Egy nap alatt ennél nagyobb változás a terület 1–5%-án van. */
+export const FULL_CHANGE = 30;
+
+/** Az index helyett látszó réteg (`map-layers.ts`, `replacesIndex`), és a skálája két vége. */
+export const REPLACEMENT_DOMAIN = {
+  change: [-FULL_CHANGE, FULL_CHANGE],
+  sunshine: [0, FULL_SUN_HOURS],
+} satisfies Record<string, [number, number]>;
+export type Replacement = keyof typeof REPLACEMENT_DOMAIN;
+
 /** Jelmagyarázat: ugyanazokból a tokenekből, mint a térkép színskála-textúrája. */
 @Component({
   selector: 'mj-legend',
   imports: [TranslocoDirective],
   template: `
     <figure *transloco="let t; prefix: 'map.legend'">
-      @if (sunshine()) {
+      @if (replacement() === 'change') {
+        <figcaption>{{ t('change') }}</figcaption>
+        <div class="ramp change" aria-hidden="true"></div>
+        <div class="ticks">
+          <span>−{{ fullChange }} · {{ t('worse') }}</span>
+          <span>+{{ fullChange }} · {{ t('better') }}</span>
+        </div>
+      } @else if (replacement() === 'sunshine') {
         <figcaption>{{ t('sunshine') }}</figcaption>
         <div class="ramp sun" aria-hidden="true"></div>
         <div class="ticks">
@@ -29,7 +46,7 @@ export const FULL_SUN_HOURS = 12;
           <span>100 · {{ t('good') }}</span>
         </div>
       }
-      @if (uncertainty() && !sunshine()) {
+      @if (uncertainty() && !replacement()) {
         <p class="uncertainty">
           <span class="swatch" aria-hidden="true"></span>
           {{ t('uncertainty') }}
@@ -80,6 +97,16 @@ export const FULL_SUN_HOURS = 12;
         var(--mj-sunshine-100)
       );
     }
+    .change {
+      background: linear-gradient(
+        to right,
+        var(--mj-change-0),
+        var(--mj-change-25),
+        var(--mj-change-50),
+        var(--mj-change-75),
+        var(--mj-change-100)
+      );
+    }
     .ticks,
     .uncertainty {
       display: flex;
@@ -127,9 +154,10 @@ export class Legend {
   readonly uncertainty = input(false);
   /** A térkép csíkozással mutatja a zivatar esélyét. */
   readonly thunder = input(false);
-  /** A térkép a napsütéses órákat mutatja az index helyett. */
-  readonly sunshine = input(false);
+  /** A térkép ezt a réteget mutatja az index helyett. */
+  readonly replacement = input<Replacement>();
   protected readonly fullSun = FULL_SUN_HOURS;
+  protected readonly fullChange = FULL_CHANGE;
 }
 
 const STOPS = [0, 25, 50, 75, 100];

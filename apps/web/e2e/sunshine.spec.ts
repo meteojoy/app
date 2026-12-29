@@ -14,8 +14,9 @@ const BLANK_STYLE = {
 };
 
 /**
- * A mintában nincs napsütésréteg: minden nap az index-csempéje áll a helyén, de 255 óráig nyújtott
- * kódolással, így 12 óra fölött van, és a térképnek a skála világossárga végét kell mutatnia.
+ * A mintában nincs napsütés- és változásréteg: minden nap az index-csempéje áll a helyükön. A
+ * napsütés 12 órával eltolva, így a térképnek a skála világossárga végét kell mutatnia; a változás
+ * az index maga, vagyis 30 pontnál nagyobb javulás, a skála türkiz vége.
  */
 test.beforeEach(async ({ page }) => {
   await stubApi(page);
@@ -33,6 +34,11 @@ test.beforeEach(async ({ page }) => {
       activity: undefined,
       variable: 'sunshine',
       encoding: { scale: 1, offset: 12, nodata: 255, unit: 'h' },
+    })),
+    ...days.map((l: { time: { date: string } }) => ({
+      ...l,
+      id: `hiking/change/day/${l.time.date}`,
+      kind: 'change',
     })),
   ];
   await page.route('**/manifest.json', (r) => r.fulfill({ json: manifest }));
@@ -80,4 +86,31 @@ test('shows the sunshine hours instead of the index in the daily view', async ({
   await expect(option).toHaveCount(0);
   await expect.poll(() => sunny(page)).toBe(false);
   expect(errors).toEqual([]);
+});
+
+test('shows how the index has changed since yesterday, one such layer at a time', async ({
+  page,
+}) => {
+  await page.goto(`/?a=hiking&d=2026-12-09&${VIEW}`);
+  await expect(page.locator('mj-legend')).toContainText('Hiking index', { timeout: 30_000 });
+  await page.locator('summary', { hasText: 'Layers' }).click();
+  const sunshine = page.getByRole('checkbox', { name: 'Sunshine hours' });
+  const change = page.getByRole('checkbox', { name: 'Change since yesterday' });
+  await sunshine.check();
+  await expect.poll(() => sunny(page), { timeout: 30_000 }).toBe(true);
+
+  await change.check();
+  await expect(sunshine).not.toBeChecked();
+  await expect(page.locator('mj-legend')).toContainText('Index change since yesterday');
+  await expect(page.locator('mj-legend')).toContainText('+30 · better');
+  // türkiz: a piros a leggyengébb, a zöld és a kék közel azonos; az index zöldjében kevés a kék
+  await expect
+    .poll(async () => {
+      const [r, g, b] = await centreColor(page);
+      return r < 120 && g > 120 && Math.abs(g - b) < 40;
+    })
+    .toBe(true);
+
+  await change.uncheck();
+  await expect(page.locator('mj-legend')).toContainText('Hiking index');
 });
