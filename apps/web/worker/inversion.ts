@@ -3,6 +3,7 @@
  * szöveg, a futás adata nem kell hozzá. A számok a HungaroMet óránkénti méréseiből valók (Kékestető,
  * Gyöngyös, Eger, Szentlélek), a ballonos mérés a 2026-12-03 00 UTC-s budapesti felszállás.
  */
+import { signed, twoLines } from './figures';
 import type { Article } from './learn';
 
 /** Óránként mért hőmérséklet, °C, 2026. december 1. 0 órától december 5. 0 óráig, magyar idő szerint. */
@@ -24,9 +25,6 @@ interface Figures {
   flow: string;
 }
 
-const signed = (value: number, point: string) =>
-  `${value < 0 ? '−' : '+'}${Math.abs(value).toFixed(1).replace('.', point)}°`;
-
 const HU_FIGURES: Figures = {
   chart:
     'Hőmérséklet december 1. és 4. között. December 1-jén este melegebb lesz a Kékestetőn, mint ' +
@@ -46,7 +44,7 @@ const EN_FIGURES: Figures = {
   chart:
     'Temperature from December 1 to 4. In the evening of December 1 it becomes warmer on Kékestető ' +
     'than in Gyöngyös, and stays so until the morning of December 4. The largest difference is 6.6 ' +
-    'degrees, at 3 pm on December 3.',
+    'degrees, at 15:00 on December 3.',
   day: (day) => `Dec ${day}`,
   number: (value) => signed(value, '.'),
   mountain:
@@ -58,35 +56,17 @@ const EN_FIGURES: Figures = {
   flow: 'cold air flows here',
 };
 
-/** A két hely hőmérséklete; a nevek a vonalak mellett, ezért jelmagyarázat nem kell. */
-function chart(f: Figures): string {
-  const [left, right, top, bottom] = [34, 392, 14, 206];
-  const x = (hour: number) => (left + ((right - left) * hour) / (GYONGYOS.length - 1)).toFixed(1);
-  const y = (value: number) => Number((top + ((bottom - top) * (4 - value)) / 14).toFixed(1));
-  const line = (values: number[]) => `M${values.map((v, i) => `${x(i)} ${y(v)}`).join('L')}`;
-  const [high, low] = [KEKESTETO[MARKED]!, GYONGYOS[MARKED]!];
-  const at = x(MARKED);
-  const levels = [4, 0, -4, -8].map(
-    (v) =>
-      `<path class="${v ? 'grid' : 'zero'}" d="M${left} ${y(v)}H${right}"/>` +
-      `<text x="${left - 5}" y="${y(v) + 4}" text-anchor="end">${String(v).replace('-', '−')}°</text>`,
-  );
-  const days = [0, 1, 2, 3, 4].map(
-    (d) =>
-      `<path class="grid" d="M${x(24 * d)} ${top}V${bottom}"/>` +
-      (d < 4
-        ? `<text x="${x(24 * d + 12)}" y="${bottom + 17}" text-anchor="middle">${f.day(d + 1)}</text>`
-        : ''),
-  );
-  return `<svg class="fig" viewBox="0 0 400 230" role="img" aria-label="${f.chart}">
-${levels.join('')}${days.join('')}
-<path class="gap" d="M${at} ${y(high) + 5}V${y(low) - 5}"/>
-<path class="line low" d="${line(GYONGYOS)}"/><path class="line high" d="${line(KEKESTETO)}"/>
-<circle class="dot high" cx="${at}" cy="${y(high)}" r="4"/><circle class="dot low" cx="${at}" cy="${y(low)}" r="4"/>
-<text class="name" x="${Number(at) - 7}" y="${y(high) - 6}" text-anchor="end">Kékestető ${f.number(high)}</text>
-<text class="name" x="${Number(at) + 2}" y="${y(low) + 20}">Gyöngyös ${f.number(low)}</text>
-</svg>`;
-}
+const chart = (f: Figures) =>
+  twoLines({
+    label: f.chart,
+    high: { name: 'Kékestető', values: KEKESTETO },
+    low: { name: 'Gyöngyös', values: GYONGYOS },
+    marked: MARKED,
+    range: [-10, 4],
+    levels: [4, 0, -4, -8],
+    ticks: [0, 1, 2, 3, 4].map((d) => [24 * d, 24 * d + 12, d < 4 ? f.day(d + 1) : '']),
+    number: f.number,
+  });
 
 function mountain(f: Figures): string {
   return `<svg class="fig sketch" viewBox="0 0 400 250" role="img" aria-label="${f.mountain}">
@@ -211,7 +191,7 @@ valleys and lowlands, and the warmer air above closes it in like a lid. The trap
 a cold pool.</p>
 <section>
 <h2>The Mátra mountains in early December</h2>
-<p>At 3 pm on December 3, 2026, it was 1.6&nbsp;°C on Kékestető, the highest summit in Hungary, and
+<p>At 15:00 on December 3, 2026, it was 1.6&nbsp;°C on Kékestető, the highest summit in Hungary, and
 −5.0&nbsp;°C in Gyöngyös, a town 850 m below it. The summit is usually the colder of the two, by
 4.9&nbsp;°C on average in 2026. That week, however, it was the warmer one for 64 hours in a row.</p>
 ${chart(EN_FIGURES)}
@@ -239,7 +219,7 @@ slopes and collects at the bottom of valleys and basins.</p>
 <p><strong>The air warms up higher above.</strong> In an anticyclone, an area of high pressure, the air
 sinks slowly over a large region. The pressure is higher further down, so the air is compressed and
 warms up, just like in a bicycle pump, by about 1&nbsp;°C for every 100 m. It does not get down to the
-valley, because it stops on top of the heavier cold air. Air warmed this way is very dry: at 1 am on
+valley, because it stops on top of the heavier cold air. Air warmed this way is very dry: at 01:00 on
 December 3 the relative humidity was 11% on Kékestető and 95% in Gyöngyös.</p>
 <p>The boundary between the two layers can be sharp. That night a weather balloon released in
 Budapest measured −9.1&nbsp;°C at 550 m above sea level, and +0.3&nbsp;°C just 300 m higher.</p>
@@ -272,7 +252,7 @@ turn to ice only when they touch something. This is freezing rain.</p>
 <li>Even if there is fog in the valley, the sun may be shining on the summit. Check the webcam before
 you set off.</li>
 <li>Bring several layers. It can get even colder at first on the way up, because the coldest air is often
-just below the top of the fog. At 3 pm on December 3 it was −5.0&nbsp;°C in Gyöngyös, −9.6&nbsp;°C at
+just below the top of the fog. At 15:00 on December 3 it was −5.0&nbsp;°C in Gyöngyös, −9.6&nbsp;°C at
 748 m in the Bükk mountains, and 1.6&nbsp;°C on Kékestető.</li>
 <li>It can be windy on the ridge, so it may feel colder there than the thermometer says.</li>
 <li>The trail can be icy and slippery in the fog.</li>
@@ -282,7 +262,7 @@ just below the top of the fog. At 3 pm on December 3 it was −5.0&nbsp;°C in G
 </section>`,
     source: `<p>Measurements: HungaroMet, Kékestető (1011 m) and Gyöngyös (159 m), also Eger and Szentlélek. The
 balloon measurement is from the collection of the <a href="https://weather.uwyo.edu/upperair/sounding.shtml">University of Wyoming</a> (Budapest,
-December 3, 2026, 1 am). More about inversions:
+December 3, 2026, 01:00). More about inversions:
 <a href="https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/temperature/temperature-inversion">Met Office</a>,
 <a href="https://avalanche.org/avalanche-encyclopedia/weather/temperature-inversion/">Avalanche.org</a>.</p>`,
   },

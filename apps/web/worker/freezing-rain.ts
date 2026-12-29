@@ -259,7 +259,7 @@ ground.</p>
 <p>Freezing drizzle does not need a warm layer. In the low clouds of a cold pool, the droplets stay liquid
 even a few degrees below freezing. When they grow large enough, they fall as fine drizzle and leave the
 same kind of ice behind. At noon on December 3, 2026, the sun was shining on Kékestető, the highest summit
-in Hungary, while Budapest Airport reported freezing drizzle mixed with snow grains at 1 pm.</p>
+in Hungary, while Budapest Airport reported freezing drizzle mixed with snow grains at 13:00.</p>
 </section>
 <section>
 <h2>How often does it happen?</h2>

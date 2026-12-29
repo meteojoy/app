@@ -4,6 +4,7 @@
  * sitemapet a pages.ts innen veszi.
  */
 import type { Lang } from './format';
+import { FOEHN } from './foehn';
 import { FREEZING_RAIN } from './freezing-rain';
 import { INVERSION } from './inversion';
 
@@ -28,6 +29,7 @@ export type Article = Record<Lang, ArticleText> & { path: Record<Lang, string> }
 export const ARTICLES: Record<string, Article> = {
   inversion: INVERSION,
   'freezing-rain': FREEZING_RAIN,
+  foehn: FOEHN,
 };
 
 export const LEARN = {
@@ -37,11 +39,11 @@ export const LEARN = {
     title: 'Tudástár: miért ilyen az idő a hegyen? | MeteoJoy',
     description:
       'Hogyan alakulnak ki azok az időjárási helyzetek, amelyekkel túra közben találkozhatsz? ' +
-      'Közérthető cikkek hazai mérésekkel és tanácsokkal.',
+      'Közérthető cikkek valódi mérésekkel és tanácsokkal.',
     heading: 'Tudástár: miért ilyen az idő?',
     lead:
       'Hogyan alakulnak ki azok az időjárási helyzetek, amelyekkel túra közben találkozhatsz? ' +
-      'Mindegyik cikk egy hazai eset méréseiből indul ki.',
+      'Mindegyik cikk valódi mérésekből indul ki.',
     /** Az oldalak jelölése; a modellekről szóló itt nem lenne igaz, mert mérések vannak rajtuk. */
     notice: 'Tájékoztató adatok. Nem hiteles adat, nem veszélyjelzés.',
   },
@@ -50,11 +52,11 @@ export const LEARN = {
     title: 'Weather explained for hikers | MeteoJoy',
     description:
       'How do the weather situations form that you may meet on a hike? Easy-to-read articles with ' +
-      'measurements from Hungary, and tips.',
+      'real measurements and tips.',
     heading: 'Weather explained for hikers',
     lead:
-      'How do the weather situations form that you may meet on a hike? Every article starts from the ' +
-      'measurements of a real case in Hungary.',
+      'How do the weather situations form that you may meet on a hike? Every article starts from ' +
+      'real measurements.',
     notice: 'For information only. Not certified data, not a weather warning.',
   },
 };
@@ -81,6 +83,7 @@ export const FIGURE_CSS = `
 .temp{stroke:var(--text)}
 .soil{fill:none;stroke:var(--text);stroke-width:3}
 .hill{fill:light-dark(#b4bbc3,#3a444e)}
+.cloud{fill:light-dark(#d3d8dd,#56626e)}
 .arrow,.lid{stroke:var(--text);stroke-width:1.5}
 .lid{stroke-dasharray:5 4}
 `;

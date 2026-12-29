@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { MountainIndex, MountainMonths } from '@meteojoy/contracts';
 import { expect, test } from '@playwright/test';
 import worker from '../worker';
+import { INNSBRUCK, LIENZ, MARKED as FOEHN_HOUR, PATSCHERKOFEL } from '../worker/foehn';
 import { FREEZING_LEVELS } from '../worker/freezing-rain';
 import { GYONGYOS, KEKESTETO, MARKED } from '../worker/inversion';
 import { ARTICLES, PUBLISHED } from '../worker/learn';
@@ -245,6 +246,8 @@ test.describe('the text', () => {
         '/en/learn/temperature-inversion',
         '/hu/tudastar/onos-eso',
         '/en/learn/freezing-rain',
+        '/hu/tudastar/fon-es-bora',
+        '/en/learn/foehn-and-bora',
       ].map((path) => ORIGIN + path),
     );
     expect(urls.map((u) => u[1])).toContain(`${ORIGIN}/hu/bakony`);
@@ -299,6 +302,16 @@ test.describe('the knowledge base', () => {
     expect(text(page)).toContain('220 méterrel feljebb már +3,0');
     // az index az ónos időszakok többségét nem jelzi előre
     expect(text(page)).toContain('az ónos esőt sokszor nem látja előre');
+  });
+
+  test('the foehn is as warm as air sinking from the summit has to be', () => {
+    // 2026. december 18. 0 órától 19. 6 óráig
+    expect([INNSBRUCK.length, LIENZ.length]).toEqual([31, 31]);
+    expect([INNSBRUCK[FOEHN_HOUR], LIENZ[FOEHN_HOUR]]).toEqual([14.1, 2.6]);
+    expect(Math.abs(PATSCHERKOFEL + (2251 - 578) * 0.0098 - INNSBRUCK[FOEHN_HOUR]!)).toBeLessThan(
+      1,
+    );
+    expect(text(article('hu', 'foehn'))).toContain('valóban ennyit mértek');
   });
 
   test('both languages of an article have the same numbers, its sources and the notice', () => {
@@ -659,6 +672,8 @@ test.describe('the Worker', () => {
     '/en/learn/temperature-inversion',
     '/hu/tudastar/onos-eso',
     '/en/learn/freezing-rain',
+    '/hu/tudastar/fon-es-bora',
+    '/en/learn/foehn-and-bora',
     '/hu/map?d=2026-12-26',
   ])
     test(`${path} is readable on a phone and a desktop, in light and dark`, async ({ page }) => {
