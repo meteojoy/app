@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.15.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.14.0...meteojoy-app-v0.15.0) (2026-12-29)
+
+
+### Features
+
+* **web:** scientific mode shows the convective energy and the chance of thunder ([5f96f35](https://github.com/meteojoy/app/commit/5f96f35838a7b93448a5bbda7f8ac0f2e7d34a7c))
+
+
+### Bug Fixes
+
+* **api:** the email code endpoints exist only with an email provider ([2ac9e65](https://github.com/meteojoy/app/commit/2ac9e6546f6e8226dc89501dcbcd8acecacb56ab))
+* **infra:** caddy gets only the two domain names, not the whole .env ([61e810f](https://github.com/meteojoy/app/commit/61e810fc4ddc1a2b0ce4efd9ea9e2b5856e1098a))
+* **web:** the last free day keeps its layer next to the premium days ([f3637ac](https://github.com/meteojoy/app/commit/f3637acb6bf2033a563ad2d50731e1b41275d55d))
+* **web:** the slider handle returns to the middle of the day after every click ([0477317](https://github.com/meteojoy/app/commit/0477317607156ee7240ce054b48bd0798937da13))
+
 ## [0.14.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.13.0...meteojoy-app-v0.14.0) (2026-12-28)
 
 
