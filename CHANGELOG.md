@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.17.0...meteojoy-app-v0.18.0) (2026-12-29)
+
+
+### Features
+
+* **web:** favourite places, ranked by the index of the day ([a6cb350](https://github.com/meteojoy/app/commit/a6cb35091ebc41be75c6a2d83868354a50e9cb4b))
+
 ## [0.17.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.16.0...meteojoy-app-v0.17.0) (2026-12-29)
 
 
