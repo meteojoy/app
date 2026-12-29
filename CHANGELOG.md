@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.17.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.16.0...meteojoy-app-v0.17.0) (2026-12-29)
+
+
+### Features
+
+* **api:** a place on the border names every country ([cbd0bfe](https://github.com/meteojoy/app/commit/cbd0bfe67652ae882d610f7186e61f2480181b8b))
+* **web:** an article on foehn and bora, out at the launch ([1a48413](https://github.com/meteojoy/app/commit/1a484135b7cb2ed701ae14297f580799223f5a5b))
+* **web:** the nearby ranking covers the mountain ranges of Europe ([ab75814](https://github.com/meteojoy/app/commit/ab75814bf5f60230343d4497f69fc0646ffe6671))
+* **web:** the privacy notice covers the Facebook page ([614e151](https://github.com/meteojoy/app/commit/614e151a4b1553d2c28b12506249b459f0f269a6))
+
 ## [0.16.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.15.0...meteojoy-app-v0.16.0) (2026-12-29)
 
 
