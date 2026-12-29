@@ -269,6 +269,11 @@ test.describe('the text', () => {
     expect(rows('en')).toEqual(rows('hu'));
     expect(text(methodPage('hu'))).toContain('átlagosan 8 ponttal tért el ősszel');
     expect(methodPage('hu')).toContain('Nem hiteles adat');
+    // a modell az ónos időszakok többségét nem jelzi előre
+    expect(text(methodPage('hu'))).toContain(
+      'Az ónos esőt viszont a modell sokszor nem látja előre',
+    );
+    expect(text(methodPage('en'))).toContain('the model often misses freezing rain');
     expect(methodPage('hu')).toContain(`hreflang="en" href="${ORIGIN}/en/method">`);
     expect(methodPage('en')).toContain(`hreflang="hu" href="${ORIGIN}/hu/modszer">`);
     expect(html('bakony')).toContain('href="/hu/modszer"');

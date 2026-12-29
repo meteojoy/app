@@ -6,7 +6,7 @@
 import type { Lang } from './format';
 
 /** A szöveg utolsó változása, a sitemapnek. */
-export const CHANGED = '2026-12-28';
+export const CHANGED = '2026-12-29';
 
 interface Method {
   title: string;
@@ -93,7 +93,8 @@ számít:</p>
 <li><strong>Felhőzet:</strong> mennyi napsütésre számíthatsz.</li>
 </ul>
 <p>Egy nagyon rossz tényezőt a többi nem hoz helyre: szakadó esőben a kellemes meleg sem segít.
-Viharos széllökésnél, ónos esőnél és zivatarra hajló időben az index mindig alacsony.</p>
+Ha a modell viharos széllökést, erős zivatarveszélyt vagy ónos esőt jelez, azokra az órákra az index
+mindig alacsony. Az ónos esőt viszont a modell sokszor nem látja előre.</p>
 <p>Az index a kellemességről szól, nem a biztonságról. Magas index mellett is lehet veszélyes egy
 túra.</p>
 </section>
@@ -173,7 +174,8 @@ fine. Four things count:</p>
 <li><strong>Cloud cover:</strong> how much sunshine to expect.</li>
 </ul>
 <p>The others cannot make up for one very bad factor: pleasant warmth does not help in pouring rain.
-With gale-force gusts, freezing rain or thundery weather the index is always low.</p>
+If the model predicts gale-force gusts, freezing rain or a high risk of thunderstorms, the index for
+those hours is always low. However, the model often misses freezing rain.</p>
 <p>The index is about comfort, not safety. A hike can be dangerous even when the index is high.</p>
 </section>
 <section>
