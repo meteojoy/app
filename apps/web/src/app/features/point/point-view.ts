@@ -128,6 +128,35 @@ export function pointView(
   return { premium: false, day, activities, best, hours, why, predictability, outlook };
 }
 
+/** Egy nap indexe egy futás szerint. */
+export interface DayRevision {
+  /** A futás ideje. */
+  run: string;
+  value: number;
+}
+
+/**
+ * Hogyan változott a nap indexe: az elmúlt öt nap futásainak napi értéke a pontban, a legrégebbi
+ * elöl, a végén a mostani futás (ugyanaz a szám, mint a térkép napi kockáján).
+ */
+export function dayRevisions(
+  manifest: Manifest,
+  series: PointSeries,
+  activity: string,
+  day: string,
+): DayRevision[] {
+  const d = series.pack.days.indexOf(day);
+  const past = (manifest.points?.fields ?? []).filter(
+    (f) => f.kind === 'past_day_mean' && f.activity === activity,
+  );
+  return [...past, { id: `${activity}/day_mean`, run: manifest.run.time }].flatMap(
+    ({ id, run }) => {
+      const value = series.values.get(id)?.[d];
+      return run && value != null ? [{ run, value }] : [];
+    },
+  );
+}
+
 /** Ennyi óránként értendő a futás `thunder` mezője (a pipeline mérési ablaka). */
 const THUNDER_HOURS = 3;
 

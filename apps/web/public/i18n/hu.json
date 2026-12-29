@@ -123,6 +123,13 @@
         "title": "Következő napok · ENS-sáv 10–90%",
         "day": "{{ day }}: index {{ value }}, a változatok többsége {{ low }} és {{ high }} között, megbízhatóság {{ share }}%"
       },
+      "revisions": {
+        "title": "Így változott az előrejelzés – {{ day }}",
+        "range": "Az utolsó {{ count }} előrejelzésben {{ low }} és {{ high }} között járt a napi index.",
+        "up": "Az előző óta {{ points }} ponttal nőtt.",
+        "down": "Az előző óta {{ points }} ponttal csökkent.",
+        "same": "Az előző óta nem változott."
+      },
       "peak": {
         "summit": "Csúcson, {{ time }}",
         "feels": "hőérzet {{ value }}",

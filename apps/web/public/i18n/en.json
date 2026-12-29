@@ -123,6 +123,13 @@
         "title": "Next days · ENS range 10–90%",
         "day": "{{ day }}: index {{ value }}, most scenarios between {{ low }} and {{ high }}, predictability {{ share }}%"
       },
+      "revisions": {
+        "title": "How the forecast has changed – {{ day }}",
+        "range": "In the last {{ count }} forecasts the daily index was between {{ low }} and {{ high }}.",
+        "up": "It rose by {{ points }} since the previous one.",
+        "down": "It fell by {{ points }} since the previous one.",
+        "same": "It has not changed since the previous one."
+      },
       "peak": {
         "summit": "Summit, {{ time }}",
         "feels": "feels like {{ value }}",

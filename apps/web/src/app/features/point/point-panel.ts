@@ -24,7 +24,8 @@ import { Meteogram } from './meteogram';
 import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
 import { formatValue, peakView } from './peak-view';
-import { bestStart, pointView, sunshineHours } from './point-view';
+import { bestStart, dayRevisions, pointView, sunshineHours } from './point-view';
+import { Revisions } from './revisions';
 import { ShareButton } from './share-button';
 import { SunLine } from './sun-line';
 import { YearChart } from './year-chart';
@@ -59,6 +60,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
     Meteogram,
     Outlook,
     PeakTable,
+    Revisions,
     ShareButton,
     SheetHandle,
     SunLine,
@@ -214,6 +216,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                   [lang]="lang()"
                   (picked)="picked.emit($event)"
                 />
+                <mj-revisions [runs]="revisions()" [day]="day()" [lang]="lang()" />
               </div>
               @if (series().value(); as data) {
                 @defer (on viewport) {
@@ -449,6 +452,10 @@ export class PointPanel {
   });
 
   protected readonly day = computed(() => frameDay(this.frame()));
+  protected readonly revisions = computed(() => {
+    const series = this.series().value();
+    return series ? dayRevisions(this.manifest(), series, this.activity(), this.day()) : [];
+  });
   protected readonly sunshine = computed(() => {
     const series = this.series().value();
     return series ? sunshineHours(series, this.day(), this.point()) : null;

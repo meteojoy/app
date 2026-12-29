@@ -418,6 +418,37 @@ test('scientific mode splits the index into points that add up, and lives in the
   await expect(page).not.toHaveURL(/m=sci/);
 });
 
+test('the details show how the forecast of the day has changed', async ({ page }) => {
+  // a mintafutásnak nincs előzménye: a napi ENS-sáv két széle áll két korábbi futás helyén
+  const past: Record<string, string> = {
+    'hiking/day_low': '2026-12-08T00:00:00Z',
+    'hiking/day_high': '2026-12-08T12:00:00Z',
+  };
+  await page.route('**/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    for (const field of manifest.points.fields) {
+      const run = past[field.id];
+      if (run) Object.assign(field, { id: `${field.id}/past`, kind: 'past_day_mean', run });
+    }
+    await route.fulfill({ json: manifest });
+  });
+  await page.goto(
+    `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+  );
+  await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
+  const chart = page.locator('mj-revisions');
+  await expect(chart.locator('figcaption')).toHaveText(/Wednesday$/);
+  await expect(chart.locator('.dot')).toHaveCount(3);
+  await expect(chart.locator('.label')).toHaveText(['Tue', '', 'Wed']);
+  // az utolsó oszlop a mostani futás: ugyanaz a szám, mint a buborékban
+  const [low, high, now] = (await chart.locator('.value').allInnerTexts()).map(Number);
+  await expect(page.locator('mj-point-summary .value')).toHaveText(String(now));
+  await expect(chart.locator('p')).toHaveText(
+    `In the last 3 forecasts the daily index was between ${low} and ${high}. ` +
+      `It fell by ${high! - now!} since the previous one.`,
+  );
+});
+
 test('the details fit the panel when it gets narrower', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 900 });
   await page.goto(

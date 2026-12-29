@@ -1,7 +1,14 @@
 import type { Manifest, PointField, PointPack } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
 import type { IndexLayer } from '../map/frames';
-import { bestStart, inDarkness, pointView, sunshineHours, thunderChance } from './point-view';
+import {
+  bestStart,
+  dayRevisions,
+  inDarkness,
+  pointView,
+  sunshineHours,
+  thunderChance,
+} from './point-view';
 
 const field = (f: Partial<PointField> & Pick<PointField, 'id' | 'kind'>): PointField => ({
   type: 'i16',
@@ -197,6 +204,38 @@ describe('thunderChance', () => {
     // két háromórás időszak, utána három óra (16–18 UTC) még világos, 40%-kal
     expect(chance.value).toBeCloseTo(100 * (1 - 0.8 * 0.7 * 0.6), 0);
     expect(chance.at).toEqual(new Date('2026-07-01T16:00:00Z'));
+  });
+});
+
+describe('dayRevisions', () => {
+  const past = (activity: string, run: string) =>
+    field({ id: `${activity}/day_mean/${run}`, kind: 'past_day_mean', activity, run });
+  const runs = {
+    ...manifest,
+    run: { time: '2026-12-09T00:00:00Z' },
+    points: { fields: [past('hiking', 'a'), past('cycling', 'a'), past('hiking', 'b')] },
+  } as unknown as Manifest;
+  const said = {
+    pack: { ...pack, days: ['2026-12-09', '2026-12-10'] },
+    values: new Map<string, (number | null)[]>([
+      ['hiking/day_mean', [50, 60]],
+      ['hiking/day_mean/a', [40, null]],
+      ['cycling/day_mean/a', [10, 10]],
+      ['hiking/day_mean/b', [45, 70]],
+    ]),
+  };
+
+  it('lists what each run said about the day, the current one last', () => {
+    expect(dayRevisions(runs, said, 'hiking', '2026-12-09')).toEqual([
+      { run: 'a', value: 40 },
+      { run: 'b', value: 45 },
+      { run: '2026-12-09T00:00:00Z', value: 50 },
+    ]);
+  });
+
+  it('leaves out the runs that did not reach the day, and gives nothing outside the pack', () => {
+    expect(dayRevisions(runs, said, 'hiking', '2026-12-10').map((r) => r.value)).toEqual([70, 60]);
+    expect(dayRevisions(runs, said, 'hiking', '2026-12-11')).toEqual([]);
   });
 });
 
