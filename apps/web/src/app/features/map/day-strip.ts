@@ -46,7 +46,7 @@ const SCROLL_MARGIN = 56;
           [attr.aria-label]="t('time')"
           [attr.aria-valuetext]="valueText()"
           (input)="drag(range.valueAsNumber)"
-          (change)="snap()"
+          (change)="snap(range)"
         />
         @if (tipHour() || tipPremium()) {
           <span class="tip" aria-hidden="true">
@@ -303,7 +303,9 @@ export class DayStrip {
     this.position.set(hoursToPosition(this.stepHours(), hours));
   }
 
-  protected snap(): void {
+  protected snap(range: HTMLInputElement): void {
     this.position.set(Math.round(this.position()));
+    // ha a kocka nem változott, a kötés sem fut le, és a fogantyú a kattintás helyén maradna
+    range.valueAsNumber = this.hours();
   }
 }

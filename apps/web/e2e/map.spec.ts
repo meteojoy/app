@@ -265,6 +265,10 @@ test('the day strip shows the day index and switches the day', async ({ page }) 
   const days = page.getByRole('group', { name: 'Days' }).getByRole('button');
   await expect(days.first()).toHaveAttribute('aria-pressed', 'true');
   await expect(days.first()).toHaveAttribute('aria-label', /: index \d+$/);
+  // a nap szélére kattintva a fogantyú a nap közepére (12 óra) ugrik
+  const slider = page.locator('mj-day-strip input[type="range"]');
+  await slider.click({ position: { x: 30, y: 12 } });
+  await expect(slider).toHaveValue('12');
   await days.nth(1).click();
   await expect(page).toHaveURL(/d=2026-12-10/);
   await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
