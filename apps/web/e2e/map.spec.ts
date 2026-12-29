@@ -387,6 +387,11 @@ test('scientific mode splits the index into points that add up, and lives in the
   await expect(page.locator('mj-point-summary .value')).toHaveText(String(day));
   await expect(page.locator('mj-breakdown')).toContainText(/Biggest loss: .+ \(.+, \d{2}:\d{2}\)/);
 
+  // a meteogram negyedik sávja: konvektív energia és zivatar esélye
+  const storm = page.getByRole('img', { name: /^Convective energy \(CAPE\) up to \d+ J\/kg/ });
+  await page.locator('figure.mj-meteogram').scrollIntoViewIfNeeded();
+  await expect(storm.locator('canvas')).toBeVisible();
+
   // egy órára mutatva a számok arra az órára szólnak, elhagyva visszaállnak
   const strip = table.locator('svg').first();
   await strip.hover({ position: { x: 5, y: 10 } });
@@ -402,6 +407,7 @@ test('scientific mode splits the index into points that add up, and lives in the
   });
   await mode.click();
   await expect(table).toHaveCount(0);
+  await expect(storm).toHaveCount(0);
   await expect(page).not.toHaveURL(/m=sci/);
 });
 

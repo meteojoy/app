@@ -39,13 +39,16 @@ interface Drawn {
   edge?: 'low' | 'high';
 }
 interface Chart {
-  id: 'index' | 'temperature' | 'wind';
+  id: 'index' | 'temperature' | 'wind' | 'storm';
   lines: Line[];
   /** Bal és (ha van) jobb tengely: skála és legalább ekkora tartomány (az adat tágíthatja). */
   axes: { scale: string; range?: [number, number] }[];
 }
 
-/** A pont idősorai három összekapcsolt sávban: index, hőmérséklet és csapadék, szél és felhőzet. */
+/**
+ * A pont idősorai összekapcsolt sávokban: index, hőmérséklet és csapadék, szél és felhőzet;
+ * tudományos módban a zivatar is (konvektív energia és esély).
+ */
 @Component({
   selector: 'mj-meteogram',
   imports: [TranslocoDirective],
@@ -72,6 +75,7 @@ export class Meteogram {
   readonly activity = input.required<string>();
   readonly frame = input.required<IndexLayer>();
   readonly lang = input.required<string>();
+  readonly scientific = input(false);
 
   private readonly transloco = inject(TranslocoService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -86,6 +90,17 @@ export class Meteogram {
   protected readonly charts = computed<Chart[]>(() => {
     this.lang(); // a feliratok nyelve
     const t = (key: string) => this.transloco.translate(`map.meteogram.${key}`);
+    const storm: Chart = {
+      id: 'storm',
+      lines: [
+        { field: 'cape', label: t('cape'), color: '--mj-chart-cape', kind: 'area' },
+        { field: 'thunder', label: t('thunder'), color: '--mj-chart-thunder', scale: 'c' },
+      ],
+      axes: [
+        { scale: 'y', range: [0, 500] },
+        { scale: 'c', range: [0, 50] },
+      ],
+    };
     return [
       {
         id: 'index',
@@ -128,6 +143,7 @@ export class Meteogram {
           { scale: 'c', range: [0, 100] },
         ],
       },
+      ...(this.scientific() && this.series().values.has('cape') ? [storm] : []),
     ];
   });
 
@@ -157,6 +173,10 @@ export class Meteogram {
         precip: Math.max(0, ...precip).toFixed(1),
       }),
       wind: t('wind', { max: round(Math.max(0, ...gust)) }),
+      storm: t('storm', {
+        cape: round(Math.max(0, ...finite('cape'))),
+        max: round(Math.max(0, ...finite('thunder'))),
+      }),
     };
   });
 
@@ -207,7 +227,7 @@ export class Meteogram {
       const opts: uPlot.Options = {
         width: plotWidth(plot),
         height: HEIGHT + (last ? TIME_AXIS - PADDING : 0),
-        // jobb tengely nélkül is marad a helye, hogy a három időtengely egybeessen
+        // jobb tengely nélkül is marad a helye, hogy az időtengelyek egybeessenek
         padding: [PADDING, chart.axes[1] ? 0 : VALUE_AXIS, last ? 0 : PADDING, 0],
         cursor: { sync: { key: 'mj-meteogram' }, points: { size: 6 } },
         legend: { live: true },

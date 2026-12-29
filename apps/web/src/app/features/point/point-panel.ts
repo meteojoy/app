@@ -211,6 +211,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                     [activity]="activity()"
                     [frame]="frame()"
                     [lang]="lang()"
+                    [scientific]="scientific()"
                   />
                 } @placeholder {
                   <p>{{ t('chartLoading') }}</p>
