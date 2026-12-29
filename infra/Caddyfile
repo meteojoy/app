@@ -4,6 +4,14 @@
 # Így a szerver IP-jén a Cloudflare megkerülésével nem érhető el az API.
 {
 	admin off
+	# Hibánál (pl. az API újraindul) a kérés is a naplóba kerül: a látogató IP-címe a fejlécekben, a
+	# keresett szöveg és a hely a lekérdezésben van, ezért ezek kimaradnak.
+	log {
+		format filter {
+			request>headers delete
+			request>uri regexp \?.* ""
+		}
+	}
 }
 
 (common) {
