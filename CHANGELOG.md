@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.16.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.15.0...meteojoy-app-v0.16.0) (2026-12-29)
+
+
+### Features
+
+* **contracts:** a layer for how the daily index has changed since yesterday ([55ac74a](https://github.com/meteojoy/app/commit/55ac74a2201ff0564c55e1e4b72194fbcd42abc2))
+* **contracts:** extremes of the forecast by country ([6cc7ae4](https://github.com/meteojoy/app/commit/6cc7ae47ab218d0adb0f20f59f284ae5707cfb6f))
+* **contracts:** the point pack may hold the daily index of earlier runs ([2acf40d](https://github.com/meteojoy/app/commit/2acf40d11ac94c53cf015d079238073f3b3fe602))
+* **web:** a calendar to subscribe to for every mountain range ([15bde8f](https://github.com/meteojoy/app/commit/15bde8fa76fba59733373bac2f86d12cac936d19))
+* **web:** a knowledge base on inversions and freezing rain, out at the launch ([49654ce](https://github.com/meteojoy/app/commit/49654cefd8af88070731684902d7179636a9cd32))
+* **web:** a map layer shows where the forecast has changed since yesterday ([780e5b5](https://github.com/meteojoy/app/commit/780e5b5d93a29d060d4020a9e9128832d8ff3705))
+* **web:** extremes by country, and the header buttons in a menu ([72056a1](https://github.com/meteojoy/app/commit/72056a1df766d8114392672d2ae5af0b96c05ad3))
+* **web:** the details chart how the forecast of the day has changed in five days ([4d18219](https://github.com/meteojoy/app/commit/4d182193a207b28907ea003f89ed72b0a937d0d2))
+* **web:** the details say in a sentence what holds the index back and when ([305a9e1](https://github.com/meteojoy/app/commit/305a9e1257e0a3af122baadbac4dcce516b4a705))
+
+
+### Bug Fixes
+
+* **api:** a failed query no longer writes its parameters to the log ([2bd776c](https://github.com/meteojoy/app/commit/2bd776c75cd6b30bbc266665c4f3b766425a689a))
+* **infra:** caddy error logs leave out the visitor's address and the search text ([4949002](https://github.com/meteojoy/app/commit/494900267b62a086030e3939e7b92bfc68a10099))
+* **web:** the method page says that the model often misses freezing rain ([bd08094](https://github.com/meteojoy/app/commit/bd0809473c6be86873a39cc63913d582e48c1490))
+
 ## [0.15.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.14.0...meteojoy-app-v0.15.0) (2026-12-29)
 
 
