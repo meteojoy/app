@@ -26,7 +26,10 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     ports: ['443:443']
-    env_file: .env
+    # csak a Caddyfile két változója: a jelszavak és a belépés titkai nem tartoznak rá
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+      API_STAGING_DOMAIN: ${API_STAGING_DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./certs:/certs:ro
