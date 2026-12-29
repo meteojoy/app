@@ -56,6 +56,17 @@ describe('frames', () => {
     expect(blendAt([], 0)).toBeUndefined();
   });
 
+  it('keeps the last free frame until the slider is closer to the premium one', () => {
+    const [free, last] = framesOf(manifest, 'hiking', 'day');
+    const premium = { ...last!, access: 'premium' } as IndexLayer;
+    const days = [free!, last!, premium];
+    for (const position of [1, 1.4]) {
+      expect(blendAt(days, position)).toEqual({ from: last, to: last, mix: 0 });
+    }
+    expect(blendAt(days, 1.6)).toEqual({ from: premium, to: premium, mix: 0 });
+    expect(blendAt(days, 0.9)).toEqual({ from: free, to: last, mix: 0.9 });
+  });
+
   it('finds a frame by its URL key and falls back to the first one', () => {
     const days = framesOf(manifest, 'hiking', 'day');
     expect(frameIndex(days, '2026-12-10')).toBe(1);

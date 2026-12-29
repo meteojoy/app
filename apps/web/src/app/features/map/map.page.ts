@@ -743,7 +743,9 @@ export default class MapPage implements MapHost {
       return;
     }
     if (!overlay) return;
-    const next = frames[Math.min(frames.indexOf(blend.to) + 1, frames.length - 1)];
+    // a Premium kocka csempéi nem tölthetők le (403), előre sem kérjük őket
+    const following = frames[Math.min(frames.indexOf(blend.to) + 1, frames.length - 1)];
+    const next = following?.access === 'free' ? following : undefined;
     const nextCertainty = certainty && next && this.predictability().get(frameKey(next));
     const thunder = this.thunder();
     const onTileLoad = () => this.tileLoads.update((n) => n + 1);

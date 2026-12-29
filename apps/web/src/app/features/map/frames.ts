@@ -56,12 +56,19 @@ export interface Blend<L extends Layer = IndexLayer> {
   mix: number;
 }
 
-/** A csúszka folytonos pozíciója (0 … n−1) → a két szomszédos kocka és a keverési arány. */
+/**
+ * A csúszka folytonos pozíciója (0 … n−1) → a két szomszédos kocka és a keverési arány. Ingyenes és
+ * Premium kocka nem keveredik: ott a közelebbi látszik, így az utolsó ingyenes nap végig kint marad.
+ */
 export function blendAt(frames: readonly IndexLayer[], position: number): Blend | undefined {
   if (frames.length === 0) return undefined;
   const p = Math.min(Math.max(position, 0), frames.length - 1);
   const i = Math.floor(p);
   const j = Math.min(i + 1, frames.length - 1);
+  if (frames[i].access !== frames[j].access) {
+    const nearest = frames[Math.round(p)];
+    return { from: nearest, to: nearest, mix: 0 };
+  }
   return { from: frames[i], to: frames[j], mix: p - i };
 }
 
