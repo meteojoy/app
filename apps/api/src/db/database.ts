@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { DrizzleQueryError } from 'drizzle-orm';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
@@ -7,6 +8,17 @@ export type Database = NodePgDatabase & { $client: Pool };
 
 /** A migrációk (`drizzle-kit generate`): a forrásból és a buildből is két szinttel feljebb. */
 const MIGRATIONS = fileURLToPath(new URL('../../drizzle', import.meta.url));
+
+/**
+ * A Drizzle a hibás lekérdezés paramétereit is az üzenetbe írja, így a naplóba kerülne a
+ * keresőszöveg, a hely, az e-mail-cím vagy a munkamenet kulcsa. Az adatkezelési tájékoztató szerint
+ * ezeket nem mentjük, ezért a hiba már nélkülük jön létre: a konstruktor `params` értékadása ide fut.
+ */
+Object.defineProperty(DrizzleQueryError.prototype, 'params', {
+  set(this: DrizzleQueryError) {
+    this.message = `Failed query: ${this.query}`;
+  },
+});
 
 /**
  * Kapcsolat és migrálás. Környezetenként egy API-példány fut (infra/compose.yml), ezért az
