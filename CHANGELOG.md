@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.19.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.18.0...meteojoy-app-v0.19.0) (2026-12-29)
+
+
+### Features
+
+* **api:** the search finds places by their alternative names ([d0e5a84](https://github.com/meteojoy/app/commit/d0e5a84f6f5095790bd19404a2f6227f43e33fd9))
+* **web:** solar radiation in the scientific meteogram ([2e47996](https://github.com/meteojoy/app/commit/2e47996aaa864de831bb632b3beb20600b54111a))
+* **web:** the bubble shows the sky with an icon, the kinds of cloud and the temperature ([a42a72f](https://github.com/meteojoy/app/commit/a42a72f16f9e70803754b94efae99c56ade5ce2c))
+
 ## [0.18.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.17.0...meteojoy-app-v0.18.0) (2026-12-29)
 
 
