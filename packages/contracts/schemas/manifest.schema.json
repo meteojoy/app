@@ -511,6 +511,7 @@
                   "score",
                   "cutoff",
                   "day_mean",
+                  "past_day_mean",
                   "best_window",
                   "best_window_start",
                   "predictability",
@@ -520,7 +521,7 @@
                   "low",
                   "high"
                 ],
-                "description": "predictability, day_predictability: as the predictability layer, per step or per day. day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted so that the ensemble median falls on day_mean. low, high: the same per step for the step field whose id is this id without the /low or /high suffix (an index or a variable); for precipitation the raw ensemble range, not shifted."
+                "description": "predictability, day_predictability: as the predictability layer, per step or per day. day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted so that the ensemble median falls on day_mean. low, high: the same per step for the step field whose id is this id without the /low or /high suffix (an index or a variable); for precipitation the raw ensemble range, not shifted. past_day_mean: day_mean as an earlier run of the last five days had it, one field per run, oldest first; runs with another version of the activity are left out."
               },
               "variable": {
                 "description": "For variable and score fields.",
@@ -536,6 +537,12 @@
                 "description": "For score fields.",
                 "type": "string",
                 "minLength": 1
+              },
+              "run": {
+                "description": "For past_day_mean fields: time of that run.",
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
               },
               "type": {
                 "type": "string",
@@ -649,6 +656,7 @@
                   "score",
                   "cutoff",
                   "day_mean",
+                  "past_day_mean",
                   "best_window",
                   "best_window_start",
                   "predictability",
@@ -658,7 +666,7 @@
                   "low",
                   "high"
                 ],
-                "description": "predictability, day_predictability: as the predictability layer, per step or per day. day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted so that the ensemble median falls on day_mean. low, high: the same per step for the step field whose id is this id without the /low or /high suffix (an index or a variable); for precipitation the raw ensemble range, not shifted."
+                "description": "predictability, day_predictability: as the predictability layer, per step or per day. day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted so that the ensemble median falls on day_mean. low, high: the same per step for the step field whose id is this id without the /low or /high suffix (an index or a variable); for precipitation the raw ensemble range, not shifted. past_day_mean: day_mean as an earlier run of the last five days had it, one field per run, oldest first; runs with another version of the activity are left out."
               },
               "variable": {
                 "description": "For variable and score fields.",

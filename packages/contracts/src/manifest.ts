@@ -93,6 +93,7 @@ export const PointField = z
         'score',
         'cutoff',
         'day_mean',
+        'past_day_mean',
         'best_window',
         'best_window_start',
         'predictability',
@@ -107,11 +108,14 @@ export const PointField = z
           'day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted ' +
           'so that the ensemble median falls on day_mean. low, high: the same per step for the ' +
           'step field whose id is this id without the /low or /high suffix (an index or a ' +
-          'variable); for precipitation the raw ensemble range, not shifted.',
+          'variable); for precipitation the raw ensemble range, not shifted. ' +
+          'past_day_mean: day_mean as an earlier run of the last five days had it, one field per ' +
+          'run, oldest first; runs with another version of the activity are left out.',
       ),
     variable: z.string().min(1).optional().describe('For variable and score fields.'),
     activity: z.string().min(1).optional().describe('For every field except variables.'),
     factor: z.string().min(1).optional().describe('For score fields.'),
+    run: z.iso.datetime().optional().describe('For past_day_mean fields: time of that run.'),
     type: z.enum(['i16', 'u8']).describe('Little-endian.'),
     scale: z.number().positive(),
     offset: z.number(),
