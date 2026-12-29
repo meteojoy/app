@@ -98,6 +98,36 @@
         "at": "{{ from }} körül"
       },
       "cutoff": "Egy határérték túllépve, ezért az index korlátozva.",
+      "sky": {
+        "cover": {
+          "0": "Derült ég",
+          "1": "Gyengén felhős",
+          "2": "Közepesen felhős",
+          "3": "Erősen felhős",
+          "4": "Borult"
+        },
+        "precipitation": {
+          "rain": "eső",
+          "shower": "zápor",
+          "sleet": "havas eső",
+          "snow": "havazás",
+          "snowShower": "hózápor",
+          "ice": "ónos eső"
+        },
+        "thunder": "zivatar lehet",
+        "clouds": {
+          "cirrus": "pehelyfelhő",
+          "cirrostratus": "fátyolfelhő",
+          "altocumulus": "párnafelhő",
+          "altostratus": "lepelfelhő",
+          "cumulus": "gomolyfelhő",
+          "stratocumulus": "gomolyos rétegfelhő",
+          "stratus": "alacsony rétegfelhő",
+          "nimbostratus": "esőrétegfelhő",
+          "cumulonimbus": "zivatarfelhő"
+        },
+        "highest": "Napközben legfeljebb {{ value }} °C."
+      },
       "night": "Éjszaka",
       "nightNote": "Sötétben az index nem értelmezhető.",
       "factors": {

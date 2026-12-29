@@ -98,6 +98,7 @@ test('the open menu passes the WCAG rules', async ({ page }) => {
 
 for (const [name, url, ready, signedIn = false] of VIEWS) {
   test(`${name} passes the WCAG rules on a desktop and a phone`, async ({ page }) => {
+    test.slow(); // több nézet, mindegyikben egy teljes axe-kör
     await mock(page, signedIn);
     await page.clock.setFixedTime('2026-12-09T10:00:00Z');
     await page.goto(url);

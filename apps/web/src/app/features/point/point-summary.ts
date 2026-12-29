@@ -1,7 +1,7 @@
 import { Component, type Resource, computed, inject, input, output } from '@angular/core';
 import type { Manifest } from '@meteojoy/contracts';
 import { RouterLink } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { SignInMethods } from '../../core/account/account';
 import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
@@ -14,6 +14,8 @@ import { type LatLon, pointSubtitle } from './point-panel';
 import { compass, formatValue, peakView, ratedView } from './peak-view';
 import { inDarkness, sunshineHours, thunderChance, verdict } from './point-view';
 import { ShareButton } from './share-button';
+import { type Sky, skyAt } from './sky';
+import { SkyIcon } from './sky-icon';
 import { SunLine } from './sun-line';
 import { WindArrow } from './wind-arrow';
 
@@ -24,7 +26,7 @@ import { WindArrow } from './wind-arrow';
  */
 @Component({
   selector: 'mj-point-summary',
-  imports: [RouterLink, TranslocoDirective, ShareButton, SunLine, WindArrow],
+  imports: [RouterLink, TranslocoDirective, ShareButton, SkyIcon, SunLine, WindArrow],
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section *transloco="let t; prefix: 'map.point'" [attr.aria-label]="t('title')">
@@ -100,7 +102,16 @@ import { WindArrow } from './wind-arrow';
               <p class="certainty">{{ t('predictability', { value: format(share) }) }}</p>
             }
           </div>
+          @if (sky(); as sky) {
+            <div class="sky">
+              <mj-sky-icon [sky]="sky" />
+              <strong>{{ value(sky.temperature) }}°</strong>
+            </div>
+          }
         </div>
+        @if (sky(); as sky) {
+          <p class="note">{{ skyText(sky) }}</p>
+        }
         @if (score.night) {
           <p class="note">{{ t('nightNote') }}</p>
         }
@@ -313,6 +324,21 @@ import { WindArrow } from './wind-arrow';
         stroke-width: 3.5;
       }
     }
+    .sky {
+      display: grid;
+      justify-items: center;
+      margin-inline-start: auto;
+
+      mj-sky-icon {
+        inline-size: 3rem;
+        block-size: 3rem;
+      }
+      strong {
+        font: var(--mj-font-title);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+    }
     .track {
       stroke: var(--mj-chart-grid);
     }
@@ -432,6 +458,7 @@ export class PointSummary {
   readonly toggled = output();
 
   protected readonly favorites = inject(Favorites);
+  private readonly transloco = inject(TranslocoService);
 
   protected readonly view = computed(() => {
     const series = this.series().value();
@@ -477,10 +504,19 @@ export class PointSummary {
       gust: top.gust[k] ?? null,
       cloud: top.cloud[k] ?? null,
       freezingLevel: view.freezingLevel[k] ?? null,
+      precip: view.precip[k] ?? null,
+      snow: top.snow[k] ?? null,
       units: view.units,
     };
   });
   protected readonly compass = compass;
+
+  /** Az ég képe és a hőmérséklet; csúcson a csúcsé, ugyanarra az időpontra, mint az index. */
+  protected readonly sky = computed(() => {
+    const series = this.series().value();
+    const summit = this.view()?.summitAt ? this.summit() : null;
+    return series ? skyAt(series, this.frame(), this.point(), summit) : null;
+  });
 
   protected readonly score = computed(() => {
     const id = this.activity();
@@ -535,6 +571,22 @@ export class PointSummary {
 
   private readonly timeFormat = computed(() => clockFormat(this.lang()));
 
+  /** „Erősen felhős, hózápor: gomolyos rétegfelhő és pehelyfelhő. Napközben legfeljebb 4 °C.” */
+  protected skyText(sky: Sky): string {
+    const t = (key: string, params = {}) =>
+      this.transloco.translate<string>(`map.point.sky.${key}`, params, this.lang());
+    const list = new Intl.ListFormat(this.lang(), { type: 'conjunction' });
+    const cover = COVER.filter((from) => sky.oktas >= from).length - 1;
+    const what = [
+      t(`cover.${cover}`),
+      ...(sky.precipitation ? [t(`precipitation.${sky.precipitation}`)] : []),
+      ...(sky.thunder ? [t('thunder')] : []),
+    ].join(', ');
+    const kinds = list.format(sky.clouds.map((kind) => t(`clouds.${kind}`)));
+    const highest = sky.daily ? ` ${t('highest', { value: this.value(sky.temperature) })}` : '';
+    return `${what}${kinds && `: ${kinds}`}.${highest}`;
+  }
+
   protected format(value: number | null): string {
     return value === null ? '–' : value.toLocaleString(this.lang(), { maximumFractionDigits: 0 });
   }
@@ -548,5 +600,8 @@ export class PointSummary {
     return date ? this.timeFormat().format(date) : '–';
   }
 }
+
+/** A borultság szavai ennyi nyolcadtól: derült, gyengén, közepesen, erősen felhős, borult. */
+const COVER = [0, 1, 3, 6, 8] as const;
 
 const iso = (value: string) => new Date(value).toISOString();

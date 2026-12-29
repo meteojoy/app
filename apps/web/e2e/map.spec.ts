@@ -600,6 +600,9 @@ test('a listed peak shows its summit forecast and the three-level table', async 
   await expect(score.locator('.activity')).toHaveText('Hiking · Summit, 12:00');
   await expect(score.locator('.verdict')).toHaveText('Bad');
   await expect(score.locator('.certainty')).toHaveCount(0);
+  // az ég képe mellett is a csúcs hőmérséklete áll
+  await expect(score.locator('.sky')).toHaveText('-1°');
+  await expect(page.locator('mj-point-summary .note').first()).toHaveText('Partly cloudy.');
   await expect(summit.getByRole('img')).toHaveAccessibleName('west wind');
 
   await page.getByRole('button', { name: 'Details' }).click();

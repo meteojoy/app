@@ -98,6 +98,36 @@
         "at": "around {{ from }}"
       },
       "cutoff": "A limit is exceeded, so the index is capped.",
+      "sky": {
+        "cover": {
+          "0": "Clear sky",
+          "1": "A few clouds",
+          "2": "Partly cloudy",
+          "3": "Mostly cloudy",
+          "4": "Overcast"
+        },
+        "precipitation": {
+          "rain": "rain",
+          "shower": "showers",
+          "sleet": "sleet",
+          "snow": "snow",
+          "snowShower": "snow showers",
+          "ice": "freezing rain"
+        },
+        "thunder": "thunderstorms possible",
+        "clouds": {
+          "cirrus": "cirrus",
+          "cirrostratus": "cirrostratus",
+          "altocumulus": "altocumulus",
+          "altostratus": "altostratus",
+          "cumulus": "cumulus",
+          "stratocumulus": "stratocumulus",
+          "stratus": "low stratus",
+          "nimbostratus": "nimbostratus",
+          "cumulonimbus": "cumulonimbus"
+        },
+        "highest": "Up to {{ value }} °C during the day."
+      },
       "night": "Night",
       "nightNote": "The index is not meaningful in the dark.",
       "factors": {
