@@ -80,6 +80,12 @@ export const Layer = z.discriminatedUnion('kind', [
       'Share of the ensemble members (0–100 %) whose index lies within ±15 points of the ' +
         'ensemble median, for the index layer of the same activity and time.',
     ),
+  z
+    .object({ kind: z.literal('change'), activity: z.string().min(1), ...layerBase })
+    .describe(
+      'How much the daily index has changed (−100 to 100 points) since the run about a day ' +
+        'earlier (24–36 hours); only for free days, left out when there is no such run.',
+    ),
 ]);
 export type Layer = z.infer<typeof Layer>;
 

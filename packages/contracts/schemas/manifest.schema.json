@@ -449,6 +449,96 @@
             },
             "required": ["kind", "activity", "id", "model", "time", "access", "path", "encoding"],
             "description": "Share of the ensemble members (0–100 %) whose index lies within ±15 points of the ensemble median, for the index layer of the same activity and time."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "change"
+              },
+              "activity": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "model": {
+                "type": "string",
+                "enum": ["ifs", "icon-eu", "ifs-ens", "icon-ch2"],
+                "description": "ifs-ens: the 50 perturbed members of the ECMWF ensemble (predictability layers). icon-ch2: the 2.1 km Alpine model of MeteoSwiss (only in a region)."
+              },
+              "time": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "hour"
+                      },
+                      "valid": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      }
+                    },
+                    "required": ["type", "valid"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "day"
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      }
+                    },
+                    "required": ["type", "date"],
+                    "description": "Daily value (UTC day)."
+                  }
+                ]
+              },
+              "access": {
+                "type": "string",
+                "enum": ["free", "premium"]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^(free|premium)\\/[A-Za-z0-9_\\-./]+$"
+              },
+              "encoding": {
+                "type": "object",
+                "properties": {
+                  "scale": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "offset": {
+                    "type": "number"
+                  },
+                  "nodata": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["scale", "offset", "nodata", "unit"],
+                "description": "value = pixel * scale + offset; a pixel equal to nodata has no value (e.g. sea)."
+              }
+            },
+            "required": ["kind", "activity", "id", "model", "time", "access", "path", "encoding"],
+            "description": "How much the daily index has changed (−100 to 100 points) since the run about a day earlier (24–36 hours); only for free days, left out when there is no such run."
           }
         ]
       }
