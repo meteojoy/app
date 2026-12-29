@@ -8,6 +8,7 @@
  *   /hu/bakony.svg, /hu/top5.svg  ugyanez képként, más honlapokra (picture.ts)
  *   /hu/bakony.ics  ugyanez naptárként, feliratkozáshoz (calendar.ts)
  *   /hu/modszer /en/method  hogyan számoljuk, és mennyit tévedünk (method.ts)
+ *   /hu/tudastar  /en/learn  a tudásbázis és alatta a cikkei (learn.ts)
  *   /hu/map     /en/map     a térkép megosztott linkje (share.ts)
  *   /sitemap.xml
  */
@@ -27,6 +28,7 @@ import {
   number,
   weekday,
 } from './format';
+import { ARTICLES, FIGURE_CSS, LEARN, PUBLISHED, isPublished } from './learn';
 import { CHANGED, METHOD } from './method';
 import { type Picture, PICTURE_WIDTH, draw, pictureHeight } from './picture';
 import { type DayText, TEXT, type Text, WHERE, type WeatherText } from './text';
@@ -69,11 +71,12 @@ interface Context {
   /** A hétvégéből a fájlban lévő napok; ha egy sincs, az összes nap. */
   focus: Day[];
   today: string;
+  now: number;
 }
 
 export interface Address {
   lang: Lang;
-  /** A hegység azonosítója, `METHOD_ID` vagy `MAP_ID`; nélküle a rangsor. */
+  /** A hegység azonosítója, `METHOD_ID`, `LEARN_ID`, egy cikké vagy `MAP_ID`; nélküle a rangsor. */
   id?: string;
   /** A beágyazható kép, nem az oldal; a rangsoré `TOP_ID`. */
   svg?: boolean;
@@ -81,18 +84,31 @@ export interface Address {
   ics?: boolean;
 }
 
-/** A módszer oldala; a címe nyelvenként más. */
+/** A rögzített szövegű oldalak; a címük nyelvenként más. */
 export const METHOD_ID = 'method';
-const METHOD_PATH: Record<Lang, string> = { hu: 'modszer', en: 'method' };
+const LEARN_ID = 'learn';
+const TEXT_PATHS: Record<string, Record<Lang, string>> = {
+  [METHOD_ID]: { hu: 'modszer', en: 'method' },
+  [LEARN_ID]: LEARN.path,
+  ...Object.fromEntries(Object.entries(ARTICLES).map(([id, { path }]) => [id, path])),
+};
+/** A tudásbázis oldala-e; ezek a megjelenésük előtt nem érhetők el. */
+export const isLearn = (id = '') => id === LEARN_ID || Object.hasOwn(ARTICLES, id);
 /** A megosztott térképlink (share.ts); hegység nem kaphatja ezt az azonosítót. */
 export const MAP_ID = 'map';
 const TOP_ID = 'top5';
 
 const path = ({ lang, id = '', svg, ics }: Address) =>
-  `/${lang}/${svg ? `${id || TOP_ID}.svg` : ics ? `${id}.ics` : id === METHOD_ID ? METHOD_PATH[lang] : id}`;
+  `/${lang}/${svg ? `${id || TOP_ID}.svg` : ics ? `${id}.ics` : (TEXT_PATHS[id]?.[lang] ?? id)}`;
 
 /** `/hu/`, `/en/bakony`, `/hu/bakony.svg`, `/hu/bakony.ics`; más címre `null`. A záró perjel hibája is itt derül ki (`canonical`). */
 export function parse(pathname: string): (Address & { canonical: string }) | null {
+  const [, prefix, rest] = /^\/(hu|en)\/(.+?)\/?$/.exec(pathname) ?? [];
+  const text = Object.entries(TEXT_PATHS).find(([, p]) => p.hu === rest || p.en === rest);
+  if (text) {
+    const address = { lang: prefix as Lang, id: text[0] };
+    return { ...address, canonical: path(address) };
+  }
   const match = /^\/(hu|en)(?:\/([a-z0-9-]+)(\.svg|\.ics)?)?\/?$/.exec(pathname);
   if (match?.[3] === '.ics') {
     if (match[2] === METHOD_ID || match[2] === MAP_ID) return null;
@@ -105,8 +121,7 @@ export function parse(pathname: string): (Address & { canonical: string }) | nul
     return { ...address, canonical: path(address) };
   }
   if (!match) return null;
-  const method = Object.values(METHOD_PATH).includes(match[2] ?? '');
-  const address = { lang: match[1] as Lang, id: method ? METHOD_ID : match[2] };
+  const address = { lang: match[1] as Lang, id: match[2] };
   return { ...address, canonical: path(address) };
 }
 
@@ -130,6 +145,7 @@ function contextOf(lang: Lang, { index, updated, months }: Data, now: number): C
     weekend,
     focus: known.length ? known : days,
     today,
+    now,
   };
 }
 
@@ -219,12 +235,13 @@ function embed(t: Text, address: Address, rows: number): string {
 </details>`;
 }
 
-export function sitemap({ index, updated }: Data): string {
-  const urls = [undefined, METHOD_ID, ...Object.keys(index.mountains)].flatMap((id) =>
+export function sitemap({ index, updated }: Data, now: number): string {
+  const texts = Object.keys(TEXT_PATHS).filter((id) => !isLearn(id) || isPublished(now));
+  const urls = [undefined, ...texts, ...Object.keys(index.mountains)].flatMap((id) =>
     LANGS.map(
       (lang) =>
         `<url><loc>${ORIGIN}${path({ lang, id })}</loc>` +
-        `<lastmod>${id === METHOD_ID ? CHANGED : updated}</lastmod>` +
+        `<lastmod>${id === METHOD_ID ? CHANGED : isLearn(id) ? PUBLISHED : updated}</lastmod>` +
         LANGS.map(
           (l) =>
             `<xhtml:link rel="alternate" hreflang="${l}" href="${ORIGIN}${path({ lang: l, id })}"/>`,
@@ -256,6 +273,36 @@ export function methodPage(lang: Lang): string {
     main: `\n<h1>${heading}</h1>${main}`,
   });
 }
+
+/** A tudásbázis gyűjtőoldala vagy egy cikke; a megjelenése idejét a hívó nézi. */
+export function learnPage({ lang, id = LEARN_ID }: Address): string {
+  const t = TEXT[lang];
+  const learn = LEARN[lang];
+  const address = { lang, id };
+  const article = ARTICLES[id]?.[lang];
+  const { title, description, heading } = article ?? learn;
+  const list = Object.entries(ARTICLES).map(
+    ([key, { [lang]: a }]) =>
+      `<h2><a href="${path({ lang, id: key })}">${a.name}</a></h2>\n<p>${a.description}</p>`,
+  );
+  return layout({
+    address,
+    t,
+    title,
+    description,
+    crumbs: [
+      [learn.name, path({ lang, id: LEARN_ID })],
+      ...(article ? [[article.name, path(address)] as [string, string]] : []),
+    ],
+    main: `\n<h1>${heading}</h1>${article?.main ?? `\n<p>${learn.lead}</p>\n${list.join('\n')}`}`,
+    css: article && FIGURE_CSS,
+    source: `<p><strong>${learn.notice}</strong></p>\n${article?.source ?? ''}`,
+  });
+}
+
+/** Link a tudásbázisra a hegységek oldalairól; a megjelenése előtt üres. */
+const learnLink = ({ t, lang, now }: Context) =>
+  isPublished(now) ? ` <a href="${path({ lang, id: LEARN_ID })}">${t.learn}</a>` : '';
 
 /** Az adat nélküli válasz oldala (503). */
 export function unavailable(address: Address): string {
@@ -314,7 +361,7 @@ ${nearby(context, range)}
 ${monthsSection(context, range, where)}
 ${subscribe(t, { lang, id: range.id }, name)}
 ${embed(t, { lang, id: range.id }, 1)}
-<p class="links"><a href="${path({ lang })}">${t.all}</a> <a href="${escape(map)}">${t.map}</a></p>`,
+<p class="links"><a href="${path({ lang })}">${t.all}</a> <a href="${escape(map)}">${t.map}</a>${learnLink(context)}</p>`,
   });
 }
 
@@ -557,7 +604,7 @@ ${weather.length ? `<p>${weather.join(' ')}</p>` : ''}
 <p class="note">${t.hubNote}</p>
 </section>
 ${embed(t, { lang }, TOP)}
-<p class="links"><a href="/?a=hiking&amp;lang=${lang}">${t.map}</a></p>`,
+<p class="links"><a href="/?a=hiking&amp;lang=${lang}">${t.map}</a>${learnLink(context)}</p>`,
   });
 }
 
@@ -640,9 +687,13 @@ interface Layout {
   crumbs?: [string, string][];
   updated?: string;
   osm?: boolean;
+  css?: string;
+  /** A lábléc jelölése és forrása, ha nem a modellek adata van az oldalon. */
+  source?: string;
 }
 
-function layout({ address, t, title, main, description, crumbs, updated, osm }: Layout): string {
+function layout(content: Layout): string {
+  const { address, t, title, main, description, crumbs, updated, osm, css = '', source } = content;
   const { lang, id } = address;
   const other = LANGS.find((l) => l !== lang)!;
   const url = ORIGIN + path(address);
@@ -670,7 +721,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${path(
 ${head}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/plex-sans-latin.woff2" crossorigin>
-<style>${CSS}</style>
+<style>${CSS}${css}</style>
 </head>
 <body>
 <header>
@@ -680,8 +731,11 @@ ${head}
 <main>${main}
 </main>
 <footer>
-<p><strong>${t.notice}</strong></p>
-<p>${t.source}${osm ? ` ${t.osm}` : ''}${updated ? ` ${t.updated} <time datetime="${updated}">${dateTime(updated, lang)}</time>.` : ''}</p>
+${
+  source ??
+  `<p><strong>${t.notice}</strong></p>
+<p>${t.source}${osm ? ` ${t.osm}` : ''}${updated ? ` ${t.updated} <time datetime="${updated}">${dateTime(updated, lang)}</time>.` : ''}</p>`
+}
 <p class="links"><a href="${path({ lang, id: METHOD_ID })}">${t.method}</a> <a href="/terms?lang=${lang}">${t.terms}</a> <a href="/privacy?lang=${lang}">${t.privacy}</a></p>
 </footer>
 </body>

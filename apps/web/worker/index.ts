@@ -4,7 +4,7 @@
  * - `/api/*`: továbbítás az API-nak. Így a munkamenet sütije a web saját címéé: a meteojoy.pages.dev
  *   és az api.meteojoy.com két külön webhely, ezért az API sütijét a böngészők harmadik félként
  *   tiltanák.
- * - `/hu/*`, `/en/*`, `/sitemap.xml`: a hegységek oldalai és a módszer (pages.ts, method.ts),
+ * - `/hu/*`, `/en/*`, `/sitemap.xml`: a hegységek oldalai, a módszer és a tudásbázis (pages.ts),
  *   valamint a térkép megosztott linkje (share.ts).
  */
 import type {
@@ -19,6 +19,8 @@ import {
   MAP_ID,
   METHOD_ID,
   feed,
+  isLearn,
+  learnPage,
   methodPage,
   page,
   parse,
@@ -27,6 +29,7 @@ import {
   unavailable,
 } from './pages';
 import type { Lang } from './format';
+import { isPublished } from './learn';
 import { emptyPicture } from './picture';
 import { isPreview, pointOf, sharedPage } from './share';
 import { TEXT } from './text';
@@ -64,11 +67,14 @@ export default {
 
     if (url.pathname === '/sitemap.xml') {
       const data = await load().catch(failed);
-      return data ? reply(sitemap(data), 'application/xml') : reply('', 'text/plain', 503);
+      return data
+        ? reply(sitemap(data, Date.now()), 'application/xml')
+        : reply('', 'text/plain', 503);
     }
 
     const address = parse(url.pathname);
-    if (!address) return env.ASSETS.fetch(request); // a 404.html
+    if (!address || (isLearn(address.id) && !isPublished(Date.now())))
+      return env.ASSETS.fetch(request); // a 404.html
     if (url.pathname !== address.canonical)
       return Response.redirect(new URL(address.canonical + url.search, url).href, 301);
     if (address.svg) return image(address, request, env);
@@ -78,6 +84,7 @@ export default {
       return reply(sharedPage(address.lang, url.search, place), 'text/html');
     }
     if (address.id === METHOD_ID) return reply(methodPage(address.lang), 'text/html');
+    if (isLearn(address.id)) return reply(learnPage(address), 'text/html');
     let body: string | null;
     try {
       body = (address.ics ? feed : page)(address, await load(), Date.now());

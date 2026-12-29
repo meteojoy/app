@@ -185,6 +185,7 @@ const hu = {
     'Egyéb naptárak → URL-címmel; ezt számítógépen kell megtenni, utána a telefonodon is látszik.',
   all: 'Minden hegység rangsora',
   map: 'Óráról órára, a térképen',
+  learn: 'Tudástár: miért ilyen az idő?',
 
   near: (name: string) => `${name} közelében`,
   sharedTitle: 'Hol lesz jó idő túrázni?',
@@ -339,6 +340,7 @@ const en: Text = {
     'Other calendars → From URL; do this on a computer, and it will show on your phone too.',
   all: 'All ranges, ranked',
   map: 'Hour by hour, on the map',
+  learn: 'Weather explained',
 
   near: (name) => `Near ${name}`,
   sharedTitle: 'Where will the weather be good for hiking?',

@@ -4,8 +4,20 @@ import AxeBuilder from '@axe-core/playwright';
 import { MountainIndex, MountainMonths } from '@meteojoy/contracts';
 import { expect, test } from '@playwright/test';
 import worker from '../worker';
+import { FREEZING_LEVELS } from '../worker/freezing-rain';
+import { GYONGYOS, KEKESTETO, MARKED } from '../worker/inversion';
+import { ARTICLES, PUBLISHED } from '../worker/learn';
 import { CHANGED } from '../worker/method';
-import { type Data, feed, methodPage, page as render, picture, sitemap } from '../worker/pages';
+import {
+  type Data,
+  feed,
+  isLearn,
+  learnPage,
+  methodPage,
+  page as render,
+  picture,
+  sitemap,
+} from '../worker/pages';
 import { WHERE } from '../worker/text';
 
 /**
@@ -218,8 +230,23 @@ test.describe('the text', () => {
   });
 
   test('the sitemap lists every page in both languages with the time of the run', () => {
-    const urls = [...sitemap(data()).matchAll(/<loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g)];
+    const urlsAt = (now: string) => [
+      ...sitemap(data(), Date.parse(now)).matchAll(/<loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g),
+    ];
+    const urls = urlsAt(TUESDAY);
     expect(urls).toHaveLength(2 * (Object.keys(FILE.mountains).length + 2));
+    // a tudásbázis csak a megjelenésétől
+    const learn = urlsAt(PUBLISHED).filter((u) => u[2] === PUBLISHED);
+    expect(learn.map((u) => u[1])).toEqual(
+      [
+        '/hu/tudastar',
+        '/en/learn',
+        '/hu/tudastar/inverzio',
+        '/en/learn/temperature-inversion',
+        '/hu/tudastar/onos-eso',
+        '/en/learn/freezing-rain',
+      ].map((path) => ORIGIN + path),
+    );
     expect(urls.map((u) => u[1])).toContain(`${ORIGIN}/hu/bakony`);
     // a módszer oldala nem a futással változik
     const method = [`${ORIGIN}/hu/modszer`, `${ORIGIN}/en/method`];
@@ -245,6 +272,60 @@ test.describe('the text', () => {
     expect(methodPage('hu')).toContain(`hreflang="en" href="${ORIGIN}/en/method">`);
     expect(methodPage('en')).toContain(`hreflang="hu" href="${ORIGIN}/hu/modszer">`);
     expect(html('bakony')).toContain('href="/hu/modszer"');
+  });
+});
+
+test.describe('the knowledge base', () => {
+  const article = (lang: 'hu' | 'en', id?: string) => learnPage({ lang, id });
+
+  test('the article about inversions has the numbers of the measurements', () => {
+    // dec. 1. 0 órától dec. 5. 0 óráig
+    expect([KEKESTETO.length, GYONGYOS.length]).toEqual([97, 97]);
+    const warmer = KEKESTETO.map((t, i) => (t > GYONGYOS[i]! ? '1' : '0')).join('');
+    expect(Math.max(...warmer.split('0').map((run) => run.length))).toBe(64);
+    expect([KEKESTETO[MARKED], GYONGYOS[MARKED]]).toEqual([1.6, -5]);
+    expect(text(article('hu', 'inversion'))).toContain('64 órán keresztül');
+    expect(text(article('en', 'inversion'))).toContain('64 hours in a row');
+  });
+
+  test('the layers of the freezing rain chart are where the balloon crossed zero', () => {
+    expect(FREEZING_LEVELS).toEqual([173, 499, 2624]);
+    const page = article('hu', 'freezing-rain');
+    expect(text(page)).toContain('220 méterrel feljebb már +3,0');
+    // az index az ónos időszakok többségét nem jelzi előre
+    expect(text(page)).toContain('az ónos esőt sokszor nem látja előre');
+  });
+
+  test('both languages of an article have the same numbers, its sources and the notice', () => {
+    for (const [id, { path }] of Object.entries(ARTICLES)) {
+      const numbers = (lang: 'hu' | 'en') =>
+        [...text(article(lang, id)).matchAll(/\d+[.,]\d(?!\d\d)/g)]
+          .map(([n]) => n.replace(',', '.'))
+          .sort();
+      expect(numbers('hu').length, id).toBeGreaterThan(5);
+      expect(numbers('hu'), id).toEqual(numbers('en'));
+      const page = article('hu', id);
+      expect(page).toContain('Nem hiteles adat, nem veszélyjelzés.');
+      expect(page).toContain('Mérések: HungaroMet');
+      expect(page).not.toContain('Modellekből számolt');
+      expect(page).toContain(`hreflang="en" href="${ORIGIN}/en/${path.en}">`);
+    }
+  });
+
+  test('the index page lists every article', () => {
+    expect([isLearn('inversion'), isLearn('constructor')]).toEqual([true, false]);
+    for (const lang of ['hu', 'en'] as const)
+      for (const { path, [lang]: a } of Object.values(ARTICLES))
+        expect(article(lang)).toContain(`<h2><a href="/${lang}/${path[lang]}">${a.name}</a></h2>`);
+  });
+
+  test('is linked from the mountain pages only after it is out', () => {
+    const link = 'href="/hu/tudastar"';
+    const later = shifted('2027-01-03');
+    for (const id of [undefined, 'bakony']) {
+      expect(html(id, '2027-01-03T10:59:59Z', later)).not.toContain(link);
+      expect(html(id, PUBLISHED, later)).toContain(link);
+    }
   });
 });
 
@@ -327,6 +408,7 @@ test.describe('the Worker', () => {
     },
   };
   const visit = (path: string) => worker.fetch(new Request(ORIGIN + path), env);
+  const clock = Date.now;
 
   test.beforeEach(() => {
     // ma kezdődő futás: a Worker az órát nézi
@@ -338,6 +420,7 @@ test.describe('the Worker', () => {
   });
   test.afterEach(() => {
     globalThis.fetch = network;
+    Date.now = clock;
   });
 
   test('sends the security headers of the static files, with a CSP that allows no script', async () => {
@@ -387,6 +470,22 @@ test.describe('the Worker', () => {
     expect(await failed.text()).toContain('noindex');
     expect((await visit('/sitemap.xml')).status).toBe(503);
     expect((await visit('/hu/modszer')).status).toBe(200); // ehhez nem kell a futás
+  });
+
+  test('keeps the knowledge base hidden until it is out', async () => {
+    const statuses = async (now: string) => {
+      Date.now = () => Date.parse(now);
+      const paths = ['/hu/tudastar', '/en/learn/freezing-rain', '/en/tudastar/inverzio/'];
+      const responses = await Promise.all(paths.map(visit));
+      Date.now = clock;
+      return responses.map((r) => r.headers.get('location') ?? r.status);
+    };
+    expect(await statuses('2027-01-03T10:59:59Z')).toEqual([404, 404, 404]);
+    expect(await statuses(PUBLISHED)).toEqual([
+      200,
+      200,
+      `${ORIGIN}/en/learn/temperature-inversion`,
+    ]);
   });
 
   test('lets other websites show the picture, but not the page', async () => {
@@ -550,9 +649,16 @@ test.describe('the Worker', () => {
     '/en/rax-schneeberg',
     '/hu/modszer',
     '/en/method',
+    '/hu/tudastar',
+    '/hu/tudastar/inverzio',
+    '/en/learn/temperature-inversion',
+    '/hu/tudastar/onos-eso',
+    '/en/learn/freezing-rain',
     '/hu/map?d=2026-12-26',
   ])
     test(`${path} is readable on a phone and a desktop, in light and dark`, async ({ page }) => {
+      // a tudásbázis a megjelenése előtt 404
+      if (/tudastar|learn/.test(path)) Date.now = () => Math.max(clock(), Date.parse(PUBLISHED));
       await page.route(`${ORIGIN}/**`, async (route) => {
         const response = await worker.fetch(new Request(route.request().url()), env);
         await route.fulfill({

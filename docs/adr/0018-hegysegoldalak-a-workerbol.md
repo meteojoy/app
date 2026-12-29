@@ -14,6 +14,7 @@ A térkép JavaScript nélkül üres oldal: a keresők és a szöveges eszközö
 - **Az időjárás a futás fájljából jön** (`weather`, `peak`), a Worker nem számol újra semmit. A két mező opcionális: nélkülük az oldal az indexet mutatja.
 - **Az elmúlt év havi számai külön, hetente frissülő fájlból jönnek** (`history/mountains/hiking.json`, a szerződésben `MountainMonths`): hónaponként hány jó és hány kiváló nap volt. A szöveg évszakot nevez meg, nem egyetlen legjobb hónapot, mert a szomszédos hónapok különbsége többnyire a hibán belül van. Amelyik hegységre a durva rács nem elég jó, az a fájlból kimarad, és az oldaláról is ez a rész; ugyanez történik, ha a fájl nem érhető el.
 - **A módszer oldala** (`/hu/modszer`, `/en/method`, `worker/method.ts`) rögzített szöveg, adat nélkül is működik. Csak lezárt mérésből származó szám kerülhet rá, a mérés idejével és korlátaival együtt.
+- **A tudásbázis** (2026-12-29; `/hu/tudastar`, `/en/learn`, `worker/learn.ts`) cikkei ugyanígy rögzített szövegek, cikkenként egy fájlban, adat nélkül is működnek. Mért számok vannak bennük, ezért a láblécük nem a modelleket, hanem a mérések forrását írja ki. A megjelenés ideje (`PUBLISHED`) előtt a címek 404-et adnak, és sem a sitemap, sem a többi oldal nem hivatkozik rá.
 - **Ha nincs adat, 503 a válasz**, nem üres oldal, hogy a kereső később újra próbálja. Ismeretlen hegységnél a közös 404.
 - **A `/hu/` saját nyelvű címek**, nem a `?lang=` paraméter (ADR-0016): a keresőnek nyelvenként külön cím kell (`hreflang`).
 
