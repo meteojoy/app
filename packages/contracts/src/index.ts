@@ -1,4 +1,5 @@
 export * from './account.js';
+export * from './extremes.js';
 export * from './health.js';
 export * from './manifest.js';
 export * from './observations.js';

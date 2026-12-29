@@ -300,6 +300,10 @@ export const Manifest = z.object({
     .array(TripsFile)
     .optional()
     .describe('Daily index per mountain range (see the mountains contract); free days only.'),
+  extremes: z
+    .array(TripsFile)
+    .optional()
+    .describe('Extremes of the free days by country (see the extremes contract).'),
   regions: z
     .array(Region)
     .optional()

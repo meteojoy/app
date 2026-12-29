@@ -878,6 +878,29 @@
         "description": "Daily index per airport for the trip planner (see the trips contract)."
       }
     },
+    "extremes": {
+      "description": "Extremes of the free days by country (see the extremes contract).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "activity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "access": {
+            "type": "string",
+            "enum": ["free", "premium"]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^(free|premium)\\/[A-Za-z0-9_\\-./]+$"
+          }
+        },
+        "required": ["activity", "access", "path"],
+        "description": "Daily index per airport for the trip planner (see the trips contract)."
+      }
+    },
     "regions": {
       "description": "Missing when no high-resolution model was available for the run.",
       "type": "array",

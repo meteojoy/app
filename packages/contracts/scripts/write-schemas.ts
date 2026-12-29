@@ -1,5 +1,6 @@
 // A JSON Schema fájlok újragenerálása a Zod-sémákból: pnpm --filter @meteojoy/contracts schemas
 import { writeFileSync } from 'node:fs';
+import { extremesJsonSchema } from '../src/extremes.ts';
 import {
   historyJsonSchema,
   latestJsonSchema,
@@ -22,6 +23,7 @@ for (const [name, schema] of [
   ['routes', routeNetworkJsonSchema()],
   ['mountains', mountainIndexJsonSchema()],
   ['mountain-months', mountainMonthsJsonSchema()],
+  ['extremes', extremesJsonSchema()],
 ] as const) {
   writeFileSync(
     new URL(`../schemas/${name}.schema.json`, import.meta.url),

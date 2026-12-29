@@ -1,0 +1,470 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^\\d{10}$"
+    },
+    "activity": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "days": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+      },
+      "description": "UTC days the values are taken from."
+    },
+    "all": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "description": "Median daily index of the settlements of the area."
+        },
+        "contrast": {
+          "type": "object",
+          "properties": {
+            "time": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+            },
+            "warm": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "object",
+                  "properties": {
+                    "hu": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "en": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["hu", "en"]
+                },
+                "country": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$",
+                  "description": "ISO 3166-1 alpha-2, and XK for Kosovo."
+                },
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "lon": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "value": {
+                  "type": "number"
+                },
+                "day": {
+                  "description": "UTC day of the value; missing when the value belongs to the whole period.",
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "index": {
+                  "description": "Daily index of the place, only for good_days and bad_days.",
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              },
+              "required": ["name", "country", "lat", "lon", "value"]
+            },
+            "cold": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "object",
+                  "properties": {
+                    "hu": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "en": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["hu", "en"]
+                },
+                "country": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$",
+                  "description": "ISO 3166-1 alpha-2, and XK for Kosovo."
+                },
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "lon": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "value": {
+                  "type": "number"
+                },
+                "day": {
+                  "description": "UTC day of the value; missing when the value belongs to the whole period.",
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "index": {
+                  "description": "Daily index of the place, only for good_days and bad_days.",
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              },
+              "required": ["name", "country", "lat", "lon", "value"]
+            }
+          },
+          "required": ["time", "warm", "cold"],
+          "description": "The largest temperature difference (°C) within the area in the same hour."
+        },
+        "records": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "good_days",
+              "bad_days",
+              "best_day",
+              "index_turn",
+              "warmest",
+              "coldest",
+              "daily_range",
+              "temperature_turn",
+              "wind_chill",
+              "precipitation",
+              "wettest_day",
+              "sunniest",
+              "gloomiest",
+              "gust"
+            ],
+            "description": "good_days, bad_days: number of days with an index of at least 60, or below 40. best_day: highest daily index. index_turn: largest change of the daily index from one day to the next, signed. warmest, coldest: highest and lowest temperature, °C. daily_range: largest difference between the highest and lowest temperature of a day, °C. temperature_turn: largest change of the daily maximum from one day to the next, °C, signed. wind_chill: how far the wind chill is below the air temperature, °C, counted up to 10 °C of air temperature. precipitation, wettest_day: total of the period and of one day, mm. sunniest, gloomiest: most and least sunshine in the period, hours. gust: strongest gust, km/h."
+          },
+          "additionalProperties": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "object",
+                  "properties": {
+                    "hu": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "en": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["hu", "en"]
+                },
+                "country": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$",
+                  "description": "ISO 3166-1 alpha-2, and XK for Kosovo."
+                },
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "lon": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "value": {
+                  "type": "number"
+                },
+                "day": {
+                  "description": "UTC day of the value; missing when the value belongs to the whole period.",
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "index": {
+                  "description": "Daily index of the place, only for good_days and bad_days.",
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              },
+              "required": ["name", "country", "lat", "lon", "value"]
+            }
+          },
+          "description": "At most three places each, the most extreme first, at least 30 km apart. A record that no place reaches (no good day, no rain) is missing."
+        }
+      },
+      "required": ["index", "contrast", "records"],
+      "description": "The whole map."
+    },
+    "countries": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "description": "Median daily index of the settlements of the area."
+          },
+          "contrast": {
+            "type": "object",
+            "properties": {
+              "time": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "warm": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "hu": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "en": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": ["hu", "en"]
+                  },
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "ISO 3166-1 alpha-2, and XK for Kosovo."
+                  },
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "day": {
+                    "description": "UTC day of the value; missing when the value belongs to the whole period.",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "index": {
+                    "description": "Daily index of the place, only for good_days and bad_days.",
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  }
+                },
+                "required": ["name", "country", "lat", "lon", "value"]
+              },
+              "cold": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "hu": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "en": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": ["hu", "en"]
+                  },
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "ISO 3166-1 alpha-2, and XK for Kosovo."
+                  },
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "day": {
+                    "description": "UTC day of the value; missing when the value belongs to the whole period.",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "index": {
+                    "description": "Daily index of the place, only for good_days and bad_days.",
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  }
+                },
+                "required": ["name", "country", "lat", "lon", "value"]
+              }
+            },
+            "required": ["time", "warm", "cold"],
+            "description": "The largest temperature difference (°C) within the area in the same hour."
+          },
+          "records": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "good_days",
+                "bad_days",
+                "best_day",
+                "index_turn",
+                "warmest",
+                "coldest",
+                "daily_range",
+                "temperature_turn",
+                "wind_chill",
+                "precipitation",
+                "wettest_day",
+                "sunniest",
+                "gloomiest",
+                "gust"
+              ],
+              "description": "good_days, bad_days: number of days with an index of at least 60, or below 40. best_day: highest daily index. index_turn: largest change of the daily index from one day to the next, signed. warmest, coldest: highest and lowest temperature, °C. daily_range: largest difference between the highest and lowest temperature of a day, °C. temperature_turn: largest change of the daily maximum from one day to the next, °C, signed. wind_chill: how far the wind chill is below the air temperature, °C, counted up to 10 °C of air temperature. precipitation, wettest_day: total of the period and of one day, mm. sunniest, gloomiest: most and least sunshine in the period, hours. gust: strongest gust, km/h."
+            },
+            "additionalProperties": {
+              "minItems": 1,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "hu": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "en": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": ["hu", "en"]
+                  },
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "ISO 3166-1 alpha-2, and XK for Kosovo."
+                  },
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lon": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "day": {
+                    "description": "UTC day of the value; missing when the value belongs to the whole period.",
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "index": {
+                    "description": "Daily index of the place, only for good_days and bad_days.",
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  }
+                },
+                "required": ["name", "country", "lat", "lon", "value"]
+              }
+            },
+            "description": "At most three places each, the most extreme first, at least 30 km apart. A record that no place reaches (no good day, no rain) is missing."
+          }
+        },
+        "required": ["index", "contrast", "records"],
+        "description": "Values per day are in the order of `days`."
+      },
+      "description": "By country; one with only a few settlements on the map is missing."
+    }
+  },
+  "required": ["schema_version", "run_id", "activity", "days", "all", "countries"],
+  "description": "Extremes of the forecast among the larger settlements of each country, at most 500 per country. Forecast values of the map grid, not measurements."
+}
