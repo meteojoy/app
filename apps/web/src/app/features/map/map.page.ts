@@ -165,7 +165,7 @@ export default class MapPage implements MapHost {
     // a megosztott tudományos nézet a részleteknél nyílik
     computation: (point, previous) => !previous && point && untracked(this.scientific),
   });
-  /** Tudományos mód; csak az URL-ben van, a böngészőben nem tárolunk semmit. */
+  /** Tudományos mód; csak az URL-ben van, a böngésző nem tárolja. */
   protected readonly scientific = linkedSignal(() => untracked(this.m) === 'sci');
   /** Mobilon a részletek lapja teljes magas; bezáráskor visszaáll. */
   protected readonly tall = linkedSignal({ source: this.expanded, computation: () => false });

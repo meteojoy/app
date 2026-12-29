@@ -23,13 +23,11 @@ import type { Lang } from '../../core/i18n/i18n';
 import { API_URL, nearestPlaceRequest, parsePoint } from '../../core/places/places';
 import { localDay } from '../../core/time/local-day';
 import { SheetHandle } from '../../core/ui/sheet-handle';
-import { indexColor } from '../map/legend';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { LocateButton } from '../search/locate-button';
 import { PlaceSearch } from '../search/place-search';
-import { DayBand } from './day-band';
-import { type NearbyRange, rangesAround, rankOn } from './nearby';
-import { addRankMarkers } from './rank-markers';
+import { rangesAround, rankOn } from './nearby';
+import { RankList, type RankRow, dayIndex, longDay } from './rank-list';
 import { Sheet } from './sheet';
 import { TripTabs } from './trip-tabs';
 
@@ -55,10 +53,10 @@ const chosen = signal<Origin | undefined>(undefined);
 @Component({
   selector: 'mj-nearby-page',
   imports: [
-    DayBand,
     FormField,
     LocateButton,
     PlaceSearch,
+    RankList,
     RouterLink,
     SheetHandle,
     TranslocoDirective,
@@ -87,7 +85,6 @@ export default class NearbyPage implements MapPanel {
   private readonly apiUrl = inject(API_URL);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   protected readonly sheet = new Sheet();
-  protected readonly indexColor = indexColor;
 
   protected readonly file = computed(() =>
     this.map.manifest()?.mountains?.find((f) => f.activity === this.map.activity()),
@@ -146,28 +143,10 @@ export default class NearbyPage implements MapPanel {
     return this.data()?.days.filter((day) => day < today).length ?? 0;
   });
   protected readonly days = computed(() => this.data()?.days.slice(this.past()) ?? []);
-  /** A térkép napjának sorszáma; ha arra nincs adat (Premium nap), az első nap. */
-  protected readonly current = computed(() =>
-    Math.max(this.days().indexOf(this.map.day() ?? ''), 0),
+  private readonly current = computed(() => dayIndex(this.days(), this.map.day()));
+  protected readonly dayName = computed(() =>
+    longDay(this.days()[this.current()], this.map.lang()),
   );
-  protected readonly labels = computed(() => {
-    const format = (options: Intl.DateTimeFormatOptions) =>
-      new Intl.DateTimeFormat(this.map.lang(), { ...options, timeZone: 'UTC' });
-    const [weekday, number, full] = [
-      format({ weekday: 'short' }),
-      format({ day: 'numeric' }),
-      format({ weekday: 'long', month: 'long', day: 'numeric' }),
-    ];
-    return this.days().map((day) => {
-      const date = new Date(day);
-      return {
-        day,
-        weekday: weekday.format(date),
-        number: number.format(date),
-        full: full.format(date),
-      };
-    });
-  });
 
   /** A körzet hegyvidékei; naptól független, így napváltáskor a térkép nem mozdul el. */
   private readonly ranges = computed(() => {
@@ -176,7 +155,22 @@ export default class NearbyPage implements MapPanel {
     if (!data || !origin || !this.days().length) return [];
     return rangesAround(data, origin, this.query().radius, this.past());
   });
-  protected readonly ranked = computed(() => rankOn(this.ranges(), this.current()));
+  protected readonly rows = computed((): RankRow[] => {
+    const lang = this.map.lang();
+    const day = this.current();
+    return rankOn(this.ranges(), day).map((range) => {
+      const share = range.predictability?.[day];
+      const km = this.transloco.translate<string>('nearby.km', { km: range.km.toFixed(0) }, lang);
+      return {
+        ...range,
+        name: range.name[lang as Lang],
+        meta:
+          share == null
+            ? km
+            : `${km} · ${this.transloco.translate<string>('nearby.share', { value: share }, lang)}`,
+      };
+    });
+  });
 
   constructor() {
     afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));
@@ -187,22 +181,6 @@ export default class NearbyPage implements MapPanel {
       this.map.setParams({ o: `${origin.lat},${origin.lon}`, r: String(this.query().radius) });
     });
     inject(DestroyRef).onDestroy(() => this.map.setParams({ o: undefined, r: undefined }));
-
-    effect((onCleanup) => {
-      const map = this.map.mapInstance();
-      const lang = this.map.lang();
-      const places = this.ranked().map((range, i) => ({
-        lat: range.lat,
-        lon: range.lon,
-        score: range.index[this.current()] ?? 0,
-        label: this.transloco.translate('trips.marker', {
-          rank: i + 1,
-          place: range.name[lang as Lang],
-        }),
-        pick: () => this.show(range),
-      }));
-      if (map) onCleanup(addRankMarkers(map, places));
-    });
 
     // új körzetnél a kiindulópont és a hegyvidékek a térkép szabad részébe kerülnek
     const injector = inject(Injector);
@@ -221,14 +199,11 @@ export default class NearbyPage implements MapPanel {
   }
 
   /** A hegyvidék legjobb pontja a kiválasztott napon; mobilon a lap félreáll. */
-  protected show(range: NearbyRange): void {
+  protected show({ id }: RankRow): void {
+    const range = this.ranges().find((r) => r.id === id)!;
     const [lat, lon] = range.best[this.current()] ?? [range.lat, range.lon];
     this.map.show({ lat, lon }, this.days()[this.current()]);
     if (!this.map.desktop()) this.sheet.size.set('peek');
-  }
-
-  protected name(range: NearbyRange): string {
-    return range.name[this.map.lang() as Lang];
   }
 }
 

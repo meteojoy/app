@@ -31,10 +31,16 @@ export function rangesAround(
     .filter((range) => range.km <= radius);
 }
 
-/** A nap rangsora: elöl a legjobb index, egyenlőségnél a közelebbi; az érték nélküli a végén. */
-export function rankOn(ranges: readonly NearbyRange[], day: number): NearbyRange[] {
-  const value = (range: NearbyRange) => range.index[day] ?? -1;
-  return [...ranges].sort((a, b) => value(b) - value(a) || a.km - b.km);
+/**
+ * A nap rangsora: elöl a legjobb index, egyenlőségnél a közelebbi (távolság nélkül az eredeti
+ * sorrend); az érték nélküli a végén.
+ */
+export function rankOn<T extends { index: readonly (number | null)[]; km?: number }>(
+  places: readonly T[],
+  day: number,
+): T[] {
+  const value = (place: T) => place.index[day] ?? -1;
+  return [...places].sort((a, b) => value(b) - value(a) || (a.km ?? 0) - (b.km ?? 0));
 }
 
 /** Egyenlő szögű közelítés: néhány száz km-en a hibája 1% alatt van. */

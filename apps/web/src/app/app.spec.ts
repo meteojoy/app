@@ -51,6 +51,7 @@ describe('the menu', () => {
     const items = [...app.querySelectorAll('#mj-menu > *')].map((e) => e.textContent?.trim());
     expect(items).toEqual([
       hu.trips.title,
+      hu.favorites.title,
       hu.extremes.open,
       hu.app.rangePages,
       hu.app.method,

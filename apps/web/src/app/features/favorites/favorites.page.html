@@ -1,0 +1,47 @@
+<ng-container *transloco="let t">
+  <!-- mobilon: koppintásra a következő lapméret, húzásra egy lépés fel vagy le -->
+  <mj-sheet-handle
+    [label]="t('trips.sheet')"
+    [expanded]="sheet.size() !== 'peek'"
+    (stepped)="sheet.step($event)"
+    (tapped)="sheet.cycle()"
+  />
+  <header>
+    <h2 #heading tabindex="-1">{{ t('favorites.title') }}</h2>
+    <a
+      class="close"
+      routerLink="/"
+      [queryParamsHandling]="'preserve'"
+      [attr.aria-label]="t('trips.close')"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </a>
+  </header>
+  <!-- mobilon a behúzott lapon csak ez látszik -->
+  <p class="summary">
+    <span>{{ dayName() }}</span>
+    <button type="button" (click)="sheet.size.set('half')">{{ t('nearby.list') }}</button>
+  </p>
+
+  <div class="body">
+    @if (!favorites.list().length) {
+      <p role="status">{{ t('favorites.empty') }}</p>
+    } @else if (forecasts.error()) {
+      <p role="alert">{{ t('favorites.error') }}</p>
+    } @else if (!rows().length) {
+      <p role="status">{{ t('favorites.loading') }}</p>
+    } @else {
+      <mj-rank-list
+        [days]="days()"
+        [rows]="rows()"
+        [label]="t('favorites.results')"
+        [removable]="true"
+        (picked)="show($event)"
+        (removed)="remove($event)"
+      />
+    }
+    <p class="source">{{ t('favorites.note') }}</p>
+  </div>
+</ng-container>

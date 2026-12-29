@@ -26,7 +26,7 @@
       t('nearby.summary', {
         place: originName(),
         radius: query().radius,
-        day: labels()[current()]?.full,
+        day: dayName(),
       })
     }}</span>
     <button type="button" (click)="sheet.size.set('half')">{{ t('nearby.list') }}</button>
@@ -63,54 +63,15 @@
         <p role="alert">{{ t('nearby.error') }}</p>
       } @else if (index.isLoading()) {
         <p role="status">{{ t('nearby.loading') }}</p>
-      } @else if (!ranked().length) {
+      } @else if (!rows().length) {
         <p role="status">{{ t('nearby.empty') }}</p>
       } @else {
-        <div class="days" role="group" [attr.aria-label]="t('nearby.day')">
-          @for (label of labels(); track label.day; let i = $index) {
-            <button
-              type="button"
-              [attr.aria-label]="label.full"
-              [attr.aria-pressed]="i === current()"
-              (click)="map.pickDay(label.day)"
-            >
-              <span class="weekday">{{ label.weekday }}</span>
-              <span class="number">{{ label.number }}</span>
-            </button>
-          }
-        </div>
-        <ol class="results" [attr.aria-label]="t('nearby.results')">
-          @for (range of ranked(); track range.id; let i = $index) {
-            @let share = range.predictability?.[current()];
-            <li>
-              <!-- a gomb felülete az egész sor -->
-              <button type="button" class="range" (click)="show(range)">
-                <span
-                  class="rank"
-                  [style.--ring]="indexColor(range.index[current()] ?? 0)"
-                  aria-hidden="true"
-                  >{{ i + 1 }}</span
-                >
-                <span class="name">{{ name(range) }}</span>
-                <span class="meta">
-                  {{ t('nearby.km', { km: range.km.toFixed(0) }) }}
-                  @if (share !== null && share !== undefined) {
-                    · {{ t('nearby.share', { value: share }) }}
-                  }
-                </span>
-              </button>
-              <mj-day-band
-                [numbers]="true"
-                [dates]="days()"
-                [values]="range.index"
-                [predictability]="range.predictability"
-                [lang]="map.lang()"
-                [label]="t('nearby.days', { place: name(range) })"
-                [current]="current()"
-              />
-            </li>
-          }
-        </ol>
+        <mj-rank-list
+          [days]="days()"
+          [rows]="rows()"
+          [label]="t('nearby.results')"
+          (picked)="show($event)"
+        />
       }
       <p class="source">
         {{ t('nearby.note') }}

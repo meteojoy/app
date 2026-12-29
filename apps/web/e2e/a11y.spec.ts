@@ -22,6 +22,7 @@ const VIEWS: [string, string, string, boolean?][] = [
   ['a point', `/?${POINT}`, 'mj-point-summary h2'],
   ['the scientific details', `/?${POINT}&m=sci`, 'mj-breakdown'],
   ['the nearby ranges', `/nearby?${MAP}&o=47.5,19.04`, 'mj-nearby-page .results .name'],
+  ['the favourites', `/favorites?${MAP}`, 'mj-favorites-page .results .name'],
   ['the trips', `/trips?${MAP}`, 'mj-trips-page h2'],
   ['the extremes', `/extremes?${MAP}&c=HU`, 'mj-extremes-page .record'],
   ['the sign-in', `/account?${MAP}`, 'mj-sign-in input[type=email]'],
@@ -55,6 +56,10 @@ async function mock(page: Page, signedIn: boolean): Promise<void> {
     'auth/get-session': signedIn ? { user } : null,
     observations: { observations: [OBSERVATION] },
   };
+  await page.addInitScript(() => {
+    const places = [{ lat: 47.873, lon: 20.008, name: 'Kékes', elevation: 1014 }];
+    localStorage.setItem('mj-favorites', JSON.stringify(places));
+  });
   await page.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/', '');
     return route.fulfill({ json: answers[path] ?? null });

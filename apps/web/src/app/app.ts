@@ -100,6 +100,7 @@ export class App {
   protected readonly account = isActive('/account', this.router, PANEL);
   private readonly nearby = isActive('/nearby', this.router, PANEL);
   private readonly fly = isActive('/trips', this.router, PANEL);
+  private readonly favorites = isActive('/favorites', this.router, PANEL);
   private readonly extremes = isActive('/extremes', this.router, PANEL);
   private readonly terms = isActive('/terms', this.router, PANEL);
   private readonly privacy = isActive('/privacy', this.router, PANEL);
@@ -111,6 +112,12 @@ export class App {
       open: computed(() => this.nearby() || this.fly()),
       label: 'trips.title',
       icon: 'M1.5 19 9 6.5l3.7 6.2L14.8 9.5 22.5 19z',
+    },
+    {
+      path: '/favorites',
+      open: this.favorites,
+      label: 'favorites.title',
+      icon: 'M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6-5.9-3.2-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z',
     },
     {
       path: '/extremes',

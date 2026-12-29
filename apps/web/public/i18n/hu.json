@@ -65,6 +65,7 @@
       "near": "{{ name }} közelében",
       "sheet": "A panel mérete",
       "close": "Bezárás",
+      "favorite": "Kedvenc hely",
       "loading": "A pont előrejelzésének betöltése…",
       "error": "A pont előrejelzését nem sikerült betölteni.",
       "noData": "Itt nincs előrejelzés (tenger vagy a térképen kívül).",
@@ -311,6 +312,16 @@
     "share": "megbízhatóság {{ value }}%",
     "days": "Napi index: {{ place }}",
     "note": "Európa ismertebb hegyvidékei, a légvonalbeli távolsággal. Az index a hegyvidék kedvezőbb részére jellemző."
+  },
+  "favorites": {
+    "title": "Kedvenc helyek",
+    "loading": "A kedvenc helyek előrejelzésének betöltése…",
+    "error": "A kedvenc helyek előrejelzését nem sikerült betölteni. Próbáld újra később.",
+    "empty": "Még nincs kedvenc helyed. Válassz egy helyet a térképen vagy a keresőben, és koppints a neve melletti csillagra.",
+    "results": "Kedvenc helyek, elöl a legjobb",
+    "summit": "a csúcson",
+    "remove": "Kivétel a kedvencek közül: {{ place }}",
+    "note": "A kedvenceket csak ez a böngésző őrzi ezen az eszközön, mi nem látjuk őket."
   },
   "extremes": {
     "open": "Legek országonként",

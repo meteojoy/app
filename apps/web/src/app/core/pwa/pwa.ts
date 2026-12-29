@@ -1,8 +1,8 @@
 import { isDevMode } from '@angular/core';
 
 /**
- * A telepített app (ADR-0017). Aki csak a böngészőben nézi az oldalt, annál semmit nem tárolunk; a
- * service worker és az utolsó nézet csak telepítés után él.
+ * A telepített app (ADR-0017). Aki csak a böngészőben nézi az oldalt, annál a mentett kedvencein kívül
+ * (ADR-0023) semmit nem tárolunk; a service worker és az utolsó nézet csak telepítés után él.
  */
 const LAST_VIEW = 'mj-last-view';
 /** A régi cím a meteojoy.com-ra irányít át; egy ott telepített service worker ezt elfedné. */

@@ -65,6 +65,7 @@
       "near": "Near {{ name }}",
       "sheet": "Panel size",
       "close": "Close",
+      "favorite": "Favourite place",
       "loading": "Loading the point forecast…",
       "error": "The point forecast could not be loaded.",
       "noData": "No forecast here (sea or outside the map area).",
@@ -311,6 +312,16 @@
     "share": "predictability {{ value }}%",
     "days": "Daily index: {{ place }}",
     "note": "The better-known mountain ranges of Europe, with straight-line distances. The index describes the parts of the range with the better weather."
+  },
+  "favorites": {
+    "title": "Favourite places",
+    "loading": "Loading the forecast for your favourite places…",
+    "error": "The forecast for your favourite places could not be loaded. Please try again later.",
+    "empty": "You have no favourite places yet. Choose a place on the map or in the search, then tap the star next to its name.",
+    "results": "Favourite places, best first",
+    "summit": "at the summit",
+    "remove": "Remove from favourites: {{ place }}",
+    "note": "Your favourites are kept only by this browser on this device. We cannot see them."
   },
   "extremes": {
     "open": "Extremes by country",

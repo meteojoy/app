@@ -5,6 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { SignInMethods } from '../../core/account/account';
 import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
+import { Favorites } from '../../core/favorites/favorites';
 import { clockFormat, localDay } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
@@ -34,6 +35,19 @@ import { WindArrow } from './wind-arrow';
           }
           {{ subtitle() }}
         </h2>
+        <button
+          type="button"
+          class="star"
+          [attr.aria-label]="t('favorite')"
+          [attr.aria-pressed]="favorites.has(point())"
+          (click)="favorites.toggle(point())"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6-5.9-3.2-5.9 3.2 1.2-6.6-4.8-4.6 6.6-.9z"
+            />
+          </svg>
+        </button>
         <button type="button" class="close" [attr.aria-label]="t('close')" (click)="closed.emit()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
@@ -229,6 +243,8 @@ import { WindArrow } from './wind-arrow';
       margin-block: calc(-1 * var(--mj-space-2));
     }
     h2 {
+      flex: 1 1 auto;
+      min-inline-size: 0;
       margin: 0;
       color: var(--mj-text-muted);
       font-size: 0.75rem;
@@ -245,15 +261,19 @@ import { WindArrow } from './wind-arrow';
     p {
       margin: 0;
     }
+    .star,
     .close {
+      flex: none;
       inline-size: var(--mj-touch-target);
       block-size: var(--mj-touch-target);
-      margin-inline-end: calc(-1 * var(--mj-space-2));
       padding: var(--mj-space-3);
       border: 0;
       background: none;
       color: var(--mj-text);
       cursor: pointer;
+    }
+    .close {
+      margin-inline-end: calc(-1 * var(--mj-space-2));
     }
     svg {
       display: block;
@@ -261,6 +281,16 @@ import { WindArrow } from './wind-arrow';
       stroke: currentColor;
       stroke-width: 2;
       stroke-linecap: round;
+    }
+    .star {
+      stroke-linejoin: round;
+    }
+    .star[aria-pressed='true'] {
+      color: var(--mj-accent);
+
+      svg {
+        fill: currentColor;
+      }
     }
     .score {
       display: flex;
@@ -400,6 +430,8 @@ export class PointSummary {
   readonly expanded = input(false);
   readonly closed = output();
   readonly toggled = output();
+
+  protected readonly favorites = inject(Favorites);
 
   protected readonly view = computed(() => {
     const series = this.series().value();

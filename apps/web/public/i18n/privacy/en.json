@@ -20,6 +20,9 @@
           "text": "If you install the site as an app, your browser saves the files of the site, the forecast you have viewed and your last map view on your device, so that it also opens without a connection. We do not see this, and it disappears when you clear the data of the site."
         },
         {
+          "text": "If you add a place to your favourites, its name and location are kept only by your browser, on your device, until you remove it or clear the site data. We cannot see your favourites."
+        },
+        {
           "text": "The site is served from machines of Cloudflare and Oracle. They process your IP address to deliver the site to you and to fend off attacks. The legal basis is our legitimate interest in running the site securely, GDPR Article 6(1)(f). We do not log visits ourselves, and Cloudflare keeps its logs according to its own rules."
         },
         {

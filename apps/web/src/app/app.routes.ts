@@ -20,6 +20,10 @@ export const routes: Routes = [
         data: { doc: 'terms' },
       },
       { path: 'extremes', loadComponent: () => import('./features/extremes/extremes.page') },
+      {
+        path: 'favorites',
+        loadComponent: () => import('./features/favorites/favorites.page'),
+      },
       { path: 'nearby', loadComponent: () => import('./features/trips/nearby.page') },
       { path: 'trips', loadComponent: () => import('./features/trips/trips.page') },
     ],
