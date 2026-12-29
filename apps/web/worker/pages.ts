@@ -6,11 +6,13 @@
  *   /hu/        /en/        a hegységek rangsora a hétvégére
  *   /hu/bakony  /en/bakony  egy hegység a futás hat napján
  *   /hu/bakony.svg, /hu/top5.svg  ugyanez képként, más honlapokra (picture.ts)
+ *   /hu/bakony.ics  ugyanez naptárként, feliratkozáshoz (calendar.ts)
  *   /hu/modszer /en/method  hogyan számoljuk, és mennyit tévedünk (method.ts)
  *   /hu/map     /en/map     a térkép megosztott linkje (share.ts)
  *   /sitemap.xml
  */
 import type { MountainDays, MountainIndex, MountainMonths, RangeMonths } from '@meteojoy/contracts';
+import { calendar } from './calendar';
 import {
   type Lang,
   LANGS,
@@ -75,6 +77,8 @@ export interface Address {
   id?: string;
   /** A beágyazható kép, nem az oldal; a rangsoré `TOP_ID`. */
   svg?: boolean;
+  /** A feliratkozható naptár; csak hegységnek van. */
+  ics?: boolean;
 }
 
 /** A módszer oldala; a címe nyelvenként más. */
@@ -84,12 +88,17 @@ const METHOD_PATH: Record<Lang, string> = { hu: 'modszer', en: 'method' };
 export const MAP_ID = 'map';
 const TOP_ID = 'top5';
 
-const path = ({ lang, id = '', svg }: Address) =>
-  `/${lang}/${svg ? `${id || TOP_ID}.svg` : id === METHOD_ID ? METHOD_PATH[lang] : id}`;
+const path = ({ lang, id = '', svg, ics }: Address) =>
+  `/${lang}/${svg ? `${id || TOP_ID}.svg` : ics ? `${id}.ics` : id === METHOD_ID ? METHOD_PATH[lang] : id}`;
 
-/** `/hu/`, `/en/bakony`, `/hu/bakony.svg`; más címre `null`. A záró perjel hibája is itt derül ki (`canonical`). */
+/** `/hu/`, `/en/bakony`, `/hu/bakony.svg`, `/hu/bakony.ics`; más címre `null`. A záró perjel hibája is itt derül ki (`canonical`). */
 export function parse(pathname: string): (Address & { canonical: string }) | null {
-  const match = /^\/(hu|en)(?:\/([a-z0-9-]+)(\.svg)?)?\/?$/.exec(pathname);
+  const match = /^\/(hu|en)(?:\/([a-z0-9-]+)(\.svg|\.ics)?)?\/?$/.exec(pathname);
+  if (match?.[3] === '.ics') {
+    if (match[2] === METHOD_ID || match[2] === MAP_ID) return null;
+    const address = { lang: match[1] as Lang, id: match[2], ics: true };
+    return { ...address, canonical: path(address) };
+  }
   if (match?.[3]) {
     const id = match[2] === TOP_ID ? undefined : match[2];
     const address = { lang: match[1] as Lang, id, svg: true };
@@ -130,6 +139,47 @@ export function page({ lang, id }: Address, data: Data, now: number): string | n
   if (!id) return hub(context);
   const range = context.ranges.find((r) => r.id === id);
   return range ? rangePage(context, range) : null;
+}
+
+/** A hegység naptára, naponként egy esemény: „Bakony 86 · kiváló”; `null`, ha nincs ilyen hegység. */
+export function feed({ lang, id }: Address, data: Data, now: number): string | null {
+  const { t, ranges, days, updated } = contextOf(lang, data, now);
+  const range = ranges.find((r) => r.id === id);
+  if (!range) return null;
+  const name = range.name[lang];
+  const url = ORIGIN + path({ lang, id });
+  // a jelölést jogszabály írja elő, a forrást a CC BY 4.0: az eseménnyel együtt kell utazniuk
+  const notes = [t.notice, t.source, `${t.updated} ${dateTime(updated, lang)}`, url].join('\n');
+  return calendar({
+    id: `${id}-${lang}`,
+    name: t.calendarName(name),
+    url,
+    updated,
+    days: days
+      .filter((day) => valueOn(range, day) !== null)
+      .map((day) => {
+        const { value, verdict } = dayText(t, range, day);
+        return {
+          date: day.date,
+          next: addDays(day.date, 1),
+          title: `${name} ${value} · ${verdict}`,
+          text: [dayWeather(t, lang, range, day), notes].filter(Boolean).join('\n\n'),
+        };
+      }),
+  });
+}
+
+/** Feliratkozás a naptárra; csukva egyetlen sor. */
+function subscribe(t: Text, address: Address, name: string): string {
+  const feed = `${ORIGIN.replace('https', '')}${path({ ...address, ics: true })}`;
+  const google = `https://www.google.com/calendar/render?cid=${encodeURIComponent(`webcal${feed}`)}`;
+  return `<details>
+<summary>${t.calendar}</summary>
+<p>${escape(t.calendarText(name))}</p>
+<p class="links"><a href="webcal${feed}">${t.calendarApp}</a> <a href="${google}">${t.calendarGoogle}</a></p>
+<p>${t.calendarUrl}</p>
+<pre>https${feed}</pre>
+</details>`;
 }
 
 /** A beágyazható kép; `null`, ha nincs ilyen hegység. */
@@ -262,6 +312,7 @@ ${rangeTable(context, range)}
 ${nearby(context, range)}
 </section>
 ${monthsSection(context, range, where)}
+${subscribe(t, { lang, id: range.id }, name)}
 ${embed(t, { lang, id: range.id }, 1)}
 <p class="links"><a href="${path({ lang })}">${t.all}</a> <a href="${escape(map)}">${t.map}</a></p>`,
   });
@@ -283,12 +334,14 @@ function weekendText(context: Context, range: Range, where: string): string[] {
   const weekendBest = Math.max(-1, ...known.map((d) => valueOn(range, d)!));
   if (best && valueOn(range, best)! > weekendBest) lead.push(t.best(dayText(t, range, best)));
 
-  const weather = known.map((d) => {
-    const text = weatherText(t, lang, range, d);
-    const limiting = limitingText(t, range, d);
-    return [text && t.weather(text), limiting].filter(Boolean).join(' ');
-  });
+  const weather = known.map((d) => dayWeather(t, lang, range, d));
   return [lead.filter(Boolean).join(' '), ...weather].filter(Boolean);
+}
+
+/** Egy nap időjárása mondatban, és ami a legtöbbet rontja; adat nélkül üres. */
+function dayWeather(t: Text, lang: Lang, range: Range, day: Day): string {
+  const text = weatherText(t, lang, range, day);
+  return [text && t.weather(text), limitingText(t, range, day)].filter(Boolean).join(' ');
 }
 
 function weatherText(

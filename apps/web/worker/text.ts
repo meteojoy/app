@@ -173,6 +173,16 @@ const hu = {
   embedNote:
     'Kérjük, változatlanul hagyd: a képen lévő jelölést jogszabály írja elő. Szkriptet nem tölt ' +
     'be, sütit nem használ.',
+  calendarName: (name: string) => `${name} túraidő`,
+  calendar: 'Tedd be a naptáradba',
+  calendarText: (name: string) =>
+    `Iratkozz fel, és hat napra előre ott lesz a naptáradban a túrázás index: „${name} 86 · ` +
+    'kiváló”. Magától frissül, a Google Naptárban általában 12–24 óra késéssel.',
+  calendarApp: 'Apple Naptár vagy Outlook',
+  calendarGoogle: 'Google Naptár',
+  calendarUrl:
+    'Ha a linkek nem működnek, ezt a címet add meg a naptárprogramodban. A Google Naptárban: ' +
+    'Egyéb naptárak → URL-címmel; ezt számítógépen kell megtenni, utána a telefonodon is látszik.',
   all: 'Minden hegység rangsora',
   map: 'Óráról órára, a térképen',
 
@@ -317,6 +327,16 @@ const en: Text = {
   embedNote:
     'Please leave it unchanged: the notice in the image is required by law. It loads no script and ' +
     'uses no cookies.',
+  calendarName: (name) => `${name} hiking weather`,
+  calendar: 'Add it to your calendar',
+  calendarText: (name) =>
+    `Subscribe and see the hiking index in your calendar for the next six days: “${name} 86 · ` +
+    'excellent”. It updates itself, in Google Calendar usually 12–24 hours late.',
+  calendarApp: 'Apple Calendar or Outlook',
+  calendarGoogle: 'Google Calendar',
+  calendarUrl:
+    'If the links do not work, enter this address in your calendar app. In Google Calendar: ' +
+    'Other calendars → From URL; do this on a computer, and it will show on your phone too.',
   all: 'All ranges, ranked',
   map: 'Hour by hour, on the map',
 

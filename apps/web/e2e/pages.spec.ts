@@ -5,7 +5,7 @@ import { MountainIndex, MountainMonths } from '@meteojoy/contracts';
 import { expect, test } from '@playwright/test';
 import worker from '../worker';
 import { CHANGED } from '../worker/method';
-import { type Data, methodPage, page as render, picture, sitemap } from '../worker/pages';
+import { type Data, feed, methodPage, page as render, picture, sitemap } from '../worker/pages';
 import { WHERE } from '../worker/text';
 
 /**
@@ -189,7 +189,7 @@ test.describe('the text', () => {
       ['bakony', '/hu/bakony', '/hu/bakony.svg'],
       [undefined, '/hu/', '/hu/top5.svg'],
     ] as const) {
-      const code = /<pre>(.*)<\/pre>/
+      const code = /<pre>(&#60;a.*)<\/pre>/
         .exec(html(id))![1]!
         .replace(/&#(\d+);/g, (_, c) => String.fromCharCode(Number(c)));
       const svg = picture({ lang: 'hu', id, svg: true }, data(), Date.parse(TUESDAY))!;
@@ -245,6 +245,69 @@ test.describe('the text', () => {
     expect(methodPage('hu')).toContain(`hreflang="en" href="${ORIGIN}/en/method">`);
     expect(methodPage('en')).toContain(`hreflang="hu" href="${ORIGIN}/hu/modszer">`);
     expect(html('bakony')).toContain('href="/hu/modszer"');
+  });
+});
+
+test.describe('the calendar', () => {
+  /** Az események mezői, ahogy egy naptárprogram olvassa: összefűzött sorok, visszaalakított jelek. */
+  const events = (id: string, now = TUESDAY, index = FILE, lang: 'hu' | 'en' = 'hu') => {
+    const ics = feed({ lang, id, ics: true }, data(index), Date.parse(now))!;
+    const lines = ics.split('\r\n');
+    expect(lines.pop()).toBe('');
+    expect(ics.replaceAll('\r\n', '')).not.toMatch(/[\r\n]/);
+    for (const line of lines) expect(Buffer.byteLength(line), line).toBeLessThanOrEqual(75);
+    const unfolded = lines.join('\r\n').replaceAll('\r\n ', '');
+    expect(unfolded).not.toContain('\ufffd');
+    return unfolded
+      .split('BEGIN:VEVENT')
+      .slice(1)
+      .map((event) =>
+        Object.fromEntries(
+          [...event.matchAll(/^([A-Z-]+)[^:\r\n]*:(.*)$/gm)].map(([, key, value]) => [
+            key!,
+            value!.replace(/\\(.)/g, (_, c) => (c === 'n' ? '\n' : c)),
+          ]),
+        ),
+      );
+  };
+
+  test('has one all-day event for each day, with the index and the verdict in its title', () => {
+    const days = events('bakony');
+    expect(days.map((d) => d['SUMMARY']!.split(' · ')[0])).toEqual(
+      FILE.mountains['bakony']!.index.map((value) => `Bakony ${value}`),
+    );
+    expect(days[4]).toMatchObject({
+      UID: '2026-12-26-bakony-hu@meteojoy.com',
+      DTSTART: '20261226',
+      DTEND: '20261227',
+      DTSTAMP: '20261222T112000Z',
+      SUMMARY: 'Bakony 90 · kiváló',
+      URL: `${ORIGIN}/hu/bakony`,
+    });
+    expect(days[5]!['DESCRIPTION']).toContain('0,2 mm csapadék');
+    expect(events('bakony', TUESDAY, FILE, 'en')[4]!['SUMMARY']).toBe('Bakony 90 · excellent');
+  });
+
+  test('every event carries the notice and the source; past and unknown days are left out', () => {
+    for (const id of Object.keys(FILE.mountains))
+      for (const { DESCRIPTION } of events(id)) {
+        expect(DESCRIPTION).toContain('Nem hiteles adat, nem veszélyjelzés.');
+        expect(DESCRIPTION).toContain('CC BY 4.0');
+      }
+    const gap = structuredClone(FILE);
+    gap.mountains['bakony']!.index[5] = null;
+    expect(events('bakony', '2026-12-25T10:00:00Z', gap).map((d) => d['DTSTART'])).toEqual([
+      '20261225',
+      '20261226',
+    ]);
+  });
+
+  test('the page of the range offers the subscription', () => {
+    const page = html('bakony');
+    expect(page).toContain('href="webcal://meteojoy.com/hu/bakony.ics"');
+    expect(page).toContain('?cid=webcal%3A%2F%2Fmeteojoy.com%2Fhu%2Fbakony.ics"');
+    expect(page).toContain(`<pre>${ORIGIN}/hu/bakony.ics</pre>`);
+    expect(html(undefined)).not.toContain('.ics');
   });
 });
 
@@ -342,6 +405,23 @@ test.describe('the Worker', () => {
     const failed = await visit('/hu/bakony.svg');
     expect([failed.status, failed.headers.get('cache-control')]).toEqual([503, 'no-store']);
     expect(await failed.text()).toContain('Az előrejelzés most nem érhető el');
+  });
+
+  test('serves the calendar of a range; without data the calendar app keeps what it has', async () => {
+    const calendar = await visit('/hu/bakony.ics');
+    expect(calendar.headers.get('content-type')).toBe('text/calendar; charset=utf-8');
+    expect((await calendar.text()).match(/BEGIN:VEVENT/g)).toHaveLength(6);
+    for (const path of [
+      '/hu/nowhere.ics',
+      '/hu/top5.ics',
+      '/hu/method.ics',
+      '/hu/map.ics',
+      '/hu/.ics',
+    ])
+      expect((await visit(path)).status, path).toBe(404);
+
+    globalThis.fetch = async () => new Response('', { status: 500 });
+    expect((await visit('/hu/bakony.ics')).status).toBe(503);
   });
 
   test('every picture appears on another website, and its texts fit', async ({ page }) => {

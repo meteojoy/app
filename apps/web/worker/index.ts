@@ -18,6 +18,7 @@ import {
   type Data,
   MAP_ID,
   METHOD_ID,
+  feed,
   methodPage,
   page,
   parse,
@@ -77,14 +78,18 @@ export default {
       return reply(sharedPage(address.lang, url.search, place), 'text/html');
     }
     if (address.id === METHOD_ID) return reply(methodPage(address.lang), 'text/html');
-    let html: string | null;
+    let body: string | null;
     try {
-      html = page(address, await load(), Date.now());
+      body = (address.ics ? feed : page)(address, await load(), Date.now());
     } catch (error) {
       failed(error);
-      return reply(unavailable(address), 'text/html', 503);
+      // a naptárprogram ilyenkor a legutóbb letöltött napokat tartja meg
+      return address.ics
+        ? reply('', 'text/plain', 503)
+        : reply(unavailable(address), 'text/html', 503);
     }
-    return html === null ? env.ASSETS.fetch(request) : reply(html, 'text/html');
+    if (body === null) return env.ASSETS.fetch(request);
+    return reply(body, address.ics ? 'text/calendar' : 'text/html');
   },
 };
 
