@@ -89,6 +89,9 @@
           "precipitation": "a csapadék (legfeljebb {{ value }})",
           "gust": "a szél ({{ value }}-s lökések)",
           "cloud": "a felhőzet ({{ value }})",
+          "wind": "a szél ({{ value }})",
+          "water": "a víz hőmérséklete (kb. {{ value }})",
+          "wet_road": "a vizes út (előtte {{ value }} eső)",
           "cutoff": "egy túllépett határérték"
         },
         "all": "egész nap",
@@ -134,7 +137,10 @@
         "temperature": "Hőérzet",
         "precipitation": "Csapadék",
         "gust": "Széllökés",
-        "cloud": "Felhőzet"
+        "cloud": "Felhőzet",
+        "wind": "Szél",
+        "water": "Víz (becslés)",
+        "wet_road": "Vizes út"
       },
       "sunrise": "Napkelte",
       "sunset": "Napnyugta",

@@ -89,6 +89,9 @@
           "precipitation": "precipitation (up to {{ value }})",
           "gust": "the wind (gusts of {{ value }})",
           "cloud": "cloud cover ({{ value }})",
+          "wind": "the wind ({{ value }})",
+          "water": "the water temperature (about {{ value }})",
+          "wet_road": "the wet road ({{ value }} of rain before)",
           "cutoff": "an exceeded limit"
         },
         "all": "all day",
@@ -134,7 +137,10 @@
         "temperature": "Feels like",
         "precipitation": "Precipitation",
         "gust": "Wind gusts",
-        "cloud": "Cloud cover"
+        "cloud": "Cloud cover",
+        "wind": "Wind",
+        "water": "Water (estimate)",
+        "wet_road": "Wet road"
       },
       "sunrise": "Sunrise",
       "sunset": "Sunset",

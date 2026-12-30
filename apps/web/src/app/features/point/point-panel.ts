@@ -160,7 +160,9 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                     @for (f of why.factors; track f.factor) {
                       <li>
                         <span>{{ t('factors.' + f.factor) }}</span>
-                        <span>{{ format(f.value, f.unit === 'mm/h' ? 1 : 0) }} {{ f.unit }}</span>
+                        <span
+                          >{{ format(f.value, f.unit.startsWith('mm') ? 1 : 0) }} {{ f.unit }}</span
+                        >
                         <meter
                           [attr.aria-label]="t('factors.' + f.factor)"
                           min="0"
@@ -436,7 +438,7 @@ export class PointPanel {
         const value = (variable && series.values.get(variable)?.[step.k]) ?? null;
         return {
           id: factor ?? 'cutoff',
-          value: `${formatValue(value || 0, this.lang(), unit === 'mm/h' ? 1 : 0)} ${unit}`,
+          value: `${formatValue(value || 0, this.lang(), unit?.startsWith('mm') ? 1 : 0)} ${unit}`,
           when,
           from: this.time(new Date(from)),
           to: this.time(new Date(to)),

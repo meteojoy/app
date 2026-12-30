@@ -162,7 +162,7 @@ export function shareCard(
         .sort((a, b) => order.indexOf(a.factor) - order.indexOf(b.factor))
         .map((f) => ({
           label: t(`point.factors.${f.factor}`),
-          value: `${number(f.value, f.unit === 'mm/h' ? 1 : 0)} ${f.unit}`,
+          value: `${number(f.value, f.unit.startsWith('mm') ? 1 : 0)} ${f.unit}`,
         })),
     };
   }
