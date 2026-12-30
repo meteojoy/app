@@ -1,5 +1,5 @@
 import type { PointField, PointPack, Points } from '@meteojoy/contracts';
-import { PMTiles } from 'pmtiles';
+import { Archives } from './archives';
 
 /** Egy pont idősorai mezőnként (a manifest `points.fields` azonosítóival); `null`: nincs adat. */
 export interface PointSeries {
@@ -110,23 +110,20 @@ function bilinear(values: (number | null)[], weights: number[]): number | null {
  * fejlécét és könyvtárát, és a kért csempéket a munkamenet idejére megjegyzi.
  */
 export class TileFetcher {
-  private readonly archives = new Map<string, PMTiles>();
+  private readonly archives: Archives;
   // ponytail: a munkamenet összes kért csempéje megmarad (pontblokk ~9 kB, csúcscsempe ~1 kB); LRU, ha valaha sok lesz
   private readonly tiles = new Map<string, Promise<ArrayBuffer | undefined>>();
 
-  constructor(private readonly baseUrl: string) {}
+  constructor(baseUrl: string) {
+    this.archives = new Archives(baseUrl);
+  }
 
   /** `undefined`: nincs ilyen csempe az archívumban. */
   get(path: string, z: number, x: number, y: number): Promise<ArrayBuffer | undefined> {
-    let archive = this.archives.get(path);
-    if (!archive) {
-      archive = new PMTiles(this.baseUrl + path);
-      this.archives.set(path, archive);
-    }
     const key = `${path}/${z}/${x}/${y}`;
     let tile = this.tiles.get(key);
     if (!tile) {
-      tile = archive.getZxy(z, x, y).then((t) => t?.data);
+      tile = this.archives.tile(path, z, x, y);
       tile.catch(() => this.tiles.delete(key)); // hiba után újrapróbálható
       this.tiles.set(key, tile);
     }

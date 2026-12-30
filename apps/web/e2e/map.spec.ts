@@ -210,6 +210,18 @@ test('the point popup shows the same index as the map', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a point loads even if the server first answers a range request with the whole file', async ({
+  page,
+}) => {
+  let answers = 0;
+  await page.route('**/points.pmtiles', (route) =>
+    answers++ ? route.fallback() : route.fulfill({ status: 200, body: Buffer.alloc(100_000) }),
+  );
+  await page.goto('/?a=hiking&d=2026-12-09&p=47.873,20.008');
+  await expect(page.locator('mj-point-summary .value')).toHaveText(/^\d+$/, { timeout: 30_000 });
+  expect(answers).toBeGreaterThan(1);
+});
+
 test('restores and closes the point popup from the URL', async ({ page }) => {
   await page.goto(
     `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,

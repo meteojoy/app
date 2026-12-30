@@ -1,4 +1,4 @@
-import { PMTiles } from 'pmtiles';
+import { Archives } from '../../core/data/archives';
 
 type Tile = ImageBitmap | null;
 
@@ -12,13 +12,15 @@ interface Entry {
  * A szinkron `peek` miatt a térkép az előző képet mutathatja, amíg az új betöltődik (nincs villanás).
  */
 export class TileCache {
-  private readonly archives = new Map<string, PMTiles>();
+  private readonly archives: Archives;
   private readonly entries = new Map<string, Entry>();
 
   constructor(
-    private readonly baseUrl: string,
+    baseUrl: string,
     private readonly capacity = 768,
-  ) {}
+  ) {
+    this.archives = new Archives(baseUrl);
+  }
 
   /** A kész csempe; `undefined`, ha még nincs betöltve, `null`, ha üres (nincs adat). */
   peek(path: string, z: number, x: number, y: number): Tile | undefined {
@@ -51,15 +53,10 @@ export class TileCache {
   }
 
   private async fetch(path: string, z: number, x: number, y: number): Promise<Tile> {
-    let archive = this.archives.get(path);
-    if (!archive) {
-      archive = new PMTiles(this.baseUrl + path);
-      this.archives.set(path, archive);
-    }
-    const tile = await archive.getZxy(z, x, y);
-    if (!tile) return null;
+    const data = await this.archives.tile(path, z, x, y);
+    if (!data) return null;
     // A nyers bájtérték kell (0–254 index, 255 nodata), ezért nincs színtér-konverzió.
-    return createImageBitmap(new Blob([tile.data], { type: 'image/png' }), {
+    return createImageBitmap(new Blob([data], { type: 'image/png' }), {
       colorSpaceConversion: 'none',
       premultiplyAlpha: 'none',
     });

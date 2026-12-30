@@ -45,7 +45,8 @@ async function answer(event, cacheName) {
   event.waitUntil(
     fresh
       .then(async (response) => {
-        if (!response.ok) return;
+        // részletkérésre a kiszolgáló néha a teljes, több száz MB-os fájlt küldi: azt nem mentjük
+        if (!response.ok || (range && response.status !== 206)) return;
         await save(cache, key, response.clone());
         await switchTo(key, cache);
       })
