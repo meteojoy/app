@@ -16,7 +16,7 @@ const manifest = JSON.parse(
   readFileSync(join(SAMPLE, 'free/runs/2026120900/manifest.json'), 'utf8'),
 ) as Manifest;
 const points = manifest.points!;
-const pack = points.packs.find((p) => p.access === 'free')!;
+const pack = points.packs.find((p) => p.access === 'free' && p.activity === 'hiking')!;
 const archive = new PMTiles(new FileSource(join(SAMPLE, pack.path)));
 
 async function packAt(lat: number, lon: number, field: string, time: number) {

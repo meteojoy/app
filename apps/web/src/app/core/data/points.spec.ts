@@ -1,5 +1,5 @@
 import type { PointPack, Points } from '@meteojoy/contracts';
-import { locate, readPoint } from './points';
+import { PointReader, type TileFetcher, locate, readPoint } from './points';
 
 // 5 × 5-ös rács, 2 × 2-es blokkok: egy blokk 3 × 3 cella
 const points: Points = {
@@ -138,5 +138,48 @@ describe('readPoint', () => {
 
   it('rejects a block whose size does not match the manifest', () => {
     expect(() => readPoint(points, pack, new ArrayBuffer(10), at)).toThrow(/does not match/);
+  });
+});
+
+describe('PointReader', () => {
+  const t2m = [nine(() => 1200), nine(() => 1300)];
+  const cutoff = [nine(() => 0), nine(() => 1)];
+  const whole = payload(
+    t2m,
+    cutoff,
+    nine(() => 5000),
+  );
+  const shared = payload(t2m, [], []);
+  const hiking = payload(
+    [],
+    cutoff,
+    nine(() => 5000),
+  );
+  const expected = { t2m: [12, 13], 'hiking/cutoff': [0, 1], 'hiking/day_mean': [50] };
+  const own: PointPack = { ...pack, path: 'free/hiking.pmtiles', activity: 'hiking' };
+  const premium: PointPack = { ...pack, path: 'premium/points.pmtiles', access: 'premium' };
+
+  const read = async (packs: PointPack[], files: Record<string, ArrayBuffer>) => {
+    const get = vi.fn(async (path: string) => files[path]);
+    const reader = new PointReader({ get } as unknown as TileFetcher);
+    const series = await reader.at({ ...points, packs }, packs[0]!, 47.95, 18.05);
+    return { series, paths: get.mock.calls.map(([path]) => path) };
+  };
+
+  it('puts the shared pack and the packs of the activities together', async () => {
+    const packs = [pack, own, premium, { ...premium, path: 'premium/x', activity: 'hiking' }];
+    const { series, paths } = await read(packs, { [pack.path]: shared, [own.path]: hiking });
+    expect(series!.pack).toBe(pack);
+    expect(Object.fromEntries(series!.values)).toEqual(expected);
+    expect(paths).toEqual([pack.path, own.path]); // a premium csomagok nem kellenek
+  });
+
+  it('reads a run from before the split, with every field in one pack', async () => {
+    const { series } = await read([pack, premium], { [pack.path]: whole });
+    expect(Object.fromEntries(series!.values)).toEqual(expected);
+  });
+
+  it('has no series over the sea', async () => {
+    expect((await read([pack, own], {})).series).toBeNull();
   });
 });

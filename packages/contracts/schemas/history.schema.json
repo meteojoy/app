@@ -174,6 +174,11 @@
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                 },
                 "description": "UTC days of the day fields."
+              },
+              "activity": {
+                "description": "The pack holds the fields of this activity. Missing: every field whose activity has no pack of its own with the same access (always so for the peaks and the past year).",
+                "type": "string",
+                "minLength": 1
               }
             },
             "required": ["access", "path", "steps", "days"]
@@ -181,7 +186,7 @@
         }
       },
       "required": ["grid", "block", "zoom", "fields", "packs"],
-      "description": "Full-precision time series per grid cell, in PMTiles archives. Tile (zoom, x, y) holds the (block + 1)² cells from row y * block and column x * block (edges shared, so a bilinear quad always fits one tile), gzip-compressed. Payload: the fields in order, each a (time, cell) array, cells row-major; cells outside the grid are nodata. A tile with no land is missing."
+      "description": "Full-precision time series per grid cell, in PMTiles archives. Tile (zoom, x, y) holds the (block + 1)² cells from row y * block and column x * block (edges shared, so a bilinear quad always fits one tile), gzip-compressed. The fields are split between the packs of the same access, which have the same steps, days and tiles: one pack per activity and one for the rest. Payload: the fields of the pack in the order of the list, each a (time, cell) array, cells row-major; cells outside the grid are nodata. A tile with no land is missing."
     }
   },
   "required": ["schema_version", "points"],

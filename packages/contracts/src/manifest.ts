@@ -140,6 +140,14 @@ export const PointPack = z.object({
   path: FilePath,
   steps: z.array(z.iso.datetime()).describe('Valid times of the step fields.'),
   days: z.array(z.iso.date()).describe('UTC days of the day fields.'),
+  activity: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      'The pack holds the fields of this activity. Missing: every field whose activity has no ' +
+        'pack of its own with the same access (always so for the peaks and the past year).',
+    ),
 });
 export type PointPack = z.infer<typeof PointPack>;
 
@@ -162,7 +170,9 @@ export const Points = z
   .describe(
     'Full-precision time series per grid cell, in PMTiles archives. Tile (zoom, x, y) holds the ' +
       '(block + 1)² cells from row y * block and column x * block (edges shared, so a bilinear ' +
-      'quad always fits one tile), gzip-compressed. Payload: the fields in order, each a ' +
+      'quad always fits one tile), gzip-compressed. The fields are split between the packs of the ' +
+      'same access, which have the same steps, days and tiles: one pack per activity and one for ' +
+      'the rest. Payload: the fields of the pack in the order of the list, each a ' +
       '(time, cell) array, cells row-major; cells outside the grid are nodata. A tile with no ' +
       'land is missing.',
   );

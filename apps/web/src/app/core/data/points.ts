@@ -32,6 +32,17 @@ export function locate(points: Points, lat: number, lon: number): PointLocation 
 }
 
 /**
+ * A csomag mezői, a tartalmuk sorrendjében: a tevékenységéi, vagy ha közös csomag, mindaz, aminek
+ * nincs saját csomagja (az éves grafikonnál és a bontás előtti futásoknál minden mező).
+ */
+export function fieldsOf(points: Points, pack: PointPack): PointField[] {
+  const own = new Set(points.packs.filter((p) => p.access === pack.access).map((p) => p.activity));
+  return points.fields.filter(({ activity }) =>
+    pack.activity ? activity === pack.activity : !activity || !own.has(activity),
+  );
+}
+
+/**
  * Egy blokk mezőinek kiolvasása a pontra. Bilineárisan, ahogy a térkép shadere: a hiányzó sarkot
  * kihagyja és a súlyokat újranormálja, de ha a meglévő sarkok súlya 0,5 alatt van, nincs érték.
  * A `nearest` mezők (jelzők, órák) a legnagyobb súlyú sarok értékét kapják.
@@ -55,7 +66,8 @@ export function readPoint(
   const nearest = weights.indexOf(Math.max(...weights));
   const length = (f: PointField) =>
     (f.time === 'step' ? pack.steps.length : pack.days.length) * cells * (f.type === 'i16' ? 2 : 1);
-  const expected = points.fields.reduce((sum, f) => sum + length(f), 0);
+  const fields = fieldsOf(points, pack);
+  const expected = fields.reduce((sum, f) => sum + length(f), 0);
   if (expected !== payload.byteLength) {
     throw new Error(
       `Point block size ${payload.byteLength} does not match the manifest (${expected})`,
@@ -65,7 +77,7 @@ export function readPoint(
   const values = new Map<string, (number | null)[]>();
   let start = 0;
 
-  for (const field of points.fields) {
+  for (const field of fields) {
     const times = field.time === 'step' ? pack.steps.length : pack.days.length;
     const size = field.type === 'i16' ? 2 : 1;
     const raw = (t: number, cell: number) => {
@@ -135,11 +147,24 @@ export class TileFetcher {
 export class PointReader {
   constructor(private readonly tiles: TileFetcher) {}
 
-  /** `null`: a rácson kívül vagy a blokkban nincs szárazföld (tenger). */
+  /**
+   * A pont minden mezője a `pack` hozzáférési szintjéről: a közös és a tevékenységenkénti csomagok
+   * együtt. `null`: a rácson kívül vagy a blokkban nincs szárazföld (tenger).
+   * ponytail: minden tevékenység letöltődik (kb. 14 kB egyenként), mert a részletek listája mindet
+   * mutatja; ha lassú lesz, a többi elég a részletek nyitásakor
+   */
   async at(points: Points, pack: PointPack, lat: number, lon: number): Promise<PointSeries | null> {
     const location = locate(points, lat, lon);
     if (!location) return null;
-    const data = await this.tiles.get(pack.path, points.zoom, location.x, location.y);
-    return data ? readPoint(points, pack, data, location) : null;
+    const parts = await Promise.all(
+      points.packs
+        .filter((p) => p.access === pack.access)
+        .map(async (p) => {
+          const data = await this.tiles.get(p.path, points.zoom, location.x, location.y);
+          return data ? [...readPoint(points, p, data, location).values] : [];
+        }),
+    );
+    const values = new Map(parts.flat());
+    return values.size ? { pack, values } : null;
   }
 }
