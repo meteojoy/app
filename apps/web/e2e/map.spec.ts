@@ -327,6 +327,22 @@ test('the time bubble of the slider shows 0-24 h and is not cut off at the start
   expect(cut).toBeLessThanOrEqual(0);
 });
 
+// a jelmagyarázatban van a zivatarréteg „Nem veszélyjelzés” sora és a hivatalos figyelmeztetések linkje
+for (const width of [1280, 900]) {
+  test(`the details do not cover the legend at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(
+      `/?a=hiking&d=2026-12-09T12&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+    );
+    await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
+    await expect(page.locator('mj-point-panel mj-outlook')).toBeAttached({ timeout: 30_000 });
+    const card = (await page.locator('.toolbar .card').boundingBox())!;
+    const details = (await page.locator('mj-point-panel').boundingBox())!;
+    expect(details.y).toBeGreaterThanOrEqual(card.y + card.height);
+    expect(details.height).toBeGreaterThan(300);
+  });
+}
+
 test('opens the details with the meteogram and keeps them for the next point', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -655,6 +671,29 @@ test('the empty part of the toolbar lets clicks through to the map', async ({ pa
   );
   expect(target).toBe('CANVAS');
 });
+
+// a mai telefonok fekve szélesebbek 48rem-nél, de alacsonyak: a mobilos lap kell, nem a buborék
+for (const [width, height] of [
+  [844, 390],
+  [667, 375],
+] as const) {
+  test(`on a phone held sideways (${width} px) the point sheet stays usable`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(
+      `/?a=hiking&d=2026-12-09T12&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+    );
+    const sheet = page.locator('.dock > mj-point-summary');
+    await expect(sheet.locator('.ring')).toBeVisible({ timeout: 30_000 });
+    await expect(sheet.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
+    const bar = (await page.getByRole('banner').boundingBox())!;
+    expect((await sheet.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+    await sheet.getByRole('button', { name: 'Details' }).click();
+    await expect(page.locator('mj-point-panel h2')).toBeInViewport({ ratio: 1 });
+    await page.locator('mj-point-panel').getByRole('button', { name: 'Close' }).click();
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await expect(sheet).toHaveCount(0);
+  });
+}
 
 test('on a phone the layer list stays on the screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

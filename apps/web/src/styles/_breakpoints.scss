@@ -1,0 +1,3 @@
+// Asztali elrendezés. A magasság is számít: a fekvő telefon széles, de alacsony, ezért a mobilosat
+// kapja (`@media not (#{$desktop})`). Ugyanez a feltétel TypeScriptben: map.page.ts, `desktop`.
+$desktop: '(min-width: 48rem) and (min-height: 30rem)';

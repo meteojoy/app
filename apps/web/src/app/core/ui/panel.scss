@@ -1,3 +1,5 @@
+@use '../../../styles/breakpoints' as *;
+
 // A térkép fölött nyíló panelek (utazástervező, fiók, észlelés, feltételek) közös alapja: mobilon üveglap a
 // hüvelykujj-zónában, a forrásmegjelölés fölött; asztalon bal oldali sáv.
 :host {
@@ -75,7 +77,7 @@ p {
 }
 
 // asztalon a kereső sora alatt, a térkép bal szélén; a térkép jobbra szabad marad
-@media (min-width: 48rem) {
+@media #{$desktop} {
   :host {
     top: calc(var(--mj-bar-size) + var(--mj-touch-target) + var(--mj-space-4));
     bottom: 7rem;

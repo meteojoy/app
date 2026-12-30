@@ -1,3 +1,5 @@
+@use '../../../styles/breakpoints' as *;
+
 :host {
   max-block-size: 70dvh;
 }
@@ -59,7 +61,7 @@ li:has(.rating) {
   gap: 0 var(--mj-space-4);
 }
 
-@media (min-width: 48rem) {
+@media #{$desktop} {
   :host {
     max-block-size: none;
   }

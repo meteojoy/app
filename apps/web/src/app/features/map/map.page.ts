@@ -183,7 +183,8 @@ export default class MapPage implements MapHost {
     return { ...point, [found.within ? 'name' : 'near']: found.place.name };
   });
   /** Asztalon a pont buborékja a térképen lebeg, mobilon az alsó dokkban van. */
-  readonly desktop = mediaQuery('(min-width: 48rem)');
+  /** Ugyanaz a feltétel, mint a stílusokban a `$desktop` (styles/_breakpoints.scss). */
+  readonly desktop = mediaQuery('(min-width: 48rem) and (min-height: 30rem)');
   /** Nincs internetkapcsolat: csak a már letöltött részek látszanak. */
   protected readonly offline = offlineSignal();
   protected readonly frame = computed(() => this.frames()[Math.round(this.position())]);

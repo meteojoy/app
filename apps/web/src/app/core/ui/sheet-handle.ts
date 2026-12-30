@@ -19,6 +19,8 @@ const SWIPE_PX = 24; // ennél nagyobb függőleges húzás lapméret-váltás, 
     ></button>
   `,
   styles: `
+    @use '../../../styles/breakpoints' as *;
+
     :host {
       display: block;
       flex: none;
@@ -43,7 +45,7 @@ const SWIPE_PX = 24; // ennél nagyobb függőleges húzás lapméret-váltás, 
       border-radius: var(--mj-radius-full);
       background: var(--mj-text-muted);
     }
-    @media (min-width: 48rem) {
+    @media #{$desktop} {
       :host {
         display: none;
       }

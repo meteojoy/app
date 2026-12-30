@@ -1,3 +1,5 @@
+@use '../../../styles/breakpoints' as *;
+
 :host {
   max-block-size: 70dvh;
   overflow-wrap: anywhere; // a szövegben lévő webcímek a telefonon is elférnek
@@ -32,7 +34,7 @@ ul {
   padding-inline-start: var(--mj-space-4);
 }
 
-@media (min-width: 48rem) {
+@media #{$desktop} {
   :host {
     max-block-size: none;
   }

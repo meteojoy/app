@@ -1,3 +1,5 @@
+@use '../../../styles/breakpoints' as *;
+
 // A panel alapja: core/ui/panel.scss, az űrlapelemek: core/ui/form.scss. Itt a mobil lapméretek vannak.
 :host([data-sheet='half']) {
   block-size: 55dvh;
@@ -87,7 +89,7 @@ input[type='range'] {
 }
 
 // asztalon oldalsáv: a mobil lapméretnek nincs szerepe
-@media (min-width: 48rem) {
+@media #{$desktop} {
   :host([data-sheet]) {
     top: calc(var(--mj-bar-size) + var(--mj-touch-target) + var(--mj-space-4));
     block-size: auto;

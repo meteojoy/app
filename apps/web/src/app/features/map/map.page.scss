@@ -1,3 +1,5 @@
+@use '../../../styles/breakpoints' as *;
+
 // Mobile first: a térkép kitölti a képernyőt, a vezérlők felül és a hüvelykujj-zónában alul lebegnek.
 :host {
   position: relative;
@@ -31,6 +33,7 @@
   position: absolute;
   top: calc(var(--mj-bar-size) + var(--mj-space-2));
   inset-inline: var(--mj-space-2);
+  anchor-name: --mj-toolbar; // asztalon a dokk ez alatt kezdődik
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -82,9 +85,11 @@
 .dock {
   position: absolute;
   inset-inline: var(--mj-space-2);
+  top: calc(var(--mj-bar-size) + var(--mj-space-2));
   bottom: max(2.5rem, env(safe-area-inset-bottom)); // alatta a kétsoros forrásmegjelölés
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: var(--mj-space-2);
   pointer-events: none; // a dokk üres része a térképé
 
@@ -94,6 +99,24 @@
 
   .panel {
     position: static;
+  }
+
+  // alacsony képernyőn görget, a neve és a bezáró gombja nem csúszhat a fejléc alá
+  mj-point-summary {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+}
+
+// fekvő telefonon a pont lapja a felső vezérlőket is takarja, az üvegen át zavaróan átütnének
+@media (max-height: 29.99rem) {
+  .dock {
+    z-index: 1; // a kereső ikonja és listája is saját rétegben van
+  }
+
+  .dock mj-point-summary {
+    background: var(--mj-surface);
   }
 }
 
@@ -109,7 +132,7 @@
   block-size: 55dvh;
 }
 
-@media (max-width: 47.99rem) {
+@media not (#{$desktop}) {
   .details {
     padding-block-start: 0; // a fogantyú érintési felülete a lap széléig ér
   }
@@ -127,13 +150,8 @@
   }
 }
 
-// asztalon a Windyhez hasonlóan: chipek balra, jelmagyarázat jobbra, alul teljes szélességű idősáv
+// széles ablakban (fekvő telefonon is) a chipek a kereső mellé kerülnek
 @media (min-width: 48rem) {
-  .panel {
-    inset-inline: var(--mj-space-4) auto;
-    inline-size: 26rem;
-  }
-
   .toolbar,
   .dock {
     inset-inline: var(--mj-space-4);
@@ -162,25 +180,36 @@
   .offline {
     grid-area: offline;
   }
+}
+
+// asztalon a Windyhez hasonlóan: chipek balra, jelmagyarázat jobbra, alul az idősáv
+@media #{$desktop} {
+  .panel {
+    inset-inline: var(--mj-space-4) auto;
+    inline-size: 26rem;
+  }
 
   .dock .panel {
     inline-size: auto;
   }
 
-  // az idősáv a legalján, a kereső bal élével egy vonalban; mellette jobbra a forrásmegjelölés
+  // a dokk a felső sáv alatt kezdődik: a részletek kártya a teljes szabad magasságot kitöltheti
+  // (a jelmagyarázat figyelmeztetését nem takarhatja); alacsony ablakban a kártya elsőbbsége marad
   .dock {
+    --mj-dock-top: calc(var(--mj-bar-size) + 7rem);
+
+    top: var(--mj-dock-top); // `anchor()` nélküli böngészőnek
+    top: min(
+      anchor(--mj-toolbar bottom, var(--mj-dock-top)) + var(--mj-space-2),
+      max(35dvh, var(--mj-dock-top))
+    );
     bottom: max(var(--mj-space-2), env(safe-area-inset-bottom));
   }
 
+  // az idősáv a legalján, a kereső bal élével egy vonalban; mellette jobbra a forrásmegjelölés
   .dock .bottom {
     align-self: flex-start;
     inline-size: calc(100% * 2 / 3);
-  }
-
-  // a dokk a felső sáv alatt kezdődik: a részletek kártya a teljes szabad magasságot kitöltheti
-  .dock {
-    top: calc(var(--mj-bar-size) + 7rem);
-    justify-content: flex-end;
   }
 
   .dock .details {
@@ -370,7 +399,7 @@
 }
 
 // asztalon a forrásmegjelölés az idősáv mellett, a jobb oldali harmadban (az alap szabály után, hogy felülírja)
-@media (min-width: 48rem) {
+@media #{$desktop} {
   .attribution {
     max-inline-size: calc((100% - 2 * var(--mj-space-4)) / 3 - var(--mj-space-4));
   }
