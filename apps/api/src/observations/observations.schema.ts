@@ -31,7 +31,7 @@ export const observation = pgTable(
   },
   (t) => [
     index('observation_user').on(t.userId, t.startsAt),
-    check('observation_rating', sql`${t.rating} BETWEEN 0 AND 5`),
+    check('observation_rating', sql`${t.rating} BETWEEN 0 AND 100`),
     check('observation_window', sql`${t.endsAt} > ${t.startsAt}`),
   ],
 );

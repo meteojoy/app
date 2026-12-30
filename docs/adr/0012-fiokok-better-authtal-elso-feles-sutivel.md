@@ -19,7 +19,7 @@ Az index kalibrálásához valós napok kellenek: hol, mikor, milyen tevékenys�
 
 **A süti a web saját címéé.** A böngésző a web `/api/*` útvonalát hívja, ezt a Pages workere (`apps/web/public/_worker.js`) továbbítja az API-nak. A süti `HttpOnly`, `SameSite=Lax`, szkriptből nem olvasható. A nyilvános végpontok (helykereső, belépési módok) közvetlenül az API-ra mennek, így nem fogyasztják a worker napi keretét.
 
-**Az észlelés** (`POST /api/observations`): tevékenység, hely, idősáv, 0–5 pont (ugyanaz a skála, mint a túrázói kérdőívben), jelenségek (napsütés, köd, dörgés…) és megjegyzés.
+**Az észlelés** (`POST /api/observations`): tevékenység, hely, idősáv, 0–100 pont (2026-12-30 óta az index skálája, mérőórán beállítva; előtte 0–5, a régi értékek hússzal szorozva), az ég képe és a felhőfajták (ugyanaz a kilenc, amit az app a pontra becsül), jelenségek (köd, dörgés…) és megjegyzés.
 
 - A hely kb. 100 m-re kerekítve: a modellrácshoz elég, és kevesebbet árul el.
 - Az index akkori értékét nem mentjük: az előrejelzés-archívumból bármelyik indexverzióval kiszámolható.

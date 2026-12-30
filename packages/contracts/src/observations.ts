@@ -1,7 +1,33 @@
 import { z } from 'zod';
 
-/** Amit a felhasználó a helyszínen látott; a zivatar, a köd és a jég modelljét ezzel mérjük. */
-export const Phenomenon = z.enum(['sun', 'cloud', 'fog', 'rain', 'snow', 'thunder', 'wind', 'ice']);
+/**
+ * Amit a felhasználó a helyszínen látott; a zivatar, a köd, a jég és a felhőszintek modelljét ezzel
+ * mérjük. A felhőfajták azonosítói ugyanazok, mint amiket az app a pont buborékában becsül.
+ */
+export const Phenomenon = z.enum([
+  // az ég
+  'sun',
+  'partly',
+  'cloud',
+  // felhőfajták, fentről lefelé, és a felhőtenger, ha a megfigyelő fölötte állt
+  'cirrus',
+  'cirrostratus',
+  'altocumulus',
+  'altostratus',
+  'cumulus',
+  'stratocumulus',
+  'stratus',
+  'nimbostratus',
+  'cumulonimbus',
+  'cloud-sea',
+  // jelenségek
+  'fog',
+  'rain',
+  'snow',
+  'thunder',
+  'wind',
+  'ice',
+]);
 export type Phenomenon = z.infer<typeof Phenomenon>;
 
 const HOUR_MS = 3_600_000;
@@ -19,8 +45,8 @@ const fields = {
   place: z.string().trim().max(100),
   start: z.iso.datetime(),
   end: z.iso.datetime(),
-  /** Mennyire felelt meg az idő a tevékenységhez: 0 = nagyon nem, 5 = tökéletes (mint a kérdőívben). */
-  rating: z.int().min(0).max(5),
+  /** Mennyire felelt meg az idő a tevékenységhez: 0 = nagyon nem, 100 = tökéletes (mint az index). */
+  rating: z.int().min(0).max(100),
   phenomena: z.array(Phenomenon).max(Phenomenon.options.length),
   note: z.string().trim().max(500),
 };

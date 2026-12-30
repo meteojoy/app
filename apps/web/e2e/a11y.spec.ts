@@ -39,7 +39,7 @@ const OBSERVATION = {
   place: 'Mátraháza',
   start: '2026-12-08T09:00:00Z',
   end: '2026-12-08T13:00:00Z',
-  rating: 4,
+  rating: 82,
   phenomena: ['sun', 'wind'],
   note: 'Clear above the fog',
   createdAt: '2026-12-08T14:00:00Z',

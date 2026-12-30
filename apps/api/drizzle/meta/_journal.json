@@ -36,6 +36,13 @@
       "when": 1798483835875,
       "tag": "0004_peak_index",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798654168359,
+      "tag": "0005_observation_rating_100",
+      "breakpoints": true
     }
   ]
 }

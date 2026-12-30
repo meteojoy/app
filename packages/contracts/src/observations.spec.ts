@@ -9,7 +9,7 @@ const input = {
   lon: 20.00798,
   start: at(-6),
   end: at(-2),
-  rating: 4,
+  rating: 72,
 };
 
 describe('ObservationInput', () => {
@@ -29,7 +29,7 @@ describe('ObservationInput', () => {
     ['more than a day', { start: at(-30) }],
     ['the future', { end: at(2) }],
     ['a mistyped year', { start: '0202-06-01T08:00:00Z', end: '0202-06-01T12:00:00Z' }],
-    ['a rating off the scale', { rating: 6 }],
+    ['a rating off the scale', { rating: 101 }],
     ['an activity that is not an id', { activity: '<b>' }],
     ['an unknown phenomenon', { phenomena: ['frogs'] }],
   ])('refuses %s', (_, change) => {

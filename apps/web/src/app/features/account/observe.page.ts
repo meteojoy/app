@@ -18,19 +18,30 @@ import { localDay } from '../../core/time/local-day';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { pointSubtitle } from '../point/point-panel';
 import { defaultTimes, observationWindow } from './observation-window';
+import { PhenomenonIcon } from './phenomenon-icon';
+import { RatingGauge } from './rating-gauge';
 import { SignIn } from './sign-in';
 
-/** A szerződés `Phenomenon` értékei; a Zod nem kerül a csomagba. */
-const PHENOMENA = [
-  'sun',
-  'cloud',
-  'fog',
-  'rain',
-  'snow',
-  'thunder',
-  'wind',
-  'ice',
-] as const satisfies readonly Phenomenon[];
+/** A szerződés `Phenomenon` értékei csoportokban; a Zod nem kerül a csomagba. */
+const PHENOMENA: readonly { id: string; items: readonly Phenomenon[] }[] = [
+  { id: 'sky', items: ['sun', 'partly', 'cloud'] },
+  {
+    id: 'clouds',
+    items: [
+      'cirrus',
+      'cirrostratus',
+      'altocumulus',
+      'altostratus',
+      'cumulus',
+      'stratocumulus',
+      'stratus',
+      'nimbostratus',
+      'cumulonimbus',
+      'cloud-sea',
+    ],
+  },
+  { id: 'weather', items: ['fog', 'rain', 'snow', 'thunder', 'wind', 'ice'] },
+];
 
 type Problem = 'place' | 'rating' | 'incomplete' | 'order' | 'future' | 'tooMany' | 'failed';
 
@@ -40,7 +51,7 @@ type Problem = 'place' | 'rating' | 'incomplete' | 'order' | 'future' | 'tooMany
  */
 @Component({
   selector: 'mj-observe-page',
-  imports: [FormField, RouterLink, SignIn, TranslocoDirective],
+  imports: [FormField, PhenomenonIcon, RatingGauge, RouterLink, SignIn, TranslocoDirective],
   templateUrl: './observe.page.html',
   styleUrls: ['../../core/ui/panel.scss', '../../core/ui/form.scss', './observe.page.scss'],
 })
@@ -50,7 +61,6 @@ export default class ObservePage implements MapPanel {
   protected readonly account = inject(Account);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
-  protected readonly ratings = ['0', '1', '2', '3', '4', '5'];
   protected readonly phenomena = PHENOMENA;
 
   /** A térkép napja, ha már nem jövőbeli, különben a mai. */
@@ -59,7 +69,7 @@ export default class ObservePage implements MapPanel {
   protected readonly model = signal({
     day: this.firstDay,
     ...defaultTimes(this.firstDay, new Date()),
-    rating: '',
+    rating: null as number | null,
     note: '',
   });
   protected readonly observeForm = form(this.model, (p) => maxLength(p.note, 500)); // mint a szerződésben
@@ -95,7 +105,7 @@ export default class ObservePage implements MapPanel {
     const window = observationWindow(day, from, to, new Date());
     if (!point || !activity) return this.problem.set('place');
     if (typeof window === 'string') return this.problem.set(window);
-    if (!rating) return this.problem.set('rating');
+    if (rating === null) return this.problem.set('rating');
 
     this.problem.set(null);
     this.busy.set(true);
@@ -106,11 +116,11 @@ export default class ObservePage implements MapPanel {
         lon: point.lon,
         place: (point.name ?? point.near ?? '').slice(0, 100),
         ...window,
-        rating: Number(rating),
+        rating,
         phenomena: [...this.seen()],
         note,
       });
-      this.model.update((model) => ({ ...model, rating: '', note: '' }));
+      this.model.update((model) => ({ ...model, rating: null, note: '' }));
       this.seen.set([]);
       this.saved.set(true);
     } catch (error) {

@@ -59,7 +59,7 @@ const SEEN = {
   place: 'Kékes',
   startsAt: START,
   endsAt: new Date(START.getTime() + 3_600_000),
-  rating: 4,
+  rating: 72,
   phenomena: ['sun' as const],
   note: 'Jó idő volt',
 };

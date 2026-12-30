@@ -97,9 +97,23 @@ test('sends an observation for the chosen point, lists it and deletes it', async
   await expect(panel.getByLabel('Day')).toHaveValue('2026-12-09');
 
   await panel.getByRole('button', { name: 'Send' }).click();
-  await expect(panel.getByRole('alert')).toHaveText('Choose a rating from 0 to 5.');
-  await panel.getByRole('radio', { name: '4' }).check();
+  await expect(panel.getByRole('alert')).toHaveText('Set the needle of the gauge.');
+  // a skála tetejéről jobbra húzva a mutató 83-on áll meg, a nyíl onnan egyet visszaléptet
+  const slider = panel.getByRole('slider', { name: 'How well did the weather suit you?' });
+  await expect(slider).toHaveAttribute('aria-valuetext', 'not set');
+  const dial = panel.locator('mj-rating-gauge svg');
+  await dial.scrollIntoViewIfNeeded();
+  const box = (await dial.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.1);
+  await page.mouse.down();
+  await expect(slider).toHaveValue('50');
+  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(slider).toHaveValue('83');
+  await slider.press('ArrowLeft');
+  await expect(slider).toHaveAttribute('aria-valuetext', '82');
   await panel.getByRole('button', { name: 'Fog, in cloud' }).click();
+  await panel.getByRole('button', { name: 'Sea of clouds below me' }).click();
   await panel.getByRole('textbox', { name: /Note/ }).fill('Cold but calm');
   await panel.getByRole('button', { name: 'Send' }).click();
   await expect(panel.getByRole('status')).toHaveText('Saved, thank you!');
@@ -113,8 +127,8 @@ test('sends an observation for the chosen point, lists it and deletes it', async
         place: 'Mátraháza',
         start: '2026-12-09T10:00:00.000Z',
         end: '2026-12-09T14:00:00.000Z',
-        rating: 4,
-        phenomena: ['fog'],
+        rating: 82,
+        phenomena: ['fog', 'cloud-sea'],
         note: 'Cold but calm',
       },
     },
@@ -123,7 +137,7 @@ test('sends an observation for the chosen point, lists it and deletes it', async
   await panel.getByRole('link', { name: 'My observations' }).click();
   const list = page.locator('mj-account-page').getByRole('listitem');
   await expect(list).toContainText('Mátraháza · Hiking');
-  await expect(list).toContainText('4/5');
+  await expect(list).toContainText('82/100');
   page.once('dialog', (dialog) => dialog.accept());
   await list.getByRole('button', { name: /^Delete the observation/ }).click();
   await expect(list).toHaveText('You have no observations yet.');

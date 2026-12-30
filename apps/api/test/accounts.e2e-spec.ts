@@ -27,7 +27,7 @@ const OBSERVATION = {
   place: 'Kékes',
   start: at(-6),
   end: at(-2),
-  rating: 4,
+  rating: 72,
   phenomena: ['sun', 'wind'],
   note: 'Jó idő volt',
 };
@@ -198,7 +198,7 @@ describe.skipIf(!databaseUrl)('accounts', () => {
 
     it('refuses an observation that breaks the contract', async () => {
       const cookie = await signIn('contract@example.com');
-      await post('observations', { ...OBSERVATION, rating: 9 }, cookie).expect(400);
+      await post('observations', { ...OBSERVATION, rating: 101 }, cookie).expect(400);
       await post('observations', { ...OBSERVATION, end: at(5) }, cookie).expect(400);
     });
 
