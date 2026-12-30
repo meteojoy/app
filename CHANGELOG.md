@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.20.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.19.0...meteojoy-app-v0.20.0) (2026-12-30)
+
+
+### Features
+
+* observations are rated on the gauge of the logo, clouds are picked by icon ([19094f2](https://github.com/meteojoy/app/commit/19094f2e0bc8cd15ef7e795b59574f08c3f90f00))
+* **web:** the ten best destinations by plane instead of three ([ce144c3](https://github.com/meteojoy/app/commit/ce144c3540b00a24caa2d5828243f84c3045dff4))
+
+
+### Bug Fixes
+
+* **web:** a point loads even if a download fails at first ([90b7f3e](https://github.com/meteojoy/app/commit/90b7f3ea65d1043ae66ced684a57763396b76ffd))
+
 ## [0.19.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.18.0...meteojoy-app-v0.19.0) (2026-12-29)
 
 
