@@ -19,8 +19,8 @@ test('ranks the destinations from the URL and keeps the form in the URL', async 
     timeout: 30_000,
   });
   await expect(panel.getByRole('slider', { name: 'Nights' })).toHaveValue('2');
-  await expect(panel.locator('mj-trip-card')).toHaveCount(3);
-  await expect(page.locator('.mj-trip-marker')).toHaveCount(3);
+  await expect(panel.locator('mj-trip-card')).toHaveCount(10);
+  await expect(page.locator('.mj-trip-marker')).toHaveCount(10);
   // a minta ENS-e az első három napot fedi: a kártya kiírja a tartózkodás megbízhatóságát
   await expect(
     panel.locator('mj-trip-card .note', { hasText: /^Predictability: \d+%$/ }).first(),
@@ -70,7 +70,7 @@ test('lists only destinations for the activity and filters by a second one', asy
   const panel = page.locator('mj-trips-page');
   const cards = panel.locator('mj-trip-card');
   // túrázás: minden célpont túracímkés
-  await expect(cards).toHaveCount(3, { timeout: 30_000 });
+  await expect(cards).toHaveCount(10, { timeout: 30_000 });
   for (const card of await cards.all())
     await expect(card.locator('h3 small')).toContainText('Hiking');
 

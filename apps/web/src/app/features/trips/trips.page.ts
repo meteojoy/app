@@ -31,7 +31,7 @@ import { TripTabs } from './trip-tabs';
 const ROUTES_VERSION = 1;
 const TRIPS_VERSION = 1;
 /** Ennyi célpont látszik az ingyenes csomagban; a teljes lista a Premiumé. */
-const FREE_RESULTS = 3;
+const FREE_RESULTS = 10;
 const DEFAULT_NIGHTS = 3;
 /** A programcímkék (`TripCategory`) a szűrő sorrendjében. */
 const CATEGORIES = [
