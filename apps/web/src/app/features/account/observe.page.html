@@ -19,17 +19,22 @@
       <mj-sign-in [lead]="t('observe.signIn')" />
     } @else {
       <p class="lead">{{ t('observe.lead') }}</p>
+      <!-- az űrlapon kívül: a keresőben nyomott Enter ne küldje be az észlelést -->
+      <div class="origin">
+        <span class="caption" aria-hidden="true">{{ t('observe.place') }}</span>
+        @let point = map.point();
+        <mj-place-search
+          [label]="t('observe.place')"
+          [value]="
+            point?.name || (point?.near ? t('map.point.near', { name: point?.near }) : subtitle())
+          "
+          [near]="near()"
+          [lang]="map.lang()"
+          (picked)="map.show({ lat: $event.lat, lon: $event.lon, name: $event.name })"
+        />
+        <mj-locate-button (located)="map.show($event)" />
+      </div>
       <form novalidate (submit)="save($event)">
-        <p class="place">
-          @if (map.point(); as point) {
-            <strong>{{
-              point.name || (point.near ? t('map.point.near', { name: point.near }) : subtitle())
-            }}</strong>
-            · {{ map.activityName() }}
-          } @else {
-            {{ t('observe.pickPlace') }}
-          }
-        </p>
         <div class="when">
           <label>
             <span>{{ t('observe.day') }}</span>
@@ -37,15 +42,25 @@
           </label>
           <label>
             <span>{{ t('observe.from') }}</span>
-            <input type="time" [formField]="observeForm.from" />
+            <select [formField]="observeForm.from">
+              @for (time of times; track time) {
+                <option [value]="time">{{ time }}</option>
+              }
+            </select>
           </label>
           <label>
             <span>{{ t('observe.to') }}</span>
-            <input type="time" [formField]="observeForm.to" />
+            <select [formField]="observeForm.to">
+              @for (time of times; track time) {
+                <option [value]="time">{{ time }}</option>
+              }
+            </select>
           </label>
         </div>
         <fieldset>
-          <legend>{{ t('observe.rating') }}</legend>
+          <legend>
+            {{ t('observe.rating') }} <span>{{ map.activityName() }}</span>
+          </legend>
           <p class="lead">{{ t('observe.gauge') }}</p>
           <mj-rating-gauge
             [formField]="observeForm.rating"

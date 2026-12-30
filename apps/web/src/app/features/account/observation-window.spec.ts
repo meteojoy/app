@@ -1,4 +1,16 @@
-import { defaultTimes, observationWindow } from './observation-window';
+import { TIMES, defaultTimes, observationWindow } from './observation-window';
+
+describe('TIMES', () => {
+  it('lists every half hour on the 24-hour clock', () => {
+    expect(TIMES).toHaveLength(48);
+    expect([TIMES[0], TIMES[17], TIMES[28], TIMES[47]]).toEqual([
+      '00:00',
+      '08:30',
+      '14:00',
+      '23:30',
+    ]);
+  });
+});
 
 describe('observation window', () => {
   const now = new Date('2026-12-27T12:30'); // helyi idő

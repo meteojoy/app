@@ -3,7 +3,16 @@ import { localDay } from '../../core/time/local-day';
 const LAST_HOUR = 14;
 const LENGTH = 4; // óra, mint a túrázás legjobb ablaka
 
-const clock = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
+const clock = (hour: number, minute = '00') => `${String(hour).padStart(2, '0')}:${minute}`;
+
+/**
+ * A választható időpontok, félóránként. Lista, mert az `<input type="time">` a böngésző nyelvét
+ * követi, és angol telefonon AM/PM-et ír; az app mindig 0–24 órás.
+ */
+export const TIMES = Array.from({ length: 24 }, (_, hour) => [
+  clock(hour),
+  clock(hour, '30'),
+]).flat();
 
 /** Az űrlap kiinduló idősávja: 10–14 óra; ma, ha még nincs 14 óra, az utolsó négy egész óra. */
 export function defaultTimes(day: string, now: Date): { from: string; to: string } {

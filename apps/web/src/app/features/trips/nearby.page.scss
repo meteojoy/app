@@ -19,20 +19,3 @@ label {
   min-inline-size: 7ch; // a csúszka ne ugráljon két- és háromjegyű értéknél
   text-transform: none;
 }
-
-// felirat, alatta a kereső és a saját helyzet gombja; a gomb üzenete a sor alá kerül
-.origin {
-  position: relative;
-  z-index: 2; // a találati lista a ragadós napsor fölé nyílik
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--mj-space-1);
-}
-
-.caption {
-  grid-column: 1 / -1;
-  color: var(--mj-text-muted);
-  font: var(--mj-font-label);
-  letter-spacing: var(--mj-label-tracking);
-  text-transform: uppercase;
-}

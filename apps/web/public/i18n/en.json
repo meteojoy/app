@@ -425,7 +425,7 @@
     "title": "How was the weather?",
     "signIn": "Sign in to send an observation. If you have no account yet, your first sign-in creates it.",
     "lead": "Your rating helps us make the index more accurate. Other users cannot see it, and the place is rounded to about 100 metres.",
-    "pickPlace": "Tap the place on the map where you were.",
+    "place": "Where were you?",
     "day": "Day",
     "from": "From",
     "to": "To",
@@ -465,7 +465,7 @@
     "saved": "Saved, thank you!",
     "mine": "My observations",
     "problem": {
-      "place": "Choose a place on the map first.",
+      "place": "First choose where you were.",
       "rating": "Set the needle of the gauge.",
       "incomplete": "Fill in the day and the times.",
       "order": "The end must be after the start.",

@@ -88,3 +88,20 @@ input:not([type='range'], [type='radio']) {
   font: var(--mj-font-small);
   text-decoration: underline;
 }
+
+// felirat, alatta a kereső és a saját helyzet gombja; a gomb üzenete a sor alá kerül
+.origin {
+  position: relative;
+  z-index: 2; // a találati lista az alatta lévők fölé nyílik
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--mj-space-1);
+}
+
+.caption {
+  grid-column: 1 / -1;
+  color: var(--mj-text-muted);
+  font: var(--mj-font-label);
+  letter-spacing: var(--mj-label-tracking);
+  text-transform: uppercase;
+}

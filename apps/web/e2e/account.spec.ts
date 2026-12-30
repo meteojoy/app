@@ -93,8 +93,15 @@ test('sends an observation for the chosen point, lists it and deletes it', async
   await page.goto(`/?${MAP}&${POINT}`);
   await page.getByRole('link', { name: 'How was the weather here?' }).click({ timeout: 30_000 });
   const panel = page.locator('mj-observe-page');
-  await expect(panel).toContainText('Mátraháza');
+  await expect(panel.getByRole('combobox', { name: 'Where were you?' })).toHaveValue(
+    'Near Mátraháza',
+  );
   await expect(panel.getByLabel('Day')).toHaveValue('2026-12-09');
+  // 0–24 órás választólista: a böngésző időmezője angolul AM/PM-et írna
+  await expect(panel.getByRole('combobox', { name: 'To' }).locator('option:checked')).toHaveText(
+    '14:00',
+  );
+  await panel.getByRole('combobox', { name: 'To' }).selectOption('15:30');
 
   await panel.getByRole('button', { name: 'Send' }).click();
   await expect(panel.getByRole('alert')).toHaveText('Set the needle of the gauge.');
@@ -116,7 +123,7 @@ test('sends an observation for the chosen point, lists it and deletes it', async
   await panel.getByRole('button', { name: 'Sea of clouds below me' }).click();
   await panel.getByRole('textbox', { name: /Note/ }).fill('Cold but calm');
   await panel.getByRole('button', { name: 'Send' }).click();
-  await expect(panel.getByRole('status')).toHaveText('Saved, thank you!');
+  await expect(panel.getByRole('status').filter({ hasText: 'Saved, thank you!' })).toBeVisible();
   expect(sent).toEqual([
     {
       path: 'observations',
@@ -126,7 +133,7 @@ test('sends an observation for the chosen point, lists it and deletes it', async
         lon: 20.008,
         place: 'Mátraháza',
         start: '2026-12-09T10:00:00.000Z',
-        end: '2026-12-09T14:00:00.000Z',
+        end: '2026-12-09T15:30:00.000Z',
         rating: 82,
         phenomena: ['fog', 'cloud-sea'],
         note: 'Cold but calm',
@@ -141,6 +148,30 @@ test('sends an observation for the chosen point, lists it and deletes it', async
   page.once('dialog', (dialog) => dialog.accept());
   await list.getByRole('button', { name: /^Delete the observation/ }).click();
   await expect(list).toHaveText('You have no observations yet.');
+});
+
+test('the place of an observation can be searched, without touching the map', async ({ page }) => {
+  const sent = await mockApi(page, { signedIn: true });
+  const place = { id: 1, name: 'Kékes', detail: 'Heves', lat: 47.8726, lon: 20.0086 };
+  await page.route('**/api/places/search?*', (route) =>
+    route.fulfill({ json: { places: [place] } }),
+  );
+  await page.goto(`/observe?${MAP}`);
+  const panel = page.locator('mj-observe-page');
+  const search = panel.getByRole('combobox', { name: 'Where were you?' });
+  await expect(search).toHaveValue('', { timeout: 30_000 });
+  await panel.getByRole('button', { name: 'Send' }).click();
+  await expect(panel.getByRole('alert')).toHaveText('First choose where you were.');
+
+  await search.fill('kekes');
+  await search.press('Enter'); // a találatok előtt: nem küldheti be az űrlapot
+  await panel.getByRole('option', { name: 'Kékes' }).click();
+  await expect(search).toHaveValue('Kékes');
+  await panel.getByRole('slider').press('ArrowRight');
+  await panel.getByRole('button', { name: 'Send' }).click();
+  await expect(panel.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+  expect(sent).toHaveLength(1);
+  expect(sent[0]!.body).toMatchObject({ place: 'Kékes', lat: 47.8726, lon: 20.0086, rating: 51 });
 });
 
 test('asks before deleting the account, then signs out', async ({ page }) => {

@@ -59,6 +59,8 @@ p {
   flex-direction: column;
   gap: var(--mj-space-3);
   min-block-size: 0;
+  margin-inline: calc(-1 * var(--mj-space-2)); // hely a fókuszkeretnek: a görgetés levágná
+  padding-inline: var(--mj-space-2);
   overflow-y: auto;
   font: var(--mj-font-small);
 

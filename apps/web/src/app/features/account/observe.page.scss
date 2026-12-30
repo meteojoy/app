@@ -1,16 +1,11 @@
 :host {
-  max-block-size: 62dvh; // fölötte marad a térkép: ott lehet helyet választani
+  max-block-size: 70dvh;
 }
 
 .when {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--mj-space-2);
-
-  // keskeny telefonon az óraikon levágná az időt; koppintásra és gépelésre nélküle is működik
-  input[type='time']::-webkit-calendar-picker-indicator {
-    display: none;
-  }
 }
 
 fieldset {
@@ -23,7 +18,10 @@ fieldset {
 }
 
 legend {
+  gap: var(--mj-space-2);
+  inline-size: 100%; // a legend magától a tartalmára szűkül, a tevékenység neve a jobb szélre való
   margin-block-end: var(--mj-space-1);
+  padding: 0;
 }
 
 // a mérőóra két vége alatt
@@ -39,7 +37,6 @@ legend {
 // ikoncsempék; a bejelölt benyomódik és keretet kap, a háttere marad, hogy a felhő látsszon rajta
 .seen {
   display: grid;
-  padding-inline: 1px; // a csempék pereme ne vágódjon le a görgetett panel szélén
   grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
   gap: var(--mj-space-2);
 

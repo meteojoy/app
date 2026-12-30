@@ -17,7 +17,9 @@ import { Account } from '../../core/account/account';
 import { localDay } from '../../core/time/local-day';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { pointSubtitle } from '../point/point-panel';
-import { defaultTimes, observationWindow } from './observation-window';
+import { LocateButton } from '../search/locate-button';
+import { PlaceSearch } from '../search/place-search';
+import { TIMES, defaultTimes, observationWindow } from './observation-window';
 import { PhenomenonIcon } from './phenomenon-icon';
 import { RatingGauge } from './rating-gauge';
 import { SignIn } from './sign-in';
@@ -46,12 +48,22 @@ const PHENOMENA: readonly { id: string; items: readonly Phenomenon[] }[] = [
 type Problem = 'place' | 'rating' | 'incomplete' | 'order' | 'future' | 'tooMany' | 'failed';
 
 /**
- * Észlelés beküldése: mennyire felelt meg az idő a tevékenységhez a térképen kiválasztott ponton.
+ * Észlelés beküldése: mennyire felelt meg az idő a tevékenységhez a keresett (vagy a térképen
+ * kiválasztott) helyen.
  * Ebből lesznek a valós napok az index és a zivatar esélyének kalibrálásához.
  */
 @Component({
   selector: 'mj-observe-page',
-  imports: [FormField, PhenomenonIcon, RatingGauge, RouterLink, SignIn, TranslocoDirective],
+  imports: [
+    FormField,
+    LocateButton,
+    PhenomenonIcon,
+    PlaceSearch,
+    RatingGauge,
+    RouterLink,
+    SignIn,
+    TranslocoDirective,
+  ],
   templateUrl: './observe.page.html',
   styleUrls: ['../../core/ui/panel.scss', '../../core/ui/form.scss', './observe.page.scss'],
 })
@@ -61,6 +73,7 @@ export default class ObservePage implements MapPanel {
   protected readonly account = inject(Account);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
+  protected readonly times = TIMES;
   protected readonly phenomena = PHENOMENA;
 
   /** A térkép napja, ha már nem jövőbeli, különben a mai. */
@@ -82,6 +95,8 @@ export default class ObservePage implements MapPanel {
     computation: () => false,
   });
 
+  /** A keresés a térkép közepe felé súlyoz. */
+  protected readonly near = computed(() => this.map.mapCenter() ?? { lat: 47.5, lon: 15 });
   protected readonly subtitle = computed(() => {
     const point = this.map.point();
     return point ? pointSubtitle(point, this.map.lang()) : '';

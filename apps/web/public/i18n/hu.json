@@ -425,7 +425,7 @@
     "title": "Milyen volt az idő?",
     "signIn": "Az észlelés beküldéséhez lépj be. Ha még nincs fiókod, az első belépéskor létrejön.",
     "lead": "Az értékeléseddel az indexet pontosítjuk. Más felhasználók nem látják, a helyet kb. 100 méterre kerekítjük.",
-    "pickPlace": "Koppints a térképen arra a helyre, ahol jártál.",
+    "place": "Hol jártál?",
     "day": "Nap",
     "from": "Ettől",
     "to": "Eddig",
@@ -465,7 +465,7 @@
     "saved": "Elmentettük, köszönjük!",
     "mine": "Észleléseim",
     "problem": {
-      "place": "Előbb válassz helyet a térképen.",
+      "place": "Előbb add meg, hol jártál.",
       "rating": "Állítsd be a mérőóra mutatóját.",
       "incomplete": "Töltsd ki a napot és az időpontokat.",
       "order": "A befejezés legyen a kezdés után.",
