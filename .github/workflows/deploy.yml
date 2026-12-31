@@ -66,10 +66,13 @@ jobs:
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           HOST: ${{ vars.DEPLOY_HOST }}
+          # a szerver nyilvános kulcsa; új szervernél ezt is cserélni kell (ssh-keyscan -t ed25519)
+          HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHsrGFN3uxCAJxlRjMDra7mfpUL4RVgSRaeU+14Q/NZP
         run: |
           install -m 600 /dev/null ~/.ssh_key && echo "$SSH_KEY" > ~/.ssh_key
-          ssh_cmd="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
-          scp -i ~/.ssh_key -o StrictHostKeyChecking=accept-new infra/compose.yml infra/Caddyfile infra/deploy.sh infra/backup.sh infra/restore.sh infra/meteojoy-backup.* "deploy@$HOST:/opt/meteojoy/"
+          mkdir -p ~/.ssh && echo "$HOST $HOST_KEY" > ~/.ssh/known_hosts
+          ssh_cmd="ssh -i ~/.ssh_key -o StrictHostKeyChecking=yes deploy@$HOST"
+          scp -i ~/.ssh_key -o StrictHostKeyChecking=yes infra/compose.yml infra/Caddyfile infra/deploy.sh infra/backup.sh infra/restore.sh infra/meteojoy-backup.* "deploy@$HOST:/opt/meteojoy/"
           # napi adatbázis-mentés; a kulcsai a szerver .env fájljában vannak
           $ssh_cmd "cd /opt/meteojoy && chmod +x backup.sh restore.sh && sudo install -m 644 meteojoy-backup.service meteojoy-backup.timer /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now meteojoy-backup.timer"
           $ssh_cmd "chmod +x /opt/meteojoy/deploy.sh && /opt/meteojoy/deploy.sh ${{ steps.target.outputs.env }} ${{ steps.target.outputs.tag }}"
