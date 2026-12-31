@@ -10,12 +10,20 @@ export const FULL_SUN_HOURS = 12;
 /** A változás-skála két vége, pont. Egy nap alatt ennél nagyobb változás a terület 1–5%-án van. */
 export const FULL_CHANGE = 30;
 
+/**
+ * A megbízhatóság-skála alsó vége, %. Élesben mérve (2026-12-31, 0–4. nap) a terület 95%-a e fölött
+ * van, a medián 83–99%: a 0-tól induló skálán szinte minden egyszínű lenne.
+ */
+export const LEAST_CERTAIN = 50;
+
 /** Az index helyett látszó réteg (`map-layers.ts`, `replacesIndex`), és a skálája két vége. */
 export const REPLACEMENT_DOMAIN = {
   change: [-FULL_CHANGE, FULL_CHANGE],
   sunshine: [0, FULL_SUN_HOURS],
+  certainty: [LEAST_CERTAIN, 100],
 } satisfies Record<string, [number, number]>;
 export type Replacement = keyof typeof REPLACEMENT_DOMAIN;
+export const REPLACEMENTS = Object.keys(REPLACEMENT_DOMAIN) as Replacement[];
 
 /** Jelmagyarázat: ugyanazokból a tokenekből, mint a térkép színskála-textúrája. */
 @Component({
@@ -37,6 +45,13 @@ export type Replacement = keyof typeof REPLACEMENT_DOMAIN;
           <span>0</span>
           <span>{{ fullSun / 2 }}</span>
           <span>{{ t('fullSun', { hours: fullSun }) }}</span>
+        </div>
+      } @else if (replacement() === 'certainty') {
+        <figcaption>{{ t('certainty') }}</figcaption>
+        <div class="ramp certainty" aria-hidden="true"></div>
+        <div class="ticks">
+          <span>{{ t('leastCertain', { value: leastCertain }) }}</span>
+          <span>100%</span>
         </div>
       } @else {
         <figcaption>{{ t('title', { activity: activity() }) }}</figcaption>
@@ -115,6 +130,16 @@ export type Replacement = keyof typeof REPLACEMENT_DOMAIN;
         var(--mj-change-100)
       );
     }
+    .certainty {
+      background: linear-gradient(
+        to right,
+        var(--mj-certainty-0),
+        var(--mj-certainty-25),
+        var(--mj-certainty-50),
+        var(--mj-certainty-75),
+        var(--mj-certainty-100)
+      );
+    }
     .ticks,
     .uncertainty {
       display: flex;
@@ -176,6 +201,7 @@ export class Legend {
   readonly replacement = input<Replacement>();
   protected readonly fullSun = FULL_SUN_HOURS;
   protected readonly fullChange = FULL_CHANGE;
+  protected readonly leastCertain = LEAST_CERTAIN;
 }
 
 const STOPS = [0, 25, 50, 75, 100];

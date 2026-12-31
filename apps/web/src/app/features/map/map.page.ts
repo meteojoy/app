@@ -36,9 +36,8 @@ import { DayStrip } from './day-strip';
 import { clockFormat, localDay } from '../../core/time/local-day';
 import { MapHost, type MapPanel } from './map-host';
 import {
-  type ChangeLayer,
   type IndexLayer,
-  type RawLayer,
+  type ReplacementLayer,
   type View,
   blendAt,
   changeOf,
@@ -55,7 +54,7 @@ import { cssColor, cssRgb } from './css-color';
 import { emptyTile } from './data-tile';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
-import { Legend, REPLACEMENT_DOMAIN, type Replacement } from './legend';
+import { Legend, REPLACEMENTS, REPLACEMENT_DOMAIN, type Replacement } from './legend';
 import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
 import { addNightLayer, showNight } from './night';
 import { PEAKS_LAYER, addPeaksLayer, peakAt, peakLabel } from './peaks';
@@ -321,8 +320,7 @@ export default class MapPage implements MapHost {
         (id !== 'warning' || this.warningText()) &&
         (!replacesIndex ||
           (this.overlay() &&
-            this.view() === 'day' &&
-            this.replacements()[id as Replacement].size > 0)),
+            this.frames().some((f) => this.replacements()[id as Replacement].has(frameKey(f))))),
     ),
   );
   protected readonly visibleLayers = signal(defaultVisibleLayers());
@@ -348,14 +346,15 @@ export default class MapPage implements MapHost {
     const manifest = this.manifest();
     return manifest ? rawOf(manifest, 'thunder') : new Map<string, never>();
   });
-  /** Az index helyett kapcsolható rétegek; csak a napi kockákhoz vannak. */
+  /** Az index helyett kapcsolható rétegek; órás kockája csak a megbízhatóságnak van. */
   private readonly replacements = computed(
-    (): Record<Replacement, ReadonlyMap<string, RawLayer | ChangeLayer>> => {
+    (): Record<Replacement, ReadonlyMap<string, ReplacementLayer>> => {
       const manifest = this.manifest();
       const activity = this.activity();
       return {
         change: manifest && activity ? changeOf(manifest, activity) : new Map(),
         sunshine: manifest ? rawOf(manifest, 'sunshine') : new Map(),
+        certainty: this.predictability(),
       };
     },
   );
@@ -364,7 +363,7 @@ export default class MapPage implements MapHost {
     const blend = this.blend();
     // a WebGL2 nélküli tartalék csak az index skáláját ismeri
     if (!blend || !this.overlay() || this.premium()) return undefined;
-    const id = (['change', 'sunshine'] as const).find((l) => this.visibleLayers().has(l));
+    const id = REPLACEMENTS.find((l) => this.visibleLayers().has(l));
     const layers = id && this.replacements()[id];
     const from = layers?.get(frameKey(blend.from));
     const to = layers?.get(frameKey(blend.to));
@@ -471,7 +470,7 @@ export default class MapPage implements MapHost {
   private readonly shownReplacement: Record<
     Replacement,
     Map<string, readonly (ImageBitmap | null)[]>
-  > = { change: new Map(), sunshine: new Map() };
+  > = { change: new Map(), sunshine: new Map(), certainty: new Map() };
   private colormap?: HTMLCanvasElement;
   private replacementColormaps?: Record<Replacement, HTMLCanvasElement>;
   private noTile?: HTMLCanvasElement;
@@ -695,7 +694,11 @@ export default class MapPage implements MapHost {
     const ramp = (name: string) =>
       colormapCanvas([0, 25, 50, 75, 100].map((v) => cssColor(`--mj-${name}-${v}`)));
     this.colormap = ramp('index');
-    this.replacementColormaps = { change: ramp('change'), sunshine: ramp('sunshine') };
+    this.replacementColormaps = {
+      change: ramp('change'),
+      sunshine: ramp('sunshine'),
+      certainty: ramp('certainty'),
+    };
     this.noTile = emptyTile();
     this.stripe = { thunder: cssRgb('--mj-thunder'), warning: cssRgb('--mj-warning') };
     const dark = matchMedia('(prefers-color-scheme: dark)').matches;

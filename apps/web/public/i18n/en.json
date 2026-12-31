@@ -38,7 +38,9 @@
       "worse": "worse",
       "better": "better",
       "sunshine": "Sunshine (estimate)",
-      "fullSun": "{{ hours }}+ h"
+      "fullSun": "{{ hours }}+ h",
+      "certainty": "Predictability of the forecast",
+      "leastCertain": "{{ value }}% or less"
     },
     "play": "Play",
     "unsupported": "Your browser cannot display the map (WebGL is not available). Please try a current version of Chrome, Edge, Firefox or Safari.",
@@ -51,6 +53,7 @@
       "warning": "Separate danger (blue stripes)",
       "change": "Change since yesterday (instead of the index)",
       "sunshine": "Sunshine hours (instead of the index)",
+      "certainty": "Predictability (instead of the index)",
       "detail": "Detailed Alps (2 km)"
     },
     "detail": {

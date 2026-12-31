@@ -38,7 +38,9 @@
       "worse": "rosszabb",
       "better": "jobb",
       "sunshine": "Napsütés (becslés)",
-      "fullSun": "{{ hours }}+ óra"
+      "fullSun": "{{ hours }}+ óra",
+      "certainty": "Az előrejelzés megbízhatósága",
+      "leastCertain": "{{ value }}% vagy kevesebb"
     },
     "play": "Lejátszás",
     "unsupported": "A böngésződ nem tudja megjeleníteni a térképet (nem érhető el a WebGL). Próbáld a Chrome, az Edge, a Firefox vagy a Safari friss verziójával.",
@@ -51,6 +53,7 @@
       "warning": "Külön veszély (kék csíkok)",
       "change": "Változás tegnap óta (az index helyett)",
       "sunshine": "Napsütéses órák (az index helyett)",
+      "certainty": "Megbízhatóság (az index helyett)",
       "detail": "Részletes Alpok (2 km)"
     },
     "detail": {

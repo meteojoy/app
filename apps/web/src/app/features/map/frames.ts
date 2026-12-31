@@ -5,6 +5,8 @@ export type IndexLayer = Extract<Layer, { kind: 'index' }>;
 export type PredictabilityLayer = Extract<Layer, { kind: 'predictability' }>;
 export type RawLayer = Extract<Layer, { kind: 'raw' }>;
 export type ChangeLayer = Extract<Layer, { kind: 'change' }>;
+/** Az index színei helyett látszó rétegek. */
+export type ReplacementLayer = RawLayer | ChangeLayer | PredictabilityLayer;
 export type WarningLayer = Extract<Layer, { kind: 'warning' }>;
 export type View = IndexLayer['time']['type'];
 

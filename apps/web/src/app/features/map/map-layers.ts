@@ -7,7 +7,7 @@ export interface MapLayerOption {
   /** Fordítási kulcs a `map.layers` alatt. */
   label: string;
   visibleByDefault: boolean;
-  /** Az index színei helyett látszik, napi nézetben; ezekből egyszerre csak egy lehet bekapcsolva. */
+  /** Az index színei helyett látszik; ezekből egyszerre csak egy lehet bekapcsolva. */
   replacesIndex?: true;
 }
 
@@ -23,6 +23,8 @@ export const MAP_LAYERS: readonly MapLayerOption[] = [
   { id: 'change', label: 'change', visibleByDefault: false, replacesIndex: true },
   // a becsült napsütéses órák
   { id: 'sunshine', label: 'sunshine', visibleByDefault: false, replacesIndex: true },
+  // az előrejelzés megbízhatósága színnel; ugyanaz az érték, mint a bizonytalanság-átlátszóságé
+  { id: 'certainty', label: 'certainty', visibleByDefault: false, replacesIndex: true },
   { id: 'peaks', label: 'peaks', visibleByDefault: false },
   // a futás részletes régiója (Alpok) finomabb rácson; csak akkor választható, ha a futásban van
   { id: 'detail', label: 'detail', visibleByDefault: false },

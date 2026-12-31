@@ -114,3 +114,26 @@ test('shows how the index has changed since yesterday, one such layer at a time'
   await change.uncheck();
   await expect(page.locator('mj-legend')).toContainText('Hiking index');
 });
+
+test('shows how certain the forecast is, in the hourly view too', async ({ page }) => {
+  await page.goto(`/?a=hiking&d=2026-12-09&${VIEW}`);
+  const legend = page.locator('mj-legend');
+  await expect(legend).toContainText('Fainter: less certain forecast', { timeout: 30_000 });
+  await page.locator('summary', { hasText: 'Layers' }).click();
+  const certainty = page.getByRole('checkbox', { name: 'Predictability' });
+  await certainty.check();
+  await expect(legend).toContainText('Predictability of the forecast');
+  await expect(legend).toContainText('50% or less');
+  await expect(legend).not.toContainText('Fainter');
+  // lila: a kék a legerősebb és a zöld a leggyengébb; az index skáláján ilyen nincs
+  const violet = async () => {
+    const [r, g, b] = await centreColor(page);
+    return b > r && r > g + 5;
+  };
+  await expect.poll(violet, { timeout: 30_000 }).toBe(true);
+
+  await page.getByRole('button', { name: 'Hour' }).click();
+  await expect(certainty).toBeChecked();
+  await expect(legend).toContainText('Predictability of the forecast');
+  await expect.poll(violet).toBe(true);
+});
