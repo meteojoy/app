@@ -175,6 +175,8 @@
         "4": "Excellent"
       },
       "predictability": "Predictability: {{ value }}%",
+      "atSummit": "at the summit",
+      "summitNote": "The explanation and the ENS range are for the terrain around the summit, not for the summit.",
       "matrix": {
         "title": "Best day for each activity",
         "best": "best day",

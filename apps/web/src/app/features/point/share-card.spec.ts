@@ -164,9 +164,11 @@ describe('shareCard', () => {
   });
 
   it('keeps the index of the surface where the peak has none for the activity', () => {
-    const other = { ...day('2026-06-09'), activity: 'cycling' } as IndexLayer;
-    expect(card({ peak, frame: other })!.indexText).toBe('73');
-    expect(card({ peak, frame: other })!.activity).toBe('Hiking');
+    const { peaks } = manifest;
+    const fields = peaks!.fields.filter(({ kind }) => kind !== 'index');
+    const shown = card({ peak, manifest: { ...manifest, peaks: { ...peaks!, fields } } })!;
+    expect(shown.indexText).toBe('73');
+    expect(shown.activity).toBe('Hiking');
   });
 
   it('gives no index in the dark', () => {

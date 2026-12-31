@@ -30,8 +30,11 @@ export interface PointView {
   premium: boolean;
   /** A kocka helyi napja. */
   day: string;
-  /** Minden tevékenység indexe a kockára: napi nézetben a napi átlag, órásban az órás index. */
-  activities: { id: string; value: number | null }[];
+  /**
+   * Minden tevékenység indexe a kockára: napi nézetben a napi átlag, órásban az órás index;
+   * `summit`: a csúcsé (`ratedView`).
+   */
+  activities: { id: string; value: number | null; summit?: boolean }[];
   /** Napi nézetben a kiválasztott tevékenység legjobb ablaka; a vége a manifest `daily` leírójából. */
   best: { start: Date; end: Date | null; value: number | null } | null;
   /** A kiválasztott tevékenység órás indexe a kocka helyi napján (a buborék kis görbéje). */

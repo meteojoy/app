@@ -101,12 +101,14 @@ export function peakView(
 export interface RatedView extends PointView {
   /** Az index a csúcsé, erre az időpontra; `null`: a modell felszínéé, mint a térképen. */
   summitAt: Date | null;
+  /** Az idősorok, amelyekből a kiválasztott tevékenység indexe jön: a felszíné vagy a csúcsé. */
+  source: PointSeries;
 }
 
 /**
- * Csúcson, ha van saját indexe, a kiválasztott tevékenység indexe, órái és legjobb idősávja a csúcsé:
- * a modell felszíne több száz méterrel lejjebb lehet, és a „jó” értékét a csúcsra értenék. A
- * megbízhatóság a felszín indexére szól, ezért ott nincs. A „miért” a felszíné marad.
+ * Csúcson minden tevékenység indexe a csúcsé, amelyiknek ott van sajátja, és a kiválasztotté az órái
+ * és a legjobb idősávja is: a modell felszíne több száz méterrel lejjebb lehet, és a „jó” értékét a
+ * csúcsra értenék. A megbízhatóság a felszín indexére szól, ezért ott nincs. A „miért” a felszíné marad.
  */
 export function ratedView(
   manifest: Manifest,
@@ -117,13 +119,23 @@ export function ratedView(
   point: { lat: number; lon: number },
   timeZone?: string,
 ): RatedView {
-  const view = pointView(manifest, series, frame, activity, timeZone);
-  const forecast = peak && !view.premium ? peakView(manifest, peak, frame, timeZone) : null;
-  const index = forecast?.levels[0]?.index;
-  const value = index?.[forecast!.current] ?? null;
-  if (!peak || !forecast || !index || value === null) return { ...view, summitAt: null };
+  const surface = pointView(manifest, series, frame, activity, timeZone);
+  if (!peak || surface.premium) return { ...surface, summitAt: null, source: series };
+  const summit = (id: string) => {
+    const forecast = peakView(manifest, peak, { ...frame, activity: id }, timeZone);
+    const index = forecast?.levels[0]?.index ?? [];
+    return { times: forecast?.times ?? [], index, current: forecast?.current ?? 0 };
+  };
+  const activities = surface.activities.map((a) => {
+    const { index, current } = summit(a.id);
+    const value = index[current] ?? null;
+    return value === null ? a : { ...a, value, summit: true };
+  });
+  const view = { ...surface, activities };
+  const { times, index, current } = summit(activity);
+  if ((index[current] ?? null) === null) return { ...view, summitAt: null, source: series };
 
-  const hours = forecast.times.map((at, k) => ({ at, value: index[k] ?? null }));
+  const hours = times.map((at, k) => ({ at, value: index[k] ?? null }));
   const own: PointSeries = {
     pack: { ...peak.pack, steps: hours.map((h) => h.at.toISOString()) },
     values: new Map([[`${activity}/index`, hours.map((h) => h.value)]]),
@@ -135,8 +147,8 @@ export function ratedView(
       : null;
   return {
     ...view,
-    summitAt: forecast.times[forecast.current]!,
-    activities: view.activities.map((a) => (a.id === activity ? { ...a, value } : a)),
+    summitAt: times[current]!,
+    source: own,
     hours,
     best: best && worthNaming(best.value) ? best : null,
     predictability: null,

@@ -1,7 +1,8 @@
 import type { Manifest, PeakField, PointPack } from '@meteojoy/contracts';
 import type { PeakSeries } from '../../core/data/peaks';
 import type { IndexLayer } from '../map/frames';
-import { compass, peakView } from './peak-view';
+import type { PointSeries } from '../../core/data/points';
+import { compass, peakView, ratedView } from './peak-view';
 
 // a pipeline sorrendje: szintenként t, wind, wind_dir, feels_like, snow, cloud, utána a csúcs lökése
 // és túraindexe, a fagyhatár, a csapadék és a felhőalap
@@ -159,5 +160,40 @@ describe('compass', () => {
       'NW',
       'N',
     ]);
+  });
+});
+
+describe('ratedView', () => {
+  const surface: PointSeries = {
+    pack: { ...pack, days: ['2026-12-09'] },
+    values: new Map([
+      ['hiking/day_mean', [60]],
+      ['cycling/day_mean', [70]],
+    ]),
+  };
+  const all = { ...manifest, activities: [{ id: 'hiking' }, { id: 'cycling' }] } as Manifest;
+  const rate = (peak: PeakSeries | null, activity: string) =>
+    ratedView(all, surface, peak, day('2026-12-09', activity), activity, series.peak, zone);
+  const activities = [
+    { id: 'hiking', value: 192, summit: true }, // a csúcs déli indexe
+    { id: 'cycling', value: 70 }, // ennek a csúcson nincs sajátja
+  ];
+
+  it('gives the index of the summit to every activity that has one, whichever is chosen', () => {
+    const hiking = rate(series, 'hiking');
+    expect(hiking.activities).toEqual(activities);
+    expect(hiking.summitAt).toEqual(new Date('2026-12-09T12:00:00Z'));
+    expect(hiking.source.values.get('hiking/index')).toEqual([191, 192, 193]);
+
+    const cycling = rate(series, 'cycling');
+    expect(cycling.activities).toEqual(activities);
+    expect(cycling.summitAt).toBeNull();
+    expect(cycling.source).toBe(surface);
+  });
+
+  it('keeps the surface where there is no peak', () => {
+    const view = rate(null, 'hiking');
+    expect(view.activities.map((a) => a.value)).toEqual([60, 70]);
+    expect(view.source).toBe(surface);
   });
 });

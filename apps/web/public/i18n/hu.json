@@ -175,6 +175,8 @@
         "4": "Kiváló"
       },
       "predictability": "Megbízhatóság: {{ value }}%",
+      "atSummit": "a csúcson",
+      "summitNote": "Az indoklás és az ENS-sáv a környező felszínre szól, nem a csúcsra.",
       "matrix": {
         "title": "Legjobb nap tevékenységenként",
         "best": "legjobb nap",

@@ -27,8 +27,8 @@ import { DayMatrix } from './day-matrix';
 import { Meteogram } from './meteogram';
 import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
-import { formatValue, peakView } from './peak-view';
-import { bestStart, dayRevisions, pointView, sunshineHours } from './point-view';
+import { formatValue, peakView, ratedView } from './peak-view';
+import { bestStart, dayRevisions, sunshineHours } from './point-view';
 import { Revisions } from './revisions';
 import { ShareButton } from './share-button';
 import { SunLine } from './sun-line';
@@ -116,7 +116,12 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                         aria-hidden="true"
                         [style.background]="color(a.value)"
                       ></span>
-                      <span>{{ name(a.id) }}</span>
+                      <span>
+                        {{ name(a.id) }}
+                        @if (a.summit) {
+                          <small>{{ t('atSummit') }}</small>
+                        }
+                      </span>
                       <strong>{{ format(a.value, 0) }}</strong>
                     </li>
                   }
@@ -132,6 +137,9 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                     {{ reasons() ? t('reason.none') : t('nightNote') }}
                   }
                 </p>
+                @if (view.summitAt) {
+                  <p class="note">{{ t('summitNote') }}</p>
+                }
                 <mj-day-matrix
                   [manifest]="manifest()"
                   [forecasts]="forecasts()"
@@ -334,6 +342,10 @@ export function pointSubtitle(point: LatLon, lang: string): string {
     p {
       margin: 0;
     }
+    .note {
+      color: var(--mj-text-muted);
+      font: var(--mj-font-small);
+    }
     .body,
     .facts {
       display: grid;
@@ -446,9 +458,25 @@ export class PointPanel {
     return series.hasValue() ? series.value() : null;
   });
 
+  /** A csúcs idősorai; `null`, ha a pont nem listás csúcs. */
+  private readonly summit = computed(() => {
+    const peak = this.peak();
+    return (peak.hasValue() && peak.value()) || null;
+  });
+
+  /** Ugyanazok a számok, mint a buborékban (csúcson a csúcsé). */
   protected readonly view = computed(() => {
     const series = this.loaded();
-    return series ? pointView(this.manifest(), series, this.frame(), this.activity()) : null;
+    return series
+      ? ratedView(
+          this.manifest(),
+          series,
+          this.summit(),
+          this.frame(),
+          this.activity(),
+          this.point(),
+        )
+      : null;
   });
 
   /** A magyarázó mondatok: mi húzza le az indexet és mikor; `null`: sötétben nincs mit magyarázni. */
@@ -476,8 +504,7 @@ export class PointPanel {
   });
 
   protected readonly peakView = computed(() => {
-    const peak = this.peak();
-    const series = peak.hasValue() ? peak.value() : null;
+    const series = this.summit();
     return series && peakView(this.manifest(), series, this.frame());
   });
 
@@ -503,12 +530,12 @@ export class PointPanel {
       4,
   );
   protected readonly start = computed(() => {
-    const series = this.loaded();
+    const view = this.view();
     return (
-      series &&
+      view &&
       bestStart(
         this.manifest(),
-        series,
+        view.source,
         this.activity(),
         this.day(),
         this.length(),

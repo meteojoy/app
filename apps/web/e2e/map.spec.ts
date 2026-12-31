@@ -486,9 +486,10 @@ test('the details show how the forecast of the day has changed', async ({ page }
 test('the best day of an activity is marked, and a tap on a day opens it on the map', async ({
   page,
 }) => {
+  test.slow();
   await page.clock.setFixedTime('2026-12-09T10:00:00Z'); // a mátrix a mai naptól mutat
   await page.goto(
-    `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+    `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.873,20.008`,
   );
   await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
   const matrix = page.getByRole('table', { name: 'Best day for each activity' });
@@ -503,8 +504,12 @@ test('the best day of an activity is marked, and a tap on a day opens it on the 
     'aria-pressed',
     'true',
   );
-  // a térkép napi értéke
+  // a Kékesen a buborék, a lista és a táblázat is a csúcs indexe, nem a több száz méterrel lejjebbi
   await expect(page.locator('mj-point-summary .ring .value')).toHaveText(`${values[1]}`);
+  await expect(page.locator('mj-point-panel .activities li')).toHaveText(
+    new RegExp(`Hiking at the summit\\s*${values[1]}`),
+  );
+  await expect(page.locator('mj-point-panel .note')).toBeVisible();
 });
 
 test('the details fit the panel when it gets narrower', async ({ page }) => {
@@ -664,6 +669,10 @@ test('a listed peak shows its summit forecast and the three-level table', async 
   await expect(summit.getByRole('img')).toHaveAccessibleName('west wind');
 
   await page.getByRole('button', { name: 'Details' }).click();
+  // a panel listája ugyanazt a számot írja, mint a buborék
+  await expect(page.locator('mj-point-panel .activities li')).toHaveText(
+    /Hiking at the summit\s*18/,
+  );
   const table = page.getByRole('region', { name: 'Peak forecast' }).getByRole('table');
   await table.scrollIntoViewIfNeeded();
   await expect(table.locator('.group')).toHaveText([
