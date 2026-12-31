@@ -11,6 +11,7 @@ A működése: [ADR-0025](../adr/0025-premium-napok-alairt-cimekkel.md).
    PREMIUM_ACCESS_KEY_ID=
    PREMIUM_SECRET_ACCESS_KEY=
    ```
+   A cím végén ott kell lennie a bucket nevének: nélküle az API nem indul el, és a deploy visszaáll az előző kiadásra.
 3. `cd /opt/meteojoy && ./deploy.sh prod <a futó címke>` (a címke a `/health` válaszában van).
 4. Ellenőrzés: a `https://api.meteojoy.com/api/account/methods` válaszában `"premium": true`.
 

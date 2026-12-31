@@ -1,4 +1,15 @@
-import { Component, computed, effect, inject, input, output } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { longDay } from '../../core/time/local-day';
 import { indexColor } from '../map/legend';
@@ -24,7 +35,8 @@ export const dayIndex = (days: readonly string[], day: string | undefined): numb
 
 /**
  * Helyek rangsora egy napra: napválasztó (közös a térképével), számozott sorok, és ugyanazokkal a
- * számokkal a jelölők a térképen. A sorrendet a hívó adja.
+ * számokkal a jelölők a térképen. A sorrendet a hívó adja. Ha a napok nem férnek ki, a lista a hívó
+ * panelében oldalra görget, a helyek neve közben a helyén marad.
  */
 @Component({
   selector: 'mj-rank-list',
@@ -50,14 +62,16 @@ export const dayIndex = (days: readonly string[], day: string | undefined): numb
             <div class="row">
               <!-- a gomb felülete az egész sor -->
               <button type="button" class="range" (click)="picked.emit(row)">
-                <span
-                  class="rank"
-                  [style.--ring]="indexColor(row.index[current()] ?? 0)"
-                  aria-hidden="true"
-                  >{{ i + 1 }}</span
-                >
-                <span class="name">{{ row.name }}</span>
-                <span class="meta">{{ row.meta }}</span>
+                <span class="line">
+                  <span
+                    class="rank"
+                    [style.--ring]="indexColor(row.index[current()] ?? 0)"
+                    aria-hidden="true"
+                    >{{ i + 1 }}</span
+                  >
+                  <span class="name">{{ row.name }}</span>
+                  <span class="meta">{{ row.meta }}</span>
+                </span>
               </button>
               @if (removable()) {
                 <button
@@ -134,5 +148,19 @@ export class RankList {
       }));
       if (map) onCleanup(addRankMarkers(map, places));
     });
+    // a térkép napja a görgetett listán is látszik, akkor is, ha a behúzott lapon váltott
+    const injector = inject(Injector);
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const reveal = () =>
+      host
+        .querySelector('.days [aria-pressed="true"]')
+        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    effect(() => {
+      this.current();
+      afterNextRender(reveal, { injector });
+    });
+    const resized = new ResizeObserver(reveal); // a lap kinyílt, vagy megjöttek a további napok
+    resized.observe(host);
+    inject(DestroyRef).onDestroy(() => resized.disconnect());
   }
 }

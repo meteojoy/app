@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   Injector,
+  type Resource,
   afterNextRender,
   computed,
   effect,
@@ -13,6 +14,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import type { Layer, Manifest } from '@meteojoy/contracts';
 import { RunService } from '../../core/data/run.service';
 import { type Favorite, Favorites, favoriteKey } from '../../core/favorites/favorites';
 import { localDay, longDay } from '../../core/time/local-day';
@@ -26,13 +28,14 @@ import { type FavoriteForecast, favoriteDays } from './favorite-days';
 
 /**
  * A kedvenc helyek a kiválasztott napi index szerint rangsorolva (ADR-0023). Az értékek a
- * pontcsomagból jönnek, ugyanazok, mint a hely buborékjában; a nap közös a térképével.
+ * pontcsomagból jönnek, ugyanazok, mint a hely buborékjában; a nap közös a térképével. Premiummal a
+ * 6–15. nap is a listán van.
  */
 @Component({
   selector: 'mj-favorites-page',
   imports: [RankList, RouterLink, SheetHandle, TranslocoDirective],
   templateUrl: './favorites.page.html',
-  styleUrls: ['../../core/ui/panel.scss', '../trips/trips.page.scss'],
+  styleUrls: ['../../core/ui/panel.scss', '../trips/trips.page.scss', './favorites.page.scss'],
   host: { '[attr.data-sheet]': 'sheet.size()' },
 })
 export default class FavoritesPage implements MapPanel {
@@ -44,34 +47,25 @@ export default class FavoritesPage implements MapPanel {
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   protected readonly sheet = new Sheet();
 
-  /** ponytail: helyenként két kis csempe egyszerre; több száz kedvencnél sorba kell állítani */
-  protected readonly forecasts = resource({
-    params: () => {
-      const manifest = this.map.manifest();
-      return manifest?.points && { manifest, places: this.favorites.list() };
-    },
-    loader: async ({ params: { manifest, places } }) => {
-      const loaded = places.map(
-        async (place) => [favoriteKey(place), await this.load(manifest, place)] as const,
-      );
-      return new Map(await Promise.all(loaded));
-    },
-  });
-  /** Amíg a módosult lista újratöltődik, az előző marad, hogy a sorok ne villanjanak. */
-  private readonly loaded = linkedSignal<
-    ReadonlyMap<string, FavoriteForecast> | undefined,
-    ReadonlyMap<string, FavoriteForecast> | undefined
-  >({
-    source: () => (this.forecasts.hasValue() ? this.forecasts.value() : undefined),
-    computation: (forecasts, previous) => forecasts ?? previous?.value,
-  });
+  protected readonly forecasts = this.forecastsOf('free');
+  private readonly later = this.forecastsOf('premium');
+  private readonly loaded = { free: keepLast(this.forecasts), premium: keepLast(this.later) };
 
-  /** A csomag napjai; a futás napja éjfél után már tegnap, az nem kell. */
-  protected readonly days = computed(() => {
+  /**
+   * A csomagok a napjaikkal; a futás napja éjfél után már tegnap, az nem kell. Amíg a 6–15. nap
+   * töltődik, vagy ha nem sikerül, csak az első napok látszanak.
+   */
+  private readonly packs = computed(() => {
     const today = localDay(Date.now());
-    const pack = this.map.manifest()?.points?.packs.find((p) => p.access === 'free');
-    return pack?.days.filter((day) => day >= today) ?? [];
+    const packs = this.map.manifest()?.points?.packs;
+    return (['free', 'premium'] as const).flatMap((access) => {
+      const forecasts = this.loaded[access]();
+      const pack = packs?.find((p) => p.access === access);
+      const shown = access === 'free' || (this.run.unlocked() && forecasts);
+      return pack && shown ? [{ forecasts, days: pack.days.filter((day) => day >= today) }] : [];
+    });
   });
+  protected readonly days = computed(() => this.packs().flatMap(({ days }) => days));
   private readonly current = computed(() => dayIndex(this.days(), this.map.day()));
   protected readonly dayName = computed(() =>
     longDay(this.days()[this.current()], this.map.lang()),
@@ -80,14 +74,21 @@ export default class FavoritesPage implements MapPanel {
   private readonly places = computed(() => {
     const manifest = this.map.manifest();
     const activity = this.map.activity();
-    const forecasts = this.loaded();
-    if (!manifest || !activity || !forecasts) return [];
+    const packs = this.packs();
+    if (!manifest || !activity) return [];
     return this.favorites.list().flatMap((place) => {
       const id = favoriteKey(place);
-      const forecast = forecasts.get(id);
-      return forecast
-        ? [{ ...place, id, ...favoriteDays(manifest, forecast, activity, place, this.days()) }]
-        : [];
+      if (!packs[0]?.forecasts?.has(id)) return [];
+      const parts = packs.map(({ forecasts, days }) =>
+        favoriteDays(manifest, forecasts?.get(id) ?? NOTHING, activity, place, days),
+      );
+      return {
+        ...place,
+        id,
+        index: parts.flatMap((part) => part.index),
+        predictability: parts.flatMap((part) => part.predictability),
+        summit: parts.some((part) => part.summit),
+      };
     });
   });
   protected readonly rows = computed((): RankRow[] => {
@@ -133,12 +134,33 @@ export default class FavoritesPage implements MapPanel {
     this.heading()?.nativeElement.focus({ preventScroll: true }); // a gomb a sorával eltűnt
   }
 
+  /**
+   * Minden kedvenc előrejelzése egy hozzáférési szint csomagjaiból.
+   * ponytail: helyenként pár kis csempe egyszerre; több száz kedvencnél sorba kell állítani
+   */
+  private forecastsOf(access: Layer['access']) {
+    return resource({
+      params: () => {
+        if (access === 'premium' && !this.run.unlocked()) return undefined;
+        const manifest = this.map.manifest();
+        return manifest?.points && { manifest, places: this.favorites.list() };
+      },
+      loader: async ({ params: { manifest, places } }): Promise<Forecasts> => {
+        const loaded = places.map(
+          async (place) => [favoriteKey(place), await this.load(manifest, access, place)] as const,
+        );
+        return new Map(await Promise.all(loaded));
+      },
+    });
+  }
+
   private async load(
-    { points, peaks }: NonNullable<ReturnType<MapHost['manifest']>>,
+    { points, peaks }: Manifest,
+    access: Layer['access'],
     place: Favorite,
   ): Promise<FavoriteForecast> {
-    const pack = points?.packs.find((p) => p.access === 'free');
-    const peakPack = peaks?.packs.find((p) => p.access === 'free');
+    const pack = points?.packs.find((p) => p.access === access);
+    const peakPack = peaks?.packs.find((p) => p.access === access);
     const [series, peak] = await Promise.all([
       points && pack ? this.run.pointReader.at(points, pack, place.lat, place.lon) : null,
       peaks && peakPack ? this.run.peakReader.at(peaks, peakPack, place) : null,
@@ -146,3 +168,13 @@ export default class FavoritesPage implements MapPanel {
     return { series, peak };
   }
 }
+
+type Forecasts = ReadonlyMap<string, FavoriteForecast>;
+const NOTHING: FavoriteForecast = { series: null, peak: null };
+
+/** Amíg a módosult lista újratöltődik, az előző marad, hogy a sorok ne villanjanak. */
+const keepLast = (forecasts: Resource<Forecasts | undefined>) =>
+  linkedSignal<Forecasts | undefined, Forecasts | undefined>({
+    source: () => (forecasts.hasValue() ? forecasts.value() : undefined),
+    computation: (value, previous) => value ?? previous?.value,
+  });

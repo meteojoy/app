@@ -1,0 +1,15 @@
+// A 15 nap szélesebb a panelnél: a törzs oldalra is görget, a megjegyzés közben a helyén marad.
+:host {
+  container-type: inline-size;
+}
+
+:host([data-sheet]:not([data-sheet='peek'])) .body {
+  display: grid;
+  align-content: start;
+}
+
+.source {
+  position: sticky;
+  inset-inline-start: 0;
+  inline-size: 100cqi;
+}

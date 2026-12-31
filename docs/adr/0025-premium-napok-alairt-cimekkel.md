@@ -28,5 +28,6 @@ A lehetőségek:
 - Az aláírt kérések nem a Cloudflare tárából, hanem az R2-ből jönnek: valamivel lassabbak, és az olvasási keretbe számítanak.
 - A CSP az R2 címeit engedi (`https://*.r2.cloudflarestorage.com`), mert a fiók azonosítója nem kerül a repóba.
 - Minden látogató egy kérést küld a Workeren át. Ha a napi keret szűk lesz, egy szkriptből olvasható süti jelezheti, kinél érdemes kérdezni.
-- A részletes Alpok-réteg (ADR-0013) és a kedvencek listája (ADR-0023) továbbra is az első hat napot fedi.
+- A kedvencek listáján (ADR-0023) a 6–15. nap is ott van: a táblázat ilyenkor szélesebb a panelnél, és oldalra görget, hogy minden nap gombja 44 px maradjon.
+- A részletes Alpok-réteg (ADR-0013) továbbra is az első hat napot fedi.
 - Kapcsolat nélkül (ADR-0017) csak az ingyenes napok nyílnak meg.

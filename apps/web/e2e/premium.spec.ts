@@ -117,3 +117,41 @@ test('with Premium the later days open from signed addresses', async ({ context,
   expect(unsigned).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+for (const [who, until, count] of [
+  ['without Premium the first days', null, 2],
+  ['with Premium every day', '2027-06-30T00:00:00Z', 4],
+] as const)
+  test(`the favourite places have ${who}`, async ({ context, page }) => {
+    const { unsigned } = await serve(context, until);
+    await page.clock.setFixedTime('2026-12-09T10:00:00Z');
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'mj-favorites',
+        JSON.stringify([
+          { lat: 47.2, lon: 19.1, name: 'Lake' },
+          { lat: 47.873, lon: 20.008, name: 'Kékes', elevation: 1014 },
+        ]),
+      ),
+    );
+    await page.goto(`${ORIGIN}/favorites?a=hiking&d=2026-12-09&${VIEW}`);
+    const panel = page.locator('mj-favorites-page');
+    const days = panel.getByRole('group', { name: 'Which day?' }).getByRole('button');
+    await expect(days).toHaveCount(count, { timeout: 30_000 });
+    expect(unsigned).toEqual([]);
+    if (!until) return;
+
+    // a zárt nap száma a listán és a buborékban ugyanaz, a csúcsé is
+    await days.last().click();
+    await expect(page).toHaveURL(/d=2026-12-12/);
+    for (const name of ['Lake', 'Kékes']) {
+      const row = panel.locator('.results > li').filter({ hasText: name });
+      const value = row.locator('.current .value');
+      await expect(value).toHaveText(/^\d+$/);
+      await row.locator('.range').click();
+      const bubble = page.locator('mj-point-summary');
+      await expect(bubble.locator('h2')).toContainText(name);
+      await expect(bubble.locator('.ring .value')).toHaveText((await value.textContent())!);
+    }
+    expect(unsigned).toEqual([]);
+  });
