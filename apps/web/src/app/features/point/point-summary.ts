@@ -6,7 +6,8 @@ import { SignInMethods } from '../../core/account/account';
 import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
 import { Favorites } from '../../core/favorites/favorites';
-import { clockFormat, localDay } from '../../core/time/local-day';
+import { Clock } from '../../core/time/clock';
+import { clockFormat } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { THUNDER_FROM } from '../map/thunder';
@@ -477,10 +478,17 @@ export class PointSummary {
   readonly toggled = output();
 
   protected readonly favorites = inject(Favorites);
+  private readonly clock = inject(Clock);
   private readonly transloco = inject(TranslocoService);
 
+  /** A betöltött idősorok; hibánál a `value()` kivételt dobna, ezért előbb a `hasValue()`. */
+  protected readonly loaded = computed(() => {
+    const series = this.series();
+    return series.hasValue() ? series.value() : null;
+  });
+
   protected readonly view = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     const peak = this.peak();
     return series
       ? ratedView(
@@ -496,14 +504,14 @@ export class PointSummary {
 
   /** A zivatar esélye, ha a térképen is látszik (5% fölött). */
   protected readonly thunder = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     const chance = series && thunderChance(series, this.frame(), this.point());
     return chance && chance.value >= THUNDER_FROM ? chance : null;
   });
 
   /** A tevékenység figyelmeztetése, napi nézetben az órákkal. */
   protected readonly warning = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     const text = this.manifest().activities.find((a) => a.id === this.activity())?.warning;
     const at =
       series &&
@@ -513,11 +521,11 @@ export class PointSummary {
   });
 
   protected readonly sunshine = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     return series ? sunshineHours(series, this.day(), this.point()) : null;
   });
   protected readonly uv = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     return series ? uvMax(series, this.day(), this.point()) : null;
   });
 
@@ -547,7 +555,7 @@ export class PointSummary {
 
   /** Az ég képe és a hőmérséklet; csúcson a csúcsé, ugyanarra az időpontra, mint az index. */
   protected readonly sky = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     const summit = this.view()?.summitAt ? this.summit() : null;
     return series ? skyAt(series, this.frame(), this.point(), summit) : null;
   });
@@ -598,7 +606,7 @@ export class PointSummary {
   /** Észlelés csak a mai vagy múltbeli napról küldhető, és csak ha a fiókok élnek. */
   private readonly accounts = inject(SignInMethods).list;
   protected readonly reportable = computed(
-    () => this.accounts().length > 0 && this.day() <= localDay(Date.now()),
+    () => this.accounts().length > 0 && this.day() <= this.clock.today(),
   );
 
   protected readonly subtitle = computed(() => pointSubtitle(this.point(), this.lang()));

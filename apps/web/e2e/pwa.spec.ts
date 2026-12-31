@@ -68,9 +68,29 @@ test('the installed app opens without a connection, at the last view', async ({
   await page.evaluate(async () =>
     (await caches.open('mj-data')).delete('https://data.meteojoy.com/free/latest.json'),
   );
+  // sok megnézett csempe után is csak csempe törlődik: a stílus nélkül nem indulna el a térkép
+  await page.evaluate(async () => {
+    const cache = await caches.open('mj-basemap');
+    for (let x = 0; x < 250; x++)
+      await cache.put(`https://tiles.openfreemap.org/planet/1/9/${x}/1.pbf`, new Response(''));
+  });
   await page.reload();
   await expectColoredMap(page);
+  const saved = () =>
+    page.evaluate(async () =>
+      (await (await caches.open('mj-basemap')).keys()).map(({ url }) => url),
+    );
+  await expect
+    .poll(async () => (await saved()).filter((url) => url.endsWith('.pbf')).length)
+    .toBeLessThanOrEqual(220); // a 200 fölött csak a törlés óta megnézettek
+  expect((await saved()).some((url) => url.includes('/styles/'))).toBe(true);
 
+  // a legrosszabb eset: a hely alaptérkép-csempéi már kiestek; az előrejelzés akkor is látszik
+  await page.evaluate(async () => {
+    const cache = await caches.open('mj-basemap');
+    for (const request of await cache.keys())
+      if (request.url.includes('/planet/1/6/')) await cache.delete(request);
+  });
   connected = false;
   await context.setOffline(true);
   await page.goto(`${ORIGIN}/`); // az ikon a kezdőlapot nyitja

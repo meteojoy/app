@@ -34,6 +34,7 @@ import { LocateButton } from '../search/locate-button';
 import { PlaceSearch } from '../search/place-search';
 import { addWaterAbove, brightenLabels, localizeLabels, topLabels } from './basemap';
 import { DayStrip } from './day-strip';
+import { Clock } from '../../core/time/clock';
 import { clockFormat, localDay } from '../../core/time/local-day';
 import { MapHost, type MapPanel } from './map-host';
 import {
@@ -119,6 +120,7 @@ export default class MapPage implements MapHost {
   readonly m = input<string>();
 
   protected readonly run = inject(RunService);
+  private readonly clock = inject(Clock);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly mapElement = viewChild.required<ElementRef<HTMLElement>>('map');
@@ -134,7 +136,7 @@ export default class MapPage implements MapHost {
     initialValue: 'en',
   });
 
-  readonly manifest = this.run.manifest.value;
+  readonly manifest = this.run.manifest;
   readonly activity = linkedSignal(() => {
     const ids = this.manifest()?.activities.map((a) => a.id) ?? [];
     const wanted = untracked(this.a);
@@ -154,6 +156,11 @@ export default class MapPage implements MapHost {
     computation: (frames, previous) => {
       const old = previous && previous.source[Math.round(previous.value)];
       if (!old) return frameIndex(frames, untracked(this.d));
+      // új futásnál az óra is marad
+      const same = frames.findIndex(
+        (f) => f.activity === old.activity && frameKey(f) === frameKey(old),
+      );
+      if (same >= 0) return same;
       return firstOfDay(frames, frameDay(old));
     },
   });
@@ -436,7 +443,7 @@ export default class MapPage implements MapHost {
   protected readonly updatedAgo = computed(() => {
     const published = this.manifest()?.run.published_at;
     if (!published) return '';
-    const hours = Math.round((Date.parse(published) - Date.now()) / 3_600_000);
+    const hours = Math.round((Date.parse(published) - this.clock.now()) / 3_600_000);
     return new Intl.RelativeTimeFormat(this.lang(), { numeric: 'auto' }).format(hours, 'hour');
   });
 
@@ -768,9 +775,11 @@ export default class MapPage implements MapHost {
       const colors = this.colormap.getContext('2d')?.getImageData(0, 0, 256, 1).data;
       if (colors) this.fallback = new RasterIndexFallback(map, this.cache, colors);
     }
-    // az első csempék előtt, hogy a nevek ne villanjanak át angolból
-    map.once('style.load', () => localizeLabels(map, map.getStyle().layers, untracked(this.lang)));
-    map.once('load', () => {
+    // A `load` nem jó: az az alaptérkép csempéire vár, és ha kapcsolat nélkül mind hiányzik, sosem jön
+    // meg, így a mentett előrejelzés sem látszana.
+    map.once('style.load', () => {
+      // az első csempék előtt, hogy a nevek ne villanjanak át angolból
+      localizeLabels(map, map.getStyle().layers, untracked(this.lang));
       // az index a vízfelületek és a felirattömb alá, a fátyol és a csúcsréteg a stílus végére kerül
       const layers = map.getStyle().layers;
       const labels = topLabels(layers);

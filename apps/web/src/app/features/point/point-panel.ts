@@ -4,6 +4,7 @@ import {
   type Resource,
   afterNextRender,
   computed,
+  inject,
   input,
   linkedSignal,
   model,
@@ -12,6 +13,7 @@ import {
 } from '@angular/core';
 import type { Manifest } from '@meteojoy/contracts';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { Clock } from '../../core/time/clock';
 import { clockFormat } from '../../core/time/local-day';
 import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
@@ -201,7 +203,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                 >
                   {{ t('scientific') }}
                 </button>
-                @if (scientific() && series().value(); as data) {
+                @if (scientific() && loaded(); as data) {
                   @defer (on immediate) {
                     <mj-breakdown
                       [manifest]="manifest()"
@@ -235,7 +237,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                 />
                 <mj-revisions [runs]="revisions()" [day]="day()" [lang]="lang()" />
               </div>
-              @if (series().value(); as data) {
+              @if (loaded(); as data) {
                 @defer (on viewport) {
                   <mj-meteogram
                     [series]="data"
@@ -256,7 +258,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
           }
         }
 
-        @if (series().value()) {
+        @if (loaded()) {
           @defer (on viewport) {
             <mj-year-chart
               [lat]="point().lat"
@@ -435,16 +437,23 @@ export class PointPanel {
   /** A mátrixban vagy az EPSgramon koppintott nap. */
   readonly picked = output<string>();
 
+  private readonly clock = inject(Clock);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
+  /** A betöltött idősorok; hibánál a `value()` kivételt dobna, ezért előbb a `hasValue()`. */
+  protected readonly loaded = computed(() => {
+    const series = this.series();
+    return series.hasValue() ? series.value() : null;
+  });
+
   protected readonly view = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     return series ? pointView(this.manifest(), series, this.frame(), this.activity()) : null;
   });
 
   /** A magyarázó mondatok: mi húzza le az indexet és mikor; `null`: sötétben nincs mit magyarázni. */
   protected readonly reasons = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     if (!series) return null;
     const losses = indexLosses(this.manifest(), series, this.activity(), this.point());
     const shown = frameBreakdown(losses, series, this.frame(), this.activity());
@@ -474,15 +483,15 @@ export class PointPanel {
 
   protected readonly day = computed(() => frameDay(this.frame()));
   protected readonly revisions = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     return series ? dayRevisions(this.manifest(), series, this.activity(), this.day()) : [];
   });
   protected readonly sunshine = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     return series ? sunshineHours(series, this.day(), this.point()) : null;
   });
   protected readonly uv = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     return series ? uvMax(series, this.day(), this.point()) : null;
   });
 
@@ -494,7 +503,7 @@ export class PointPanel {
       4,
   );
   protected readonly start = computed(() => {
-    const series = this.series().value();
+    const series = this.loaded();
     return (
       series &&
       bestStart(
@@ -504,7 +513,7 @@ export class PointPanel {
         this.day(),
         this.length(),
         this.point(),
-        Date.now(),
+        this.clock.now(),
       )
     );
   });

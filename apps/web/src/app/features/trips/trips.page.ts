@@ -18,7 +18,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { AirportIndex, RouteNetwork, TripCategory } from '@meteojoy/contracts';
 import { RunService, checked } from '../../core/data/run.service';
-import { localDay } from '../../core/time/local-day';
+import { Clock } from '../../core/time/clock';
 import { SheetHandle } from '../../core/ui/sheet-handle';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { type Trip, joinDays, rankTrips } from './rank';
@@ -73,6 +73,7 @@ export default class TripsPage implements MapPanel {
   readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly map = inject(MapHost);
   private readonly run = inject(RunService);
+  private readonly clock = inject(Clock);
   private readonly transloco = inject(TranslocoService);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
@@ -136,7 +137,7 @@ export default class TripsPage implements MapPanel {
   });
   /** A tartózkodás holnaptól (aznapra már késő szervezni) az előrejelzés utolsó napjáig tarthat. */
   protected readonly maxNights = computed(() => {
-    const days = this.days()?.days.filter((day) => day > localDay(Date.now())).length;
+    const days = this.days()?.days.filter((day) => day > this.clock.today()).length;
     return days === undefined ? MAX_NIGHTS : Math.max(days - 1, 1);
   });
   /** Az URL-ből jöhet több éjszaka, mint amennyit az előrejelzés lefed. */
@@ -153,7 +154,7 @@ export default class TripsPage implements MapPanel {
     const { from } = this.query();
     if (!net || !index || !from) return [];
     const query = { from, nights: this.nights(), tags: this.tags() };
-    return rankTrips(net, index, { ...query, after: localDay(Date.now()) });
+    return rankTrips(net, index, { ...query, after: this.clock.today() });
   });
   protected readonly shown = computed(() =>
     this.trips().slice(0, this.run.unlocked() ? undefined : FREE_RESULTS),

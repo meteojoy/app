@@ -64,13 +64,17 @@ export class RunService {
     parse: checked<Latest>(SCHEMA_VERSION),
   });
 
-  /** Az utolsó sikeresen betöltött `latest.json`: egy elbukott frissítés nem viszi el a futást. */
+  /**
+   * Az utolsó sikeresen betöltött `latest.json`: egy elbukott frissítés nem viszi el a futást, a
+   * változatlan pedig nem tölti újra a manifestet.
+   */
   private readonly current = linkedSignal<Latest | undefined, Latest | undefined>({
     source: () => (this.latest.hasValue() ? this.latest.value() : undefined),
     computation: (latest, previous) => latest ?? previous?.value,
+    equal: (a, b) => a?.manifest === b?.manifest && a?.published_at === b?.published_at,
   });
 
-  readonly manifest = httpResource(
+  private readonly loaded = httpResource(
     () => {
       const latest = this.current();
       return latest && `${this.baseUrl}${latest.manifest}`;
@@ -78,9 +82,18 @@ export class RunService {
     { parse: checked<Manifest>(SCHEMA_VERSION) },
   );
 
+  /**
+   * Amíg az új futás töltődik (vagy ha nem sikerül), a régi marad: a felület ebből épül, és nélküle
+   * a nyitott panelek a félig kitöltött űrlapokkal együtt eltűnnének.
+   */
+  readonly manifest = linkedSignal<Manifest | undefined, Manifest | undefined>({
+    source: () => (this.loaded.hasValue() ? this.loaded.value() : undefined),
+    computation: (manifest, previous) => manifest ?? previous?.value,
+  }).asReadonly();
+
   /** A futás Premium-fájljainak aláírt címei; csak akkor kérjük, ha a felhasználónak jár. */
   private readonly signed = httpResource<PremiumUrlsResponse>(() => {
-    const manifest = this.manifest.hasValue() ? this.manifest.value() : undefined;
+    const manifest = this.manifest();
     const paths = manifest && this.premium.until() ? premiumPaths(manifest) : [];
     return paths.length ? { url: '/api/premium/urls', method: 'POST', body: { paths } } : undefined;
   });
@@ -91,14 +104,17 @@ export class RunService {
   readonly urlOf = (path: string): string =>
     (this.signed.hasValue() ? this.signed.value().urls[path] : undefined) ?? this.baseUrl + path;
 
+  /** Csak akkor hiba, ha nincs mit mutatni. */
   readonly error = () =>
-    (this.current() ? undefined : this.latest.error()) ?? this.manifest.error();
+    this.manifest() ? undefined : (this.loaded.error() ?? this.latest.error());
 
   constructor() {
     const reload = () => {
       this.latest.reload();
+      // változatlan `latest.json` mellett az elbukott kéréseket más nem próbálná újra
+      if (this.loaded.error()) this.loaded.reload();
       const expires = this.signed.hasValue() ? Date.parse(this.signed.value().expires) : Infinity;
-      if (expires - Date.now() < RENEW_MS) this.signed.reload();
+      if (this.signed.error() || expires - Date.now() < RENEW_MS) this.signed.reload();
     };
     const id = setInterval(reload, REFRESH_MS);
     addEventListener('online', reload); // offline a mentett futás látszik, ne várjon tovább

@@ -17,7 +17,8 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { Layer, Manifest } from '@meteojoy/contracts';
 import { RunService } from '../../core/data/run.service';
 import { type Favorite, Favorites, favoriteKey } from '../../core/favorites/favorites';
-import { localDay, longDay } from '../../core/time/local-day';
+import { Clock } from '../../core/time/clock';
+import { longDay } from '../../core/time/local-day';
 import { SheetHandle } from '../../core/ui/sheet-handle';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { pointSubtitle } from '../point/point-panel';
@@ -43,6 +44,7 @@ export default class FavoritesPage implements MapPanel {
   protected readonly map = inject(MapHost);
   protected readonly favorites = inject(Favorites);
   private readonly run = inject(RunService);
+  private readonly clock = inject(Clock);
   private readonly transloco = inject(TranslocoService);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   protected readonly sheet = new Sheet();
@@ -56,7 +58,7 @@ export default class FavoritesPage implements MapPanel {
    * töltődik, vagy ha nem sikerül, csak az első napok látszanak.
    */
   private readonly packs = computed(() => {
-    const today = localDay(Date.now());
+    const today = this.clock.today();
     const packs = this.map.manifest()?.points?.packs;
     return (['free', 'premium'] as const).flatMap((access) => {
       const forecasts = this.loaded[access]();

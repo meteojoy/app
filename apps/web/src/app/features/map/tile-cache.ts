@@ -2,6 +2,9 @@ import { Archives, type UrlOf } from '../../core/data/archives';
 
 type Tile = ImageBitmap | null;
 
+/** Ennyi idő után próbálja újra a sikertelen csempét, ha addig nem tér vissza a kapcsolat. */
+const RETRY_MS = 15_000;
+
 interface Entry {
   promise: Promise<Tile>;
   value?: Tile;
@@ -38,8 +41,11 @@ export class TileCache {
     const entry: Entry = {
       promise: this.fetch(path, z, x, y).then(
         (tile) => (entry.value = tile),
-        () => {
-          this.entries.delete(key); // hálózati hibánál a következő kérés újrapróbálja
+        async () => {
+          // A kész csempére a térkép újrarajzol, és a hiányzót megint kéri. Várakozás nélkül ez
+          // kapcsolat híján végtelen kéréssor lenne; addig a bejegyzés marad, új kérés nem indul.
+          await reconnected(RETRY_MS);
+          if (this.entries.get(key) === entry) this.entries.delete(key);
           return null;
         },
       ),
@@ -61,4 +67,17 @@ export class TileCache {
       premultiplyAlpha: 'none',
     });
   }
+}
+
+/** Megvárja, amíg a kapcsolat visszatér, de legfeljebb `ms` ideig. */
+function reconnected(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(id);
+      removeEventListener('online', done);
+      resolve();
+    };
+    const id = setTimeout(done, ms);
+    addEventListener('online', done);
+  });
 }

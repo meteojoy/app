@@ -19,7 +19,9 @@ const PENDING = `${LATEST}?pending`;
 const TILE = /\/free\/runs\/([^/]+)\/.*\.pmtiles\?bytes=[1-9]/;
 /** Gyenge térerőn ennyit várunk a friss válaszra, utána a mentett jön. */
 const PATIENCE_MS = 4000;
-const BASEMAP_ENTRIES = 200; // kb. 20–40 MB
+const BASEMAP_TILES = 200; // kb. 20–40 MB
+/** Az alaptérkép csempéje; a stílus, a betűk és az ikonok nem azok, nélkülük nincs térkép. */
+const BASEMAP_TILE = /\/\d+\/\d+\/\d+\.\w+$/;
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -89,8 +91,8 @@ async function switchTo(key, data) {
     if (url.includes('/free/runs/') && !url.includes(`/free/runs/${run}/`)) await data.delete(url);
   }
   const basemap = await caches.open(CACHES['https://tiles.openfreemap.org/']);
-  const tiles = await basemap.keys();
-  for (const request of tiles.slice(0, -BASEMAP_ENTRIES)) await basemap.delete(request);
+  const tiles = (await basemap.keys()).filter(({ url }) => BASEMAP_TILE.test(url));
+  for (const request of tiles.slice(0, -BASEMAP_TILES)) await basemap.delete(request);
 }
 
 importScripts('./ngsw-worker.js');

@@ -1,7 +1,8 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import type { Manifest } from '@meteojoy/contracts';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { localDay, longDay } from '../../core/time/local-day';
+import { Clock } from '../../core/time/clock';
+import { longDay } from '../../core/time/local-day';
 import { type FavoriteForecast, favoriteDays } from '../favorites/favorite-days';
 import { indexColor } from '../map/legend';
 import { worthNaming } from './point-view';
@@ -206,8 +207,9 @@ export class DayMatrix {
   /** A koppintott nap (YYYY-MM-DD). */
   readonly picked = output<string>();
 
+  private readonly clock = inject(Clock);
   private readonly matrix = computed(() =>
-    dayMatrix(this.manifest(), this.forecasts(), this.point(), localDay(Date.now())),
+    dayMatrix(this.manifest(), this.forecasts(), this.point(), this.clock.today()),
   );
 
   protected readonly days = computed(() => {

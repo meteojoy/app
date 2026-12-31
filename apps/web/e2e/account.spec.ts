@@ -88,6 +88,29 @@ test('signs in with an emailed code from the header button', async ({ page }) =>
   await expect(panel).toContainText('You have no observations yet.');
 });
 
+test('a half-filled form and the chosen hour survive the arrival of a new run', async ({
+  page,
+}) => {
+  await mockApi(page);
+  await page.goto(`/account?${MAP.replace('2026-12-09', '2026-12-09T12')}`);
+  const email = page.getByRole('textbox', { name: 'Email address' });
+  await email.fill('kata@example.com', { timeout: 30_000 });
+
+  const published_at = new Date(Date.now() - 5 * 3_600_000).toISOString();
+  await page.route('**/free/latest.json', async (route) => {
+    const latest = (await (await route.fetch()).json()) as object;
+    await route.fulfill({ json: { ...latest, published_at } });
+  });
+  await page.route('**/free/runs/*/manifest.json', async (route) => {
+    const manifest = (await (await route.fetch()).json()) as { run: object };
+    await route.fulfill({ json: { ...manifest, run: { ...manifest.run, published_at } } });
+  });
+  await page.evaluate(() => dispatchEvent(new Event('online'))); // ilyenkor is megnézi, van-e új
+  await expect(page.getByText('Updated 5 hours ago')).toBeVisible();
+  await expect(email).toHaveValue('kata@example.com');
+  await expect(page).toHaveURL(/d=2026-12-09T12/);
+});
+
 test('sends an observation for the chosen point, lists it and deletes it', async ({ page }) => {
   const sent = await mockApi(page, { signedIn: true });
   await page.goto(`/?${MAP}&${POINT}`);

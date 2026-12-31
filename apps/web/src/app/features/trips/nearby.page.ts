@@ -21,7 +21,8 @@ import type { MountainIndex, PlaceNearestResponse } from '@meteojoy/contracts';
 import { RunService, checked } from '../../core/data/run.service';
 import type { Lang } from '../../core/i18n/i18n';
 import { API_URL, nearestPlaceRequest, parsePoint } from '../../core/places/places';
-import { localDay, longDay } from '../../core/time/local-day';
+import { Clock } from '../../core/time/clock';
+import { longDay } from '../../core/time/local-day';
 import { SheetHandle } from '../../core/ui/sheet-handle';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { LocateButton } from '../search/locate-button';
@@ -81,6 +82,7 @@ export default class NearbyPage implements MapPanel {
   readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly map = inject(MapHost);
   private readonly run = inject(RunService);
+  private readonly clock = inject(Clock);
   private readonly transloco = inject(TranslocoService);
   private readonly apiUrl = inject(API_URL);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
@@ -139,7 +141,7 @@ export default class NearbyPage implements MapPanel {
 
   /** A már elmúlt napok nem kellenek: a futás napja éjfél után már tegnap. */
   private readonly past = computed(() => {
-    const today = localDay(Date.now());
+    const today = this.clock.today();
     return this.data()?.days.filter((day) => day < today).length ?? 0;
   });
   protected readonly days = computed(() => this.data()?.days.slice(this.past()) ?? []);

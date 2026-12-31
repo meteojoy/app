@@ -747,3 +747,14 @@ test('on a phone the layer list stays on the screen', async ({ page }) => {
     await expect(layer).toBeInViewport({ ratio: 1 });
   }
 });
+
+test('says when the forecast of a point cannot be loaded', async ({ page }) => {
+  await page.route('**/free/runs/*/points.pmtiles', (route) => route.abort());
+  await page.goto('/?a=hiking&d=2026-12-09&p=47.873,20.008&m=sci'); // a részletek is nyitva
+  for (const part of ['mj-point-summary', 'mj-point-panel']) {
+    await expect(page.locator(part).getByRole('alert')).toHaveText(
+      'The point forecast could not be loaded.',
+      { timeout: 30_000 },
+    );
+  }
+});
