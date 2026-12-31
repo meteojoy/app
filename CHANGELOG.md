@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.24.0...meteojoy-app-v0.25.0) (2026-12-31)
+
+
+### Features
+
+* **web:** the privacy notice covers Premium received as a gift ([ec3750d](https://github.com/meteojoy/app/commit/ec3750df1f2e5f52d7328cf85405a36652954bb5))
+
 ## [0.24.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.23.0...meteojoy-app-v0.24.0) (2026-12-31)
 
 
