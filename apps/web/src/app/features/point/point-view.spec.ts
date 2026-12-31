@@ -104,6 +104,13 @@ describe('pointView', () => {
     ]);
   });
 
+  it('names no best window on a day when every hour is worth nothing', () => {
+    const values = new Map(series.values).set('hiking/best_window', [0.2]);
+    const view = pointView(manifest, { ...series, values }, day('2026-12-09'), 'hiking');
+    expect(view.best).toBeNull();
+    expect(view.why?.at).toEqual(new Date('2026-12-09T09:00:00Z'));
+  });
+
   it('uses the hourly index and the cutoff flag of the frame hour', () => {
     const view = pointView(manifest, series, hour('2026-12-09T12:00:00Z'), 'hiking');
     expect(view.activities[0]).toEqual({ id: 'hiking', value: 40 });

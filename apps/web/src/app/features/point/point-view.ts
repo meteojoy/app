@@ -47,6 +47,9 @@ export interface PointView {
 const NOON_HOUR = 12;
 const HOUR = 3_600_000;
 
+/** 0 pontos (kerekítve) idősávot nem nevezünk a nap legjobbjának: télen a strandnál mind az. */
+export const worthNaming = (value: number | null): boolean => value === null || value >= 0.5;
+
 /** A panel tartalma a pont idősoraiból; a kocka ugyanaz, amit a térkép mutat. */
 export function pointView(
   manifest: Manifest,
@@ -81,12 +84,13 @@ export function pointView(
     const startHour = at(`${activity}/best_window_start`, d);
     // a pipeline órája UTC-ben, a napja ugyanaz, mint a helyi napé (lásd core/time)
     const start = Date.parse(`${day}T00:00:00Z`) + (startHour ?? NOON_HOUR) * 3_600_000;
-    if (startHour !== null) {
+    const value = at(`${activity}/best_window`, d);
+    if (startHour !== null && worthNaming(value)) {
       const length = manifest.activities.find((a) => a.id === activity)?.daily?.best_window_hours;
       best = {
         start: new Date(start),
         end: length ? new Date(start + length * 3_600_000) : null,
-        value: at(`${activity}/best_window`, d),
+        value,
       };
     }
     step = pack.steps.findIndex((s) => Date.parse(s) >= start);

@@ -3,7 +3,7 @@ import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
 import { localDay, localDayBounds } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
-import { type PointView, bestStart, pointView } from './point-view';
+import { type PointView, bestStart, pointView, worthNaming } from './point-view';
 
 type Series = (number | null)[];
 
@@ -129,15 +129,16 @@ export function ratedView(
     values: new Map([[`${activity}/index`, hours.map((h) => h.value)]]),
   };
   const length = manifest.activities.find((a) => a.id === activity)?.daily?.best_window_hours;
+  const best =
+    frame.time.type === 'day' && length
+      ? bestStart(manifest, own, activity, view.day, length, point, 0, timeZone)
+      : null;
   return {
     ...view,
     summitAt: forecast.times[forecast.current]!,
     activities: view.activities.map((a) => (a.id === activity ? { ...a, value } : a)),
     hours,
-    best:
-      view.best && length
-        ? bestStart(manifest, own, activity, view.day, length, point, 0, timeZone)
-        : null,
+    best: best && worthNaming(best.value) ? best : null,
     predictability: null,
   };
 }
