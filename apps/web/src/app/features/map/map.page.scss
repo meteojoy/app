@@ -78,6 +78,14 @@
   background: var(--mj-glass);
   backdrop-filter: var(--mj-glass-filter);
   box-shadow: var(--mj-shadow-1);
+
+  // telefonon a napjárás mellett a gomb, alattuk teljes szélességben a jelmagyarázat
+  mj-layer-selector {
+    margin-inline-start: auto;
+  }
+  mj-legend {
+    flex: 1 1 100%;
+  }
 }
 
 // alsó dokk: a pontpanel az idővezérlő fölött, a hüvelykujj-zónában; az idősávnak nincs doboza,
@@ -170,6 +178,14 @@
 
   .toolbar .card {
     grid-area: card;
+
+    // egy sorban, a gomb a végén
+    mj-layer-selector {
+      order: 1;
+    }
+    mj-legend {
+      flex: 0 1 auto;
+    }
   }
 
   .chips {

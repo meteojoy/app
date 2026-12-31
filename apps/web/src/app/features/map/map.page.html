@@ -41,6 +41,7 @@
             [lang]="lang()"
           />
         }
+        <mj-layer-selector [layers]="mapLayers()" [(visible)]="visibleLayers" />
         <mj-legend
           [activity]="activityName()"
           [uncertainty]="!!certainty()"
@@ -48,7 +49,6 @@
           [warning]="warning() && warningText()"
           [replacement]="replacement()?.id"
         />
-        <mj-layer-selector [layers]="mapLayers()" [(visible)]="visibleLayers" />
       </div>
     </div>
 

@@ -658,6 +658,23 @@ test('a listed peak shows its summit forecast and the three-level table', async 
   expect(errors).toEqual([]);
 });
 
+test('on a phone the point stays visible above the sheet of a peak', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // a csúcs adata később jön meg, mint a ponté: a lap csak akkor nő meg
+  await page.route('**/peaks.pmtiles', async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await page.goto('/?a=hiking&d=2026-12-09T12&lat=47.873&lon=20.008&z=8&p=47.873,20.008');
+  const sheet = page.locator('.dock > mj-point-summary');
+  await expect(sheet.locator('.summit')).toBeVisible({ timeout: 30_000 });
+  const gap = async () => {
+    const pin = (await page.locator('.maplibregl-marker').boundingBox())!;
+    return (await sheet.boundingBox())!.y - (pin.y + pin.height);
+  };
+  await expect.poll(gap, { timeout: 10_000 }).toBeGreaterThanOrEqual(0);
+});
+
 test('the empty part of the toolbar lets clicks through to the map', async ({ page }) => {
   await open(page);
   const chip = await page.locator('.chips button').last().boundingBox();

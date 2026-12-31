@@ -149,10 +149,15 @@ export type Replacement = keyof typeof REPLACEMENT_DOMAIN;
       background: repeating-linear-gradient(45deg, var(--mj-warning) 0 2px, transparent 2px 5px);
     }
     .official {
-      max-inline-size: 14rem;
       margin: 0;
       font-size: 0.75rem;
       color: var(--mj-text-muted);
+    }
+    /* a kártya itt a tartalmához igazodik, a hosszú mondat ne szélesítse */
+    @media (min-width: 48rem) {
+      .official {
+        max-inline-size: 14rem;
+      }
     }
     a {
       color: inherit;

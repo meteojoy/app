@@ -547,8 +547,9 @@ export default class MapPage implements MapHost {
     // a buborék, a részletek és a vezérlők ne takarják a pontot: a kirajzolás után igazít
     const injector = inject(Injector);
     effect(() => {
-      // betöltés után: a buborék a végleges méretével takar
-      if (!this.selected() || !this.map() || this.series.isLoading()) return;
+      // betöltés után: a buborék a végleges méretével takar (csúcsnál a csúcs adatával együtt)
+      if (!this.selected() || !this.map()) return;
+      if (this.series.isLoading() || this.peak.isLoading()) return;
       this.expanded();
       this.desktop();
       afterNextRender(() => this.reveal(), { injector });
