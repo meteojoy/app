@@ -290,6 +290,16 @@ export default class MapPage implements MapHost {
   protected readonly series = computed(() => this.pointSeries[this.pack()]);
   /** A listás csúcs a kiválasztott pont közelében (ADR-0010), a kocka csomagjából. */
   protected readonly peak = computed(() => this.peakSeries[this.pack()]);
+  /** A pont letöltött előrejelzése csomagonként; a csúcsra várunk, hogy a számok ne ugorjanak. */
+  protected readonly forecasts = computed(() =>
+    (['free', 'premium'] as const).flatMap((pack) => {
+      const series = this.pointSeries[pack];
+      const peak = this.peakSeries[pack];
+      return series.hasValue() && !peak.isLoading()
+        ? [{ series: series.value(), peak: (peak.hasValue() ? peak.value() : null) ?? null }]
+        : [];
+    }),
+  );
   private readonly kept = {
     free: keepLast(this.pointSeries.free),
     premium: keepLast(this.pointSeries.premium),

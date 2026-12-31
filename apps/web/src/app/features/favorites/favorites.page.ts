@@ -15,12 +15,12 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { RunService } from '../../core/data/run.service';
 import { type Favorite, Favorites, favoriteKey } from '../../core/favorites/favorites';
-import { localDay } from '../../core/time/local-day';
+import { localDay, longDay } from '../../core/time/local-day';
 import { SheetHandle } from '../../core/ui/sheet-handle';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { pointSubtitle } from '../point/point-panel';
 import { rankOn } from '../trips/nearby';
-import { RankList, type RankRow, dayIndex, longDay } from '../trips/rank-list';
+import { RankList, type RankRow, dayIndex } from '../trips/rank-list';
 import { Sheet } from '../trips/sheet';
 import { type FavoriteForecast, favoriteDays } from './favorite-days';
 

@@ -16,10 +16,12 @@ import { clockFormat } from '../../core/time/local-day';
 import type { PeakSeries } from '../../core/data/peaks';
 import type { PointSeries } from '../../core/data/points';
 import { SheetHandle } from '../../core/ui/sheet-handle';
+import type { FavoriteForecast } from '../favorites/favorite-days';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { IndexBreakdown } from './breakdown';
 import { frameBreakdown, indexLosses, reasons } from './breakdown-view';
+import { DayMatrix } from './day-matrix';
 import { Meteogram } from './meteogram';
 import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
@@ -50,13 +52,15 @@ export function pointSubtitle(point: LatLon, lang: string): string {
 }
 
 /**
- * A kattintott pont panelje: minden tevékenység indexe a térkép kockájára, a legjobb ablak, a „miért”,
+ * A kattintott pont panelje: minden tevékenység indexe a térkép kockájára, a legjobb nap, a legjobb
+ * ablak, a „miért”,
  * a következő napok ENS-sávja (EPSgram), csúcsnál a háromszintes csúcs-előrejelzés, és a nap.
  */
 @Component({
   selector: 'mj-point-panel',
   imports: [
     TranslocoDirective,
+    DayMatrix,
     IndexBreakdown,
     Meteogram,
     Outlook,
@@ -126,6 +130,16 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                     {{ reasons() ? t('reason.none') : t('nightNote') }}
                   }
                 </p>
+                <mj-day-matrix
+                  [manifest]="manifest()"
+                  [forecasts]="forecasts()"
+                  [point]="point()"
+                  [activity]="activity()"
+                  [selected]="day()"
+                  [activities]="activities()"
+                  [lang]="lang()"
+                  (picked)="picked.emit($event)"
+                />
                 <div class="start">
                   <h3>{{ t('start.title') }}</h3>
                   <label>
@@ -280,9 +294,10 @@ export function pointSubtitle(point: LatLon, lang: string): string {
       flex-direction: column;
       min-block-size: 0;
     }
-    /* minmax(0, …): a grafikonok fix széles vászna ne feszítse szét a görgetősávval szűkülő panelt */
+    /* minmax(0, …): a grafikonok fix széles vászna és a sok napos mátrix ne feszítse szét a panelt */
     .content,
-    .body {
+    .body,
+    .facts {
       grid-template-columns: minmax(0, 1fr);
     }
     .content {
@@ -404,6 +419,8 @@ export class PointPanel {
   readonly series = input.required<Resource<PointSeries | null | undefined>>();
   /** A listás csúcs a pont közelében (csúcs-előrejelzés); `null`: nincs ilyen. */
   readonly peak = input.required<Resource<PeakSeries | null | undefined>>();
+  /** A pont előrejelzése minden elérhető csomagból (a legjobb nap mátrixa). */
+  readonly forecasts = input.required<readonly FavoriteForecast[]>();
   readonly frame = input.required<IndexLayer>();
   readonly activity = input.required<string>();
   readonly activities = input.required<readonly { id: string; name: string }[]>();
@@ -415,7 +432,7 @@ export class PointPanel {
   readonly closed = output();
   /** A fogantyú: 1 nagyobb, -1 kisebb lap. */
   readonly resized = output<1 | -1>();
-  /** Az EPSgramon koppintott nap. */
+  /** A mátrixban vagy az EPSgramon koppintott nap. */
   readonly picked = output<string>();
 
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');

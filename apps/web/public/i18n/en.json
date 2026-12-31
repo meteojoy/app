@@ -175,6 +175,11 @@
         "4": "Excellent"
       },
       "predictability": "Predictability: {{ value }}%",
+      "matrix": {
+        "title": "Best day for each activity",
+        "best": "best day",
+        "summit": "{{ names }}: the index at the summit around noon."
+      },
       "outlook": {
         "title": "Next days · ENS range 10–90%",
         "day": "{{ day }}: index {{ value }}, most scenarios between {{ low }} and {{ high }}, predictability {{ share }}%"

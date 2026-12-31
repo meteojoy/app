@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { longDay } from '../../core/time/local-day';
 import { indexColor } from '../map/legend';
 import { MapHost } from '../map/map-host';
 import { DayBand } from './day-band';
@@ -20,17 +21,6 @@ export interface RankRow {
 /** A térkép napjának sorszáma; ha arra nincs adat (Premium nap), az első nap. */
 export const dayIndex = (days: readonly string[], day: string | undefined): number =>
   Math.max(days.indexOf(day ?? ''), 0);
-
-/** A nap teljes neve: „szombat, január 2.”. */
-export const longDay = (day: string | undefined, lang: string): string =>
-  day
-    ? new Intl.DateTimeFormat(lang, {
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric',
-        timeZone: 'UTC',
-      }).format(new Date(day))
-    : '';
 
 /**
  * Helyek rangsora egy napra: napválasztó (közös a térképével), számozott sorok, és ugyanazokkal a

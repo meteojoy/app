@@ -483,6 +483,30 @@ test('the details show how the forecast of the day has changed', async ({ page }
   );
 });
 
+test('the best day of an activity is marked, and a tap on a day opens it on the map', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime('2026-12-09T10:00:00Z'); // a mátrix a mai naptól mutat
+  await page.goto(
+    `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3`,
+  );
+  await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
+  const matrix = page.getByRole('table', { name: 'Best day for each activity' });
+  const hiking = matrix.getByRole('row', { name: /^Hiking/ }).getByRole('cell');
+  await expect(hiking).toHaveCount(2);
+  const values = (await hiking.allTextContents()).map(parseFloat);
+  await expect(hiking.nth(values.indexOf(Math.max(...values)))).toContainText('best day');
+
+  await hiking.nth(1).click({ force: true }); // a cella fölött az oszlop gombja van
+  await expect(page).toHaveURL(/d=2026-12-10/);
+  await expect(matrix.getByRole('button', { name: 'Thursday, December 10' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  // a térkép napi értéke
+  await expect(page.locator('mj-point-summary .ring .value')).toHaveText(`${values[1]}`);
+});
+
 test('the details fit the panel when it gets narrower', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 900 });
   await page.goto(

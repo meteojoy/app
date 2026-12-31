@@ -21,13 +21,13 @@ import type { MountainIndex, PlaceNearestResponse } from '@meteojoy/contracts';
 import { RunService, checked } from '../../core/data/run.service';
 import type { Lang } from '../../core/i18n/i18n';
 import { API_URL, nearestPlaceRequest, parsePoint } from '../../core/places/places';
-import { localDay } from '../../core/time/local-day';
+import { localDay, longDay } from '../../core/time/local-day';
 import { SheetHandle } from '../../core/ui/sheet-handle';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { LocateButton } from '../search/locate-button';
 import { PlaceSearch } from '../search/place-search';
 import { rangesAround, rankOn } from './nearby';
-import { RankList, type RankRow, dayIndex, longDay } from './rank-list';
+import { RankList, type RankRow, dayIndex } from './rank-list';
 import { Sheet } from './sheet';
 import { TripTabs } from './trip-tabs';
 

@@ -63,3 +63,14 @@ export function clockFormat(
 ): Intl.DateTimeFormat {
   return new Intl.DateTimeFormat(lang, { ...options, hourCycle: 'h23' });
 }
+
+/** A nap teljes neve: „szombat, január 2.”. */
+export const longDay = (day: string | undefined, lang: string): string =>
+  day
+    ? new Intl.DateTimeFormat(lang, {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      }).format(new Date(day))
+    : '';

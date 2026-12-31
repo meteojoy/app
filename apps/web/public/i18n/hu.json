@@ -175,6 +175,11 @@
         "4": "Kiváló"
       },
       "predictability": "Megbízhatóság: {{ value }}%",
+      "matrix": {
+        "title": "Legjobb nap tevékenységenként",
+        "best": "legjobb nap",
+        "summit": "{{ names }}: a csúcs déli indexe."
+      },
       "outlook": {
         "title": "Következő napok · ENS-sáv 10–90%",
         "day": "{{ day }}: index {{ value }}, a változatok többsége {{ low }} és {{ high }} között, megbízhatóság {{ share }}%"
