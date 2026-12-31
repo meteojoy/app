@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Használat a szerveren: ./deploy.sh staging|prod <image-tag>
-# Átállítja a környezet image-címkéjét, újraindítja az API-t, és ha 60 mp alatt nem lesz egészséges,
-# visszaáll az előző címkére.
+# Átállítja a környezet image-címkéjét, újraindítja az API-t, és ha az image nem tölthető le, vagy az API
+# 60 mp alatt nem lesz egészséges, visszaáll az előző címkére.
 # Közben a Postgres és a Caddy javítókiadásait is behozza (a főverziót a compose.yml rögzíti): előbb a
 # staging adatbázisa kapja meg, a közös Caddy és az éles adatbázis csak az éles deploynál.
 set -euo pipefail
@@ -17,8 +17,16 @@ service="api-$env"
 previous=$(grep "^$var=" .env | cut -d= -f2)
 
 set_tag() { sed -i "s/^$var=.*/$var=$1/" .env; }
+# A GHCR a friss image egyes részeit néha csak a feltöltés után egy perccel adja ki („not found”).
+pull() {
+  for wait in 10 20 40 80; do
+    docker compose pull "$service" && return
+    echo "$service: image not available yet, next try in ${wait}s" >&2
+    sleep "$wait"
+  done
+  docker compose pull "$service"
+}
 start() {
-  docker compose pull "$service" || return
   # ha a Docker Hub épp nem elérhető, a kiadás a meglévő image-ekkel is kimegy
   docker compose pull "${base[@]}" || echo "${base[*]}: images not refreshed" >&2
   docker compose up -d --wait --wait-timeout 60 "${base[@]}" "$service"
@@ -33,13 +41,14 @@ if [[ $env == prod ]]; then
 fi
 
 set_tag "$tag"
-if start; then
+if pull && start; then
   echo "$service: running $tag"
   # minden main push egy új image; a futókat nem törli, a régebbi címkék a GHCR-ről visszatölthetők
   docker image prune --all --force --filter until=72h || true
 else
-  echo "$service: $tag did not become healthy, rolling back to $previous" >&2
+  echo "$service: $tag did not start, rolling back to $previous" >&2
   set_tag "$previous"
+  # letöltés nélkül: az előző image a gépen van, a visszaállás nem múlhat a GHCR-en
   start
   exit 1
 fi
