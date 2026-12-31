@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.21.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.20.0...meteojoy-app-v0.21.0) (2026-12-31)
+
+
+### Features
+
+* **web:** a separate danger of the activity shows as blue stripes ([85189ba](https://github.com/meteojoy/app/commit/85189baf08c6471013cdca148b96207e5ced8994))
+* **web:** the panel can name wind, water temperature and a wet road ([d956845](https://github.com/meteojoy/app/commit/d956845424ad40dec32e65c74f60ea8330918c31))
+* **web:** the place of an observation can be searched, its times are on the 24-hour clock ([06278ee](https://github.com/meteojoy/app/commit/06278ee484a31fed3eaf5c36eb9404ce6d854479))
+* **web:** the series of a point come from one pack per activity ([d6df49f](https://github.com/meteojoy/app/commit/d6df49f94675de474eb3ae4df25181d11bc0172e))
+
+
+### Bug Fixes
+
+* **web:** phones held sideways get the mobile layout, the details no longer cover the legend ([40f2c1f](https://github.com/meteojoy/app/commit/40f2c1fa720e44c76f46015ec828a97337d2fbfc))
+
 ## [0.20.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.19.0...meteojoy-app-v0.20.0) (2026-12-30)
 
 
