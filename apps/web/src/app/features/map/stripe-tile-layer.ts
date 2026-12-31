@@ -70,7 +70,7 @@ export function stripeTileLayer(o: StripeTileLayerOptions) {
         offset: encoding.offset,
         domain: o.domain,
         stripe: o.stripe,
-        slant: o.slant,
+        slant: o.slant ?? 1, // a deck.gl az `undefined`-ot nem cseréli az alapértékre
       });
     },
   };
