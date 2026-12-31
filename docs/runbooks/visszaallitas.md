@@ -15,7 +15,7 @@ A fiókok és az észlelések vannak a mentésben. A helylista nincs, mert a pip
    ```
    cd /opt/meteojoy && ./restore.sh ~/backup.dump
    ```
-   Az API közben áll. A szkript előbb ellenőrzi a fájlt, aztán új adatbázisba tölt. A mostanit átnevezve megtartja (`meteojoy_before_…`), és hiba esetén magától visszaáll rá.
+   Az API közben áll. A szkript előbb ellenőrzi a fájlt, aztán új adatbázisba tölt. Az adatbázis nyitott kapcsolatait (pl. egy ottfelejtett `psql`-t) bontja. A mostanit átnevezve megtartja (`meteojoy_before_…`), és ha bármelyik lépés hibázik, magától visszaáll rá, és újraindítja az API-t.
 4. **A helylista betöltése** (néhány perc; addig a kereső üres, a térkép működik). Ha a fájl nincs meg a szerveren (`~/places.csv.gz`), a pipeline-ból kell újra elkészíteni: `uv run pipeline places`, majd `scp`.
    ```
    docker compose run --rm -T -v /home/deploy/places.csv.gz:/data/places.csv.gz:ro \

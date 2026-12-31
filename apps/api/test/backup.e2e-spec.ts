@@ -33,7 +33,9 @@ const FILES = [
   {
     // docker compose exec -T db-prod PARANCS…; a kimenet csövön jön, mint a valódinál
     target: '/usr/local/bin/docker',
-    content: '#!/bin/bash\nset -o pipefail\n[ "$2" = exec ] || exit 0\nshift 4\n"$@" | cat\n',
+    content:
+      '#!/bin/bash\nset -o pipefail\n' +
+      '[ "$2" = exec ] || { echo "$2" >> /tmp/compose.log; exit 0; }\nshift 4\n"$@" | cat\n',
   },
   {
     target: '/usr/local/bin/curl',
@@ -126,7 +128,11 @@ describe.skipIf(!inject('databaseUrl'))('backup', { timeout: 60_000 }, () => {
       db.execute(sql`CREATE TABLE newer (user_id text REFERENCES "user" (id))`),
     );
     await fresh.copyContentToContainer([{ content: Buffer.from(stdout, 'base64'), target: DUMP }]);
-    const restore = await run(fresh, `/opt/meteojoy/restore.sh ${DUMP}`);
+    // egy nyitva felejtett kapcsolat nem akaszthatja meg
+    const restore = await run(
+      fresh,
+      `psql -U meteojoy -c 'SELECT pg_sleep(50)' & sleep 1; /opt/meteojoy/restore.sh ${DUMP}`,
+    );
     expect(restore.output).toContain('Restored.');
 
     await within(fresh, async (db) => {
@@ -141,6 +147,23 @@ describe.skipIf(!inject('databaseUrl'))('backup', { timeout: 60_000 }, () => {
       .expect(200);
     expect(found.body.places[0]).toMatchObject({ name: 'Kékes' });
     await after.close();
+  });
+
+  it('goes back and starts the API again when a step between the two databases fails', async () => {
+    const now = await within(old, people);
+    // a CREATE DATABASE a template1-et másolja, ami nyitott kapcsolat mellett nem megy;
+    // a `wait` kell: az árván maradt psql végét a Postgres (a konténer első folyamata) hibának venné
+    const { exitCode, output } = await run(
+      old,
+      `rm -f /tmp/compose.log; psql -U meteojoy -d template1 -c 'SELECT pg_sleep(50)' & sleep 1
+       /opt/meteojoy/restore.sh ${DUMP}; code=$?; cat /tmp/compose.log; kill %1; wait; exit $code`,
+    );
+    expect(exitCode).not.toBe(0);
+    expect(output).toMatch(/stop\s+up\s/);
+    await within(old, async (db) => {
+      expect(await people(db)).toEqual(now);
+      expect(await databases(db)).toEqual(['meteojoy']);
+    });
   });
 
   it('keeps the current database when the file is not a usable backup', async () => {
