@@ -2,8 +2,8 @@
   "app": {
     "name": "MeteoJoy",
     "switchLang": "EN: switch to English",
-    "title": "MeteoJoy: hol és mikor lesz jó idő túrázni?",
-    "description": "Hol lesz jó idő a hétvégén? Ez a térkép 0-tól 100-ig pontozza, mennyire jó az idő a túrázáshoz, így könnyű napot és hegyet választani.",
+    "title": "MeteoJoy: hol lesz jó idő túrázni, kerékpározni, strandolni?",
+    "description": "Hol lesz jó idő a hétvégén? Ez a térkép 0-tól 100-ig pontozza az időt túrázáshoz, kerékpározáshoz és strandoláshoz, így könnyű napot és helyet választani.",
     "rangePages": "Túraidő hegységenként, táblázatban",
     "menu": "Menü",
     "method": "Hogyan számoljuk az indexet?"

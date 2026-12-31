@@ -2,7 +2,7 @@
   "id": "/",
   "name": "MeteoJoy",
   "short_name": "MeteoJoy",
-  "description": "A map that scores hiking weather from 0 to 100, so you can pick the day and the mountain.",
+  "description": "A map that scores the weather for hiking, cycling and the beach from 0 to 100, so you can pick the day and the place.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
