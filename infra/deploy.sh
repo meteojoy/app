@@ -24,6 +24,14 @@ start() {
   docker compose up -d --wait --wait-timeout 60 "${base[@]}" "$service"
 }
 
+# A Caddy csak induláskor olvassa a Caddyfile-t. A lenyomata a konténer címkéje (compose.yml), így az
+# éles deploy pontosan akkor cseréli a konténert, ha a fájl változott. Hibás fájllal el sem kezdi.
+CADDYFILE_HASH=$(sha256sum Caddyfile | cut -c1-16)
+export CADDYFILE_HASH
+if [[ $env == prod ]]; then
+  docker compose run --rm --no-deps -T caddy caddy validate --config /etc/caddy/Caddyfile < /dev/null
+fi
+
 set_tag "$tag"
 if start; then
   echo "$service: running $tag"

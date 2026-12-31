@@ -30,6 +30,9 @@ services:
     environment:
       API_DOMAIN: ${API_DOMAIN}
       API_STAGING_DOMAIN: ${API_STAGING_DOMAIN}
+    # a csatolt fájl változására a Compose nem cserél konténert, a címkéére igen (deploy.sh)
+    labels:
+      caddyfile-hash: ${CADDYFILE_HASH:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./certs:/certs:ro
