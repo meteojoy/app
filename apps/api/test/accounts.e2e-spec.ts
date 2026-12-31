@@ -121,6 +121,37 @@ describe.skipIf(!databaseUrl)('accounts', () => {
       }
     });
 
+    it('says so when the email with the code cannot be sent', async () => {
+      const db = await connect(databaseUrl);
+      const mail = vi.spyOn(globalThis, 'fetch');
+      try {
+        const { auth } = createAuth(db, {
+          ...ACCOUNTS,
+          RESEND_API_KEY: 'key',
+          MAIL_FROM: 'a@b.c',
+        })!;
+        const send = async () => {
+          const response = await auth.handler(
+            new Request(`${WEB_URL}/api/auth/email-otp/send-verification-otp`, {
+              method: 'POST',
+              headers: { origin: WEB_URL, 'content-type': 'application/json' },
+              body: JSON.stringify({ email: 'unsent@example.com', type: 'sign-in' }),
+            }),
+          );
+          return response.status;
+        };
+        mail.mockResolvedValueOnce(new Response('', { status: 429 }));
+        expect(await send()).toBe(503);
+        mail.mockRejectedValueOnce(new Error('timeout'));
+        expect(await send()).toBe(503);
+        mail.mockResolvedValueOnce(new Response('{}'));
+        expect(await send()).toBe(200);
+      } finally {
+        mail.mockRestore();
+        await db.$client.end();
+      }
+    });
+
     it('has no code endpoints in production without an email provider', async () => {
       const db = await connect(databaseUrl);
       try {

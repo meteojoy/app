@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import type { SignInMethod } from '@meteojoy/contracts';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { emailOTP } from 'better-auth/plugins/email-otp';
 import type { Database } from '../db/database.js';
 import * as schema from './accounts.schema.js';
@@ -35,6 +36,9 @@ export function createAuth(db: Database, env: NodeJS.ProcessEnv = process.env) {
     ...(byEmail ? (['email'] as const) : []),
   ];
 
+  /** Kérések, amelyek levele nem ment ki. A plugin ezt csak naplózná, és sikert válaszolna. */
+  const unsent = new WeakSet<Request>();
+
   const auth = betterAuth({
     appName: 'MeteoJoy',
     // a web címe, nem az API-é: a böngésző a web `/api` útvonalát hívja, így a süti első féltől jön
@@ -51,6 +55,13 @@ export function createAuth(db: Database, env: NodeJS.ProcessEnv = process.env) {
         create: { before: async (account) => ({ data: { ...account, ...NO_TOKENS } }) },
         update: { before: async (account) => ({ data: { ...account, ...NO_TOKENS } }) },
       },
+    },
+    hooks: {
+      after: createAuthMiddleware(async ({ request }) => {
+        if (request && unsent.has(request)) {
+          throw new APIError('SERVICE_UNAVAILABLE', { message: 'The code could not be sent' });
+        }
+      }),
     },
     user: { deleteUser: { enabled: true } },
     // Fél év, és minden használat újrakezdi (naponta legfeljebb egyszer ír): aki félévente benéz,
@@ -84,7 +95,12 @@ export function createAuth(db: Database, env: NodeJS.ProcessEnv = process.env) {
                 const lang = ctx?.request?.headers.get('accept-language')?.startsWith('hu')
                   ? 'hu'
                   : 'en';
-                await sendCode(mailer, email, otp, lang);
+                try {
+                  await sendCode(mailer, email, otp, lang);
+                } catch (error) {
+                  if (ctx?.request) unsent.add(ctx.request);
+                  throw error; // a naplóba
+                }
               } else {
                 logger.log(`Sign-in code for ${email}: ${otp}`);
               }
