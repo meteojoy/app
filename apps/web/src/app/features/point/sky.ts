@@ -1,6 +1,7 @@
 import type { PointSeries } from '../../core/data/points';
 import { localDay } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
+import { thunderChance } from './point-view';
 import { solarElevation } from './sun';
 
 /** Felhőfajták: a tíz fő nemzetségből annyi, amennyi a modell három szintjéből kiolvasható. */
@@ -115,7 +116,6 @@ export function skyAt(
     (sum, k) => sum + (series.values.get('precip')?.[k] ?? 0) * length(k),
     0,
   );
-  const calm = values('thunder').reduce((quiet, p) => quiet * (1 - p / 100) ** (1 / 3), 1);
   const temperature = summit?.t ?? Math.max(...t);
   return {
     ...describe({
@@ -128,7 +128,10 @@ export function skyAt(
       snow: summit?.snow != null ? summit.snow / 100 : snowShare(mean('t2m')!, mean('td2m')),
       ice: highest('freezing_rain') >= ICE,
       // órás nézetben a lépés esélye, napiban a világos óráké együtt
-      thunder: moment === null ? 100 * (1 - calm) : highest('thunder'),
+      thunder:
+        moment === null
+          ? (thunderChance(series, frame, point, timeZone)?.value ?? 0)
+          : highest('thunder'),
     }),
     night: moment !== null && !light(moment),
     temperature,

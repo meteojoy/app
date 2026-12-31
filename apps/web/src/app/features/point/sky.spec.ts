@@ -102,6 +102,16 @@ describe('skyAt', () => {
     expect(sky).toMatchObject({ temperature: -6, precipitation: 'snowShower', daily: false });
   });
 
+  it('counts every hour of a sparse step in the thunder of the day', () => {
+    // nyolc világos óra, háromóránként 25%: együtt 54%, nem 25%
+    const values = new Map(series.values).set(
+      'thunder',
+      steps.map(() => 25),
+    );
+    expect(skyAt({ ...series, values }, day, POINT, null, 'UTC')!.thunder).toBe(true);
+    expect(skyAt({ ...series, values }, hour('12'), POINT, null)!.thunder).toBe(false);
+  });
+
   it('is empty outside the pack', () => {
     expect(
       skyAt(series, frame({ type: 'day', date: '2026-12-20' }), POINT, null, 'UTC'),
