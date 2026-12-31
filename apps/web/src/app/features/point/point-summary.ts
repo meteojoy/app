@@ -24,6 +24,7 @@ import { ShareButton } from './share-button';
 import { type Sky, skyAt } from './sky';
 import { SkyIcon } from './sky-icon';
 import { SunLine } from './sun-line';
+import { uvMax } from './uv';
 import { WindArrow } from './wind-arrow';
 
 /**
@@ -209,6 +210,7 @@ import { WindArrow } from './wind-arrow';
         [lon]="point().lon"
         [lang]="lang()"
         [sunshine]="sunshine()"
+        [uv]="uv()"
       />
       @if (view(); as view) {
         <div class="actions">
@@ -513,6 +515,10 @@ export class PointSummary {
   protected readonly sunshine = computed(() => {
     const series = this.series().value();
     return series ? sunshineHours(series, this.day(), this.point()) : null;
+  });
+  protected readonly uv = computed(() => {
+    const series = this.series().value();
+    return series ? uvMax(series, this.day(), this.point()) : null;
   });
 
   /** A csúcs időjárása a buborék időpontjában (órás nézetben a kocka, napin a helyi dél). */

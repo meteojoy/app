@@ -28,6 +28,7 @@ import { bestStart, dayRevisions, pointView, sunshineHours } from './point-view'
 import { Revisions } from './revisions';
 import { ShareButton } from './share-button';
 import { SunLine } from './sun-line';
+import { uvMax } from './uv';
 import { YearChart } from './year-chart';
 
 export interface LatLon {
@@ -261,6 +262,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
           [lon]="point().lon"
           [lang]="lang()"
           [sunshine]="sunshine()"
+          [uv]="uv()"
           [golden]="true"
         />
       </div>
@@ -461,6 +463,10 @@ export class PointPanel {
   protected readonly sunshine = computed(() => {
     const series = this.series().value();
     return series ? sunshineHours(series, this.day(), this.point()) : null;
+  });
+  protected readonly uv = computed(() => {
+    const series = this.series().value();
+    return series ? uvMax(series, this.day(), this.point()) : null;
   });
 
   /** „Mikor induljak?”: a választható időtartamok és a legjobb indulás a kocka napján. */

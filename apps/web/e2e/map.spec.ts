@@ -240,6 +240,8 @@ test('the popup shows the best window as a range and marks night hours', async (
   await page.goto(url('2026-12-09'));
   await expect(summary).toContainText(/Best window: .+–.+ \(index: \d+\)/, { timeout: 30_000 });
   await expect(summary).toContainText('Sunshine about 5 h');
+  // decemberben nem kell védekezni: az UV-index csak a részleteknél látszik
+  await expect(summary).not.toContainText('UV index');
 
   // 18 UTC-kor Magyarországon már sötét van: a túrázás órás indexe nem értelmes
   await page.goto(url('2026-12-09T18'));
@@ -256,6 +258,7 @@ test('the details name the best start for the chosen length', async ({ page }) =
   await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
   const panel = page.locator('mj-point-panel');
   await expect(panel).toContainText(/Best start .+, back by .+ \(index: \d+\)/);
+  await expect(panel).toContainText('UV index about 1 (low)');
   const length = panel.getByLabel('How long will you be out?');
   await expect(length).toHaveValue('4');
   await length.selectOption('10');

@@ -151,6 +151,14 @@
       "sunset": "Napnyugta",
       "daylight": "Nappal {{ hours }} ó {{ minutes }} p",
       "sunshine": "Napsütés kb. {{ hours }} ó",
+      "uv": "UV-index kb. {{ value }} ({{ level }})",
+      "uvLevel": {
+        "low": "alacsony",
+        "moderate": "mérsékelt",
+        "high": "magas",
+        "very_high": "nagyon magas",
+        "extreme": "extrém"
+      },
       "golden": "Arany óra: {{ ranges }}",
       "polarDay": "A nap nem nyugszik le.",
       "polarNight": "A nap nem kel fel.",

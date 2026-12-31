@@ -151,6 +151,14 @@
       "sunset": "Sunset",
       "daylight": "Daylight {{ hours }} h {{ minutes }} min",
       "sunshine": "Sunshine about {{ hours }} h",
+      "uv": "UV index about {{ value }} ({{ level }})",
+      "uvLevel": {
+        "low": "low",
+        "moderate": "moderate",
+        "high": "high",
+        "very_high": "very high",
+        "extreme": "extreme"
+      },
       "golden": "Golden hour: {{ ranges }}",
       "polarDay": "The sun does not set.",
       "polarNight": "The sun does not rise.",
