@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.22.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.21.1...meteojoy-app-v0.22.0) (2026-12-31)
+
+
+### Features
+
+* **web:** the highest UV index of the day at a point ([ec8918a](https://github.com/meteojoy/app/commit/ec8918ab6d580bc3a1e62a8654c8320b0e94240d))
+* **web:** the predictability of the forecast as a map layer ([38fd58b](https://github.com/meteojoy/app/commit/38fd58bd00fa5de7b009be4a637bc07943badb8c))
+* **web:** the title and the description name cycling and the beach too ([56a9489](https://github.com/meteojoy/app/commit/56a9489a03655a0ac8047049bfec3d638097a148))
+
+
+### Bug Fixes
+
+* **web:** no best time of the day where every hour is worth nothing ([0e51779](https://github.com/meteojoy/app/commit/0e517793f848d39d2ab09cc1f84b40f1c71e423f))
+* **web:** the stripes of thunder are slanted again ([c53407c](https://github.com/meteojoy/app/commit/c53407cdbed0defdc2368002510d82a2a8bc6ad2))
+
 ## [0.21.1](https://github.com/meteojoy/app/compare/meteojoy-app-v0.21.0...meteojoy-app-v0.21.1) (2026-12-31)
 
 
