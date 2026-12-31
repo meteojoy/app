@@ -18,10 +18,19 @@ jobs:
       - id: release
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
 
+  # A kiadás PR-jén a CI nem fut le (a GITHUB_TOKEN nyitja), a mainen futóra pedig ez a workflow nem
+  # vár, ezért az éles API előtt itt is lefut.
+  check:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check.yml
+
   # Kiadás után az éles deploy innen indul: a GITHUB_TOKEN-nel létrehozott címke a Deploy
   # workflow-t nem indítaná el, így PAT sem kell.
   deploy:
-    needs: release-please
+    needs: [release-please, check]
     if: needs.release-please.outputs.created == 'true'
     permissions:
       contents: read
