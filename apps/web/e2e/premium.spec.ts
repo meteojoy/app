@@ -97,8 +97,9 @@ test('with Premium the later days open from signed addresses', async ({ context,
   const errors: string[] = [];
   page.on('console', (m) => /security policy/i.test(m.text()) && errors.push(m.text()));
   const { asked, unsigned } = await serve(context, '2027-06-30T00:00:00Z');
-  await page.goto(`${ORIGIN}/?a=hiking&d=${LOCKED_DAY}&${VIEW}&p=47.5,19.3`);
+  await page.goto(`${ORIGIN}/?a=hiking&d=${LOCKED_DAY}&${VIEW}`);
   await expectColoredMap(page); // a zárt nap térképe üres volna
+  await page.locator('.map').click(); // a pont csak most nyílik: a buborékja a térkép közepét takarná
 
   const summary = page.locator('mj-point-summary');
   await expect(summary.locator('.ring .value')).toHaveText(/^\d+$/);
