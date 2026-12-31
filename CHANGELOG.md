@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.24.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.23.0...meteojoy-app-v0.24.0) (2026-12-31)
+
+
+### Features
+
+* **web:** the best day of every activity at a point, in one table ([55682b9](https://github.com/meteojoy/app/commit/55682b9491b88400654a45269d95cc0bc1eac3c1))
+* **web:** the favourite places cover days 6 to 15 with Premium ([0764d24](https://github.com/meteojoy/app/commit/0764d24612563a41e63836481308e5a4e60bd9cd))
+
+
+### Bug Fixes
+
+* **api:** the sign-in says so when the email with the code cannot be sent ([b537f31](https://github.com/meteojoy/app/commit/b537f31eced68b5f0cb76e57e6e07c85a3a4835d))
+* **ci:** the deploy checks the identity of the server ([2cc1c23](https://github.com/meteojoy/app/commit/2cc1c23428c1cee1802fb033e1d6a80a237a0795))
+* **infra:** a changed Caddyfile takes effect with the production deploy ([c583022](https://github.com/meteojoy/app/commit/c5830221288102283f64c0c3e2a615767673f8bc))
+* **infra:** a failed restore never leaves the API stopped ([c688d9b](https://github.com/meteojoy/app/commit/c688d9b94f4da91d08c3c6879e6265f8d5b41171))
+* **web:** a saved observation is not reported as failed ([95b49b1](https://github.com/meteojoy/app/commit/95b49b1ff7f168846d1685a27d4c46c9545c0242))
+* **web:** lost connections and new runs no longer break the page ([a861bbe](https://github.com/meteojoy/app/commit/a861bbe29f075da2838ec96e65266d23c7b741c6))
+* **web:** the sky of a day counts every hour of a sparse step for thunder ([19506aa](https://github.com/meteojoy/app/commit/19506aaab5c811099f12cfdfaac035b243d05631))
+
 ## [0.23.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.22.0...meteojoy-app-v0.23.0) (2026-12-31)
 
 
