@@ -463,7 +463,7 @@
               }
             },
             "required": ["kind", "activity", "id", "model", "time", "access", "path", "encoding"],
-            "description": "Share of the ensemble members (0–100 %) whose index lies within ±15 points of the ensemble median, for the index layer of the same activity and time."
+            "description": "Share of the ensemble members (0–100 %) whose index lies close to the ensemble median, for the index layer of the same activity and time."
           },
           {
             "type": "object",

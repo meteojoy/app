@@ -21,7 +21,7 @@ export interface OutlookDay {
   /** Az ENS 10. és 90. percentilise, a napi értékhez tolva. */
   low: number | null;
   high: number | null;
-  /** A tagok hány százaléka egyezik (±15 pont a mediántól). */
+  /** A tagok hány százaléka ad hasonló indexet. */
   predictability: number | null;
 }
 

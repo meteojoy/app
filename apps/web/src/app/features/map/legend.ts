@@ -11,8 +11,9 @@ export const FULL_SUN_HOURS = 12;
 export const FULL_CHANGE = 30;
 
 /**
- * A megbízhatóság-skála alsó vége, %. Élesben mérve (2026-12-31, 0–4. nap) a terület 95%-a e fölött
- * van, a medián 83–99%: a 0-tól induló skálán szinte minden egyszínű lenne.
+ * A megbízhatóság-skála alsó vége, %. Négy évszakon mérve a 3. napon a terület 95%-a e fölött van,
+ * a medián 88%: a 0-tól induló skálán szinte minden egyszínű lenne. A 7–12. napon a terület
+ * negyede-harmada ez alatt van, ott a skála alja telít.
  */
 export const LEAST_CERTAIN = 50;
 

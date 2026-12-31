@@ -77,7 +77,7 @@ export const Layer = z.discriminatedUnion('kind', [
   z
     .object({ kind: z.literal('predictability'), activity: z.string().min(1), ...layerBase })
     .describe(
-      'Share of the ensemble members (0–100 %) whose index lies within ±15 points of the ' +
+      'Share of the ensemble members (0–100 %) whose index lies close to the ' +
         'ensemble median, for the index layer of the same activity and time.',
     ),
   z
