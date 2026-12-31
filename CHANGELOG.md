@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.21.1](https://github.com/meteojoy/app/compare/meteojoy-app-v0.21.0...meteojoy-app-v0.21.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **infra:** deploys refresh Postgres and Caddy and drop images older than three days ([6217b2c](https://github.com/meteojoy/app/commit/6217b2c8cae2a824e1c86abee3a8be9c4db3e6ea))
+* **web:** the sheet of a peak no longer covers the point on phones, tidier legend ([07c2730](https://github.com/meteojoy/app/commit/07c273082f9028ca8930adfe8cac3ce99085e88e))
+
 ## [0.21.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.20.0...meteojoy-app-v0.21.0) (2026-12-31)
 
 
