@@ -1,4 +1,10 @@
-import type { AirportIndex, Route, RouteNetwork, TripCategory } from '@meteojoy/contracts';
+import type {
+  AirportDays,
+  AirportIndex,
+  Route,
+  RouteNetwork,
+  TripCategory,
+} from '@meteojoy/contracts';
 
 export interface TripQuery {
   /** Kiinduló reptér (IATA). */
@@ -28,6 +34,38 @@ export interface Trip {
   /** A járatnapokat a menetrend igazolja; különben csak az útvonal ismert. */
   confirmed: boolean;
   seasonal: boolean;
+}
+
+/**
+ * Az index a később kezdődő fájl napjaival folytatva; a reptér, amely csak az egyikben van, a másik
+ * napjain adat nélkül marad.
+ */
+export function joinDays(first: AirportIndex, later: AirportIndex | undefined): AirportIndex {
+  if (!later) return first;
+  const codes = new Set([...Object.keys(first.airports), ...Object.keys(later.airports)]);
+  const both = [first, later];
+  const airports = [...codes].map((code) => {
+    const parts = both.map(({ days, airports }) => {
+      const none = days.map(() => null);
+      const own: AirportDays | undefined = airports[code];
+      return {
+        index: own?.index ?? none,
+        best: own?.best ?? none,
+        predictability: own?.predictability ?? none,
+      };
+    });
+    const joined: AirportDays = {
+      index: parts.flatMap((p) => p.index),
+      best: parts.flatMap((p) => p.best),
+      predictability: parts.flatMap((p) => p.predictability),
+    };
+    return [code, joined] as const;
+  });
+  return {
+    ...first,
+    days: both.flatMap(({ days }) => days),
+    airports: Object.fromEntries(airports),
+  };
 }
 
 /** ISO hét napja (1 = hétfő) egy `YYYY-MM-DD` napra. */

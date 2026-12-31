@@ -503,6 +503,7 @@
     "open": "Fiók",
     "close": "A fiók bezárása",
     "title": "Fiók",
+    "premium": "Premium eddig: {{ date }}",
     "loading": "Betöltés…",
     "lead": "Belépve elmentheted, milyen volt az idő a túráidon. Ha még nincs fiókod, az első belépéskor létrejön.",
     "google": "Folytatás Google-fiókkal",

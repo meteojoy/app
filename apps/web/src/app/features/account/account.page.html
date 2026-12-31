@@ -33,6 +33,9 @@
         </button>
       </form>
       <p class="lead">{{ account.user()?.email }}</p>
+      @if (premiumUntil(); as date) {
+        <p>{{ t('account.premium', { date }) }}</p>
+      }
 
       <h3>{{ t('account.observations') }}</h3>
       @if (account.observationsError()) {

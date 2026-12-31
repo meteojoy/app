@@ -11,7 +11,7 @@ import { decodePng } from './reference';
  */
 export const ORIGIN = 'https://meteojoy.test';
 export const DIST = join(__dirname, '../dist/web/browser');
-const SAMPLE = join(__dirname, '../sample-run');
+export const SAMPLE = join(__dirname, '../sample-run');
 const R2_CORS = {
   'access-control-allow-origin': '*',
   'access-control-expose-headers': 'ETag,Content-Length,Content-Range',
@@ -54,8 +54,8 @@ export function servePages(route: Route, headers: Record<string, string>) {
   });
 }
 
-/** R2: CORS és Range, ahogy a bucketben be van állítva. */
-function serveR2(route: Route) {
+/** R2: CORS és Range, ahogy a bucketben be van állítva; `fileOf`: a kért cím mintafájlja. */
+export function serveR2(route: Route, fileOf = (url: URL) => url.pathname) {
   const request = route.request();
   if (request.method() === 'OPTIONS') {
     return route.fulfill({
@@ -63,7 +63,7 @@ function serveR2(route: Route) {
       headers: { ...R2_CORS, 'access-control-allow-headers': 'range,if-match' },
     });
   }
-  const file = join(SAMPLE, new URL(request.url()).pathname);
+  const file = join(SAMPLE, fileOf(new URL(request.url())));
   if (!isFile(file)) return route.fulfill({ status: 404, headers: R2_CORS });
   const body = readFileSync(file);
   const type = extname(file) === '.json' ? 'application/json' : 'application/octet-stream';
@@ -107,7 +107,7 @@ export async function serveProduction(
       connected() ? answer(route) : route.abort('internetdisconnected'),
     );
   await serve(`${ORIGIN}/**`, (route) => servePages(route, headers));
-  await serve('https://data.meteojoy.com/**', serveR2);
+  await serve('https://data.meteojoy.com/**', (route) => serveR2(route));
   await serve('https://api.meteojoy.com/**', (route) =>
     route.fulfill({ json: { methods: ['email'] }, headers: open }),
   );

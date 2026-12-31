@@ -1,4 +1,4 @@
-import { Archives } from '../../core/data/archives';
+import { Archives, type UrlOf } from '../../core/data/archives';
 
 type Tile = ImageBitmap | null;
 
@@ -16,10 +16,10 @@ export class TileCache {
   private readonly entries = new Map<string, Entry>();
 
   constructor(
-    baseUrl: string,
+    urlOf: UrlOf,
     private readonly capacity = 768,
   ) {
-    this.archives = new Archives(baseUrl);
+    this.archives = new Archives(urlOf);
   }
 
   /** A kész csempe; `undefined`, ha még nincs betöltve, `null`, ha üres (nincs adat). */

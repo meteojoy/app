@@ -4,9 +4,9 @@
 # - style-src 'unsafe-inline': az Angular komponensstílusai <style> elemként kerülnek be
 # - worker-src blob: a MapLibre workere Blob URL-ből indul; 'self': a telepített app service workere
 # - connect-src: az R2 adat és az OpenFreeMap alaptérkép (stílus, csempe, betű, sprite),
-#   az API (helykereső, belépési módok); a fiók kérései a web saját /api címén mennek (_worker.js)
+#   a Premium-fájlok aláírt R2-címei (ADR-0025), az API (helykereső, belépési módok); a fiók kérései a web saját /api címén mennek (_worker.js)
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://data.meteojoy.com https://tiles.openfreemap.org https://api.meteojoy.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://data.meteojoy.com https://*.r2.cloudflarestorage.com https://tiles.openfreemap.org https://api.meteojoy.com; manifest-src 'self'; worker-src 'self' blob:; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

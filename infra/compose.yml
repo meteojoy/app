@@ -67,6 +67,10 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      # Premium (ADR-0025): e három nélkül ki van kapcsolva
+      PREMIUM_BUCKET_URL: ${PREMIUM_BUCKET_URL:-}
+      PREMIUM_ACCESS_KEY_ID: ${PREMIUM_ACCESS_KEY_ID:-}
+      PREMIUM_SECRET_ACCESS_KEY: ${PREMIUM_SECRET_ACCESS_KEY:-}
     depends_on: { db-prod: { condition: service_healthy } }
 
   db-prod:

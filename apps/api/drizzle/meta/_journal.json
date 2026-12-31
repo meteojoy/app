@@ -43,6 +43,13 @@
       "when": 1798654168359,
       "tag": "0005_observation_rating_100",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798716808160,
+      "tag": "0006_subscription",
+      "breakpoints": true
     }
   ]
 }

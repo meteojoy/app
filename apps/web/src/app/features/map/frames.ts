@@ -82,15 +82,20 @@ export interface Blend<L extends Layer = IndexLayer> {
 }
 
 /**
- * A csúszka folytonos pozíciója (0 … n−1) → a két szomszédos kocka és a keverési arány. Ingyenes és
- * Premium kocka nem keveredik: ott a közelebbi látszik, így az utolsó ingyenes nap végig kint marad.
+ * A csúszka folytonos pozíciója (0 … n−1) → a két szomszédos kocka és a keverési arány. Amíg a
+ * Premium zárva van (`locked`), ingyenes és Premium kocka nem keveredik: ott a közelebbi látszik, így
+ * az utolsó ingyenes nap végig kint marad.
  */
-export function blendAt(frames: readonly IndexLayer[], position: number): Blend | undefined {
+export function blendAt(
+  frames: readonly IndexLayer[],
+  position: number,
+  locked = true,
+): Blend | undefined {
   if (frames.length === 0) return undefined;
   const p = Math.min(Math.max(position, 0), frames.length - 1);
   const i = Math.floor(p);
   const j = Math.min(i + 1, frames.length - 1);
-  if (frames[i].access !== frames[j].access) {
+  if (locked && frames[i].access !== frames[j].access) {
     const nearest = frames[Math.round(p)];
     return { from: nearest, to: nearest, mix: 0 };
   }

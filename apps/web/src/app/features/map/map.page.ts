@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
+  type Resource,
   afterNextRender,
   computed,
   effect,
@@ -269,46 +270,32 @@ export default class MapPage implements MapHost {
     };
   });
 
+  private readonly pointSeries = {
+    free: this.pointResource('free'),
+    premium: this.pointResource('premium'),
+  };
+  private readonly peakSeries = {
+    free: this.peakResource('free'),
+    premium: this.peakResource('premium'),
+  };
   /**
-   * A pont idősorai az ingyenes csomagból (a bekapcsolt régióban a régióéból, hogy a buborék a
-   * térkép számát mutassa); a premium napokon a nézet jelzi, hogy nincs benne.
+   * A csomag, amelyikben a térkép kockája van. A két csomag külön marad, mert más a lépésük (a
+   * 6. naptól 6 órás), és 15 nap grafikonja nem férne el a panelen. Zárt napon az ingyenes: abban a
+   * nap nincs benne, ezt a nézet jelzi.
    */
-  protected readonly series = resource({
-    params: () => {
-      const target = this.target();
-      const detail = this.detail();
-      const inDetail = detail && target && contains(detail.bounds, target);
-      const points = (inDetail ? detail.manifest : this.manifest())?.points;
-      const pack = points?.packs.find((p) => p.access === 'free');
-      return points && pack && target ? { points, pack, ...target } : undefined;
-    },
-    loader: ({ params: { points, pack, lat, lon } }) =>
-      this.run.pointReader.at(points, pack, lat, lon),
-  });
-  /** A naptár idősorai: amíg az új pont töltődik, a legutóbbi marad, hogy a színek ne tűnjenek el. */
-  protected readonly stripSeries = linkedSignal<PointSeries | null | undefined, PointSeries | null>(
-    {
-      source: () => {
-        if (this.series.isLoading()) return undefined;
-        return this.series.hasValue() ? this.series.value() : null;
-      },
-      computation: (series, previous) =>
-        series === undefined ? (previous?.value ?? null) : series,
-    },
+  private readonly pack = computed(() =>
+    this.run.unlocked() && this.frame()?.access === 'premium' ? 'premium' : 'free',
   );
-  /**
-   * A listás csúcs a kiválasztott pont közelében (ADR-0010), az ingyenes csomagból. Csúcsrétegről
-   * választva a magasság is számít; keresési találatnál és az URL-ből a hely elég.
-   */
-  protected readonly peak = resource({
-    params: () => {
-      const peaks = this.manifest()?.peaks;
-      const pack = peaks?.packs.find((p) => p.access === 'free');
-      const point = this.selected();
-      return peaks && pack && point ? { peaks, pack, point } : undefined;
-    },
-    loader: ({ params: { peaks, pack, point } }) => this.run.peakReader.at(peaks, pack, point),
-  });
+  /** A pont idősorai a kocka csomagjából. */
+  protected readonly series = computed(() => this.pointSeries[this.pack()]);
+  /** A listás csúcs a kiválasztott pont közelében (ADR-0010), a kocka csomagjából. */
+  protected readonly peak = computed(() => this.peakSeries[this.pack()]);
+  private readonly kept = {
+    free: keepLast(this.pointSeries.free),
+    premium: keepLast(this.pointSeries.premium),
+  };
+  /** A naptár idősorai, mindkét csomagból. */
+  protected readonly stripSeries = computed(() => [this.kept.free(), this.kept.premium()]);
   protected readonly basemapAttribution = BASEMAP_ATTRIBUTION;
   protected readonly modelNames = computed(() => modelNames(this.manifest()?.attribution ?? []));
   /** A keresés a térkép közepe felé súlyoz. */
@@ -327,7 +314,9 @@ export default class MapPage implements MapHost {
   /** Nincs WebGL: a térkép nem jeleníthető meg. */
   protected readonly unsupported = signal(false);
 
-  protected readonly blend = computed(() => blendAt(this.frames(), this.position()));
+  protected readonly blend = computed(() =>
+    blendAt(this.frames(), this.position(), !this.run.unlocked()),
+  );
   private readonly predictability = computed(() => {
     const manifest = this.manifest();
     const activity = this.activity();
@@ -394,8 +383,10 @@ export default class MapPage implements MapHost {
   }
   protected readonly thunder = computed(() => this.stripesOf('thunder', this.thunderLayers()));
   protected readonly warning = computed(() => this.stripesOf('warning', this.warningLayers()));
+  /** A térkép kockája zárt Premium-nap: a csempéi nem tölthetők le. */
   protected readonly premium = computed(() => {
     const blend = this.blend();
+    if (this.run.unlocked()) return false;
     return !!blend && (blend.from.access === 'premium' || blend.to.access === 'premium');
   });
 
@@ -462,7 +453,7 @@ export default class MapPage implements MapHost {
   /** A panel URL-paraméterei, a térkép sajátjai mellé. */
   private readonly panelParams = signal<Record<string, string | undefined>>({});
   private readonly tileLoads = signal(0);
-  private readonly cache = new TileCache(this.run.baseUrl);
+  private readonly cache = new TileCache(this.run.urlOf);
   private readonly shown = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownDetail = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownThunder = new Map<string, readonly (ImageBitmap | null)[]>();
@@ -548,7 +539,7 @@ export default class MapPage implements MapHost {
     effect(() => {
       // betöltés után: a buborék a végleges méretével takar (csúcsnál a csúcs adatával együtt)
       if (!this.selected() || !this.map()) return;
-      if (this.series.isLoading() || this.peak.isLoading()) return;
+      if (this.series().isLoading() || this.peak().isLoading()) return;
       this.expanded();
       this.desktop();
       afterNextRender(() => this.reveal(), { injector });
@@ -557,6 +548,43 @@ export default class MapPage implements MapHost {
       if (!this.playing()) return;
       const id = this.animate();
       onCleanup(() => cancelAnimationFrame(id()));
+    });
+  }
+
+  /**
+   * A pont idősorai egy hozzáférési szint csomagjából; a bekapcsolt régióban a régióéból, hogy a
+   * buborék a térkép számát mutassa (a régió csak az ingyenes napokat fedi).
+   */
+  private pointResource(access: Layer['access']) {
+    return resource({
+      params: () => {
+        if (access === 'premium' && !this.run.unlocked()) return undefined;
+        const target = this.target();
+        const detail = access === 'free' ? this.detail() : undefined;
+        const inDetail = detail && target && contains(detail.bounds, target);
+        const points = (inDetail ? detail.manifest : this.manifest())?.points;
+        const pack = points?.packs.find((p) => p.access === access);
+        return points && pack && target ? { points, pack, ...target } : undefined;
+      },
+      loader: ({ params: { points, pack, lat, lon } }) =>
+        this.run.pointReader.at(points, pack, lat, lon),
+    });
+  }
+
+  /**
+   * A csúcs idősorai. Csúcsrétegről választva a magasság is számít; keresési találatnál és az
+   * URL-ből a hely elég.
+   */
+  private peakResource(access: Layer['access']) {
+    return resource({
+      params: () => {
+        if (access === 'premium' && !this.run.unlocked()) return undefined;
+        const peaks = this.manifest()?.peaks;
+        const pack = peaks?.packs.find((p) => p.access === access);
+        const point = this.selected();
+        return peaks && pack && point ? { peaks, pack, point } : undefined;
+      },
+      loader: ({ params: { peaks, pack, point } }) => this.run.peakReader.at(peaks, pack, point),
     });
   }
 
@@ -781,9 +809,9 @@ export default class MapPage implements MapHost {
       return;
     }
     if (!overlay) return;
-    // a Premium kocka csempéi nem tölthetők le (403), előre sem kérjük őket
+    // a zárt Premium kocka csempéi nem tölthetők le (403), előre sem kérjük őket
     const following = frames[Math.min(frames.indexOf(blend.to) + 1, frames.length - 1)];
-    const next = following?.access === 'free' ? following : undefined;
+    const next = following?.access === 'free' || this.run.unlocked() ? following : undefined;
     const nextCertainty = certainty && next && this.predictability().get(frameKey(next));
     const thunder = this.thunder();
     const warning = this.warning();
@@ -947,6 +975,17 @@ export default class MapPage implements MapHost {
 }
 
 const round3 = (x: number) => Math.round(x * 1000) / 1000;
+
+/** Amíg az új pont töltődik, a legutóbbi idősor marad, hogy a naptár színei ne tűnjenek el. */
+function keepLast(series: Resource<PointSeries | null | undefined>) {
+  return linkedSignal<PointSeries | null | undefined, PointSeries | null>({
+    source: () => {
+      if (series.isLoading()) return undefined;
+      return (series.hasValue() ? series.value() : null) ?? null;
+    },
+    computation: (value, previous) => (value === undefined ? (previous?.value ?? null) : value),
+  });
+}
 
 /** Egy CSS-médiafeltétel jelként. */
 function mediaQuery(query: string) {

@@ -503,6 +503,7 @@
     "open": "Account",
     "close": "Close the account",
     "title": "Account",
+    "premium": "Premium until {{ date }}",
     "loading": "Loading…",
     "lead": "Sign in to save how the weather was on your trips. If you have no account yet, your first sign-in creates it.",
     "google": "Continue with Google",

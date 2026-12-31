@@ -1,5 +1,5 @@
 import type { PointField, PointPack, Points } from '@meteojoy/contracts';
-import { Archives } from './archives';
+import { Archives, type UrlOf } from './archives';
 
 /** Egy pont idősorai mezőnként (a manifest `points.fields` azonosítóival); `null`: nincs adat. */
 export interface PointSeries {
@@ -126,8 +126,8 @@ export class TileFetcher {
   // ponytail: a munkamenet összes kért csempéje megmarad (pontblokk ~9 kB, csúcscsempe ~1 kB); LRU, ha valaha sok lesz
   private readonly tiles = new Map<string, Promise<ArrayBuffer | undefined>>();
 
-  constructor(baseUrl: string) {
-    this.archives = new Archives(baseUrl);
+  constructor(urlOf: UrlOf) {
+    this.archives = new Archives(urlOf);
   }
 
   /** `undefined`: nincs ilyen csempe az archívumban. */

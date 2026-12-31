@@ -74,6 +74,8 @@ describe('frames', () => {
     }
     expect(blendAt(days, 1.6)).toEqual({ from: premium, to: premium, mix: 0 });
     expect(blendAt(days, 0.9)).toEqual({ from: free, to: last, mix: 0.9 });
+    // feloldva a határon is folytonos
+    expect(blendAt(days, 1.25, false)).toEqual({ from: last, to: premium, mix: 0.25 });
   });
 
   it('finds a frame by its URL key and falls back to the first one', () => {

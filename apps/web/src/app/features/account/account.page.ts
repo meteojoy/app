@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { clockFormat } from '../../core/time/local-day';
 import type { Observation } from '@meteojoy/contracts';
-import { Account } from '../../core/account/account';
+import { Account, Premium } from '../../core/account/account';
 import { MapHost, type MapPanel } from '../map/map-host';
 import { SignIn } from './sign-in';
 
@@ -27,6 +27,7 @@ import { SignIn } from './sign-in';
 export default class AccountPage implements MapPanel {
   readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly account = inject(Account);
+  private readonly premium = inject(Premium);
   private readonly map = inject(MapHost);
   private readonly transloco = inject(TranslocoService);
   private readonly window = inject(DOCUMENT).defaultView;
@@ -37,6 +38,15 @@ export default class AccountPage implements MapPanel {
   private readonly range = computed(() =>
     clockFormat(this.map.lang(), { dateStyle: 'medium', timeStyle: 'short' }),
   );
+
+  /** A Premium utolsó napja; `null`, ha nincs. */
+  protected readonly premiumUntil = computed(() => {
+    const until = this.premium.until();
+    return (
+      until &&
+      new Intl.DateTimeFormat(this.map.lang(), { dateStyle: 'long' }).format(new Date(until))
+    );
+  });
 
   constructor() {
     afterNextRender(() => this.heading()?.nativeElement.focus({ preventScroll: true }));

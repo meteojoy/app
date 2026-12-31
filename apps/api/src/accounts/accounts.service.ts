@@ -50,14 +50,20 @@ export class AccountsService implements OnModuleInit {
     return toNodeHandler(this.accounts.auth);
   }
 
-  /** A bejelentkezett felhasználó azonosítója; munkamenet nélkül 401. */
-  async userId(headers: IncomingHttpHeaders): Promise<string> {
+  /** A bejelentkezett felhasználó azonosítója; munkamenet nélkül `undefined`. */
+  async findUserId(headers: IncomingHttpHeaders): Promise<string | undefined> {
     const found = await this.accounts?.auth.api.getSession({ headers: fromNodeHeaders(headers) });
-    if (!found) throw new UnauthorizedException();
-    return found.user.id;
+    return found?.user.id;
   }
 
-  async export(userId: string): Promise<Omit<AccountExport, 'observations'>> {
+  /** A bejelentkezett felhasználó azonosítója; munkamenet nélkül 401. */
+  async userId(headers: IncomingHttpHeaders): Promise<string> {
+    const id = await this.findUserId(headers);
+    if (!id) throw new UnauthorizedException();
+    return id;
+  }
+
+  async export(userId: string): Promise<Omit<AccountExport, 'observations' | 'subscriptions'>> {
     const [[owner], accounts, sessions] = await Promise.all([
       this.db.select().from(user).where(eq(user.id, userId)),
       this.db.select().from(account).where(eq(account.userId, userId)),

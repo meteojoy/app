@@ -1,6 +1,11 @@
 import { Logger } from '@nestjs/common';
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { AccountExport, Observation, ObservationsResponse } from '@meteojoy/contracts';
+import {
+  AccountExport,
+  Observation,
+  ObservationsResponse,
+  PremiumUrlsResponse,
+} from '@meteojoy/contracts';
 import { eq } from 'drizzle-orm';
 import request, { type Test } from 'supertest';
 import { inject, vi } from 'vitest';
@@ -8,6 +13,7 @@ import { account, session, user, verification } from '../src/accounts/accounts.s
 import { AccountsService } from '../src/accounts/accounts.service.js';
 import { createAuth } from '../src/accounts/auth.js';
 import { connect } from '../src/db/database.js';
+import { subscription } from '../src/premium/premium.schema.js';
 import { createApp } from './app.js';
 
 const databaseUrl = inject('databaseUrl');
@@ -18,6 +24,12 @@ const ACCOUNTS = {
   GOOGLE_CLIENT_ID: 'client',
   GOOGLE_CLIENT_SECRET: 'secret',
 };
+const PREMIUM = {
+  PREMIUM_BUCKET_URL: 'https://r2.test/data',
+  PREMIUM_ACCESS_KEY_ID: 'reader',
+  PREMIUM_SECRET_ACCESS_KEY: 'premium-secret',
+};
+const PREMIUM_FILE = 'premium/runs/2026123100/hiking/day/2027-01-06.pmtiles';
 const HOUR = 3_600_000;
 const at = (hours: number) => new Date(Date.now() + hours * HOUR).toISOString();
 const OBSERVATION = {
@@ -59,7 +71,7 @@ describe.skipIf(!databaseUrl)('accounts', () => {
 
     it('offers no sign-in and keeps the endpoints closed', async () => {
       const methods = await api().get('/api/account/methods').expect(200);
-      expect(methods.body).toEqual({ methods: [] });
+      expect(methods.body).toEqual({ methods: [], premium: false });
       await api().get('/api/auth/get-session').expect(404);
       await api().get('/api/observations').expect(401);
     });
@@ -68,7 +80,7 @@ describe.skipIf(!databaseUrl)('accounts', () => {
   describe('with the settings', () => {
     beforeAll(async () => {
       codes = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
-      app = await createApp(databaseUrl, ACCOUNTS);
+      app = await createApp(databaseUrl, { ...ACCOUNTS, ...PREMIUM });
     });
     afterAll(async () => {
       await app.close();
@@ -77,7 +89,7 @@ describe.skipIf(!databaseUrl)('accounts', () => {
 
     it('offers the sign-in methods that are set up', async () => {
       const res = await api().get('/api/account/methods').expect(200);
-      expect(res.body).toEqual({ methods: ['google', 'email'] });
+      expect(res.body).toEqual({ methods: ['google', 'email'], premium: true });
       expect(res.get('Access-Control-Allow-Origin')).toBe('*');
     });
 
@@ -207,6 +219,76 @@ describe.skipIf(!databaseUrl)('accounts', () => {
       const sent = Array.from({ length: 50 }, () => post('observations', OBSERVATION, cookie));
       for (const res of await Promise.all(sent)) expect(res.status).toBe(201);
       await post('observations', OBSERVATION, cookie).expect(429);
+    });
+
+    describe('premium', () => {
+      /** Jogosultság a megadott óráig (negatív: lejárt). */
+      async function grant(email: string, hours: number): Promise<Date> {
+        const validUntil = new Date(at(hours));
+        const db = await connect(databaseUrl);
+        try {
+          const [owner] = await db.select().from(user).where(eq(user.email, email));
+          await db
+            .insert(subscription)
+            .values({ userId: owner!.id, provider: 'gift', validUntil })
+            .onConflictDoUpdate({
+              target: [subscription.userId, subscription.provider],
+              set: { validUntil },
+            });
+        } finally {
+          await db.$client.end();
+        }
+        return validUntil;
+      }
+      const until = async (cookie: string) =>
+        (await api().get('/api/premium').set({ cookie }).expect(200)).body as unknown;
+      const urls = (paths: string[], cookie = '') => post('premium/urls', { paths }, cookie);
+
+      it('is closed without a sign-in and without a subscription', async () => {
+        expect(await until('')).toEqual({ until: null });
+        await urls([PREMIUM_FILE]).expect(401);
+        const cookie = await signIn('free@example.com');
+        expect(await until(cookie)).toEqual({ until: null });
+        await urls([PREMIUM_FILE], cookie).expect(403);
+      });
+
+      it('signs the files of a run until the subscription ends', async () => {
+        const email = 'premium@example.com';
+        const cookie = await signIn(email);
+        const end = await grant(email, 1);
+        expect(await until(cookie)).toEqual({ until: end.toISOString() });
+
+        const res = await urls([PREMIUM_FILE], cookie).expect(200);
+        expect(res.text).not.toContain(PREMIUM.PREMIUM_SECRET_ACCESS_KEY);
+        const signed = new URL(PremiumUrlsResponse.parse(res.body).urls[PREMIUM_FILE]!);
+        expect(signed.origin + signed.pathname).toBe(`https://r2.test/data/${PREMIUM_FILE}`);
+        expect(signed.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/);
+        expect(Number(signed.searchParams.get('X-Amz-Expires'))).toBeLessThanOrEqual(86_400);
+
+        await grant(email, -1);
+        expect(await until(cookie)).toEqual({ until: null });
+        await urls([PREMIUM_FILE], cookie).expect(403);
+      });
+
+      it('signs nothing else in the bucket', async () => {
+        const email = 'curious@example.com';
+        const cookie = await signIn(email);
+        await grant(email, 1);
+        await urls(['archive/2026123100.nc'], cookie).expect(400);
+        await urls([PREMIUM_FILE, 'premium/runs/2026123100/../../x.json'], cookie).expect(400);
+      });
+
+      it('exports the subscription, and deletes it with the account', async () => {
+        const email = 'gift@example.com';
+        const cookie = await signIn(email);
+        const end = await grant(email, 1);
+        const res = await api().get('/api/account/export').set({ cookie }).expect(200);
+        expect(AccountExport.parse(res.body).subscriptions).toMatchObject([
+          { provider: 'gift', validUntil: end.toISOString() },
+        ]);
+        await post('auth/delete-user', {}, cookie).expect(200);
+        expect(await until(await signIn(email))).toEqual({ until: null });
+      });
     });
 
     it('exports everything about the user, and deletes it with the account', async () => {

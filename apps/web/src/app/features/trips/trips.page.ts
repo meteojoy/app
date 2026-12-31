@@ -21,7 +21,7 @@ import { RunService, checked } from '../../core/data/run.service';
 import { localDay } from '../../core/time/local-day';
 import { SheetHandle } from '../../core/ui/sheet-handle';
 import { MapHost, type MapPanel } from '../map/map-host';
-import { type Trip, rankTrips } from './rank';
+import { type Trip, joinDays, rankTrips } from './rank';
 import { addRankMarkers } from './rank-markers';
 import { Sheet } from './sheet';
 import { TripCard } from './trip-card';
@@ -79,22 +79,30 @@ export default class TripsPage implements MapPanel {
   protected readonly network = httpResource(() => `${this.run.baseUrl}free/trips/routes.json`, {
     parse: checked<RouteNetwork>(ROUTES_VERSION),
   });
-  protected readonly file = computed(() =>
-    this.map
-      .manifest()
-      ?.trips?.find((f) => f.activity === this.map.activity() && f.access === 'free'),
-  );
+  protected readonly file = computed(() => this.fileOf('free'));
   protected readonly index = httpResource(
     () => {
       const file = this.file();
-      return file && `${this.run.baseUrl}${file.path}`;
+      return file && this.run.urlOf(file.path);
+    },
+    { parse: checked<AirportIndex>(TRIPS_VERSION) },
+  );
+  /** A 6–15. nap; amíg töltődik, vagy ha nem sikerül, az első napok rangsora látszik. */
+  private readonly later = httpResource(
+    () => {
+      const file = this.run.unlocked() ? this.fileOf('premium') : undefined;
+      return file && this.run.urlOf(file.path);
     },
     { parse: checked<AirportIndex>(TRIPS_VERSION) },
   );
   private readonly net = computed(() =>
     this.network.hasValue() ? this.network.value() : undefined,
   );
-  private readonly days = computed(() => (this.index.hasValue() ? this.index.value() : undefined));
+  private readonly days = computed(() =>
+    this.index.hasValue()
+      ? joinDays(this.index.value(), this.later.hasValue() ? this.later.value() : undefined)
+      : undefined,
+  );
 
   /** A kiinduló repterek: elöl azok, ahonnan a menetrend is ismert, utánuk a többi, városnév szerint. */
   protected readonly origins = computed(() => {
@@ -147,7 +155,9 @@ export default class TripsPage implements MapPanel {
     const query = { from, nights: this.nights(), tags: this.tags() };
     return rankTrips(net, index, { ...query, after: localDay(Date.now()) });
   });
-  protected readonly shown = computed(() => this.trips().slice(0, FREE_RESULTS));
+  protected readonly shown = computed(() =>
+    this.trips().slice(0, this.run.unlocked() ? undefined : FREE_RESULTS),
+  );
 
   /** Régi, címkék nélküli útvonalfájlnál nincs kapu és szűrő (különben üres lenne a lista). */
   private readonly tagged = computed(() =>
@@ -212,6 +222,11 @@ export default class TripsPage implements MapPanel {
       const points = codes.flatMap((code) => airports[code] ?? []);
       afterNextRender(() => this.map.fit(points), { injector });
     });
+  }
+
+  private fileOf(access: 'free' | 'premium') {
+    const files = this.map.manifest()?.trips;
+    return files?.find((f) => f.activity === this.map.activity() && f.access === access);
   }
 
   protected pick(tag: TripCategory): void {

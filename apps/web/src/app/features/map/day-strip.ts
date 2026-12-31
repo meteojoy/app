@@ -226,8 +226,10 @@ export class DayStrip {
   readonly labels = input.required<readonly string[]>();
   readonly position = model.required<number>();
   readonly playing = model(false);
-  /** A naptár pontjának idősorai; ha nincs, a napok színezetlenek. */
-  readonly series = input<PointSeries | null>();
+  /** A naptár pontjának idősorai csomagonként; amelyik napra nincs, az színezetlen. */
+  readonly series = input<readonly (PointSeries | null)[]>([]);
+  /** A Premium-napok zárva vannak. */
+  readonly locked = input(true);
   readonly activity = input.required<string>();
   /** A térkép kockájának napja (`YYYY-MM-DD`). */
   readonly current = input<string>();
@@ -237,8 +239,12 @@ export class DayStrip {
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
   protected readonly days = computed(() => {
-    const series = this.series();
-    const means = series?.values.get(`${this.activity()}/day_mean`);
+    const means = new Map(
+      this.series().flatMap((series) => {
+        const values = series?.values.get(`${this.activity()}/day_mean`);
+        return series?.pack.days.map((day, d) => [day, values?.[d] ?? null] as const) ?? [];
+      }),
+    );
     const short = new Intl.DateTimeFormat(this.lang(), { weekday: 'short', timeZone: 'UTC' });
     const long = new Intl.DateTimeFormat(this.lang(), {
       weekday: 'long',
@@ -249,11 +255,10 @@ export class DayStrip {
     return this.frames().map((frame) => {
       const date = frameKey(frame);
       const time = new Date(date);
-      const d = series?.pack.days.indexOf(date) ?? -1;
-      const value = d >= 0 ? (means?.[d] ?? null) : null;
+      const value = means.get(date) ?? null;
       return {
         date,
-        premium: frame.access === 'premium',
+        premium: this.locked() && frame.access === 'premium',
         value: value === null ? null : Math.round(value),
         tint: value === null ? 'transparent' : indexColor(value),
         weekday: short.format(time),
@@ -276,14 +281,16 @@ export class DayStrip {
   protected readonly valueText = computed(() => this.labels()[Math.round(this.position())] ?? '');
 
   private readonly hourFormat = computed(() => clockFormat(this.lang()));
-  /** A buborék: órás nézetben az óra, Premium kockán a címke. */
+  /** A buborék: órás nézetben az óra, zárt Premium kockán a címke. */
   protected readonly tipHour = computed(() => {
     const time = this.step()?.time;
     return this.view() === 'hour' && time?.type === 'hour'
       ? this.hourFormat().format(new Date(time.valid))
       : '';
   });
-  protected readonly tipPremium = computed(() => this.step()?.access === 'premium');
+  protected readonly tipPremium = computed(
+    () => this.locked() && this.step()?.access === 'premium',
+  );
 
   constructor() {
     // lejátszáskor és napváltáskor a fogantyú a látható részen marad

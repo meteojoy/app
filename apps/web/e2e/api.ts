@@ -8,5 +8,7 @@ export async function stubApi(page: Page): Promise<void> {
   await page.route('**/api/places/nearest?*', (route) =>
     route.fulfill({ json: { place: null, within: false } }),
   );
-  await page.route('**/api/account/methods', (route) => route.fulfill({ json: { methods: [] } }));
+  await page.route('**/api/account/methods', (route) =>
+    route.fulfill({ json: { methods: [], premium: false } }),
+  );
 }

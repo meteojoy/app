@@ -1,6 +1,13 @@
 import type { AirportIndex, Route, RouteNetwork } from '@meteojoy/contracts';
 import { describe, expect, it } from 'vitest';
-import { type TripQuery, isoWeekday, rankTrips, stayPredictability, stayScore } from './rank';
+import {
+  type TripQuery,
+  isoWeekday,
+  joinDays,
+  rankTrips,
+  stayPredictability,
+  stayScore,
+} from './rank';
 
 // 2026-12-21 hétfő
 const DAYS = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'];
@@ -43,6 +50,27 @@ describe('stayPredictability', () => {
     expect(stayPredictability([40, 80, 80, 40])).toBe(stayScore([40, 80, 80, 40]));
     expect(stayPredictability([90, 60, null])).toBe((90 / 2 + 60) / 1.5);
     expect(stayPredictability([null, null])).toBeNull();
+  });
+});
+
+describe('joinDays', () => {
+  it('continues the days, with no data where an airport is missing from one part', () => {
+    const later: AirportIndex = {
+      ...index({ BGY: [50, 60] }),
+      days: ['2026-12-27', '2026-12-28'],
+    };
+    later.airports['BGY']!.predictability = [70, 65];
+    const joined = joinDays(index({ BGY: [1, 2, 3, 4, 5, 6], CRL: [9, 9, 9, 9, 9, 9] }), later);
+    expect(joined.days).toEqual([...DAYS, '2026-12-27', '2026-12-28']);
+    expect(joined.airports['BGY']!.index).toEqual([1, 2, 3, 4, 5, 6, 50, 60]);
+    expect(joined.airports['BGY']!.predictability).toEqual([...DAYS.map(() => null), 70, 65]);
+    expect(joined.airports['CRL']!.index).toEqual([9, 9, 9, 9, 9, 9, null, null]);
+    expect(joined.airports['CRL']!.best.slice(-2)).toEqual([null, null]);
+  });
+
+  it('is the free part alone while the rest is locked', () => {
+    const free = index({ BGY: [1, 2, 3, 4, 5, 6] });
+    expect(joinDays(free, undefined)).toBe(free);
   });
 });
 

@@ -5,6 +5,7 @@ import type {
   Observation,
   ObservationInput,
   ObservationsResponse,
+  PremiumStatus,
 } from '@meteojoy/contracts';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../places/places';
@@ -29,12 +30,36 @@ export class SignInMethods {
     () => `${this.apiUrl}account/methods`,
   );
   readonly list = computed(() => (this.response.hasValue() ? this.response.value().methods : []));
+  /** Van-e Premium ezen a kiszolgálón. */
+  readonly premium = computed(() => this.response.hasValue() && this.response.value().premium);
+}
+
+/**
+ * A látogató Premiumja. A térkép indulásakor minden látogatónál egy kérés, mert a munkamenet
+ * sütijét szkript nem látja.
+ * ponytail: a worker napi 100 ezer kérésébe számít; ha szűk lesz, egy szkriptből olvasható süti
+ * jelezheti, kinél érdemes megkérdezni
+ */
+@Service()
+export class Premium {
+  private readonly methods = inject(SignInMethods);
+  private readonly status = httpResource<PremiumStatus>(() =>
+    this.methods.premium() ? `${API}premium` : undefined,
+  );
+  /** Meddig él; `null`, ha nincs. */
+  readonly until = computed(() => (this.status.hasValue() ? this.status.value().until : null));
+
+  /** Belépés és kilépés után. */
+  reload(): void {
+    this.status.reload();
+  }
 }
 
 /** A bejelentkezett felhasználó és az észlelései; az első használatkor tölt be. */
 @Service()
 export class Account {
   private readonly http = inject(HttpClient);
+  private readonly premium = inject(Premium);
 
   readonly session = httpResource<{ user: User } | null>(() => `${API}auth/get-session`);
   readonly user = computed(() => (this.session.hasValue() ? this.session.value()?.user : null));
@@ -54,6 +79,7 @@ export class Account {
   async signIn(email: string, code: string): Promise<void> {
     await this.post('auth/sign-in/email-otp', { email, otp: code });
     this.session.reload();
+    this.premium.reload();
   }
 
   /** A Google belépőoldalának címe; utána a `returnTo` útvonalra jön vissza. */
@@ -70,12 +96,14 @@ export class Account {
   async signOut(): Promise<void> {
     await this.post('auth/sign-out', {});
     this.session.set(null);
+    this.premium.reload();
   }
 
   /** A fiókot és minden hozzá tartozó adatot töröl. */
   async remove(): Promise<void> {
     await this.post('auth/delete-user', {});
     this.session.set(null);
+    this.premium.reload();
   }
 
   async observe(input: ObservationInput): Promise<void> {
