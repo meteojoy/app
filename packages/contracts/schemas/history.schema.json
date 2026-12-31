@@ -72,9 +72,11 @@
                   "day_low",
                   "day_high",
                   "low",
-                  "high"
+                  "high",
+                  "warning",
+                  "counted"
                 ],
-                "description": "predictability, day_predictability: as the predictability layer, per step or per day. day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted so that the ensemble median falls on day_mean. low, high: the same per step for the step field whose id is this id without the /low or /high suffix (an index or a variable); for precipitation the raw ensemble range, not shifted. past_day_mean: day_mean as an earlier run of the last five days had it, one field per run, oldest first; runs with another version of the activity are left out."
+                "description": "predictability, day_predictability: as the predictability layer, per step or per day. day_low, day_high: the 10th and 90th ensemble percentile of the daily value, shifted so that the ensemble median falls on day_mean. low, high: the same per step for the step field whose id is this id without the /low or /high suffix (an index or a variable); for precipitation the raw ensemble range, not shifted. past_day_mean: day_mean as an earlier run of the last five days had it, one field per run, oldest first; runs with another version of the activity are left out. warning: 1 where the warning of the activity applies. counted: 1 where the step makes up the daily value; only when that is not simply every step in daylight."
               },
               "variable": {
                 "description": "For variable and score fields.",

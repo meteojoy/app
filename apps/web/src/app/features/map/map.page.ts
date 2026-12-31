@@ -28,7 +28,7 @@ import { rememberView } from '../../core/pwa/pwa';
 import { type Lang, browserLang } from '../../core/i18n/i18n';
 import { type LatLon, PointPanel } from '../point/point-panel';
 import { PointSummary } from '../point/point-summary';
-import type { Manifest, PlaceNearestResponse } from '@meteojoy/contracts';
+import type { Layer, Manifest, PlaceNearestResponse } from '@meteojoy/contracts';
 import { LocateButton } from '../search/locate-button';
 import { PlaceSearch } from '../search/place-search';
 import { addWaterAbove, brightenLabels, localizeLabels, topLabels } from './basemap';
@@ -49,6 +49,7 @@ import {
   framesOf,
   predictabilityOf,
   rawOf,
+  warningOf,
 } from './frames';
 import { cssColor, cssRgb } from './css-color';
 import { emptyTile } from './data-tile';
@@ -62,7 +63,8 @@ import { RasterIndexFallback } from './raster-fallback';
 import { type Bounds, DETAIL_SHARE, contains, viewShare } from './region';
 import { modelNames } from './sources';
 import { SunPath } from './sun-path';
-import { thunderTileLayer } from './thunder-tile-layer';
+import { stripeTileLayer } from './stripe-tile-layer';
+import { THUNDER_DOMAIN, WARNING_DOMAIN } from './thunder';
 import { TileCache } from './tile-cache';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/';
@@ -316,6 +318,7 @@ export default class MapPage implements MapHost {
     MAP_LAYERS.filter(
       ({ id, replacesIndex }) =>
         (id !== 'detail' || this.region()) &&
+        (id !== 'warning' || this.warningText()) &&
         (!replacesIndex ||
           (this.overlay() &&
             this.view() === 'day' &&
@@ -367,17 +370,31 @@ export default class MapPage implements MapHost {
     const to = layers?.get(frameKey(blend.to));
     return id && from && to ? { id, blend: { from, to, mix: blend.mix } } : undefined;
   });
-  /** A két kocka zivatarrétege, ha be van kapcsolva és legalább az egyiknek van. */
-  protected readonly thunder = computed(() => {
+  private readonly warningLayers = computed(() => {
+    const manifest = this.manifest();
+    const activity = this.activity();
+    return manifest && activity ? warningOf(manifest, activity) : new Map<string, never>();
+  });
+  /** A tevékenység figyelmeztetése (pl. „Jeges út lehet”), ha van ilyen. */
+  protected readonly warningText = computed(
+    () =>
+      this.manifest()?.activities.find((a) => a.id === this.activity())?.warning?.[
+        this.lang() as Lang
+      ],
+  );
+  /** A két kocka csíkozása, ha be van kapcsolva és legalább az egyiknek van. */
+  private stripesOf<L extends Layer>(id: string, layers: ReadonlyMap<string, L>) {
     const blend = this.blend();
     // a WebGL2 nélküli tartalék nem tud csíkozni
-    if (!blend || !this.overlay() || !this.visibleLayers().has('thunder') || this.premium()) {
+    if (!blend || !this.overlay() || !this.visibleLayers().has(id) || this.premium()) {
       return undefined;
     }
-    const from = this.thunderLayers().get(frameKey(blend.from));
-    const to = this.thunderLayers().get(frameKey(blend.to));
+    const from = layers.get(frameKey(blend.from));
+    const to = layers.get(frameKey(blend.to));
     return from || to ? { from, to } : undefined;
-  });
+  }
+  protected readonly thunder = computed(() => this.stripesOf('thunder', this.thunderLayers()));
+  protected readonly warning = computed(() => this.stripesOf('warning', this.warningLayers()));
   protected readonly premium = computed(() => {
     const blend = this.blend();
     return !!blend && (blend.from.access === 'premium' || blend.to.access === 'premium');
@@ -450,6 +467,7 @@ export default class MapPage implements MapHost {
   private readonly shown = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownDetail = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownThunder = new Map<string, readonly (ImageBitmap | null)[]>();
+  private readonly shownWarning = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownReplacement: Record<
     Replacement,
     Map<string, readonly (ImageBitmap | null)[]>
@@ -457,7 +475,10 @@ export default class MapPage implements MapHost {
   private colormap?: HTMLCanvasElement;
   private replacementColormaps?: Record<Replacement, HTMLCanvasElement>;
   private noTile?: HTMLCanvasElement;
-  private stripe: [number, number, number] = [1, 0, 0];
+  private stripe: Record<'thunder' | 'warning', [number, number, number]> = {
+    thunder: [1, 0, 0],
+    warning: [0, 0, 1],
+  };
   /** A következő igazítás ráközelít (keresési találat). */
   private flyZoom?: number;
 
@@ -675,7 +696,7 @@ export default class MapPage implements MapHost {
     this.colormap = ramp('index');
     this.replacementColormaps = { change: ramp('change'), sunshine: ramp('sunshine') };
     this.noTile = emptyTile();
-    this.stripe = cssRgb('--mj-thunder');
+    this.stripe = { thunder: cssRgb('--mj-thunder'), warning: cssRgb('--mj-warning') };
     const dark = matchMedia('(prefers-color-scheme: dark)').matches;
     const number = (value: string | undefined, fallback: number) =>
       value !== undefined && Number.isFinite(Number(value)) ? Number(value) : fallback;
@@ -761,9 +782,19 @@ export default class MapPage implements MapHost {
     const next = following?.access === 'free' ? following : undefined;
     const nextCertainty = certainty && next && this.predictability().get(frameKey(next));
     const thunder = this.thunder();
+    const warning = this.warning();
     const onTileLoad = () => this.tileLoads.update((n) => n + 1);
     const index = { cache: this.cache, colormap: this.colormap, loaded, beforeId, onTileLoad };
     const detail = this.detailLayers();
+    const stripes = {
+      tiles: manifest.tiles,
+      mix: blend.mix,
+      cache: this.cache,
+      empty: this.noTile!,
+      loaded,
+      beforeId,
+      onTileLoad,
+    };
     const layers = [
       showIndex &&
         indexTileLayer({
@@ -800,19 +831,27 @@ export default class MapPage implements MapHost {
           ),
           shown: this.shownReplacement[replacement.id],
         }),
+      warning &&
+        stripeTileLayer({
+          ...stripes,
+          ...warning,
+          // a tevékenység az azonosítóban: váltáskor ne a másik csempéi maradjanak kint
+          id: `warning-${this.activity()}`,
+          prefetch: next && this.warningLayers().get(frameKey(next)),
+          domain: WARNING_DOMAIN,
+          stripe: this.stripe.warning,
+          slant: -1,
+          shown: this.shownWarning,
+        }),
       thunder &&
-        thunderTileLayer({
-          tiles: manifest.tiles,
+        stripeTileLayer({
+          ...stripes,
           ...thunder,
-          mix: blend.mix,
+          id: 'thunder',
           prefetch: next && this.thunderLayers().get(frameKey(next)),
-          cache: this.cache,
-          empty: this.noTile!,
-          stripe: this.stripe,
+          domain: THUNDER_DOMAIN,
+          stripe: this.stripe.thunder,
           shown: this.shownThunder,
-          loaded,
-          beforeId,
-          onTileLoad,
         }),
     ];
     overlay.setProps({ layers });

@@ -31,6 +31,7 @@
       "good": "ideal",
       "uncertainty": "Fainter: less certain forecast",
       "thunder": "Red stripes: chance of thunder (above 5%)",
+      "warning": "Blue stripes: {{ text }}",
       "notWarning": "Not a weather warning.",
       "official": "Official warnings",
       "change": "Index change since yesterday",
@@ -47,6 +48,7 @@
       "peaks": "Peaks",
       "uncertainty": "Uncertainty",
       "thunder": "Chance of thunder",
+      "warning": "Separate danger (blue stripes)",
       "change": "Change since yesterday (instead of the index)",
       "sunshine": "Sunshine hours (instead of the index)",
       "detail": "Detailed Alps (2 km)"

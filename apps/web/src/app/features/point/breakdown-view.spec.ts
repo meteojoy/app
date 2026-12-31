@@ -45,6 +45,13 @@ describe('index breakdown', () => {
     expect([...points].sort()).toEqual([0, 37, 38]);
   });
 
+  it('explains the day from the steps that the run marks as counted, if there is any', () => {
+    const steps = (counted: number[]) =>
+      at(day, BUDAPEST, series(15, { 'hiking/counted': counted }))!.steps.map((s) => s.k);
+    expect(steps([0, 0, 1, 0])).toEqual([2]);
+    expect(steps([0, 0, 0, 0])).toEqual([1, 2]);
+  });
+
   it('counts a cutoff as an item of its own', () => {
     // 0,5 · 0,1: a kizárás ln 0,1 / ln 0,05 = 77%-ot visz a 95 pontból
     expect(at(hour('12'))!.points).toEqual([22, 0, 73]);

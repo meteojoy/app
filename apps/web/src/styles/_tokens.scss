@@ -78,6 +78,8 @@
 
   // A zivatar esélye: csíkozás az index fölött, fehér szegéllyel (a piros indexen is látszik)
   --mj-thunder: #b00020;
+  // A tevékenység külön veszélye (jeges út, hideg víz): az indexskálában nincs kék
+  --mj-warning: #1f4fd8;
 
   // Meteogram-vonalak
   --mj-chart-temp: light-dark(#c2410c, #fb923c);

@@ -110,6 +110,15 @@ describe('shareCard', () => {
     }
   });
 
+  it('carries the warning of the activity with its hours', () => {
+    expect(card()!.warning).toBeNull();
+    const values = new Map([...series.values, ['hiking/warning', [0, 1, 1]] as const]);
+    const [hiking] = manifest.activities;
+    const activities = [{ ...hiking!, warning: { hu: 'Jég', en: 'Ice' } }];
+    const shown = card({ manifest: { ...manifest, activities }, series: { ...series, values } })!;
+    expect(shown.warning).toBe('Ice (09:00–12:00)');
+  });
+
   it('shows the same day as the bubble, with the chance of thunder', () => {
     const shown = card()!;
     expect(shown.when).toBe('Tuesday, June 9');

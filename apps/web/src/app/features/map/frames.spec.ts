@@ -13,6 +13,7 @@ import {
   positionToHours,
   predictabilityOf,
   rawOf,
+  warningOf,
 } from './frames';
 
 // a JSON-import típusa szerint a csúcscsomag üres `days` listája `never[]`, ezért nem szűkíthető közvetlenül
@@ -46,6 +47,14 @@ describe('frames', () => {
       'thunder',
     );
     expect([...layers.keys()]).toEqual([frameKey(layer!)]);
+  });
+
+  it('finds the warning layers of the activity only', () => {
+    const [layer] = framesOf(manifest, 'hiking', 'day');
+    const layers = [layer!, { ...layer!, kind: 'warning', activity: 'cycling' }];
+    const run = { ...manifest, layers } as unknown as Manifest;
+    expect([...warningOf(run, 'cycling').keys()]).toEqual([frameKey(layer!)]);
+    expect(warningOf(run, 'hiking').size).toBe(0);
   });
 
   it('blends the two neighbouring frames of a slider position', () => {

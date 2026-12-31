@@ -195,6 +195,52 @@ export function thunderChance(
   return peak ? { value: 100 * (1 - quiet), at: new Date(peak.at) } : null;
 }
 
+/**
+ * Szól-e a tevékenység figyelmeztetése (pl. jeges út) a pontban a kockára. Napi nézetben a napi
+ * értékbe számító lépések közül az első és az utolsó, ahol szól; órás nézetben nincs idősáv.
+ */
+export function warningAt(
+  manifest: Manifest,
+  series: PointSeries,
+  frame: IndexLayer,
+  activity: string,
+  point: { lat: number; lon: number },
+  timeZone?: string,
+): { from: Date | null; to: Date | null } | null {
+  const flags = series.values.get(`${activity}/warning`);
+  if (!flags) return null;
+  const steps = series.pack.steps.map((step, k) => ({ k, at: Date.parse(step) }));
+  if (frame.time.type === 'hour') {
+    const valid = Date.parse(frame.time.valid);
+    return steps.some(({ k, at }) => at === valid && flags[k] === 1)
+      ? { from: null, to: null }
+      : null;
+  }
+  const day = frameDay(frame, timeZone);
+  const counted = series.values.get(`${activity}/counted`);
+  const daylight = manifest.activities.find((a) => a.id === activity)?.daily?.hours === 'daylight';
+  const today = steps.filter(({ at }) => localDay(at, timeZone) === day);
+  const lit = today.filter(({ k, at }) =>
+    counted
+      ? counted[k] === 1
+      : !daylight || solarElevation(new Date(at), point.lat, point.lon) > 0,
+  );
+  const warned = (lit.length ? lit : today).filter(({ k }) => flags[k] === 1);
+  const [first, last] = [warned[0], warned.at(-1)];
+  return first && last ? { from: new Date(first.at), to: new Date(last.at) } : null;
+}
+
+/** A figyelmeztetés sora: `Jeges út lehet (07:00–10:00)`, órás nézetben csak a szöveg. */
+export function warningLine(
+  text: string,
+  { from, to }: { from: Date | null; to: Date | null },
+  clock: (at: Date) => string,
+): string {
+  if (!from || !to) return text;
+  const [first, last] = [clock(from), clock(to)];
+  return `${text} (${first === last ? first : `${first}–${last}`})`;
+}
+
 /** Ennél alacsonyabb napállásnál (fok) a napfénymérők sem jeleznek napsütést. */
 const SUNSHINE_FROM = 3;
 const SUNSHINE_SAMPLE = 10 * 60_000;

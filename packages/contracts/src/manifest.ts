@@ -86,6 +86,12 @@ export const Layer = z.discriminatedUnion('kind', [
       'How much the daily index has changed (−100 to 100 points) since the run about a day ' +
         'earlier (24–36 hours); only for free days, left out when there is no such run.',
     ),
+  z
+    .object({ kind: z.literal('warning'), activity: z.string().min(1), ...layerBase })
+    .describe(
+      'Where the warning of the activity applies: 100 there, 0 or nodata elsewhere. For a day: ' +
+        'in at least one hour that makes up the daily value. Left out when it applies nowhere.',
+    ),
 ]);
 export type Layer = z.infer<typeof Layer>;
 
@@ -108,6 +114,8 @@ export const PointField = z
         'day_high',
         'low',
         'high',
+        'warning',
+        'counted',
       ])
       .describe(
         'predictability, day_predictability: as the predictability layer, per step or per day. ' +
@@ -116,7 +124,9 @@ export const PointField = z
           'step field whose id is this id without the /low or /high suffix (an index or a ' +
           'variable); for precipitation the raw ensemble range, not shifted. ' +
           'past_day_mean: day_mean as an earlier run of the last five days had it, one field per ' +
-          'run, oldest first; runs with another version of the activity are left out.',
+          'run, oldest first; runs with another version of the activity are left out. ' +
+          'warning: 1 where the warning of the activity applies. counted: 1 where the step makes ' +
+          'up the daily value; only when that is not simply every step in daylight.',
       ),
     variable: z.string().min(1).optional().describe('For variable and score fields.'),
     activity: z.string().min(1).optional().describe('For every field except variables.'),
@@ -260,6 +270,9 @@ export const Activity = z.object({
   daily: ActivityDaily.optional().describe(
     'Always written since 2026-12-21; missing only in older manifests.',
   ),
+  warning: LocalizedText.optional().describe(
+    'A danger of the activity that the index does not include, shown separately.',
+  ),
 });
 
 export const TripsFile = z
@@ -280,7 +293,7 @@ export const Region = z
   })
   .describe(
     'A part of the map on a finer grid. Its manifest is a Manifest of its own, with tiles, index ' +
-      'and predictability layers and points, but no thunder layers, peaks or trips. It has the ' +
+      'and predictability layers and points, but no thunder or warning layers, peaks or trips. It has the ' +
       'same activities, and the same hours and days as the free layers and packs of this run, so ' +
       'the two are interchangeable inside the bounds; the values meet at the edge of the bounds. ' +
       'The tiles and the point grid reach a little beyond the bounds.',

@@ -8,6 +8,8 @@ import {
   pointView,
   sunshineHours,
   thunderChance,
+  warningAt,
+  warningLine,
 } from './point-view';
 
 const field = (f: Partial<PointField> & Pick<PointField, 'id' | 'kind'>): PointField => ({
@@ -204,6 +206,43 @@ describe('thunderChance', () => {
     // két háromórás időszak, utána három óra (16–18 UTC) még világos, 40%-kal
     expect(chance.value).toBeCloseTo(100 * (1 - 0.8 * 0.7 * 0.6), 0);
     expect(chance.at).toEqual(new Date('2026-07-01T16:00:00Z'));
+  });
+});
+
+describe('warningAt', () => {
+  const budapest = { lat: 47.5, lon: 19 };
+  const winter = (warning: number[], counted?: number[]): PointSeries => ({
+    pack: {
+      ...pack,
+      steps: ['03', '09', '12', '15', '18'].map((h) => `2026-12-09T${h}:00:00Z`),
+      days: ['2026-12-09'],
+    },
+    values: new Map([
+      ['cycling/warning', warning],
+      ...(counted ? [['cycling/counted', counted] as const] : []),
+    ]),
+  });
+  const daily = { hours: 'daylight', best_window_hours: 3 };
+  const cycling = { ...manifest, activities: [{ id: 'cycling', daily }] } as unknown as Manifest;
+  const at = (series: PointSeries, frame: IndexLayer) =>
+    warningAt(cycling, series, frame, 'cycling', budapest, 'UTC');
+  const text = (series: PointSeries) => {
+    const warning = at(series, day('2026-12-09'));
+    return warning && warningLine('Ice', warning, (d) => d.toISOString().slice(11, 16));
+  };
+
+  it('names the hours of the day that count and where it applies', () => {
+    expect(text(winter([1, 1, 1, 0, 1]))).toBe('Ice (09:00–12:00)');
+    expect(text(winter([1, 0, 1, 0, 1]))).toBe('Ice (12:00)');
+    expect(text(winter([1, 0, 0, 0, 1]))).toBeNull(); // csak sötétben
+    expect(text(winter([1, 1, 1, 0, 1], [0, 0, 1, 0, 0]))).toBe('Ice (12:00)');
+  });
+
+  it('gives only the text in the hourly view', () => {
+    const night = at(winter([1, 0, 0, 0, 0]), hour('2026-12-09T03:00:00Z'))!;
+    expect(warningLine('Ice', night, () => '')).toBe('Ice');
+    expect(at(winter([1, 0, 0, 0, 0]), hour('2026-12-09T09:00:00Z'))).toBeNull();
+    expect(at({ ...winter([]), values: new Map() }, day('2026-12-09'))).toBeNull();
   });
 });
 

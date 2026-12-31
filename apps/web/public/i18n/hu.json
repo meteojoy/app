@@ -31,6 +31,7 @@
       "good": "ideális",
       "uncertainty": "Halványabb: bizonytalanabb előrejelzés",
       "thunder": "Piros csíkok: zivatar esélye (5% fölött)",
+      "warning": "Kék csíkok: {{ text }}",
       "notWarning": "Nem veszélyjelzés.",
       "official": "Hivatalos figyelmeztetések",
       "change": "Az index változása tegnap óta",
@@ -47,6 +48,7 @@
       "peaks": "Csúcsok",
       "uncertainty": "Bizonytalanság",
       "thunder": "Zivatar esélye",
+      "warning": "Külön veszély (kék csíkok)",
       "change": "Változás tegnap óta (az index helyett)",
       "sunshine": "Napsütéses órák (az index helyett)",
       "detail": "Részletes Alpok (2 km)"

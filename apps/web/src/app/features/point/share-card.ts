@@ -10,7 +10,14 @@ import { modelNames } from '../map/sources';
 import { THUNDER_FROM } from '../map/thunder';
 import { formatValue, peakView, ratedView } from './peak-view';
 import { type LatLon, pointSubtitle } from './point-panel';
-import { inDarkness, sunshineHours, thunderChance, verdict } from './point-view';
+import {
+  inDarkness,
+  sunshineHours,
+  thunderChance,
+  verdict,
+  warningAt,
+  warningLine,
+} from './point-view';
 import { sunTimes } from './sun';
 
 /** Fordítás a `map` kulcsai alól. */
@@ -43,6 +50,7 @@ export interface ShareCard {
   certainty: string | null;
   best: string | null;
   thunder: string | null;
+  warning: string | null;
   /** A nap órás indexe, a helyi nap óráiban (0–24); nappali tevékenységnél csak a világos órák. */
   hours: { title: string; bars: { from: number; to: number; value: number }[] };
   weather: { title: string; facts: { label: string; value: string }[] };
@@ -91,6 +99,8 @@ export function shareCard(
   const { best } = view;
   const window = best && { from: clock(best.start), value: number(best.value) };
   const chance = thunderChance(series, frame, point, timeZone);
+  const danger = manifest.activities.find((a) => a.id === activity.id)?.warning;
+  const warned = danger && warningAt(manifest, series, frame, activity.id, point, timeZone);
 
   return {
     day: view.day,
@@ -117,6 +127,7 @@ export function shareCard(
             time: clock(chance.at),
           })
         : null,
+    warning: warned ? warningLine(danger[lang === 'hu' ? 'hu' : 'en'], warned, clock) : null,
     hours: { title: t('share.hours'), bars: bars() },
     weather: summit() ?? surface(),
     sun: sun(),
@@ -283,10 +294,14 @@ export async function drawCard(card: ShareCard): Promise<Blob> {
     ctx.fill();
     text(card.best, MARGIN + 44, y, 36, { max: INNER - 44 });
   }
-  if (card.thunder) {
+  for (const [line, color] of [
+    [card.thunder, '--mj-thunder'],
+    [card.warning, '--mj-warning'],
+  ] as const) {
+    if (!line) continue;
     y += 48;
-    box(cssColor('--mj-thunder'), MARGIN + 8, y - 28, 8, 34);
-    text(card.thunder, MARGIN + 44, y, 36, { max: INNER - 44 });
+    box(cssColor(color), MARGIN + 8, y - 28, 8, 34);
+    text(line, MARGIN + 44, y, 36, { max: INNER - 44 });
   }
 
   // az órás index oszlopai a maradék helyen

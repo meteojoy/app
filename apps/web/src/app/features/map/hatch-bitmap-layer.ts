@@ -22,6 +22,7 @@ layout(std140) uniform hatchLayerUniforms {
   float phase;
   float infill;
   float pixelRatio;
+  float slant;
   vec3 stripe;
 } hatchLayer;
 `;
@@ -44,7 +45,7 @@ const filterColor = /* glsl */ `\
   float strength =
     clamp((amount - hatchLayer.domain.x) / (hatchLayer.domain.y - hatchLayer.domain.x), 0.0, 1.0);
   float px = hatchLayer.pixelRatio;
-  float along = fract((gl_FragCoord.x - gl_FragCoord.y + hatchLayer.phase) / hatchLayer.period);
+  float along = fract((gl_FragCoord.x - hatchLayer.slant * gl_FragCoord.y + hatchLayer.phase) / hatchLayer.period);
   // merőleges távolság a legközelebbi fő csíktól, illetve a két fő csík közti köztes csíktól
   float toMain = (0.5 - abs(along - 0.5)) * hatchLayer.period * 0.7071;
   float toInfill = abs(along - 0.5) * hatchLayer.period * 0.7071;
@@ -72,6 +73,7 @@ const hatchLayerModule = {
     phase: 'f32',
     infill: 'f32',
     pixelRatio: 'f32',
+    slant: 'f32',
     stripe: 'vec3<f32>',
   },
 } as const;
@@ -82,17 +84,19 @@ const SPACING = 11;
 /**
  * A csíkozás a képernyőn: `period` és `phase` eszközpixelben, `infill` (0–1) a köztes csíkok
  * vastagsága. Az `origin` a térkép (0°, 0°) pontja a képernyőn, CSS-pixelben: ehhez van rögzítve.
+ * A `slant` a csíkok iránya: 1 vagy −1.
  */
 export function hatchPattern(
   zoom: number,
   origin: readonly [number, number],
   bufferHeight: number,
   pixelRatio: number,
+  slant = 1,
 ): { period: number; phase: number; infill: number } {
   const infill = zoom - Math.floor(zoom);
   const period = SPACING * 2 ** infill * pixelRatio;
   // a gl_FragCoord y tengelye alulról fölfelé nő
-  const offset = bufferHeight - (origin[0] + origin[1]) * pixelRatio;
+  const offset = slant * bufferHeight - (origin[0] + slant * origin[1]) * pixelRatio;
   return { period, phase: ((offset % period) + period) % period, infill };
 }
 
@@ -109,6 +113,8 @@ export interface HatchBitmapLayerProps {
   domain: [number, number];
   /** A csík színe, 0–1 közötti sRGB-összetevők. */
   stripe: [number, number, number];
+  /** A csíkok iránya, 1 vagy −1: két egymásra eső csíkozás így rácsot ad, és mindkettő látszik. */
+  slant?: number;
 }
 
 const defaultProps: DefaultProps<HatchBitmapLayerProps & BitmapLayerProps> = {
@@ -120,6 +126,7 @@ const defaultProps: DefaultProps<HatchBitmapLayerProps & BitmapLayerProps> = {
   offset: 0,
   domain: [0, 100],
   stripe: [1, 0, 0],
+  slant: 1,
 };
 
 export class HatchBitmapLayer extends BitmapLayer<Required<HatchBitmapLayerProps>> {
@@ -136,7 +143,7 @@ export class HatchBitmapLayer extends BitmapLayer<Required<HatchBitmapLayerProps
   }
 
   override draw(opts: Parameters<BitmapLayer['draw']>[0]): void {
-    const { image, nextImage, blend, nodata, scale, offset, domain, stripe } = this.props;
+    const { image, nextImage, blend, nodata, scale, offset, domain, stripe, slant } = this.props;
     if (!image || !nextImage) return;
     const { viewport, device } = this.context;
     const [, bufferHeight] = device.getDefaultCanvasContext().getDrawingBufferSize();
@@ -151,8 +158,9 @@ export class HatchBitmapLayer extends BitmapLayer<Required<HatchBitmapLayerProps
         scale,
         valueOffset: offset,
         domain,
-        ...hatchPattern(viewport.zoom, [x, y], bufferHeight, pixelRatio),
+        ...hatchPattern(viewport.zoom, [x, y], bufferHeight, pixelRatio, slant),
         pixelRatio,
+        slant,
         stripe,
       },
     });

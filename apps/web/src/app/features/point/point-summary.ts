@@ -12,7 +12,14 @@ import { indexColor } from '../map/legend';
 import { THUNDER_FROM } from '../map/thunder';
 import { type LatLon, pointSubtitle } from './point-panel';
 import { compass, formatValue, peakView, ratedView } from './peak-view';
-import { inDarkness, sunshineHours, thunderChance, verdict } from './point-view';
+import {
+  inDarkness,
+  sunshineHours,
+  thunderChance,
+  verdict,
+  warningAt,
+  warningLine,
+} from './point-view';
 import { ShareButton } from './share-button';
 import { type Sky, skyAt } from './sky';
 import { SkyIcon } from './sky-icon';
@@ -140,6 +147,9 @@ import { WindArrow } from './wind-arrow';
               {{ t('thunder.hour', { value: format(thunder.value) }) }}
             }
           </p>
+        }
+        @if (warning(); as warning) {
+          <p class="thunder other">{{ warning }}</p>
         }
         @if (summit(); as summit) {
           <p class="summit">
@@ -374,6 +384,13 @@ import { WindArrow } from './wind-arrow';
         1;
       font-variant-numeric: tabular-nums;
     }
+    .other {
+      border-image-source: repeating-linear-gradient(
+        45deg,
+        var(--mj-warning) 0 2px,
+        transparent 2px 5px
+      );
+    }
     .best::before {
       content: '';
       flex: none;
@@ -480,6 +497,17 @@ export class PointSummary {
     const series = this.series().value();
     const chance = series && thunderChance(series, this.frame(), this.point());
     return chance && chance.value >= THUNDER_FROM ? chance : null;
+  });
+
+  /** A tevékenység figyelmeztetése, napi nézetben az órákkal. */
+  protected readonly warning = computed(() => {
+    const series = this.series().value();
+    const text = this.manifest().activities.find((a) => a.id === this.activity())?.warning;
+    const at =
+      series &&
+      text &&
+      warningAt(this.manifest(), series, this.frame(), this.activity(), this.point());
+    return at ? warningLine(text[this.lang() as 'hu' | 'en'], at, (d) => this.time(d)) : null;
   });
 
   protected readonly sunshine = computed(() => {

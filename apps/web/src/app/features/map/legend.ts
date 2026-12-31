@@ -57,6 +57,14 @@ export type Replacement = keyof typeof REPLACEMENT_DOMAIN;
           <span class="swatch hatch" aria-hidden="true"></span>
           {{ t('thunder') }}
         </p>
+      }
+      @if (warning(); as text) {
+        <p class="uncertainty">
+          <span class="swatch hatch other" aria-hidden="true"></span>
+          {{ t('warning', { text }) }}
+        </p>
+      }
+      @if (thunder() || warning()) {
         <p class="official">
           {{ t('notWarning') }}
           <a href="https://www.meteoalarm.org/" target="_blank" rel="noopener">{{
@@ -137,6 +145,9 @@ export type Replacement = keyof typeof REPLACEMENT_DOMAIN;
       border-radius: var(--mj-radius-s);
       background: repeating-linear-gradient(135deg, var(--mj-thunder) 0 2px, transparent 2px 5px);
     }
+    .other {
+      background: repeating-linear-gradient(45deg, var(--mj-warning) 0 2px, transparent 2px 5px);
+    }
     .official {
       max-inline-size: 14rem;
       margin: 0;
@@ -154,6 +165,8 @@ export class Legend {
   readonly uncertainty = input(false);
   /** A térkép csíkozással mutatja a zivatar esélyét. */
   readonly thunder = input(false);
+  /** A tevékenység figyelmeztetése, ha a térkép csíkozással mutatja. */
+  readonly warning = input<string>();
   /** A térkép ezt a réteget mutatja az index helyett. */
   readonly replacement = input<Replacement>();
   protected readonly fullSun = FULL_SUN_HOURS;

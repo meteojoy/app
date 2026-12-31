@@ -17,6 +17,8 @@ export const MAP_LAYERS: readonly MapLayerOption[] = [
   { id: 'uncertainty', label: 'uncertainty', visibleByDefault: true },
   // a zivatar esélye piros csíkozásként az index fölött
   { id: 'thunder', label: 'thunder', visibleByDefault: true },
+  // a tevékenység külön veszélye (pl. jeges út) kék csíkozásként; csak ahol van ilyen
+  { id: 'warning', label: 'warning', visibleByDefault: true },
   // hol javult és hol romlott a nap indexe a tegnapi előrejelzéshez képest
   { id: 'change', label: 'change', visibleByDefault: false, replacesIndex: true },
   // a becsült napsütéses órák

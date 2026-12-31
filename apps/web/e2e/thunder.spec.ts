@@ -34,8 +34,13 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/manifest.json', (r) => r.fulfill({ json: manifest }));
 });
 
-/** A csíkok színéhez (--mj-thunder, #b00020) közeli képpontok aránya a térkép szabad részén. */
-async function stripeShare(page: Page): Promise<number> {
+type Rgb = readonly [number, number, number];
+const isThunder = ([r, g, b]: Rgb) => r > 140 && r < 215 && g < 70 && b < 90;
+/** A --mj-warning (#1f4fd8) közelében; a fél átlátszó csík a sárgás indexszel keveredik. */
+const isWarning = ([r, g, b]: Rgb) => b > r + 40 && b > g + 20;
+
+/** A csíkok színéhez közeli képpontok aránya a térkép szabad részén. */
+async function stripeShare(page: Page, like: (pixel: Rgb) => boolean = isThunder) {
   const box = (await page.locator('.map').boundingBox())!;
   const clip = {
     x: box.x + box.width / 2,
@@ -46,7 +51,7 @@ async function stripeShare(page: Page): Promise<number> {
   const { data, channels, width, height } = decodePng(await page.screenshot({ clip }));
   let hits = 0;
   for (let i = 0; i < data.length; i += channels) {
-    if (data[i]! > 140 && data[i]! < 215 && data[i + 1]! < 70 && data[i + 2]! < 90) hits++;
+    if (like([data[i]!, data[i + 1]!, data[i + 2]!])) hits++;
   }
   return hits / (width * height);
 }
@@ -68,6 +73,30 @@ test('draws the chance of thunder as stripes over the index and switches it off'
   await expect.poll(() => stripeShare(page)).toBe(0);
   await expect(page.locator('mj-legend')).not.toContainText('Not a weather warning.');
   expect(errors).toEqual([]);
+});
+
+test('draws the warning of the activity as blue stripes with its own text', async ({ page }) => {
+  // a figyelmeztetés rétege is az index-csempe, kétszerezve: 50 ponttól 100%
+  const manifest = JSON.parse(await readFile(join(SAMPLE, RUN, 'manifest.json'), 'utf8'));
+  const day = manifest.layers.find((l: { id: string }) => l.id === 'hiking/day/2026-12-09');
+  manifest.activities[0].warning = { hu: 'Jeges út lehet', en: 'Roads may be icy' };
+  manifest.layers.push({
+    ...day,
+    id: 'hiking/warning/day/2026-12-09',
+    kind: 'warning',
+    encoding: { scale: 2, offset: 0, nodata: 255, unit: '%' },
+  });
+  await page.route('**/manifest.json', (r) => r.fulfill({ json: manifest }));
+  await page.goto(`/?a=hiking&d=2026-12-09&${VIEW}`);
+  await expect.poll(() => stripeShare(page, isWarning), { timeout: 30_000 }).toBeGreaterThan(0.03);
+  const legend = page.locator('mj-legend');
+  await expect(legend).toContainText('Blue stripes: Roads may be icy');
+  await expect(legend).toContainText('Not a weather warning.');
+
+  await page.locator('summary', { hasText: 'Layers' }).click();
+  await page.getByRole('checkbox', { name: 'Separate danger' }).uncheck();
+  await expect.poll(() => stripeShare(page, isWarning)).toBe(0);
+  await expect(legend).not.toContainText('Roads may be icy');
 });
 
 test('fades out towards a day without a thunder layer', async ({ page }) => {

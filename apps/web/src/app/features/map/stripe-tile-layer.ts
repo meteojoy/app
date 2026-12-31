@@ -1,27 +1,29 @@
 import { TileLayer, type TileLayerProps } from '@deck.gl/geo-layers';
 import type { Manifest } from '@meteojoy/contracts';
-import type { RawLayer } from './frames';
+import type { RawLayer, WarningLayer } from './frames';
 import { HatchBitmapLayer } from './hatch-bitmap-layer';
-import { THUNDER_FROM } from './thunder';
 import type { TileCache } from './tile-cache';
-
-/** A zivatar esélye (%), ahonnan csíkozunk, és ahol a csíkozás a legerősebb. */
-const THUNDER_DOMAIN: [number, number] = [THUNDER_FROM, 50];
 
 type Tile = ImageBitmap | null;
 
-export interface ThunderTileLayerOptions {
+type StripeLayer = RawLayer | WarningLayer;
+
+export interface StripeTileLayerOptions {
+  id: string;
   tiles: Manifest['tiles'];
-  /** A két kocka zivatarrétege; ahol sehol nincs esély, a futás nem ír réteget. */
-  from: RawLayer | undefined;
-  to: RawLayer | undefined;
+  /** A két kocka rétege; ahol sehol nincs mit jelezni, a futás nem ír réteget. */
+  from: StripeLayer | undefined;
+  to: StripeLayer | undefined;
   mix: number;
   /** A következő kocka rétege, előtöltésre. */
-  prefetch: RawLayer | undefined;
+  prefetch: StripeLayer | undefined;
   cache: TileCache;
   /** Csupa nodata csempe a hiányzók helyére. */
   empty: HTMLCanvasElement;
+  /** Az érték (%), ahonnan csíkozunk, és ahol a csíkozás a legerősebb. */
+  domain: [number, number];
   stripe: [number, number, number];
+  slant?: number;
   loaded: number;
   onTileLoad: () => void;
   beforeId?: string;
@@ -29,12 +31,12 @@ export interface ThunderTileLayerOptions {
   shown: Map<string, readonly Tile[]>;
 }
 
-/** A zivatar esélye csíkozásként az index fölött; a csempéket ugyanúgy a `TileCache` adja. */
-export function thunderTileLayer(o: ThunderTileLayerOptions) {
+/** A zivatar esélye vagy a tevékenység figyelmeztetése csíkozásként az index fölött. */
+export function stripeTileLayer(o: StripeTileLayerOptions) {
   const layers = [o.from, o.to];
   const encoding = (o.from ?? o.to)?.encoding;
   const props: TileLayerProps<{ x: number; y: number; z: number }> & { beforeId?: string } = {
-    id: 'thunder',
+    id: o.id,
     data: null,
     beforeId: o.beforeId,
     minZoom: o.tiles.min_zoom,
@@ -66,8 +68,9 @@ export function thunderTileLayer(o: ThunderTileLayerOptions) {
         nodata: encoding.nodata,
         scale: encoding.scale,
         offset: encoding.offset,
-        domain: THUNDER_DOMAIN,
+        domain: o.domain,
         stripe: o.stripe,
+        slant: o.slant,
       });
     },
   };

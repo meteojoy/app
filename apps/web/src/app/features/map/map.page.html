@@ -45,6 +45,7 @@
           [activity]="activityName()"
           [uncertainty]="!!certainty()"
           [thunder]="!!thunder()"
+          [warning]="warning() && warningText()"
           [replacement]="replacement()?.id"
         />
         <mj-layer-selector [layers]="mapLayers()" [(visible)]="visibleLayers" />

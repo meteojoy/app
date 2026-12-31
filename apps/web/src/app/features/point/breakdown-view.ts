@@ -97,7 +97,11 @@ export function frameBreakdown(
     return step ? breakdown([step], step.index) : null;
   }
   const mean = values.get(`${activity}/day_mean`)?.[pack.days.indexOf(time.date)] ?? null;
-  const hours = steps.filter((s) => s.day === time.date);
+  // nem minden tevékenységnél számít minden világos lépés; ahol nem, ott a futás jelöli őket
+  const counted = values.get(`${activity}/counted`);
+  const lit = steps.filter((s) => s.day === time.date);
+  const high = lit.filter((s) => counted?.[s.k] !== 0);
+  const hours = high.length ? high : lit;
   return mean === null || !hours.length ? null : breakdown(hours, mean);
 }
 
