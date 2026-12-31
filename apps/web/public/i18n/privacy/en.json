@@ -1,6 +1,6 @@
 {
   "title": "Privacy notice",
-  "effective": "Effective: 29 December 2026",
+  "effective": "Effective: 31 December 2026",
   "sections": [
     {
       "title": "1. Who handles your data?",
@@ -63,6 +63,10 @@
             {
               "strong": "Time of sign-ins, IP address, browser type.",
               "text": "Needed to protect your account (legitimate interest, Article 6(1)(f)). We keep them until you sign out, or for 180 days after your last use; expired sign-ins are deleted daily."
+            },
+            {
+              "strong": "Premium access.",
+              "text": "If you receive Premium as a gift, we record that it is a gift, when you received it and until when it is valid. Needed to open the Premium parts for you (contract, Article 6(1)(b)). We keep it until you delete your account, even after it expires."
             },
             {
               "strong": "Observations.",

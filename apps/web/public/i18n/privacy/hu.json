@@ -1,6 +1,6 @@
 {
   "title": "Adatkezelési tájékoztató",
-  "effective": "Hatályos: 2026. december 29.",
+  "effective": "Hatályos: 2026. december 31.",
   "sections": [
     {
       "title": "1. Ki kezeli az adataidat?",
@@ -63,6 +63,10 @@
             {
               "strong": "Belépések ideje, IP-cím, böngésző típusa.",
               "text": "A fiók védelméhez kell. Jogalap: jogos érdek, 6. cikk (1) f). A kilépésig őrizzük, vagy az utolsó használat után 180 napig; a lejárt belépéseket naponta töröljük."
+            },
+            {
+              "strong": "Premium-hozzáférés.",
+              "text": "Ha ajándékba kapsz Premiumot, feljegyezzük, hogy ajándék, mikor kaptad és meddig érvényes. Ebből tudjuk, hogy megnyithatjuk neked a Premium részeit. Jogalap: szerződés, 6. cikk (1) b). A fiók törléséig őrizzük, a lejárata után is."
             },
             {
               "strong": "Észlelések.",
