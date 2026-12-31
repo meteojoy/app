@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.22.0...meteojoy-app-v0.23.0) (2026-12-31)
+
+
+### Features
+
+* days 6 to 15 open with Premium through signed file addresses ([fd6f01c](https://github.com/meteojoy/app/commit/fd6f01c00cd68a4830652d685735cd91c3aa00b8))
+
 ## [0.22.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.21.1...meteojoy-app-v0.22.0) (2026-12-31)
 
 
