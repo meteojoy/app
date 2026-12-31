@@ -108,14 +108,23 @@ export class Account {
 
   async observe(input: ObservationInput): Promise<void> {
     const saved = await this.post<Observation>('observations', input);
-    this.observed.update((all) => all && { observations: [saved, ...all.observations] });
+    this.change((all) => [saved, ...all]);
   }
 
   async forget(id: string): Promise<void> {
     await firstValueFrom(this.http.delete(`${API}observations/${id}`));
-    this.observed.update(
-      (all) => all && { observations: all.observations.filter((o) => o.id !== id) },
-    );
+    this.change((all) => all.filter((o) => o.id !== id));
+  }
+
+  /** A lista a már elmentett változás után; ha nincs betöltve, újra lekéri. */
+  private change(apply: (all: Observation[]) => Observation[]): void {
+    if (this.observed.hasValue()) {
+      const { observations } = this.observed.value();
+      this.observed.set({ observations: apply(observations) });
+    } else {
+      this.observed.set(undefined); // a folyamatban lévő kérés még a változás előtti listát hozná
+      this.observed.reload();
+    }
   }
 
   private post<T>(path: string, body: object): Promise<T> {
