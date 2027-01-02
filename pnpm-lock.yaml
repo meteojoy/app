@@ -320,8 +320,8 @@ importers:
         specifier: ~9.4.3
         version: 9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))
       '@deck.gl/geo-layers':
-        specifier: ~9.4.3
-        version: 9.4.3(02cf3b4afff2788ec607f432ad36319d)
+        specifier: ~10.0.0
+        version: 10.0.0(b280020f3da3d8415326cf6045532380)
       '@deck.gl/layers':
         specifier: ~9.4.3
         version: 9.4.3(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))
@@ -934,23 +934,23 @@ packages:
   '@deck.gl/core@9.4.3':
     resolution: {integrity: sha512-4jkcr+7LKD7fbC+XMDg85UE/HPy44aCqy8Im4rxTh2Tyyybwa6wSbQXXV4N2BzlHrANE6qLIIGOhfffyKlhD8Q==}
 
-  '@deck.gl/extensions@9.4.2':
-    resolution: {integrity: sha512-k3GHaQBGW1MJe5COZe8hlgi1/2AGsQYX/sebQRrP4h3/DJiVBVNX3XQw+giGgceU8EL/IbfhO0C84+YswqCOFg==}
+  '@deck.gl/extensions@10.0.0':
+    resolution: {integrity: sha512-A444R1P43Oz6kXwypyM3jBIBG//7XiN08Gmfec6vpVERmCJ2BqRqGta8riWSUMvAjjqumx0LHev+ZSNCN0aAXA==}
     peerDependencies:
-      '@deck.gl/core': ~9.4.0
-      '@luma.gl/core': ~9.4.0
-      '@luma.gl/engine': ~9.4.0
+      '@deck.gl/core': ~10.0.0
+      '@luma.gl/core': ~10.0.7
+      '@luma.gl/engine': ~10.0.7
 
-  '@deck.gl/geo-layers@9.4.3':
-    resolution: {integrity: sha512-VPfqrjlTP3QrlWuMRW5jItB8bHVbEf82XgqcR7Dx0JPaeLOzQj3b0GL091nP6YhonS8LwnO0XFbqoA81pqTVXA==}
+  '@deck.gl/geo-layers@10.0.0':
+    resolution: {integrity: sha512-npRPr9BEOgsPF8vk8qwITZ7jSXheH/kM1ZlNuJtEKBpzYvJIFH0D7UCZIQ5XMyZQtJ5yuwG9IKpaXRAgMtrCcA==}
     peerDependencies:
-      '@deck.gl/core': ~9.4.0
-      '@deck.gl/extensions': ~9.4.0
-      '@deck.gl/layers': ~9.4.0
-      '@deck.gl/mesh-layers': ~9.4.0
-      '@loaders.gl/core': ^4.4.3
-      '@luma.gl/core': ~9.4.0
-      '@luma.gl/engine': ~9.4.0
+      '@deck.gl/core': ~10.0.0
+      '@deck.gl/extensions': ~10.0.0
+      '@deck.gl/layers': ~10.0.0
+      '@deck.gl/mesh-layers': ~10.0.0
+      '@loaders.gl/core': ~5.0.10
+      '@luma.gl/core': ~10.0.7
+      '@luma.gl/engine': ~10.0.7
 
   '@deck.gl/layers@9.4.3':
     resolution: {integrity: sha512-KfBo3JECUK2KGtqg5wLT7BOKU12835L6gBUMDzwspDE566suXRDmmtCK9+M+uBqOGCmhMI9vou3rB666+9I71A==}
@@ -967,14 +967,13 @@ packages:
       '@luma.gl/core': ~9.4.0
       '@math.gl/web-mercator': ^4.1.0
 
-  '@deck.gl/mesh-layers@9.4.2':
-    resolution: {integrity: sha512-wfmEHJNc5F4E3xe3vn2Y5Bu+mL3tNvjOO6DbZ0G1+Tr3j9IOtwf4LAB94QEXzcpd6g33ngk9Jymt239qj3U+cw==}
+  '@deck.gl/mesh-layers@10.0.0':
+    resolution: {integrity: sha512-KTIgbf7rCQ+kaoQmroJOtezrbITdYTgjyWT0a4ZHElCoBvjB4MkjaRpqIaQ2THnGuFOfwyfIGvLlbsJMIq0qmA==}
     peerDependencies:
-      '@deck.gl/core': ~9.4.0
-      '@luma.gl/core': ~9.4.0
-      '@luma.gl/engine': ~9.4.0
-      '@luma.gl/gltf': ~9.4.0
-      '@luma.gl/shadertools': ~9.4.0
+      '@deck.gl/core': ~10.0.0
+      '@luma.gl/core': ~10.0.7
+      '@luma.gl/engine': ~10.0.7
+      '@luma.gl/shaders': ~10.0.7
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
@@ -1799,145 +1798,132 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@loaders.gl/3d-tiles@4.5.5':
-    resolution: {integrity: sha512-EMDjCnd9i0mHw9hZQJnqmghQQ+CzecYa6d6UvvB3zTmcpiCmvVj8V6yw5CTY+DmtBU2cSXKcOK4PG1ZWgmdy8w==}
+  '@loaders.gl/archives@5.0.11':
+    resolution: {integrity: sha512-ynwS8tmDAczCRfgtpZhmNRPMHzjlFz+PqeZpC7ZID/eT7GcD9VubvuIWegtruHqHroMmW6FandIGhGISSIol3w==}
     peerDependencies:
-      '@loaders.gl/core': ~4.5.0
+      '@loaders.gl/core': ~5.0.0-alpha.0
 
-  '@loaders.gl/compression@4.5.5':
-    resolution: {integrity: sha512-oUoGQzYZK6KGqAxe/PQfk/cB7vQpyVfF3YEqniynvs72CDQ3JN3ZsdMPnyiAN+ssfm9nYeMP7UVW/FBtSWHi5w==}
+  '@loaders.gl/compression@5.0.11':
+    resolution: {integrity: sha512-8zFXlkduRPLyyPqTRdMcfu6LSW8BlfFHo9SKg7IM05Ty0ryQifbUyMAHFFIYvmkBWPXqMUB+wPSXWMa+j5Y1xA==}
     peerDependencies:
-      '@loaders.gl/core': ~4.5.0
-
-  '@loaders.gl/core@4.4.5':
-    resolution: {integrity: sha512-hlpE200MinDAyU0kMjEM4yk+0TDxiB9nT+GcwOCrXc7buE0e0YwTn+Ynz2Q85dwDKvJZw3kNHTTBGvQwq9533A==}
+      '@loaders.gl/core': ~5.0.0-alpha.0
+      brotli: ^1.3.2
+      fzstd: 0.1.1
+      hysnappy: ^1.1.1
+      lz4js: ^0.2.0
+      pako: ^2.1.0
+      snappyjs: ^0.6.1
+      zstd-codec: ^0.1
+    peerDependenciesMeta:
+      brotli:
+        optional: true
+      fzstd:
+        optional: true
+      hysnappy:
+        optional: true
+      lz4js:
+        optional: true
+      pako:
+        optional: true
+      snappyjs:
+        optional: true
+      zstd-codec:
+        optional: true
 
   '@loaders.gl/core@4.5.5':
     resolution: {integrity: sha512-rmmYdPhB62htKWYDo2Ov8yRcZG2/NwBGnoidQMEnVTGfx6FX/1qkTU48+0DToxnLhJTnDjzDw+1J66bekWdZ/A==}
 
-  '@loaders.gl/crypto@4.5.5':
-    resolution: {integrity: sha512-EdgdzqeC1O4yoHX/ZnkXMkkkW7mbg5K8VRuFtuAfj8Bbkiqhg/XLjti5iUKTtiVpwVa15v692gjkK+JXstLf/w==}
+  '@loaders.gl/core@5.0.11':
+    resolution: {integrity: sha512-LLjNAyzYyckFH2R2sCnn1uey66xZC8TqbH39yUJkZIDkJTF83B9UJVzm/2y7PmlKNJPcxToz1uLOqKU6HuR4gw==}
     peerDependencies:
-      '@loaders.gl/core': ~4.5.0
+      sharp: ^0.35.5
+    peerDependenciesMeta:
+      sharp:
+        optional: true
 
-  '@loaders.gl/draco@4.4.5':
-    resolution: {integrity: sha512-J4DuzoUQNJhjxmErCArF5J1PC0LCMbhPkY/YdkTaDmUwxSQdh1M/VWg85AXKLAxUiwGkhmC8AUUaSyPxTpCUrQ==}
+  '@loaders.gl/crypto@5.0.11':
+    resolution: {integrity: sha512-mxnmpdRjZ66n0t9E7AGFv+E/x/qTlI/FqGhp5LRdrVw+JfhKtZmYfEcOGC1qYPRDzr1c0Q1Je4c/UWYNjTiEtQ==}
     peerDependencies:
-      '@loaders.gl/core': ~4.4.0
+      '@loaders.gl/core': ~5.0.0-alpha.0
 
-  '@loaders.gl/draco@4.5.5':
-    resolution: {integrity: sha512-7UfmSv/OUKqX0Az38O0jILxPkzxkxwXIngRVJFncUHCj2VyPKRhFfyZ4o3lslDQXxHRw7pEL5NMIEphbjay7HQ==}
+  '@loaders.gl/documents@5.0.11':
+    resolution: {integrity: sha512-exgODyqISITnotplHqYGFuV2Br5UHU98fmZkVOo5k+OGvJXyHnAKzzPyCz0/gPLO9Dl0H06fhljLlgoNZfGFIg==}
     peerDependencies:
-      '@loaders.gl/core': ~4.5.0
-
-  '@loaders.gl/geoarrow@4.5.5':
-    resolution: {integrity: sha512-NZQsOtEvK88WAoUZaF5Aj3ie0fTKd9HGBieEAm8IefDAI2Di4BKmVOJxGs32fDkzw+wh/4JOu41M598Wh8c2rA==}
-    peerDependencies:
-      '@loaders.gl/core': ~4.5.0
-
-  '@loaders.gl/gis@4.5.5':
-    resolution: {integrity: sha512-c5Eqzd2fCPkQvtOUIm5kU244gkzL1VyQlQM7Z6JvalzWDBWZcdVkxl8DQrlLsFnQ51PaV92O8IAmT4bmibE5hA==}
-    peerDependencies:
-      '@loaders.gl/core': ~4.5.0
-
-  '@loaders.gl/gltf@4.4.5':
-    resolution: {integrity: sha512-YIhgeoDYdRbfXQS+cpRWYbiRiiaajF5UCqpEoFpDEpOpcW6pKC2sfp5vZ1LiUIXu2CVv/HFJaDeLuQjeX5uVlQ==}
-    peerDependencies:
-      '@loaders.gl/core': ~4.4.0
-
-  '@loaders.gl/gltf@4.5.5':
-    resolution: {integrity: sha512-cmkHAfPKeP10lq6Rq2n/YWx3lRX/k33m+TCdIxL2f/OClNTVSgv8oAvYSLjU5liBEsB7pCsOzZ/Yec5kMzymnA==}
-    peerDependencies:
-      '@loaders.gl/core': ~4.5.0
-
-  '@loaders.gl/images@4.4.5':
-    resolution: {integrity: sha512-7/odHt5n67OVLHelTm1euNNw5gCwycezQI7Wg3NBUg7q3bHWmTPY++Z4uz2egiuzJNY3GLegfg8AI1c3fD64Jw==}
-    peerDependencies:
-      '@loaders.gl/core': ~4.4.0
+      '@loaders.gl/core': ~5.0.0-alpha.0
 
   '@loaders.gl/images@4.5.5':
     resolution: {integrity: sha512-j5vIuhVTCbXWdwixEfFp51tIZkVLNmhMDpgqkT9hap+7lKrDXZnwwuoluJORABODIblLpNoQcdHhJzN+amu6pw==}
     peerDependencies:
       '@loaders.gl/core': ~4.5.0
 
-  '@loaders.gl/loader-utils@4.4.5':
-    resolution: {integrity: sha512-c4h2RUMEru+hbfvgZEIy5cLQKyQka2TPQZW/2Wy+yIPr3FU7RKwfp+vLwIfir6Xkdn2zniWyWretZwE02aY/Ug==}
+  '@loaders.gl/images@5.0.11':
+    resolution: {integrity: sha512-2mp9irkktZt1bwx0hbC9johrdd+MMVR3OZESAUiEMwt7c1d6XVoAI5JUazcFvK1+zegPhAqH2p6KmYzlv/HHvw==}
+    peerDependencies:
+      '@loaders.gl/core': ~5.0.0-alpha.0
+      texture-compressor: ^1.0.2
+    peerDependenciesMeta:
+      texture-compressor:
+        optional: true
 
   '@loaders.gl/loader-utils@4.5.5':
     resolution: {integrity: sha512-1h7hT3RwOvNCtJGlkk6ilvn4dracXgDiv4S2pDsbeNMQ4MxnnOjM+GqXN3mXSYsKq1xz4g3j1n43TCQ5MjxJsg==}
 
-  '@loaders.gl/math@4.5.5':
-    resolution: {integrity: sha512-MxIp9qGTIKw4pddp0bd0Wj0Yc2CmqxveLiMpso2ABVv5VqhaE0q3mEsDoT9vR5kftPrO0ao9yolaTveo00KX7g==}
+  '@loaders.gl/ogc@5.0.11':
+    resolution: {integrity: sha512-DMjxKDle5kRKMLoRhP4JtZgKvMs3+heeH6dHD0Jq0JGniN1g/Lg72OkmxaTI2rBxMt7PjQHXDhmW0IiS+Mg+EA==}
     peerDependencies:
-      '@loaders.gl/core': ~4.5.0
+      '@loaders.gl/core': ~5.0.0-alpha.0
+      apache-arrow: '>= 17.0.0'
 
-  '@loaders.gl/mvt@4.5.5':
-    resolution: {integrity: sha512-aHeKO54u15DfQMK65JGYR1BqKtUoD4NY6QZDXCPV7kGrjiWlkxxRNFZBBj7iBbAbiPhCLLaBpFjAe1m0pUN/Aw==}
+  '@loaders.gl/pointclouds@5.0.11':
+    resolution: {integrity: sha512-5jpm2yDgLByMJYsynEsQ0Hfi4VePbOwXyaOcduHXDMZImV9SL1nyb3nCesfZ+ftVm7o7TJcWnIvx3yGem81wdg==}
     peerDependencies:
-      '@loaders.gl/core': ~4.5.0
+      '@loaders.gl/core': ~5.0.0-alpha.0
 
-  '@loaders.gl/schema-utils@4.4.5':
-    resolution: {integrity: sha512-vi6AROLWvoLIN609tVmchwotTaHK5rHv8SWjoVUWLhPCXmIc9npz0rCl7NJScCgr7UjYifZG1rWOnrAxaYTlyA==}
+  '@loaders.gl/raster@5.0.11':
+    resolution: {integrity: sha512-1qE3ss0mY5Q2ryw4QnJXedl3nJI0+Cmj6PWsgTq8OWGwd2xAL2mytfpl6AokxuHXbB6KQX+b9z5j1w4p1r9KCA==}
     peerDependencies:
-      '@loaders.gl/core': ~4.4.0
+      '@loaders.gl/core': ~5.0.0-alpha.0
+      apache-arrow: '>= 17.0.0'
+      geotiff: ^2.1.0
+      lerc: ^4.2.0
+    peerDependenciesMeta:
+      geotiff:
+        optional: true
+      lerc:
+        optional: true
+
+  '@loaders.gl/scene@5.0.11':
+    resolution: {integrity: sha512-fFK4s3Qk77zTN+KHI2dosNcavSPF3Oy7xdfpApSbEt0zyt7OL7HXLFwsaCETTX+GiiPmoVDs1jRsEj9pCUUJaw==}
+    peerDependencies:
+      '@loaders.gl/core': ~5.0.0-alpha.0
+      apache-arrow: '>= 17.0.0'
 
   '@loaders.gl/schema-utils@4.5.5':
     resolution: {integrity: sha512-D4OHcJx6Sh0Mn9jcjwlgKIYxSHf28YbjN+POE+8VOrI27NlUcOc2bwlfb8inmDOwStuXadWh2hkxUCWW9Q1qZA==}
     peerDependencies:
       '@loaders.gl/core': ~4.5.0
 
-  '@loaders.gl/schema@4.4.5':
-    resolution: {integrity: sha512-q2XNquegw+hX+ZEshacKYL/+FKBUIS5FHA+2Ft3JWmcNiR6umGnYCdXQhDcFCqAm8Ks87fMCV+z/zTloxaIZgQ==}
-
   '@loaders.gl/schema@4.5.5':
     resolution: {integrity: sha512-k648CEUf0lwTuYc7WxLXhA1RHYCo15S5GeWIQ2QYq5lkKQmCAWc4KJZ4lkxBoPPunVNj1PW0At5lLKkQr7vNHQ==}
 
-  '@loaders.gl/terrain@4.5.5':
-    resolution: {integrity: sha512-Ng3WJhV4XDBkpEdmWoewn9nJdGv0nXqcvNdvPl2531/NgCkg7igzVYAWMcy8rgBXBJvSRpUlplLtIUmg7Zdj7g==}
+  '@loaders.gl/tables@5.0.11':
+    resolution: {integrity: sha512-olGmzMveGHlQ6XcCTx+16Qo4m7XvABZUGw2DHz7/RzRy5yysTMzQ9CoaLwPZtQJshiFuxdNVKEjv+Af/0S+vuw==}
     peerDependencies:
-      '@loaders.gl/core': ~4.5.0
+      '@loaders.gl/core': ~5.0.0-alpha.0
 
-  '@loaders.gl/textures@4.4.5':
-    resolution: {integrity: sha512-zB9xMIKiU3tQN6q5/A6yaXw/DbodA+bqMDTVu7pzk4lw4zcBwWiGtD5LV0QjgtlTj2ZnwV8cCd1rYk9bwiX2Bw==}
+  '@loaders.gl/tiles-3d@5.0.11':
+    resolution: {integrity: sha512-dkkWXRrMBjcGroWwz+is/P/BItgLQzXikdfH7TvraC0L/iXo+sT5KFFsMUsJg2ATGSO8fddx82o+c5ihZJ9uGQ==}
     peerDependencies:
-      '@loaders.gl/core': ~4.4.0
+      '@loaders.gl/core': ~5.0.0-alpha.0
+      apache-arrow: '>= 17.0.0'
 
-  '@loaders.gl/textures@4.5.5':
-    resolution: {integrity: sha512-k3ePmT+BXVXdfiXqtcMNAScDn0sYC3EffVJjSZb1L0JL7qhHIjHCXg84lXubh4kdPXhafgjdBL6GK5A8hLvGoQ==}
+  '@loaders.gl/tiles@5.0.11':
+    resolution: {integrity: sha512-Yd/gUZUxYZVglvIqvZXrl6/N/uCnwMOcilCtLMRBC3AqEIP3GDfKXaPoWpWfuHuamlaHi0LBRmZMcfHhWVwcIQ==}
     peerDependencies:
-      '@loaders.gl/core': ~4.5.0
-      texture-compressor: ^1.0.2
-    peerDependenciesMeta:
-      texture-compressor:
-        optional: true
-
-  '@loaders.gl/tiles@4.5.5':
-    resolution: {integrity: sha512-dCs1GEyCVwNC0zTM0VmG2DdI9gN5ocUtVEdCEFs1Pk6A38wUh1HdZPwDU2OSOZx4nmsnhV0fisdHODujePmVpg==}
-    peerDependencies:
-      '@loaders.gl/core': ~4.5.0
-
-  '@loaders.gl/wms@4.5.5':
-    resolution: {integrity: sha512-4elYmVdbYKMEs/P9St1SuebFDnLtmonZVoXb+osYCwjxMfHKXtXnLkWGHqZ483c9nYunlgs72wcqUYF6DVMW+Q==}
-    peerDependencies:
-      '@loaders.gl/core': ~4.5.0
-
-  '@loaders.gl/worker-utils@4.4.5':
-    resolution: {integrity: sha512-ZQDoM6f/HpZ3Lzj6vjtPHXSvi+cUK0QG7yJz+MKWAokmeWa98WMZwswS8zkn/qNkY95rLcxh66N4Sl96+7hqAQ==}
-    peerDependencies:
-      '@loaders.gl/core': ~4.4.0
+      '@loaders.gl/core': ~5.0.0-alpha.0
 
   '@loaders.gl/worker-utils@4.5.5':
     resolution: {integrity: sha512-IhVpLnscy8qb96KP5MTaqK5I/5Pgofw8H5+Zszo2/hl9K1OM0nKOYaYUybe9lasEQQLNwwtSWBe8PU48RZOFUA==}
-    peerDependencies:
-      '@loaders.gl/core': ~4.5.0
-
-  '@loaders.gl/xml@4.5.5':
-    resolution: {integrity: sha512-kTJvLYih1AzGS+132iaYJVa29butjBWoXGSPssTZ+UFvJSFOcklYpnoOMCENPUX1Vbj92KRgT/tGirsLcASFKA==}
-    peerDependencies:
-      '@loaders.gl/core': ~4.5.0
-
-  '@loaders.gl/zip@4.5.5':
-    resolution: {integrity: sha512-O5qZFZ9sCudXG8VXXxZEfvlmHzMeng1t5Aoaqo2QhzoMWLKGY7e2kNauEI+c4nk4N1OHx4+JwitILiBXgXiGDQ==}
     peerDependencies:
       '@loaders.gl/core': ~4.5.0
 
@@ -1954,13 +1940,6 @@ packages:
       '@luma.gl/core': ~9.4.0 || ~9.4.3-beta.1
       '@luma.gl/shadertools': ~9.4.0 || ~9.4.3-beta.1
 
-  '@luma.gl/gltf@9.4.2':
-    resolution: {integrity: sha512-086JqT2piej2S0+P2cvMbB0Chlzz/siXm5Pydv7BcVX2yX+TCJuSowU3zl/6yDE6z6zcVcnuWoiHbvUj9EO2FQ==}
-    peerDependencies:
-      '@luma.gl/core': ~9.4.0
-      '@luma.gl/engine': ~9.4.0
-      '@luma.gl/shadertools': ~9.4.0
-
   '@luma.gl/gpgpu@9.4.2':
     resolution: {integrity: sha512-LoEqoViPZqMHqQzvq/txFuOLsxI6sn8xmv+IZyovRFBqcWaV184PE/8Ieufww0pjVyJMfubhUCQmGuGrOME8oA==}
     peerDependencies:
@@ -1968,6 +1947,22 @@ packages:
       '@luma.gl/engine': ~9.4.0
       '@luma.gl/shadertools': ~9.4.0
       '@luma.gl/webgpu': ~9.4.0
+
+  '@luma.gl/graph@10.0.7':
+    resolution: {integrity: sha512-P8RYQvE0+BTLUdBuzHbHzAwAZAYaP5Vs9PTvdbnxhXyTmOXe//cDAXUX1OR+LXXH7rJTpzvYIPrYKbFqiW5lAg==}
+    peerDependencies:
+      '@luma.gl/core': ~10.0.7
+      '@luma.gl/shaders': ~10.0.7
+      apache-arrow: '>=17.0.0'
+      ml-matrix: ^6.12.1
+    peerDependenciesMeta:
+      apache-arrow:
+        optional: true
+      ml-matrix:
+        optional: true
+
+  '@luma.gl/shaders@10.0.7':
+    resolution: {integrity: sha512-21TP8MMR9eG5iBmOSQx7MuyqGudK0OzyGRXmZR5HSg/x/+eLxXhZsC5bu2RkQgs5mjTgLPIBq9d7E/Y7O1zcoA==}
 
   '@luma.gl/shadertools@9.4.2':
     resolution: {integrity: sha512-0/6pLZSfnQnvcWdYePKKSwVet+gFtAAnKeGXNfxpgp3I8E3WsF/SbD6oEzgU7jdnRqONwGsoACWNpQHO0zZvIQ==}
@@ -1992,9 +1987,6 @@ packages:
   '@mapbox/martini@0.2.0':
     resolution: {integrity: sha512-7hFhtkb0KTLEls+TRw/rWayq5EeHtTaErgm/NskVoXmtgAQu/9D299aeyj6mzAR/6XUnYRp2lU+4IcrYRFjVsQ==}
 
-  '@mapbox/point-geometry@0.1.0':
-    resolution: {integrity: sha512-6j56HdLTwWGO0fJPlrZtdU/B13q8Uwmo18Ck2GnGgN9PCFyKTZ3UbXeEdRFh18i9XQ92eH2VdtpJHpBD3aripQ==}
-
   '@mapbox/point-geometry@1.1.0':
     resolution: {integrity: sha512-YGcBz1cg4ATXDCM/71L9xveh4dynfGmcLDqufR+nQQy3fKwsAZsWd/x4621/6uJaeB9mwOHE6hPeDgXz9uViUQ==}
 
@@ -2006,9 +1998,6 @@ packages:
 
   '@mapbox/unitbezier@1.0.0':
     resolution: {integrity: sha512-fqd515fjBmANKGGsQ286E2Wvj/XvDFpGzwJxq4CI6jMQue6Oy04uCKp+JWKF00xRTmk6cEu1jPJ9p3xqH8YWqQ==}
-
-  '@mapbox/vector-tile@1.3.1':
-    resolution: {integrity: sha512-MCEddb8u44/xfQ3oD+Srl/tNcQoqTw3goGk2oLsrFxOTc3dUp+kAnby3PvAeeBYSMSjSPD1nd1AJA6W49WnoUw==}
 
   '@mapbox/vector-tile@2.0.5':
     resolution: {integrity: sha512-pXj8m7KTsqZt+1jsE0xIpGvqTSbblfkuEJL/NJmNePMtEwxO8V3XMDo9WMSfDeqHvCtBI9Lmt4mGcGR10zecmw==}
@@ -2027,23 +2016,61 @@ packages:
   '@maplibre/mlt@1.4.0':
     resolution: {integrity: sha512-kDjapA8mGAkSAAZr+ZF875w38PdJg7xS79oEADD7S/QdXELmd4hNHgZR/o5WRkWLBgWjKHJdHj/yRyYmU9Inbg==}
 
+  '@maplibre/mlt@1.6.1':
+    resolution: {integrity: sha512-694WeDCy2pqlrbgY6wjNLz+IUzkgOUi/2xfDhoXWXTMciiSPBS+Q7g/KNZpNwg1pJlJe12dMQ9IWMHiPugRb8g==}
+
   '@maplibre/vt-pbf@4.3.3':
     resolution: {integrity: sha512-dEe5XUd64RQbxNxy2OzIkJnwNDWjVmSXjCd0A7zLirm7QJ/WWbmtDFIkfsiM4yt1cplqzG6oSivRYeWx1SM1yg==}
 
   '@math.gl/core@4.1.1':
     resolution: {integrity: sha512-8n6D+qHxydIfwS9+4d6vib70KfzjBjbh5XtkCu/NTF1s4tAoMz+WNNbExpcLhT56NzQbvqvKb54ud3w2+oQ+mA==}
 
-  '@math.gl/culling@4.1.1':
-    resolution: {integrity: sha512-1MEVDsJuCxRh4OXktmZKBwILDVgWdTJpic+axR7fzaPSQAuMElX8NU1C6fWbPj8fZa/ocsrD3E/1sCQZRe9eUQ==}
+  '@math.gl/core@5.0.7':
+    resolution: {integrity: sha512-Rbtek5win1CiE1LofI1NxkWwfYw67si7Eql5TLFnJRBZf94m+KWiI1XJo3JtwXu+Vo5v8nVrvUku/kfi9sCLlA==}
+    peerDependencies:
+      apache-arrow: '>=17.0.0'
+    peerDependenciesMeta:
+      apache-arrow:
+        optional: true
 
-  '@math.gl/geospatial@4.1.1':
-    resolution: {integrity: sha512-5hVfiS4nwUUtPmZ8L6jvuUeq+jyqLz/Z+6/KDUdtrw2GZRKgsqtAxM4E3qj/tGWdGXgxna9SgopvCVLZhi41Sw==}
+  '@math.gl/dggs@5.0.7':
+    resolution: {integrity: sha512-GK/ZRLy9W4KowHAMRGrw9FDDcOuSaYubY7ENIiLpnyoNMHozo2JDrwqU+icqTTwMYwfUw3pNutz/JAdiNGpJJg==}
+
+  '@math.gl/earth@5.0.7':
+    resolution: {integrity: sha512-5BsRPBk3X0orzcete5O0r5HlQRtMXnpOzLvjHLVtkxpXfIH0IsmwDf4BAmTUh8nDf7CAEicm/uvdGMtcy/JKNA==}
+
+  '@math.gl/geometry@5.0.7':
+    resolution: {integrity: sha512-fT+ju6JiMPoRCHKRRrhBFiOr7ghS9hDiRZV9zzasyEf0pXoOo9SPLN5wyIGMzgLpG1XNrZlOnkv/0icbc8XI4g==}
+    peerDependencies:
+      apache-arrow: '>=17.0.0'
+    peerDependenciesMeta:
+      apache-arrow:
+        optional: true
+
+  '@math.gl/geospatial@5.0.7':
+    resolution: {integrity: sha512-+tk1SVTMxJUZfirfWSOVT0tk5wxSm6Su/rbhJFd/9SD/HPtTtneSt6HEq7euLUWHAD5ykOyG6yQ7WByEDssunQ==}
+    peerDependencies:
+      apache-arrow: '>=17.0.0'
+    peerDependenciesMeta:
+      apache-arrow:
+        optional: true
 
   '@math.gl/polygon@4.1.1':
     resolution: {integrity: sha512-dfsCk0r3lt2pRJfFMOsWZDZFXscafQHCoVp+l+n86vphHcyK8DL3UdMiEAz45WcYapFKApBv78x3/luwtUMIyg==}
 
+  '@math.gl/sql@5.0.7':
+    resolution: {integrity: sha512-9v86xBoeqz/NwenQj554hODrA3Km4z8xWluvjwMAv3zb5/rgNGV5aHIoxJlrKzPsp6HYo1XnVQjOEuAQQvL+yw==}
+    peerDependencies:
+      apache-arrow: '>=17.0.0'
+    peerDependenciesMeta:
+      apache-arrow:
+        optional: true
+
   '@math.gl/sun@4.1.1':
     resolution: {integrity: sha512-gASn1ciqfz3Ifn0awIQswuLpXTSCNwMzudBPQviMvXn0Hc8oYpyG3lgKqMhwttCp4YzblNDTSN916PufbXCHWQ==}
+
+  '@math.gl/tasks@5.0.7':
+    resolution: {integrity: sha512-Bbc5lB4RT6zaHVRy0W3hG4Fw0CuZEeo18CHA/6jSdK/DfcFPuesUmfwDDhyDlyGy7GZpP3hWn1Y6fi35ps3R0A==}
 
   '@math.gl/types@4.1.1':
     resolution: {integrity: sha512-0hmpCha+a5KX69U642L5NxNgw1CnetfvhzMiktIX4BJpM9unesbU8v2TWvEa9GMrhuMduHWw9JoPWvjyQ4T/dQ==}
@@ -2335,9 +2362,6 @@ packages:
   '@noble/hashes@2.5.1':
     resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
     engines: {node: '>= 20.19.0'}
-
-  '@nodable/entities@3.1.0':
-    resolution: {integrity: sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==}
 
   '@oxc-parser/binding-android-arm-eabi@0.158.0':
     resolution: {integrity: sha512-eZ4sHtg/u9mzPaRPWXZ7MmJ3tSFYPDCoDrnAJEXBOIQfdAy0TnzlaJx7nq0HZwE8DkYLQg6GqGZlcjaJrnijKg==}
@@ -2713,6 +2737,9 @@ packages:
   '@parcel/watcher@2.6.0':
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
+
+  '@petamoriken/float16@3.9.3':
+    resolution: {integrity: sha512-8awtpHXCx/bNpFt4mt2xdkgtgVvKqty8VbjHI/WWWQuEw+KLzFot3f4+LkQY9YmOtq7A5GdOnqoIC8Pdygjk2g==}
 
   '@playwright/test@1.66.1':
     resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
@@ -3090,38 +3117,14 @@ packages:
   '@tokenizer/token@0.3.0':
     resolution: {integrity: sha512-OvjF+z51L3ov0OyAU0duzsYuvO01PH7x4t6DJx+guahgTnBHkhJdG7soQeTSFLWN3efnHyibZ4Z8l2EuWwJN3A==}
 
-  '@turf/boolean-clockwise@5.1.5':
-    resolution: {integrity: sha512-FqbmEEOJ4rU4/2t7FKx0HUWmjFEVqR+NJrFP7ymGSjja2SQ7Q91nnBihGuT+yuHHl6ElMjQ3ttsB/eTmyCycxA==}
-
-  '@turf/clone@5.1.5':
-    resolution: {integrity: sha512-//pITsQ8xUdcQ9pVb4JqXiSqG4dos5Q9N4sYFoWghX21tfOV2dhc5TGqYOhnHrQS7RiKQL1vQ48kIK34gQ5oRg==}
-
-  '@turf/helpers@5.1.5':
-    resolution: {integrity: sha512-/lF+JR+qNDHZ8bF9d+Cp58nxtZWJ3sqFe6n3u3Vpj+/0cqkjk4nXKYBSY0azm+GIYB5mWKxUXvuP/m0ZnKj1bw==}
-
-  '@turf/invariant@5.2.0':
-    resolution: {integrity: sha512-28RCBGvCYsajVkw2EydpzLdcYyhSA77LovuOvgCJplJWaNVyJYH6BOR3HR9w50MEkPqb/Vc/jdo6I6ermlRtQA==}
-
-  '@turf/meta@5.2.0':
-    resolution: {integrity: sha512-ZjQ3Ii62X9FjnK4hhdsbT+64AYRpaI8XMBMcyftEOGSmPMUVnkbvuv3C9geuElAXfQU7Zk1oWGOcrGOD9zr78Q==}
-
-  '@turf/rewind@5.1.5':
-    resolution: {integrity: sha512-Gdem7JXNu+G4hMllQHXRFRihJl3+pNl7qY+l4qhQFxq+hiU1cQoVFnyoleIqWKIrdK/i2YubaSwc3SCM7N5mMw==}
-
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
-
-  '@types/brotli@1.3.5':
-    resolution: {integrity: sha512-9xoNr+bcxT236/7ZgcWw/6Pb2RRetE13p4bFy1xYSckKwyOiRfmInay8baUWZgH7/284Wl6IPe7+nOI9+OQg/A==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
   '@types/cookiejar@2.1.5':
     resolution: {integrity: sha512-he+DHOWReW0nghN24E1WUqM0efK4kI9oTqDm6XmK8ZPe2djZ90BSNdGnIyCLzCPw7/pogPlGbzI2wHGGmi4O/Q==}
-
-  '@types/crypto-js@4.2.2':
-    resolution: {integrity: sha512-sDOLlVbHhXpAUAL0YHDUUwDZf3iN4Bwi4W6a0W0b+QcAezUbRtH4FVb+9J4h+XFPW7l/gQ9F8qC7P+Ec4k8QVQ==}
 
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
@@ -3164,9 +3167,6 @@ packages:
 
   '@types/offscreencanvas@2019.7.3':
     resolution: {integrity: sha512-ieXiYmgSRXUDeOntE1InxjWyvEelZGP63M+cGuquuRLuIKKT1osnkXjxev9B7d1nXSug5vpunx+gNlbVxMlC9A==}
-
-  '@types/pako@1.0.7':
-    resolution: {integrity: sha512-YBtzT2ztNF6R/9+UXj2wTGFnC9NklAnASt3sC0h2m1bbH7G6FyBIkt4AN8ThZpNfxUo1b2iMVO0UawiJymEt8A==}
 
   '@types/pg-copy-streams@1.2.5':
     resolution: {integrity: sha512-7D6/GYW2uHIaVU6S/5omI+6RZnwlZBpLQDZAH83xX1rjxAOK0f6/deKyyUTewxqts145VIGn6XWYz1YGf50G5g==}
@@ -3366,6 +3366,9 @@ packages:
   a5-js@0.10.1:
     resolution: {integrity: sha512-UeTPtqZzXpDBLX0sm9GaUXArwHntBGQ9M1Bh7rB/wjibQEOmvaq5amgJKc4xf0A9GO9JgFhHRvlvdCeiav2+/g==}
 
+  a5-js@1.0.0:
+    resolution: {integrity: sha512-32CLrp3WpIkETZVVLuBB0zHK1eICxQkKtgUN433F/0MfgEnr3BqIoFXshmthoL+ECwNrUHfL3JG/0tpM7h6awQ==}
+
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
     peerDependencies:
@@ -3429,18 +3432,12 @@ packages:
     resolution: {integrity: sha512-KwIVkfFfJSSzBmZhDGuTmkhWqTdyB5oNVzzznBJbBZ5bZtHiqSrcugRF0RKJKT4Ss3d7ZrcjnlFVDlQNmtWfWw==}
     engines: {node: '>=14'}
 
-  anynum@1.0.1:
-    resolution: {integrity: sha512-N6//FLET/tXYNM/F6ABca1oH6fWB+KlTt909Le28WMDBk8oaT4vY17DCrwg2MvmuqUKt3Ni4N5dGJ/EoBgcO6A==}
-
   apache-arrow@21.2.0:
     resolution: {integrity: sha512-Hxe6Agq26gQOM954qpzYSllJBPJl+e16U5CkfuMUhLrNba+5nKkttIVlflaovN6oaTratqMGAO8H5u/aNhmHWQ==}
     hasBin: true
 
   append-field@1.0.0:
     resolution: {integrity: sha512-klpgFSWLW1ZEs8svjfb7g4qWY0YS5imI82dTg+QahUvJ8YqAY0P10Uk8tTyh9ZGuYEZEMaeJYCF5BFuX552hsw==}
-
-  argparse@1.0.10:
-    resolution: {integrity: sha512-o5Roy6tNG4SL/FOkCAN6RzjiakZS25RLYFrcMttJqbdd8BWrnA+fGz57iN5Pb06pvBGvl5gQ0B48dJlslXvoTg==}
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
@@ -3468,6 +3465,9 @@ packages:
 
   ast-v8-to-istanbul@1.0.8:
     resolution: {integrity: sha512-lPdpagk13ANXV+HClJEpCZM7kUsl5XcvgqKzZhaj6Ve1ZFICcY2sGhAN1n1vT0tML6EclT7bfVgTxqL57Gkpow==}
+
+  astronomy-engine@2.1.19:
+    resolution: {integrity: sha512-8yWKNf7UeNbH458h3sAJ6ZgAjE5jTXp/mNNRFoC20j2SHwZIjAQeEsBB2Q3uCFRaTCCJRv33K2XhkhZQMXoX6w==}
 
   async-lock@1.5.0:
     resolution: {integrity: sha512-JgULma1mWaHlyJ67lvicyel5Cq+k55bXafE0gyvJBdHkH0vdE/IGGDF1glNyRInisNS6pZL2oho96S6Hw68kfQ==}
@@ -3627,6 +3627,9 @@ packages:
       zod:
         optional: true
 
+  binary-search-bounds@2.0.5:
+    resolution: {integrity: sha512-H0ea4Fd3lS1+sTEB2TgcLoK21lLhwEJzlQv3IN47pJS976Gx4zoWe0ak3q+uYh60ppQxg9F16Ri4tS1sfD4+jA==}
+
   bl@4.1.0:
     resolution: {integrity: sha512-1W07cM9gS6DcLperZfFSj+bWLtaPGSOHWhPiGzXmvVJbRLdG82sH/Kn8EtW1VqWVA54AKf2h5k5BbnIbwF3h6w==}
 
@@ -3638,17 +3641,10 @@ packages:
     resolution: {integrity: sha512-67xbBmHsLUybwUsV3GakzDq/IcaE7bdwqj3BVasf47RkxthHS8jWUTDVydoODGiIUJbsgqDlII9SAIA83YlfHQ==}
     engines: {node: 20 || >=22}
 
-  brotli@1.3.3:
-    resolution: {integrity: sha512-oTKjJdShmDuGW94SyyaoQvAjf30dZaHnjJ8uAF+u2/vGJkJbJPJAT1gDiOJP5v1Zb6f9KEyW/1HpuaWIXtGHPg==}
-
   browserslist@4.29.6:
     resolution: {integrity: sha512-CmVVIQ3RVc5HxYEc9X84GvxK/C8C1wH8TlKAiO7uTxF8PDwt7r8t9Qk3J9NkMOVzX5O/HbLv3yzxZg9HPrnI9w==}
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
     hasBin: true
-
-  buf-compare@1.0.1:
-    resolution: {integrity: sha512-Bvx4xH00qweepGc43xFvMs5BKASXTbHaHm6+kDYIK9p/4iFwjATQkmPKHQSgJZzKbAymhztRbXUf1Nqhzl73/Q==}
-    engines: {node: '>=0.10.0'}
 
   buffer-from@1.1.2:
     resolution: {integrity: sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==}
@@ -3686,6 +3682,9 @@ packages:
   caniuse-lite@1.0.30001832:
     resolution: {integrity: sha512-0KbDOsXFf/+Ix/qEevRwpAiXFlsOzDcLU0dJsM9uc8G4q+6lzuJ60mz0qZoRPmdXD4lrd6Vl5iC1fn1zw8Qgvw==}
 
+  cdt2d@1.0.0:
+    resolution: {integrity: sha512-pFKb7gVhpsI6onS5HUXRoqbBIJB4CJ+KPk8kgaIVcm0zFgOxIyBT5vzifZ4j1aoGVJS0U1A+S4oFDshuLAitlA==}
+
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
@@ -3707,9 +3706,6 @@ packages:
 
   chardet@2.2.0:
     resolution: {integrity: sha512-rddelWYNPRrXq6PtNEN2S3f6t9ILzvqaN5pVgi4kqt9jHQaXIial9PznB5iSPVlQSLNaaH22ItWz3EJtQ10+OA==}
-
-  charenc@0.0.2:
-    resolution: {integrity: sha512-yrLQ/yVUFXkzg7EDQsPieE/53+0RlaWTs+wBrvW36cyilJ2SaDWfl4Yj7MtLTXleV9uEKefbAGUPv2/iWSooRA==}
 
   chokidar@5.0.0:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
@@ -3775,6 +3771,10 @@ packages:
   component-emitter@1.3.1:
     resolution: {integrity: sha512-T0+barUSQRTUQASh8bx02dl+DhF54GtIDY13Y3m9oWTklKbb3Wv974meRpeZ3lp1JpLVECWWNHC4vaG2XHXouQ==}
 
+  compress-utils@0.12.4:
+    resolution: {integrity: sha512-IkMhrc8MuboxLwJemroKvOkvHeW8FW7Q7msxWV9+56Eg+QL6GtW3Co7uyrkfx3u5KDAnQT7HOhFW2vvvuuUxPA==}
+    engines: {node: '>=18'}
+
   content-type@2.1.0:
     resolution: {integrity: sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag==}
     engines: {node: '>=18'}
@@ -3813,13 +3813,6 @@ packages:
   cookiejar@2.1.4:
     resolution: {integrity: sha512-LDx6oHrK+PhzLKJU9j5S7/Y3jM/mUHvD/DeI1WQmJn652iPC5Y4TBzC9l+5OMOXlyTTA+SmVUPm0HQUwpD5Jqw==}
 
-  core-assert@0.2.1:
-    resolution: {integrity: sha512-IG97qShIP+nrJCXMCgkNZgH7jZQ4n8RpPyPeXX++T6avR/KhLhgLiHKoEn5Rc1KjfycSfA9DMa6m+4C4eguHhw==}
-    engines: {node: '>=0.10.0'}
-
-  core-util-is@1.0.3:
-    resolution: {integrity: sha512-ZQBvi1DcpJ4GDqanjucZ2Hj3wEO5pZDS89BWbkcrvdxksJorwUDDZamX9ldFkp9aw2lmBDLgkObEA4DWNJ9FYQ==}
-
   cors@2.8.6:
     resolution: {integrity: sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==}
     engines: {node: '>= 0.10'}
@@ -3850,9 +3843,6 @@ packages:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
-  crypt@0.0.2:
-    resolution: {integrity: sha512-mCxBlsHFYh9C+HVpiEacem8FEBnMXgU9gy4zmNC+SXAZNB/1idgp/aulFJ4FgCi7GPEVbfyng092GqL2k2rmow==}
-
   css-select@7.0.0:
     resolution: {integrity: sha512-snmjEVXy+1LnwXdxhYvTMj1d9tOh4HxkA1YmoayVBeeyR2C14Pum7fcxJIm4SswYspVy866eYNwlH6xC3/VH5g==}
     engines: {node: '>=20.19.0'}
@@ -3879,10 +3869,6 @@ packages:
 
   deep-is@0.1.4:
     resolution: {integrity: sha512-oIPzksmTg4/MriiaYGO+okXDT7ztn/w3Eptv/+gSIdMdKsJo0u4CfYNFJPy+4SKMuCqGw2wxnA+URMg3t8a/bQ==}
-
-  deep-strict-equal@0.2.0:
-    resolution: {integrity: sha512-3daSWyvZ/zwJvuMGlzG1O+Ow0YSadGfb3jsh9xoCutv2tWyB9dA4YvR9L9/fSdDZa2dByYQe+TqapSGUrjnkoA==}
-    engines: {node: '>=0.10.0'}
 
   defu@6.1.7:
     resolution: {integrity: sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ==}
@@ -4243,13 +4229,6 @@ packages:
   fast-wrap-ansi@0.2.4:
     resolution: {integrity: sha512-JOeD2reFcbgF7Qz7OXH6wZ+BQUGGJYvMBjYl6wGJHhAe2sLahOawXXMYdoV37pGZnjp/RY5d5XFijOgO20CWMw==}
 
-  fast-xml-builder@1.3.2:
-    resolution: {integrity: sha512-OX91VSlShLPDgRZV7tk/YQ4l8tT75QziF5Ixg8g4PFbCVPjuTWwN+yQfAxLJ0dufJpprdOd6HlM74Jhd39TcBQ==}
-
-  fast-xml-parser@5.12.1:
-    resolution: {integrity: sha512-wR8dO/fx+z8C5exuem1e7BKOWvjsuzvjS/tvA/Xu3Z1zQqJGcXrPzXbcAiaMgp2KjreEROcTkmnnisrcmJ2hYQ==}
-    hasBin: true
-
   fdir@6.5.0:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
     engines: {node: '>=12.0.0'}
@@ -4258,9 +4237,6 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
-
-  fflate@0.7.5:
-    resolution: {integrity: sha512-QieYf//cis6ywHNi5qW1+PXPQ4bC+XVJAtS4AXIML8P76GroEiOxm/oQtn1f02UkJY1+KsXMJcC+R2v/Eg4G3g==}
 
   fflate@0.8.4:
     resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
@@ -4319,6 +4295,10 @@ packages:
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
+
+  geotiff@2.1.3:
+    resolution: {integrity: sha512-PT6uoF5a1+kbC3tHmZSUsLHBp2QJlHasxxxxPW47QIY1VBKpFB+FcDvX+MxER6UzgLQZ0xDzJ9s48B9JbOCTqA==}
+    engines: {node: '>=10.19'}
 
   get-caller-file@2.0.5:
     resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
@@ -4430,14 +4410,6 @@ packages:
     resolution: {integrity: sha512-0c3zcBRlWmcKhcIQWckzkYncJRv5HHB8O32wO/FcWL8DDXWDJgiEF6SX9ThbTv5h/eZ+xJK+VvDjjQ+cQJhp3Q==}
     engines: {node: '>= 4'}
 
-  image-size@2.3.0:
-    resolution: {integrity: sha512-OirTT5/ya5cES3zMK1MHMIZMI+ibRSbLLoggn6dKJxdGI257GjXjmTz2+a5DzCSXrItGJuJb9H4pWYVMtUQ5JQ==}
-    engines: {node: '>=22'}
-    hasBin: true
-
-  immediate@3.0.6:
-    resolution: {integrity: sha512-XXOFtyqDjNDAQxVfYxuF7g9Il/IbWmmlQg2MYKOH8ExIT1qg6xc4zyS3HaEEATgs1btfzxq15ciUiY7gjSXRGQ==}
-
   immutable@5.2.1:
     resolution: {integrity: sha512-CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA==}
 
@@ -4472,14 +4444,8 @@ packages:
   is-arrayish@0.2.1:
     resolution: {integrity: sha512-zz06S8t0ozoDXMG+ube26zeCTNXcKIPJZJi8hBrF4idCLms4CG9QtK7qBl1boi5ODzFpjswb5JPmHCbMpjaYzg==}
 
-  is-buffer@1.1.6:
-    resolution: {integrity: sha512-NcdALwpXkTm5Zvvbk7owOUSvVvBKDgKP5/ewfXEznmQFfs4ZRmanOeKBTjRVjka3QFoN6XJ+9F3USqfHqTaU5w==}
-
   is-decimal@2.0.1:
     resolution: {integrity: sha512-AAB9hiomQs5DXWcRB1rqsxGUstbRroFOPPVAomNk/3XHR5JyEZChOyTWe2oayKnsSsr/kcGqF+z6yuH6HHpN0A==}
-
-  is-error@2.2.2:
-    resolution: {integrity: sha512-IOQqts/aHWbiisY5DuPJQ0gcbvaLFCa7fBa9xoLfxBZvQ+ZI/Zh9xoI7Gk+G64N0FdK4AbibytHht2tWgpJWLg==}
 
   is-extglob@2.1.1:
     resolution: {integrity: sha512-SbKbANkN603Vi4jEZv49LeVJMn4yGwsbzZworEoyEiutsN3nJYdbO36zfhGJ6QEDpOZIFkDtnq5JRxmvl3jsoQ==}
@@ -4511,12 +4477,6 @@ packages:
   is-unicode-supported@2.1.0:
     resolution: {integrity: sha512-mE00Gnza5EEB3Ds0HfMyllZzbBrmLOX3vfWoj9A9PEnTfratQ/BcaJOuMhnkhjXvb2+FkY3VuHqtAGpTPmglFQ==}
     engines: {node: '>=18'}
-
-  is-unsafe@2.0.3:
-    resolution: {integrity: sha512-ZBllczCCO267vgdFb6Tq3pv+LhHaCiGMdr+ZsuL+OopruAg7S+3ZDs1vD0RPC0uSrkjzbraxaGjtX1YBxjPeFQ==}
-
-  isarray@1.0.0:
-    resolution: {integrity: sha512-VLghIWNM6ELQzo7zwmcg0NmTVyWKYjvIeM83yjp0wRDTmUnrM678fQbcKBo6n2CJEF0szoG//ytg+TKla89ALQ==}
 
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
@@ -4582,17 +4542,11 @@ packages:
   jsonc-parser@3.3.1:
     resolution: {integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==}
 
-  jszip@3.10.2:
-    resolution: {integrity: sha512-3l+rb15IOWtUhU0H5MFqES/T6Kh7abYwjosBey/vD6hDt8zoEffkSC5Ws5SGtgVw3gBx2NEbhTeSW1+kWkpyTQ==}
-
   kdbush@4.1.0:
     resolution: {integrity: sha512-e9vurzrXJQrFX6ckpHP3bvj5l+9CnYzkxDNnNQ1h2QTqdWsUAJgXiKdGNcOa1EY85dU8KbQ+z/FdQdB7P+9yfQ==}
 
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
-
-  ktx-parse@0.7.1:
-    resolution: {integrity: sha512-FeA3g56ksdFNwjXJJsc1CCc7co+AJYDp6ipIp878zZ2bU8kWROatLYf39TQEd4/XRSUvBXovQ8gaVKWPXsCLEQ==}
 
   kysely@0.29.10:
     resolution: {integrity: sha512-iA90P/U8gpUd2LNn3rm4Y+aZnOdBkN+AWzHHgBPe8tVNC3BtOvmMY1uYngwFSK/bZ71a9b6EXY8hoEwAt2rgNA==}
@@ -4657,12 +4611,15 @@ packages:
     resolution: {integrity: sha512-nUhgDucuyHyaPsDyVDnRsb5RUBIkP1MobSYUU1dDxwyPFj9vEMXOfX7tgja/1Tf7fk+S19HGQP7G8Qt/aQ0+IQ==}
     hasBin: true
 
+  lerc@3.0.0:
+    resolution: {integrity: sha512-Rm4J/WaHhRa93nCN2mwWDZFoRVF18G1f47C+kvQWyHGEZxFpTUi73p7lMVSAndyxGt6lJ2/CFbOcf9ra5p8aww==}
+
+  lerc@4.3.2:
+    resolution: {integrity: sha512-XsE1jdXtHx0peVFWUMluAXUTyefaIf2XAupjaXyPkw8+3AzN3iFFr1cJJ37ftRwXEMPlIUh5WeBhgC6wk4jUAA==}
+
   levn@0.4.1:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
     engines: {node: '>= 0.8.0'}
-
-  lie@3.3.0:
-    resolution: {integrity: sha512-UaiMJzeWRlEujzAuw5LokY1L5ecNQYZKfmyZ9L7wDHb/p5etKaxXhohBcrw0EYby+G/NA52vRSN4N39dxHAIwQ==}
 
   light-my-request@6.8.4:
     resolution: {integrity: sha512-As7TK6TLedSWqXyRhISJw2BHXYFsxI7CzmuX2nyJYsh3S7GRoVg/zXpAMbl4SY3Masq8wE/Y0n7a5SSpiNqFAQ==}
@@ -4782,9 +4739,6 @@ packages:
     resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
     engines: {node: 20 || >=22}
 
-  lz4js@0.2.0:
-    resolution: {integrity: sha512-gY2Ia9Lm7Ep8qMiuGRhvUq0Q7qUereeldZPP1PMEJxPtEWHJLqw9pgX68oHajBH0nzJK4MaZEA/YNV3jT8u8Bg==}
-
   magic-string@1.4.1:
     resolution: {integrity: sha512-8lyCu36ErXR0J9uaGKlKQoiLZKmtI63YGLE8G2o9jyRPdr4X47LusSOwgOJOzcVtp81fTAAjxR7BwKz682Jhow==}
 
@@ -4802,9 +4756,6 @@ packages:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
 
-  md5@2.3.0:
-    resolution: {integrity: sha512-T1GITYmFaKuO91vxyoQMFETst+O71VUPEU3ze5GNzDm0OWdP8v1ziTaAEPUr/3kLsY3Sftgz242A1SetQiDL7g==}
-
   media-typer@0.3.0:
     resolution: {integrity: sha512-dq+qelQ9akHpcOl/gUVRTxVIOkAJ1wR3QAvb4RsVjS8oVoFjDGTc679wJYmUmknUF5HwMLOgb5O+a3KxfWapPQ==}
     engines: {node: '>= 0.6'}
@@ -4812,9 +4763,6 @@ packages:
   media-typer@1.1.1:
     resolution: {integrity: sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ==}
     engines: {node: '>= 0.8'}
-
-  meshoptimizer@1.3.0:
-    resolution: {integrity: sha512-2oZqMAcEEiCtXWUjIGtZ71oPx1B0ZxYGTqIKsXB1wzWFhleNsCFxQuUJzgCV706bRcwPWtMGf1odmQvAcqKkIw==}
 
   methods@1.1.2:
     resolution: {integrity: sha512-iclAHeNqNm68zFtnZ0e+1L2yUIdvzNoauKU4WBA3VvH/vPFieF7qfRlwUZU+DA9P9bPXIS90ulxoUoCH23sV2w==}
@@ -4962,6 +4910,9 @@ packages:
     resolution: {integrity: sha512-VXJjc87FScF88uafS3JllDgvAm+c/Slfz06lorj2uAY34rlUu0Nt+v8wreiImcrgAjjIHp1rXpTDlLOGw29WwQ==}
     engines: {node: '>=18'}
 
+  open-location-code@1.0.3:
+    resolution: {integrity: sha512-DBm14BSn40Ee241n80zIFXIT6+y8Tb0I+jTdosLJ8Sidvr2qONvymwqymVbHV2nS+1gkDZ5eTNpnOIVV0Kn2fw==}
+
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
@@ -5006,12 +4957,15 @@ packages:
     resolution: {integrity: sha512-LaNjtRWUBY++zB5nE/NwcaoMylSPk+S+ZHNB1TzdbMJMny6dynpAGt7X/tl/QYq3TIeE6nxHppbo2LGymrG5Pw==}
     engines: {node: '>=10'}
 
-  pako@1.0.11:
-    resolution: {integrity: sha512-4hLB8Py4zZce5s4yd9XzopqwVv/yGNhV1Bl8NTmCq1763HeK2+EwVTv+leGeL13Dnh2wfbqowVPXCIO0z4taYw==}
+  pako@2.2.0:
+    resolution: {integrity: sha512-zJq6RP/5q+TO2OpFV3FHzlPnFjmkb7Nc99a5SNjJE+uu/PkpChs+NIZSSzbBoD+6kjiISXjfYdwj1ZRQ81dz/w==}
 
   parent-module@1.0.1:
     resolution: {integrity: sha512-GQ2EWRpQV8/o+Aw8YqtfZZPfNRWZYkbidE9k5rpl/hC3vtHHBfGm2Ifi6qWV+coDGkrUKZAxE3Lot5kcsRlh+g==}
     engines: {node: '>=6'}
+
+  parse-headers@2.0.6:
+    resolution: {integrity: sha512-Tz11t3uKztEW5FEVZnj1ox8GKblWn+PvHY9TmJV5Mll2uHEwRdR/5Li1OlXoECjLYkApdhWy44ocONwXLiKO5A==}
 
   parse-json@5.2.0:
     resolution: {integrity: sha512-ayCKvm/phCGxOkYRSCM82iDwct8/EonSEgCSxWxD7ve6jHggsFl4fZVQBPRNgQoKiuV/odhFrGzQXZwbifC8Rg==}
@@ -5036,10 +4990,6 @@ packages:
   path-exists@4.0.0:
     resolution: {integrity: sha512-ak9Qy5Q7jYb2Wwcey5Fpvg2KoAc/ZIhLSLOSBmRmygPsGwkVVt0fZa0qrtMz+m6tJTAHfZQ8FnmB4MG4LWy7/w==}
     engines: {node: '>=8'}
-
-  path-expression-matcher@1.6.2:
-    resolution: {integrity: sha512-enSlaiat05iasnzmgNxRj8reFdj3puY2QpNgP1aPIaVfT6nn9ICuPoFlKHk8EN22HcwewshO+mN2DGbkCEOtqQ==}
-    engines: {node: '>=14.0.0'}
 
   path-key@3.1.1:
     resolution: {integrity: sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==}
@@ -5170,12 +5120,12 @@ packages:
     engines: {node: '>=14'}
     hasBin: true
 
+  probe.gl@5.0.0:
+    resolution: {integrity: sha512-pFTQNV9cVPL6pT6w85WBvCQKwWMzO+v8j3Drw80uITeB1xuJ+S4vLQPvA26o6vV+qgfdIlRmy1i7rcPS/SG8oQ==}
+
   proc-log@7.0.0:
     resolution: {integrity: sha512-FYgfaA69XZ93zaXLoMNQ+ViDXGGBgR8aLh03txzcFhV+9xOXx7+8DLCULrKKpR9+GsH9ZfHm82aSUPpozX0Ztg==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-
-  process-nextick-args@2.0.1:
-    resolution: {integrity: sha512-3ouUOpQhtgrbOa17J7+uxOTpITYWaGP7/AhoR3+A+/1e9skrzelGi/dXzEYyvbxubEF6Wn2ypscTKiKJFFn1ag==}
 
   process-warning@5.1.1:
     resolution: {integrity: sha512-oCkNVj4OKnKEcocVBcDfiIugN1/cE6rgfT3nCtzeqZPA8+rIxMaQ0xXzIkGP8Gj2qUaP1UR7uhJ1VD8lUCpzCg==}
@@ -5222,15 +5172,16 @@ packages:
     resolution: {integrity: sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==}
     engines: {node: '>=0.6'}
 
+  quick-lru@6.1.2:
+    resolution: {integrity: sha512-AAFUA5O1d83pIHEhJwWCq/RQcRukCkn/NSm2QsTEMle5f2hP0ChI2+3Xb051PZCkLryI/Ir1MVKviT2FIloaTQ==}
+    engines: {node: '>=12'}
+
   quickselect@3.0.0:
     resolution: {integrity: sha512-XdjUArbK4Bm5fLLvlm5KpTFOiOThgfWWI4axAZDWg4E/0mKdZyI9tNEfds27qCi1ze/vwTR16kvmmGhRra3c2g==}
 
   range-parser@1.3.0:
     resolution: {integrity: sha512-hek2mFQpPuI4E1BBKrSto+BU3e3x4xuarsbiwr3+lf7p44juvFMV0XFWQAP3xUyqXA4RrXLIoaSUGbSt056ZMw==}
     engines: {node: '>= 0.6'}
-
-  readable-stream@2.3.8:
-    resolution: {integrity: sha512-8p0AUk4XODgIewSi0l8Epjs+EVnWiK7NoDIEGU0HhE7+ZyY8D1IMY7odu5lRrFXGg71L15KG8QrPmum45RTtdA==}
 
   readable-stream@3.6.2:
     resolution: {integrity: sha512-9u/sniCrY3D5WdsERHzHE4G2YCXqoG5FTHUiCC4SIbr6XcLZBY05ya9EKjYek9O5xOAwjGq+1JdGBAS7Q9ScoA==}
@@ -5276,6 +5227,24 @@ packages:
   retry@0.12.0:
     resolution: {integrity: sha512-9LkiTwjUh6rT555DtE9rTX+BKByPfrMzEAtnlEtdEwr3Nkffwiihqe2bWADg+OQRjt9gl6ICdmB/ZFDCGAtSow==}
     engines: {node: '>= 4'}
+
+  robust-in-sphere@1.2.1:
+    resolution: {integrity: sha512-3zJdcMIOP1gdwux93MKTS0RiMYEGwQBoE5R1IW/9ZQmGeZzP7f7i4+xdcK8ujJvF/dEOS1WPuI9IB1WNFbj3Cg==}
+
+  robust-orientation@1.2.1:
+    resolution: {integrity: sha512-FuTptgKwY6iNuU15nrIJDLjXzCChWB+T4AvksRtwPS/WZ3HuP1CElCm1t+OBfgQKfWbtZIawip+61k7+buRKAg==}
+
+  robust-predicates@3.0.3:
+    resolution: {integrity: sha512-NS3levdsRIUOmiJ8FZWCP7LG3QpJyrs/TE0Zpf1yvZu8cAJJ6QMW92H1c7kWpdIHo8RvmLxN/o2JXTKHp74lUA==}
+
+  robust-scale@1.0.2:
+    resolution: {integrity: sha512-jBR91a/vomMAzazwpsPTPeuTPPmWBacwA+WYGNKcRGSh6xweuQ2ZbjRZ4v792/bZOhRKXRiQH0F48AvuajY0tQ==}
+
+  robust-subtract@1.0.0:
+    resolution: {integrity: sha512-xhKUno+Rl+trmxAIVwjQMiVdpF5llxytozXJOdoT4eTIqmqsndQqFb1A0oiW3sZGlhMRhOi6pAD4MF1YYW6o/A==}
+
+  robust-sum@1.0.0:
+    resolution: {integrity: sha512-AvLExwpaqUqD1uwLU6MwzzfRdaI6VEZsyvQ3IAQ0ZJ08v1H+DTyqskrf2ZJyh0BDduFVLN7H04Zmc+qTiahhAw==}
 
   rolldown-plugin-dts@0.30.1:
     resolution: {integrity: sha512-tCDbuPygVmJMeq+Jk5BM3DUFx/6HO3HhJxI2yfc6ngtDGH71D5Qb7wv0V1sx4PPlqOErUrzAHXo8wQcLInreRQ==}
@@ -5478,9 +5447,6 @@ packages:
   set-cookie-parser@4.1.0:
     resolution: {integrity: sha512-xUuw8g+pNPd2igZY+VqbmZMgnycFUxzuHF/nGLUaFiDg7OulgS8zDv47yjd77qSJONz/WHb0VFqrN7e7gqHqWg==}
 
-  setimmediate@1.0.5:
-    resolution: {integrity: sha512-MATJdZp8sLqDl/68LfQmbP8zKPLQNV6BIZoIgrscFDQ+RsvK/BxeDQOgyxKKoh0y/8h3BqVFnCqQ/gd+reiIXA==}
-
   setprototypeof@1.2.0:
     resolution: {integrity: sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw==}
 
@@ -5527,9 +5493,6 @@ packages:
     resolution: {integrity: sha512-aBY19bn/XA+hKOKX0qL7Z0UfdBsbQvc9hn993U8ALUjzxCvDcuZqLoRXjGJrUARWAlwMnsRVD9sw2AFNOYvalA==}
     engines: {node: '>=22'}
 
-  snappyjs@0.6.1:
-    resolution: {integrity: sha512-YIK6I2lsH072UE0aOFxxY1dPDCS43I5ktqHpeAsuLNYWkE5pGxRGWfDM4/vSUfNzXjC1Ivzt3qx31PCLmc9yqg==}
-
   source-map-js@1.3.0:
     resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
@@ -5545,15 +5508,16 @@ packages:
     resolution: {integrity: sha512-d8EqvL+k/SOXCreS/SUzg2ciyHqBBLcN/yuRjFsbvVhHTE2pgei7oAhmPM7kWFbkX6OSMQfUq4KbkF3au9lhYQ==}
     engines: {node: '>= 12'}
 
+  splaytree@3.2.4:
+    resolution: {integrity: sha512-8Fy9uIWy1HeLj+z3P9miHqxFjKGP5UFWgoaS9SsXv3Eto6MQWU7iReJX4asWCITAUMe0RQMh9irmksob+nTskw==}
+    engines: {node: '>=18.20 || >=20'}
+
   split-ca@1.0.1:
     resolution: {integrity: sha512-Q5thBSxp5t8WPTTJQS59LrGqOZqOsrhDGDVm8azCqIBjSBd7nd9o2PM+mDulQQkh8h//4U6hFZnc/mul8t5pWQ==}
 
   split2@4.2.0:
     resolution: {integrity: sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg==}
     engines: {node: '>= 10.x'}
-
-  sprintf-js@1.0.3:
-    resolution: {integrity: sha512-D9cPgkvLlV3t3IzL0D0YLvGA9Ahk4PcvVwUbN0dSGr1aP0Nrt4AEnTUbuGvquEC0mA64Gqt1fzirlRs5ibXx8g==}
 
   ssh2@1.17.0:
     resolution: {integrity: sha512-wPldCk3asibAjQ/kziWQQt1Wh3PgDFpC0XpwclzKcdT1vql6KeYxf5LIt4nlFkUeR8WuphYMKqUA56X4rjbfgQ==}
@@ -5608,9 +5572,6 @@ packages:
     resolution: {integrity: sha512-6fPc+R4ihwqP6N/aIv2f1gMH8lOVtWQHoqC4yK6oSDVVocumAsfCqjkXnqiYMhmMwS/mEHLp7Vehlt3ql6lEig==}
     engines: {node: '>=8'}
 
-  strnum@2.5.1:
-    resolution: {integrity: sha512-UM4nTLWzQiDBseVxUGxN0wJzIk0UU89Qi7pKXz9qISo+lhviJikTuikBsK/oFRlpvYHvSdz0TVoLyQ+sEpYwxA==}
-
   strtok3@10.8.0:
     resolution: {integrity: sha512-e6bW3fD6V01DPmcbLfNtn0cjsiHvTKS/hivgbzqYMfHb/nLes4QQ0H5QBxlkPQayF4xv08AvlSgptGwN86Eemw==}
     engines: {node: '>=18'}
@@ -5657,10 +5618,6 @@ packages:
 
   text-decoder@1.2.7:
     resolution: {integrity: sha512-vlLytXkeP4xvEq2otHeJfSQIRyWxo/oZGEbXrtEEF9Hnmrdly59sUbzZ/QgyWuLYHctCHxFF4tRQZNQ9k60ExQ==}
-
-  texture-compressor@1.0.2:
-    resolution: {integrity: sha512-dStVgoaQ11mA5htJ+RzZ51ZxIZqNOgWKAIvtjLrW1AliQQLCmrDqNzQZ8Jh91YealQ95DXt4MEduLzJmbs6lig==}
-    hasBin: true
 
   tinybench@6.2.5:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
@@ -5728,6 +5685,12 @@ packages:
 
   tweetnacl@0.14.5:
     resolution: {integrity: sha512-KXXFFdAbFXY4geFIwoyNK+f5Z1b7swfXABfL7HXCmoIWMKU3dmS26672A4EeQtDzLKy7SXmfBu51JolvEKwtGA==}
+
+  two-product@1.0.2:
+    resolution: {integrity: sha512-vOyrqmeYvzjToVM08iU52OFocWT6eB/I5LUWYnxeAPGXAhAxXYU/Yr/R2uY5/5n4bvJQL9AQulIuxpIsMoT8XQ==}
+
+  two-sum@1.0.0:
+    resolution: {integrity: sha512-phP48e8AawgsNUjEY2WvoIWqdie8PoiDZGxTDv70LDr01uX5wLEQbOgSP7Z/B6+SW5oLtbe8qaYX2fKJs3CGTw==}
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
@@ -5939,6 +5902,9 @@ packages:
   weak-lru-cache@1.2.3:
     resolution: {integrity: sha512-pF0uTATIDYJFeEX4GDD5zjOe2jU9EJbBRcpcGPonUcao7eSp2hl6VA0b2Ims9jisMX33x6zgnozvaBCEsXNGPw==}
 
+  web-worker@1.5.0:
+    resolution: {integrity: sha512-RiMReJrTAiA+mBjGONMnjVDP2u3p9R1vkcGz6gDIrOMT3oGuYwX2WRMYI9ipkphSuE5XKEhydbhNEJh4NY9mlw==}
+
   webidl-conversions@8.0.1:
     resolution: {integrity: sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==}
     engines: {node: '>=20'}
@@ -5984,9 +5950,8 @@ packages:
     resolution: {integrity: sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==}
     engines: {node: '>=18'}
 
-  xml-naming@0.3.1:
-    resolution: {integrity: sha512-EJ9yNAfjrIz2z7chbVlj4CD3HkPxXNPD6U6LzhKEfIFlRmEHtl7CN6C0qdPGL4hplTuj2wePPgIZN8aklE/2Og==}
-    engines: {node: '>=16.0.0'}
+  xml-utils@1.10.2:
+    resolution: {integrity: sha512-RqM+2o1RYs6T8+3DzDSoTRAUfrvaejbVHcp3+thnAtDKo8LskR+HomLajEy5UjTz24rpka7AxVBRR3g2wTUkJA==}
 
   xmlchars@2.2.0:
     resolution: {integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==}
@@ -6047,8 +6012,8 @@ packages:
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
-  zstd-codec@0.1.5:
-    resolution: {integrity: sha512-v3fyjpK8S/dpY/X5WxqTK3IoCnp/ZOLxn144GZVlNUjtwAchzrVo03h+oMATFhCIiJ5KTr4V3vDQQYz4RU684g==}
+  zstddec@0.1.0:
+    resolution: {integrity: sha512-w2NTI8+3l3eeltKAdK8QpiLo/flRAr2p8AGeakfMZOXBxOg9HIu4LVDxBi81sYgVhFhdJjv1OrB5ssI8uFPoLg==}
 
 snapshots:
 
@@ -6674,43 +6639,50 @@ snapshots:
     transitivePeerDependencies:
       - '@luma.gl/webgpu'
 
-  '@deck.gl/extensions@9.4.2(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))':
+  '@deck.gl/extensions@10.0.0(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(apache-arrow@21.2.0)':
     dependencies:
       '@deck.gl/core': 9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))
       '@luma.gl/core': 9.4.3
       '@luma.gl/engine': 9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))
-      '@luma.gl/shadertools': 9.4.2(@luma.gl/core@9.4.3)
-      '@luma.gl/webgl': 9.4.2(@luma.gl/core@9.4.3)
-      '@math.gl/core': 4.1.1
+      '@luma.gl/shaders': 10.0.7(apache-arrow@21.2.0)
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+    transitivePeerDependencies:
+      - apache-arrow
 
-  '@deck.gl/geo-layers@9.4.3(02cf3b4afff2788ec607f432ad36319d)':
+  '@deck.gl/geo-layers@10.0.0(b280020f3da3d8415326cf6045532380)':
     dependencies:
       '@deck.gl/core': 9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))
-      '@deck.gl/extensions': 9.4.2(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))
+      '@deck.gl/extensions': 10.0.0(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(apache-arrow@21.2.0)
       '@deck.gl/layers': 9.4.3(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))
-      '@deck.gl/mesh-layers': 9.4.2(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/gltf@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))(texture-compressor@1.0.2)
-      '@loaders.gl/3d-tiles': 4.5.5(@loaders.gl/core@4.5.5)(texture-compressor@1.0.2)
+      '@deck.gl/mesh-layers': 10.0.0(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/shaders@10.0.7(apache-arrow@21.2.0))(apache-arrow@21.2.0)
       '@loaders.gl/core': 4.5.5
-      '@loaders.gl/gis': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/mvt': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/schema': 4.5.5
-      '@loaders.gl/terrain': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/tiles': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/wms': 4.5.5(@loaders.gl/core@4.5.5)
+      '@loaders.gl/ogc': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)(geotiff@2.1.3)
+      '@loaders.gl/raster': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)(geotiff@2.1.3)(lerc@4.3.2)
+      '@loaders.gl/tiles': 5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)
+      '@loaders.gl/tiles-3d': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)(pako@2.2.0)
       '@luma.gl/core': 9.4.3
       '@luma.gl/engine': 9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))
-      '@luma.gl/gltf': 9.4.2(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))
-      '@luma.gl/shadertools': 9.4.2(@luma.gl/core@9.4.3)
-      '@math.gl/core': 4.1.1
-      '@math.gl/culling': 4.1.1
-      '@math.gl/web-mercator': 4.1.1
+      '@luma.gl/shaders': 10.0.7(apache-arrow@21.2.0)
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geometry': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geospatial': 5.0.7(apache-arrow@21.2.0)
       '@types/geojson': 7946.0.16
-      a5-js: 0.10.1
+      a5-js: 1.0.0
+      geotiff: 2.1.3
       h3-js: 4.5.0
       long: 3.2.0
+      probe.gl: 5.0.0
     transitivePeerDependencies:
+      - apache-arrow
+      - brotli
+      - fzstd
+      - hysnappy
+      - lerc
+      - lz4js
+      - pako
+      - snappyjs
       - texture-compressor
+      - zstd-codec
 
   '@deck.gl/layers@9.4.3(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))':
     dependencies:
@@ -6734,17 +6706,19 @@ snapshots:
       '@luma.gl/core': 9.4.3
       '@math.gl/web-mercator': 4.1.1
 
-  '@deck.gl/mesh-layers@9.4.2(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@loaders.gl/core@4.5.5)(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/gltf@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))(texture-compressor@1.0.2)':
+  '@deck.gl/mesh-layers@10.0.0(@deck.gl/core@9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))))(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/shaders@10.0.7(apache-arrow@21.2.0))(apache-arrow@21.2.0)':
     dependencies:
       '@deck.gl/core': 9.4.3(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))
-      '@loaders.gl/gltf': 4.5.5(@loaders.gl/core@4.5.5)(texture-compressor@1.0.2)
-      '@loaders.gl/schema': 4.5.5
+      '@loaders.gl/core': 5.0.11
+      '@loaders.gl/scene': 5.0.11(@loaders.gl/core@5.0.11)(apache-arrow@21.2.0)
       '@luma.gl/core': 9.4.3
       '@luma.gl/engine': 9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))
-      '@luma.gl/gltf': 9.4.2(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))
-      '@luma.gl/shadertools': 9.4.2(@luma.gl/core@9.4.3)
+      '@luma.gl/graph': 10.0.7(@luma.gl/core@9.4.3)(@luma.gl/shaders@10.0.7(apache-arrow@21.2.0))(apache-arrow@21.2.0)
+      '@luma.gl/shaders': 10.0.7(apache-arrow@21.2.0)
     transitivePeerDependencies:
-      - '@loaders.gl/core'
+      - apache-arrow
+      - ml-matrix
+      - sharp
       - texture-compressor
 
   '@drizzle-team/brocli@0.10.2': {}
@@ -7339,48 +7313,26 @@ snapshots:
   '@lmdb/lmdb-win32-x64@3.5.9':
     optional: true
 
-  '@loaders.gl/3d-tiles@4.5.5(@loaders.gl/core@4.5.5)(texture-compressor@1.0.2)':
+  '@loaders.gl/archives@5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)':
     dependencies:
-      '@loaders.gl/compression': 4.5.5(@loaders.gl/core@4.5.5)
+      '@loaders.gl/compression': 5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)
       '@loaders.gl/core': 4.5.5
-      '@loaders.gl/crypto': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/draco': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/gltf': 4.5.5(@loaders.gl/core@4.5.5)(texture-compressor@1.0.2)
-      '@loaders.gl/images': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/math': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/tiles': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/zip': 4.5.5(@loaders.gl/core@4.5.5)
-      '@math.gl/core': 4.1.1
-      '@math.gl/culling': 4.1.1
-      '@math.gl/geospatial': 4.1.1
-      '@probe.gl/log': 4.1.2
-      long: 5.3.2
+      '@loaders.gl/crypto': 5.0.11(@loaders.gl/core@4.5.5)
     transitivePeerDependencies:
-      - texture-compressor
+      - brotli
+      - fzstd
+      - hysnappy
+      - lz4js
+      - pako
+      - snappyjs
+      - zstd-codec
 
-  '@loaders.gl/compression@4.5.5(@loaders.gl/core@4.5.5)':
+  '@loaders.gl/compression@5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)':
     dependencies:
       '@loaders.gl/core': 4.5.5
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/worker-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@types/pako': 1.0.7
-      fflate: 0.7.5
-      pako: 1.0.11
-      snappyjs: 0.6.1
+      compress-utils: 0.12.4
     optionalDependencies:
-      '@types/brotli': 1.3.5
-      brotli: 1.3.3
-      lz4js: 0.2.0
-      zstd-codec: 0.1.5
-
-  '@loaders.gl/core@4.4.5':
-    dependencies:
-      '@loaders.gl/loader-utils': 4.4.5(@loaders.gl/core@4.4.5)
-      '@loaders.gl/schema': 4.4.5
-      '@loaders.gl/schema-utils': 4.4.5(@loaders.gl/core@4.4.5)
-      '@loaders.gl/worker-utils': 4.4.5(@loaders.gl/core@4.4.5)
-      '@probe.gl/log': 4.1.2
+      pako: 2.2.0
 
   '@loaders.gl/core@4.5.5':
     dependencies:
@@ -7390,90 +7342,50 @@ snapshots:
       '@loaders.gl/worker-utils': 4.5.5(@loaders.gl/core@4.5.5)
       '@probe.gl/log': 4.1.2
 
-  '@loaders.gl/crypto@4.5.5(@loaders.gl/core@4.5.5)':
+  '@loaders.gl/core@5.0.11':
     dependencies:
-      '@loaders.gl/core': 4.5.5
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/worker-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@types/crypto-js': 4.2.2
-
-  '@loaders.gl/draco@4.4.5(@loaders.gl/core@4.4.5)':
-    dependencies:
-      '@loaders.gl/core': 4.4.5
-      '@loaders.gl/loader-utils': 4.4.5(@loaders.gl/core@4.4.5)
-      '@loaders.gl/schema': 4.4.5
-      '@loaders.gl/schema-utils': 4.4.5(@loaders.gl/core@4.4.5)
-      '@loaders.gl/worker-utils': 4.4.5(@loaders.gl/core@4.4.5)
-      draco3d: 1.5.7
-
-  '@loaders.gl/draco@4.5.5(@loaders.gl/core@4.5.5)':
-    dependencies:
-      '@loaders.gl/core': 4.5.5
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/schema': 4.5.5
-      '@loaders.gl/schema-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/worker-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      draco3d: 1.5.7
-
-  '@loaders.gl/geoarrow@4.5.5(@loaders.gl/core@4.5.5)':
-    dependencies:
-      '@loaders.gl/core': 4.5.5
-      '@math.gl/polygon': 4.1.1
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geometry': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geospatial': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/sql': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/tasks': 5.0.7
+      '@types/geojson': 7946.0.16
       apache-arrow: 21.2.0
+      probe.gl: 5.0.0
+      zod: 4.6.7
 
-  '@loaders.gl/gis@4.5.5(@loaders.gl/core@4.5.5)':
+  '@loaders.gl/crypto@5.0.11(@loaders.gl/core@4.5.5)':
     dependencies:
       '@loaders.gl/core': 4.5.5
-      '@loaders.gl/geoarrow': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/schema': 4.5.5
-      '@loaders.gl/schema-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@mapbox/vector-tile': 1.3.1
-      '@math.gl/polygon': 4.1.1
-      pbf: 3.3.0
 
-  '@loaders.gl/gltf@4.4.5(@loaders.gl/core@4.4.5)':
-    dependencies:
-      '@loaders.gl/core': 4.4.5
-      '@loaders.gl/draco': 4.4.5(@loaders.gl/core@4.4.5)
-      '@loaders.gl/images': 4.4.5(@loaders.gl/core@4.4.5)
-      '@loaders.gl/loader-utils': 4.4.5(@loaders.gl/core@4.4.5)
-      '@loaders.gl/schema': 4.4.5
-      '@loaders.gl/textures': 4.4.5(@loaders.gl/core@4.4.5)
-      '@math.gl/core': 4.1.1
-      meshoptimizer: 1.3.0
-
-  '@loaders.gl/gltf@4.5.5(@loaders.gl/core@4.5.5)(texture-compressor@1.0.2)':
+  '@loaders.gl/documents@5.0.11(@loaders.gl/core@4.5.5)':
     dependencies:
       '@loaders.gl/core': 4.5.5
-      '@loaders.gl/draco': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/images': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/schema': 4.5.5
-      '@loaders.gl/textures': 4.5.5(@loaders.gl/core@4.5.5)(texture-compressor@1.0.2)
-      '@math.gl/core': 4.1.1
-      meshoptimizer: 1.3.0
-    transitivePeerDependencies:
-      - texture-compressor
 
-  '@loaders.gl/images@4.4.5(@loaders.gl/core@4.4.5)':
+  '@loaders.gl/documents@5.0.11(@loaders.gl/core@5.0.11)':
     dependencies:
-      '@loaders.gl/core': 4.4.5
-      '@loaders.gl/loader-utils': 4.4.5(@loaders.gl/core@4.4.5)
+      '@loaders.gl/core': 5.0.11
 
   '@loaders.gl/images@4.5.5(@loaders.gl/core@4.5.5)':
     dependencies:
       '@loaders.gl/core': 4.5.5
       '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
 
-  '@loaders.gl/loader-utils@4.4.5(@loaders.gl/core@4.4.5)':
+  '@loaders.gl/images@5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)':
     dependencies:
-      '@loaders.gl/schema': 4.4.5
-      '@loaders.gl/worker-utils': 4.4.5(@loaders.gl/core@4.4.5)
-      '@probe.gl/log': 4.1.2
-      '@probe.gl/stats': 4.1.2
+      '@loaders.gl/core': 4.5.5
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      zod: 4.6.7
     transitivePeerDependencies:
-      - '@loaders.gl/core'
+      - apache-arrow
+
+  '@loaders.gl/images@5.0.11(@loaders.gl/core@5.0.11)(apache-arrow@21.2.0)':
+    dependencies:
+      '@loaders.gl/core': 5.0.11
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - apache-arrow
 
   '@loaders.gl/loader-utils@4.5.5(@loaders.gl/core@4.5.5)':
     dependencies:
@@ -7484,31 +7396,65 @@ snapshots:
     transitivePeerDependencies:
       - '@loaders.gl/core'
 
-  '@loaders.gl/math@4.5.5(@loaders.gl/core@4.5.5)':
+  '@loaders.gl/ogc@5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)(geotiff@2.1.3)':
     dependencies:
       '@loaders.gl/core': 4.5.5
-      '@math.gl/core': 4.1.1
-
-  '@loaders.gl/mvt@4.5.5(@loaders.gl/core@4.5.5)':
-    dependencies:
-      '@loaders.gl/core': 4.5.5
-      '@loaders.gl/gis': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/images': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/schema': 4.5.5
-      '@loaders.gl/schema-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@math.gl/polygon': 4.1.1
-      '@probe.gl/stats': 4.1.2
-      pbf: 3.3.0
-      zod: 4.6.7
-
-  '@loaders.gl/schema-utils@4.4.5(@loaders.gl/core@4.4.5)':
-    dependencies:
-      '@loaders.gl/core': 4.4.5
-      '@loaders.gl/schema': 4.4.5
-      '@math.gl/types': 4.1.1
-      '@types/geojson': 7946.0.16
+      '@loaders.gl/documents': 5.0.11(@loaders.gl/core@4.5.5)
+      '@loaders.gl/images': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)
+      '@loaders.gl/raster': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)(geotiff@2.1.3)(lerc@4.3.2)
+      '@math.gl/geospatial': 5.0.7(apache-arrow@21.2.0)
       apache-arrow: 21.2.0
+      lerc: 4.3.2
+    transitivePeerDependencies:
+      - geotiff
+      - texture-compressor
+
+  '@loaders.gl/pointclouds@5.0.11(@loaders.gl/core@4.5.5)':
+    dependencies:
+      '@loaders.gl/core': 4.5.5
+      '@math.gl/geospatial': 5.0.7(apache-arrow@21.2.0)
+      apache-arrow: 21.2.0
+
+  '@loaders.gl/raster@5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)(geotiff@2.1.3)(lerc@4.3.2)':
+    dependencies:
+      '@loaders.gl/core': 4.5.5
+      '@loaders.gl/documents': 5.0.11(@loaders.gl/core@4.5.5)
+      '@loaders.gl/images': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)
+      '@math.gl/geospatial': 5.0.7(apache-arrow@21.2.0)
+      apache-arrow: 21.2.0
+    optionalDependencies:
+      geotiff: 2.1.3
+      lerc: 4.3.2
+    transitivePeerDependencies:
+      - texture-compressor
+
+  '@loaders.gl/scene@5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)':
+    dependencies:
+      '@loaders.gl/core': 4.5.5
+      '@loaders.gl/documents': 5.0.11(@loaders.gl/core@4.5.5)
+      '@loaders.gl/images': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geometry': 5.0.7(apache-arrow@21.2.0)
+      apache-arrow: 21.2.0
+      zod: 4.6.7
+    optionalDependencies:
+      draco3d: 1.5.7
+    transitivePeerDependencies:
+      - texture-compressor
+
+  '@loaders.gl/scene@5.0.11(@loaders.gl/core@5.0.11)(apache-arrow@21.2.0)':
+    dependencies:
+      '@loaders.gl/core': 5.0.11
+      '@loaders.gl/documents': 5.0.11(@loaders.gl/core@5.0.11)
+      '@loaders.gl/images': 5.0.11(@loaders.gl/core@5.0.11)(apache-arrow@21.2.0)
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geometry': 5.0.7(apache-arrow@21.2.0)
+      apache-arrow: 21.2.0
+      zod: 4.6.7
+    optionalDependencies:
+      draco3d: 1.5.7
+    transitivePeerDependencies:
+      - texture-compressor
 
   '@loaders.gl/schema-utils@4.5.5(@loaders.gl/core@4.5.5)':
     dependencies:
@@ -7518,91 +7464,84 @@ snapshots:
       '@types/geojson': 7946.0.16
       apache-arrow: 21.2.0
 
-  '@loaders.gl/schema@4.4.5':
-    dependencies:
-      '@types/geojson': 7946.0.16
-      apache-arrow: 21.2.0
-
   '@loaders.gl/schema@4.5.5':
     dependencies:
       '@types/geojson': 7946.0.16
       apache-arrow: 21.2.0
 
-  '@loaders.gl/terrain@4.5.5(@loaders.gl/core@4.5.5)':
+  '@loaders.gl/tables@5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)':
     dependencies:
+      '@loaders.gl/compression': 5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)
       '@loaders.gl/core': 4.5.5
-      '@loaders.gl/images': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/schema': 4.5.5
-      '@mapbox/martini': 0.2.0
+      '@loaders.gl/documents': 5.0.11(@loaders.gl/core@4.5.5)
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geospatial': 5.0.7(apache-arrow@21.2.0)
+      apache-arrow: 21.2.0
+      probe.gl: 5.0.0
+    transitivePeerDependencies:
+      - brotli
+      - fzstd
+      - hysnappy
+      - lz4js
+      - pako
+      - snappyjs
+      - zstd-codec
 
-  '@loaders.gl/textures@4.4.5(@loaders.gl/core@4.4.5)':
+  '@loaders.gl/tiles-3d@5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)(pako@2.2.0)':
     dependencies:
-      '@loaders.gl/core': 4.4.5
-      '@loaders.gl/images': 4.4.5(@loaders.gl/core@4.4.5)
-      '@loaders.gl/loader-utils': 4.4.5(@loaders.gl/core@4.4.5)
-      '@loaders.gl/schema': 4.4.5
-      '@loaders.gl/worker-utils': 4.4.5(@loaders.gl/core@4.4.5)
-      '@math.gl/types': 4.1.1
-      ktx-parse: 0.7.1
-      texture-compressor: 1.0.2
-
-  '@loaders.gl/textures@4.5.5(@loaders.gl/core@4.5.5)(texture-compressor@1.0.2)':
-    dependencies:
+      '@loaders.gl/archives': 5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)
+      '@loaders.gl/compression': 5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)
       '@loaders.gl/core': 4.5.5
-      '@loaders.gl/images': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/schema': 4.5.5
-      '@loaders.gl/worker-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@math.gl/types': 4.1.1
-      ktx-parse: 0.7.1
-    optionalDependencies:
-      texture-compressor: 1.0.2
+      '@loaders.gl/images': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)
+      '@loaders.gl/pointclouds': 5.0.11(@loaders.gl/core@4.5.5)
+      '@loaders.gl/scene': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/dggs': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/earth': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geometry': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geospatial': 5.0.7(apache-arrow@21.2.0)
+      apache-arrow: 21.2.0
+      probe.gl: 5.0.0
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - brotli
+      - fzstd
+      - hysnappy
+      - lz4js
+      - pako
+      - snappyjs
+      - texture-compressor
+      - zstd-codec
 
-  '@loaders.gl/tiles@4.5.5(@loaders.gl/core@4.5.5)':
+  '@loaders.gl/tiles@5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)':
     dependencies:
+      '@loaders.gl/compression': 5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)
       '@loaders.gl/core': 4.5.5
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/math': 4.5.5(@loaders.gl/core@4.5.5)
-      '@math.gl/core': 4.1.1
-      '@math.gl/culling': 4.1.1
-      '@math.gl/geospatial': 4.1.1
-      '@math.gl/web-mercator': 4.1.1
-      '@probe.gl/stats': 4.1.2
-
-  '@loaders.gl/wms@4.5.5(@loaders.gl/core@4.5.5)':
-    dependencies:
-      '@loaders.gl/core': 4.5.5
-      '@loaders.gl/images': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/schema': 4.5.5
-      '@loaders.gl/xml': 4.5.5(@loaders.gl/core@4.5.5)
-      '@turf/rewind': 5.1.5
-      deep-strict-equal: 0.2.0
-
-  '@loaders.gl/worker-utils@4.4.5(@loaders.gl/core@4.4.5)':
-    dependencies:
-      '@loaders.gl/core': 4.4.5
+      '@loaders.gl/images': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)
+      '@loaders.gl/tables': 5.0.11(@loaders.gl/core@4.5.5)(pako@2.2.0)
+      '@loaders.gl/tiles-3d': 5.0.11(@loaders.gl/core@4.5.5)(apache-arrow@21.2.0)(pako@2.2.0)
+      '@maplibre/mlt': 1.6.1
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geometry': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geospatial': 5.0.7(apache-arrow@21.2.0)
+      apache-arrow: 21.2.0
+      pbf: 3.3.0
+      pmtiles: 4.5.0
+      probe.gl: 5.0.0
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - brotli
+      - fzstd
+      - hysnappy
+      - lz4js
+      - pako
+      - snappyjs
+      - texture-compressor
+      - zstd-codec
 
   '@loaders.gl/worker-utils@4.5.5(@loaders.gl/core@4.5.5)':
     dependencies:
       '@loaders.gl/core': 4.5.5
-
-  '@loaders.gl/xml@4.5.5(@loaders.gl/core@4.5.5)':
-    dependencies:
-      '@loaders.gl/core': 4.5.5
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/schema': 4.5.5
-      fast-xml-parser: 5.12.1
-
-  '@loaders.gl/zip@4.5.5(@loaders.gl/core@4.5.5)':
-    dependencies:
-      '@loaders.gl/compression': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/core': 4.5.5
-      '@loaders.gl/crypto': 4.5.5(@loaders.gl/core@4.5.5)
-      '@loaders.gl/loader-utils': 4.5.5(@loaders.gl/core@4.5.5)
-      jszip: 3.10.2
-      md5: 2.3.0
 
   '@lukeed/csprng@1.1.0': {}
 
@@ -7623,16 +7562,6 @@ snapshots:
       '@probe.gl/log': 4.1.2
       '@probe.gl/stats': 4.1.2
 
-  '@luma.gl/gltf@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))':
-    dependencies:
-      '@loaders.gl/core': 4.4.5
-      '@loaders.gl/gltf': 4.4.5(@loaders.gl/core@4.4.5)
-      '@loaders.gl/textures': 4.4.5(@loaders.gl/core@4.4.5)
-      '@luma.gl/core': 9.4.3
-      '@luma.gl/engine': 9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))
-      '@luma.gl/shadertools': 9.4.2(@luma.gl/core@9.4.3)
-      '@math.gl/core': 4.1.1
-
   '@luma.gl/gpgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/engine@9.4.3(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3))(@luma.gl/webgpu@9.4.2(@luma.gl/core@9.4.3)(@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)))':
     dependencies:
       '@luma.gl/core': 9.4.3
@@ -7643,6 +7572,24 @@ snapshots:
       '@math.gl/types': 4.1.1
       '@probe.gl/log': 4.1.2
       '@probe.gl/stats': 4.1.2
+
+  '@luma.gl/graph@10.0.7(@luma.gl/core@9.4.3)(@luma.gl/shaders@10.0.7(apache-arrow@21.2.0))(apache-arrow@21.2.0)':
+    dependencies:
+      '@luma.gl/core': 9.4.3
+      '@luma.gl/shaders': 10.0.7(apache-arrow@21.2.0)
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geometry': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geospatial': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/sql': 5.0.7(apache-arrow@21.2.0)
+      probe.gl: 5.0.0
+    optionalDependencies:
+      apache-arrow: 21.2.0
+
+  '@luma.gl/shaders@10.0.7(apache-arrow@21.2.0)':
+    dependencies:
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+    transitivePeerDependencies:
+      - apache-arrow
 
   '@luma.gl/shadertools@9.4.2(@luma.gl/core@9.4.3)':
     dependencies:
@@ -7667,8 +7614,6 @@ snapshots:
 
   '@mapbox/martini@0.2.0': {}
 
-  '@mapbox/point-geometry@0.1.0': {}
-
   '@mapbox/point-geometry@1.1.0': {}
 
   '@mapbox/tiny-sdf@2.3.0': {}
@@ -7676,10 +7621,6 @@ snapshots:
   '@mapbox/unitbezier@0.0.1': {}
 
   '@mapbox/unitbezier@1.0.0': {}
-
-  '@mapbox/vector-tile@1.3.1':
-    dependencies:
-      '@mapbox/point-geometry': 0.1.0
 
   '@mapbox/vector-tile@2.0.5':
     dependencies:
@@ -7706,6 +7647,10 @@ snapshots:
     dependencies:
       '@mapbox/point-geometry': 1.1.0
 
+  '@maplibre/mlt@1.6.1':
+    dependencies:
+      '@mapbox/point-geometry': 1.1.0
+
   '@maplibre/vt-pbf@4.3.3':
     dependencies:
       '@mapbox/point-geometry': 1.1.0
@@ -7716,21 +7661,64 @@ snapshots:
     dependencies:
       '@math.gl/types': 4.1.1
 
-  '@math.gl/culling@4.1.1':
+  '@math.gl/core@5.0.7(apache-arrow@21.2.0)':
     dependencies:
-      '@math.gl/core': 4.1.1
-      '@math.gl/types': 4.1.1
+      '@math.gl/tasks': 5.0.7
+    optionalDependencies:
+      apache-arrow: 21.2.0
 
-  '@math.gl/geospatial@4.1.1':
+  '@math.gl/dggs@5.0.7(apache-arrow@21.2.0)':
     dependencies:
-      '@math.gl/core': 4.1.1
-      '@math.gl/types': 4.1.1
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      a5-js: 0.10.1
+      h3-js: 4.5.0
+      open-location-code: 1.0.3
+    transitivePeerDependencies:
+      - apache-arrow
+
+  '@math.gl/earth@5.0.7(apache-arrow@21.2.0)':
+    dependencies:
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      astronomy-engine: 2.1.19
+    transitivePeerDependencies:
+      - apache-arrow
+
+  '@math.gl/geometry@5.0.7(apache-arrow@21.2.0)':
+    dependencies:
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      cdt2d: 1.0.0
+      robust-predicates: 3.0.3
+      splaytree: 3.2.4
+    optionalDependencies:
+      apache-arrow: 21.2.0
+
+  '@math.gl/geospatial@5.0.7(apache-arrow@21.2.0)':
+    dependencies:
+      '@mapbox/martini': 0.2.0
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geometry': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/sql': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/tasks': 5.0.7
+      cdt2d: 1.0.0
+      robust-predicates: 3.0.3
+    optionalDependencies:
+      apache-arrow: 21.2.0
 
   '@math.gl/polygon@4.1.1':
     dependencies:
       '@math.gl/core': 4.1.1
 
+  '@math.gl/sql@5.0.7(apache-arrow@21.2.0)':
+    dependencies:
+      '@math.gl/core': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/geometry': 5.0.7(apache-arrow@21.2.0)
+      '@math.gl/tasks': 5.0.7
+    optionalDependencies:
+      apache-arrow: 21.2.0
+
   '@math.gl/sun@4.1.1': {}
+
+  '@math.gl/tasks@5.0.7': {}
 
   '@math.gl/types@4.1.1': {}
 
@@ -7963,8 +7951,6 @@ snapshots:
 
   '@noble/hashes@2.5.1': {}
 
-  '@nodable/entities@3.1.0': {}
-
   '@oxc-parser/binding-android-arm-eabi@0.158.0':
     optional: true
 
@@ -8171,6 +8157,8 @@ snapshots:
       '@parcel/watcher-linux-x64-musl': 2.6.0
       '@parcel/watcher-win32-arm64': 2.6.0
       '@parcel/watcher-win32-x64': 2.6.0
+
+  '@petamoriken/float16@3.9.3': {}
 
   '@playwright/test@1.66.1':
     dependencies:
@@ -8399,41 +8387,9 @@ snapshots:
 
   '@tokenizer/token@0.3.0': {}
 
-  '@turf/boolean-clockwise@5.1.5':
-    dependencies:
-      '@turf/helpers': 5.1.5
-      '@turf/invariant': 5.2.0
-
-  '@turf/clone@5.1.5':
-    dependencies:
-      '@turf/helpers': 5.1.5
-
-  '@turf/helpers@5.1.5': {}
-
-  '@turf/invariant@5.2.0':
-    dependencies:
-      '@turf/helpers': 5.1.5
-
-  '@turf/meta@5.2.0':
-    dependencies:
-      '@turf/helpers': 5.1.5
-
-  '@turf/rewind@5.1.5':
-    dependencies:
-      '@turf/boolean-clockwise': 5.1.5
-      '@turf/clone': 5.1.5
-      '@turf/helpers': 5.1.5
-      '@turf/invariant': 5.2.0
-      '@turf/meta': 5.2.0
-
   '@tybys/wasm-util@0.10.5':
     dependencies:
       tslib: 2.9.1
-    optional: true
-
-  '@types/brotli@1.3.5':
-    dependencies:
-      '@types/node': 24.19.5
     optional: true
 
   '@types/chai@5.2.3':
@@ -8442,8 +8398,6 @@ snapshots:
       assertion-error: 2.0.1
 
   '@types/cookiejar@2.1.5': {}
-
-  '@types/crypto-js@4.2.2': {}
 
   '@types/deep-eql@4.0.2': {}
 
@@ -8485,8 +8439,6 @@ snapshots:
       undici-types: 7.24.6
 
   '@types/offscreencanvas@2019.7.3': {}
-
-  '@types/pako@1.0.7': {}
 
   '@types/pg-copy-streams@1.2.5':
     dependencies:
@@ -8750,6 +8702,8 @@ snapshots:
 
   a5-js@0.10.1: {}
 
+  a5-js@1.0.0: {}
+
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:
       acorn: 8.19.0
@@ -8814,8 +8768,6 @@ snapshots:
 
   ansis@4.5.0: {}
 
-  anynum@1.0.1: {}
-
   apache-arrow@21.2.0:
     dependencies:
       '@types/node': 25.9.12
@@ -8824,10 +8776,6 @@ snapshots:
       tslib: 2.9.1
 
   append-field@1.0.0: {}
-
-  argparse@1.0.10:
-    dependencies:
-      sprintf-js: 1.0.3
 
   argparse@2.0.1: {}
 
@@ -8850,6 +8798,8 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       estree-walker: 3.0.3
       js-tokens: 10.0.2
+
+  astronomy-engine@2.1.19: {}
 
   async-lock@1.5.0: {}
 
@@ -8964,6 +8914,8 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
+  binary-search-bounds@2.0.5: {}
+
   bl@4.1.0:
     dependencies:
       buffer: 5.7.1
@@ -8976,11 +8928,6 @@ snapshots:
     dependencies:
       balanced-match: 4.0.4
 
-  brotli@1.3.3:
-    dependencies:
-      base64-js: 1.5.1
-    optional: true
-
   browserslist@4.29.6:
     dependencies:
       baseline-browser-mapping: 2.11.43
@@ -8988,8 +8935,6 @@ snapshots:
       electron-to-chromium: 1.5.502
       node-releases: 2.0.67
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
-
-  buf-compare@1.0.1: {}
 
   buffer-from@1.1.2: {}
 
@@ -9029,6 +8974,12 @@ snapshots:
 
   caniuse-lite@1.0.30001832: {}
 
+  cdt2d@1.0.0:
+    dependencies:
+      binary-search-bounds: 2.0.5
+      robust-in-sphere: 1.2.1
+      robust-orientation: 1.2.1
+
   chai@6.3.0: {}
 
   chalk@5.6.2: {}
@@ -9040,8 +8991,6 @@ snapshots:
   character-entities@2.0.2: {}
 
   chardet@2.2.0: {}
-
-  charenc@0.0.2: {}
 
   chokidar@5.0.0:
     dependencies:
@@ -9105,6 +9054,8 @@ snapshots:
 
   component-emitter@1.3.1: {}
 
+  compress-utils@0.12.4: {}
+
   content-type@2.1.0: {}
 
   conventional-changelog-angular@9.4.1:
@@ -9131,13 +9082,6 @@ snapshots:
   cookie@2.0.2: {}
 
   cookiejar@2.1.4: {}
-
-  core-assert@0.2.1:
-    dependencies:
-      buf-compare: 1.0.1
-      is-error: 2.2.2
-
-  core-util-is@1.0.3: {}
 
   cors@2.8.6:
     dependencies:
@@ -9174,8 +9118,6 @@ snapshots:
       shebang-command: 2.0.0
       which: 2.0.2
 
-  crypt@0.0.2: {}
-
   css-select@7.0.0:
     dependencies:
       boolbase: 2.0.0
@@ -9202,10 +9144,6 @@ snapshots:
   decimal.js@10.6.0: {}
 
   deep-is@0.1.4: {}
-
-  deep-strict-equal@0.2.0:
-    dependencies:
-      core-assert: 0.2.1
 
   defu@6.1.7: {}
 
@@ -9262,7 +9200,8 @@ snapshots:
       domelementtype: 3.0.0
       domhandler: 6.0.1
 
-  draco3d@1.5.7: {}
+  draco3d@1.5.7:
+    optional: true
 
   drizzle-kit@0.31.11:
     dependencies:
@@ -9542,25 +9481,9 @@ snapshots:
     dependencies:
       fast-string-width: 3.0.2
 
-  fast-xml-builder@1.3.2:
-    dependencies:
-      path-expression-matcher: 1.6.2
-      xml-naming: 0.3.1
-
-  fast-xml-parser@5.12.1:
-    dependencies:
-      '@nodable/entities': 3.1.0
-      fast-xml-builder: 1.3.2
-      is-unsafe: 2.0.3
-      path-expression-matcher: 1.6.2
-      strnum: 2.5.1
-      xml-naming: 0.3.1
-
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
-
-  fflate@0.7.5: {}
 
   fflate@0.8.4: {}
 
@@ -9624,6 +9547,17 @@ snapshots:
   function-bind@1.1.2: {}
 
   gensync@1.0.0-beta.2: {}
+
+  geotiff@2.1.3:
+    dependencies:
+      '@petamoriken/float16': 3.9.3
+      lerc: 3.0.0
+      pako: 2.2.0
+      parse-headers: 2.0.6
+      quick-lru: 6.1.2
+      web-worker: 1.5.0
+      xml-utils: 1.10.2
+      zstddec: 0.1.0
 
   get-caller-file@2.0.5: {}
 
@@ -9737,10 +9671,6 @@ snapshots:
 
   ignore@7.0.17: {}
 
-  image-size@2.3.0: {}
-
-  immediate@3.0.6: {}
-
   immutable@5.2.1: {}
 
   import-fresh@3.3.1:
@@ -9767,11 +9697,7 @@ snapshots:
 
   is-arrayish@0.2.1: {}
 
-  is-buffer@1.1.6: {}
-
   is-decimal@2.0.1: {}
-
-  is-error@2.2.2: {}
 
   is-extglob@2.1.1: {}
 
@@ -9792,10 +9718,6 @@ snapshots:
   is-potential-custom-element-name@1.0.1: {}
 
   is-unicode-supported@2.1.0: {}
-
-  is-unsafe@2.0.3: {}
-
-  isarray@1.0.0: {}
 
   isexe@2.0.0: {}
 
@@ -9855,20 +9777,11 @@ snapshots:
 
   jsonc-parser@3.3.1: {}
 
-  jszip@3.10.2:
-    dependencies:
-      lie: 3.3.0
-      pako: 1.0.11
-      readable-stream: 2.3.8
-      setimmediate: 1.0.5
-
   kdbush@4.1.0: {}
 
   keyv@5.6.0:
     dependencies:
       '@keyv/serialize': 1.1.1
-
-  ktx-parse@0.7.1: {}
 
   kysely@0.29.10: {}
 
@@ -9919,14 +9832,14 @@ snapshots:
       lefthook-windows-arm64: 2.3.3
       lefthook-windows-x64: 2.3.3
 
+  lerc@3.0.0: {}
+
+  lerc@4.3.2: {}
+
   levn@0.4.1:
     dependencies:
       prelude-ls: 1.2.1
       type-check: 0.4.0
-
-  lie@3.3.0:
-    dependencies:
-      immediate: 3.0.6
 
   light-my-request@6.8.4:
     dependencies:
@@ -10038,9 +9951,6 @@ snapshots:
 
   lru-cache@11.6.0: {}
 
-  lz4js@0.2.0:
-    optional: true
-
   magic-string@1.4.1:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -10079,17 +9989,9 @@ snapshots:
 
   math-intrinsics@1.1.0: {}
 
-  md5@2.3.0:
-    dependencies:
-      charenc: 0.0.2
-      crypt: 0.0.2
-      is-buffer: 1.1.6
-
   media-typer@0.3.0: {}
 
   media-typer@1.1.1: {}
-
-  meshoptimizer@1.3.0: {}
 
   methods@1.1.2: {}
 
@@ -10218,6 +10120,8 @@ snapshots:
     dependencies:
       mimic-function: 5.0.1
 
+  open-location-code@1.0.3: {}
+
   optionator@0.9.4:
     dependencies:
       deep-is: 0.1.4
@@ -10316,11 +10220,13 @@ snapshots:
     dependencies:
       p-limit: 3.1.0
 
-  pako@1.0.11: {}
+  pako@2.2.0: {}
 
   parent-module@1.0.1:
     dependencies:
       callsites: 3.1.0
+
+  parse-headers@2.0.6: {}
 
   parse-json@5.2.0:
     dependencies:
@@ -10350,8 +10256,6 @@ snapshots:
   parseurl@1.3.3: {}
 
   path-exists@4.0.0: {}
-
-  path-expression-matcher@1.6.2: {}
 
   path-key@3.1.1: {}
 
@@ -10457,9 +10361,9 @@ snapshots:
 
   prettier@3.10.3: {}
 
-  proc-log@7.0.0: {}
+  probe.gl@5.0.0: {}
 
-  process-nextick-args@2.0.1: {}
+  proc-log@7.0.0: {}
 
   process-warning@5.1.1: {}
 
@@ -10515,19 +10419,11 @@ snapshots:
       es-define-property: 1.0.1
       side-channel: 1.1.1
 
+  quick-lru@6.1.2: {}
+
   quickselect@3.0.0: {}
 
   range-parser@1.3.0: {}
-
-  readable-stream@2.3.8:
-    dependencies:
-      core-util-is: 1.0.3
-      inherits: 2.0.4
-      isarray: 1.0.0
-      process-nextick-args: 2.0.1
-      safe-buffer: 5.1.2
-      string_decoder: 1.1.1
-      util-deprecate: 1.0.2
 
   readable-stream@3.6.2:
     dependencies:
@@ -10561,6 +10457,31 @@ snapshots:
   ret@0.5.1: {}
 
   retry@0.12.0: {}
+
+  robust-in-sphere@1.2.1:
+    dependencies:
+      robust-scale: 1.0.2
+      robust-subtract: 1.0.0
+      robust-sum: 1.0.0
+      two-product: 1.0.2
+
+  robust-orientation@1.2.1:
+    dependencies:
+      robust-scale: 1.0.2
+      robust-subtract: 1.0.0
+      robust-sum: 1.0.0
+      two-product: 1.0.2
+
+  robust-predicates@3.0.3: {}
+
+  robust-scale@1.0.2:
+    dependencies:
+      two-product: 1.0.2
+      two-sum: 1.0.0
+
+  robust-subtract@1.0.0: {}
+
+  robust-sum@1.0.0: {}
 
   rolldown-plugin-dts@0.30.1(rolldown@1.3.1)(typescript@6.0.3):
     dependencies:
@@ -10787,8 +10708,6 @@ snapshots:
 
   set-cookie-parser@4.1.0: {}
 
-  setimmediate@1.0.5: {}
-
   setprototypeof@1.2.0: {}
 
   shebang-command@2.0.0:
@@ -10843,8 +10762,6 @@ snapshots:
       ansi-styles: 6.2.3
       is-fullwidth-code-point: 5.1.0
 
-  snappyjs@0.6.1: {}
-
   source-map-js@1.3.0: {}
 
   source-map-support@0.5.21:
@@ -10856,11 +10773,11 @@ snapshots:
 
   source-map@0.8.0: {}
 
+  splaytree@3.2.4: {}
+
   split-ca@1.0.1: {}
 
   split2@4.2.0: {}
-
-  sprintf-js@1.0.3: {}
 
   ssh2@1.17.0:
     dependencies:
@@ -10919,10 +10836,6 @@ snapshots:
   strip-bom@3.0.0: {}
 
   strip-json-comments@3.1.1: {}
-
-  strnum@2.5.1:
-    dependencies:
-      anynum: 1.0.1
 
   strtok3@10.8.0:
     dependencies:
@@ -11034,11 +10947,6 @@ snapshots:
     transitivePeerDependencies:
       - react-native-b4a
 
-  texture-compressor@1.0.2:
-    dependencies:
-      argparse: 1.0.10
-      image-size: 2.3.0
-
   tinybench@6.2.5: {}
 
   tinyexec@1.5.1: {}
@@ -11095,6 +11003,10 @@ snapshots:
       fsevents: 2.3.3
 
   tweetnacl@0.14.5: {}
+
+  two-product@1.0.2: {}
+
+  two-sum@1.0.0: {}
 
   type-check@0.4.0:
     dependencies:
@@ -11268,6 +11180,8 @@ snapshots:
   weak-lru-cache@1.2.3:
     optional: true
 
+  web-worker@1.5.0: {}
+
   webidl-conversions@8.0.1: {}
 
   whatwg-mimetype@5.0.0: {}
@@ -11309,7 +11223,7 @@ snapshots:
 
   xml-name-validator@5.0.0: {}
 
-  xml-naming@0.3.1: {}
+  xml-utils@1.10.2: {}
 
   xmlchars@2.2.0: {}
 
@@ -11368,5 +11282,4 @@ snapshots:
 
   zod@4.6.7: {}
 
-  zstd-codec@0.1.5:
-    optional: true
+  zstddec@0.1.0: {}
