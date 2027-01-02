@@ -7,6 +7,7 @@ import type { Lang } from './format';
 import { FOEHN } from './foehn';
 import { FREEZING_RAIN } from './freezing-rain';
 import { INVERSION } from './inversion';
+import { MOUNTAIN_WEATHER } from './mountain-weather';
 
 /** Ekkor jelenik meg a tudásbázis, a nyitással együtt; addig 404, és semmi nem hivatkozik rá. */
 export const PUBLISHED = '2027-01-03T11:00:00Z';
@@ -30,6 +31,7 @@ export const ARTICLES: Record<string, Article> = {
   inversion: INVERSION,
   'freezing-rain': FREEZING_RAIN,
   foehn: FOEHN,
+  'mountain-weather': MOUNTAIN_WEATHER,
 };
 
 export const LEARN = {

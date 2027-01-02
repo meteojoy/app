@@ -8,6 +8,7 @@ import { INNSBRUCK, LIENZ, MARKED as FOEHN_HOUR, PATSCHERKOFEL } from '../worker
 import { FREEZING_LEVELS } from '../worker/freezing-rain';
 import { GYONGYOS, KEKESTETO, MARKED } from '../worker/inversion';
 import { ARTICLES, PUBLISHED } from '../worker/learn';
+import { FIRST_HOUR, NEUSTADT, RAX } from '../worker/mountain-weather';
 import { CHANGED } from '../worker/method';
 import {
   type Data,
@@ -258,6 +259,8 @@ test.describe('the text', () => {
         '/en/learn/freezing-rain',
         '/hu/tudastar/fon-es-bora',
         '/en/learn/foehn-and-bora',
+        '/hu/tudastar/eso-es-szel-a-hegyen',
+        '/en/learn/mountain-rain-and-wind',
       ].map((path) => ORIGIN + path),
     );
     expect(urls.map((u) => u[1])).toContain(`${ORIGIN}/hu/bakony`);
@@ -322,6 +325,22 @@ test.describe('the knowledge base', () => {
       1,
     );
     expect(text(article('hu', 'foehn'))).toContain('valóban ennyit mértek');
+  });
+
+  test('the summit is windiest at night, the plain in the afternoon', () => {
+    // déltől délig
+    expect([RAX.length, NEUSTADT.length]).toEqual([25, 25]);
+    const at = (values: number[], best: number) => (FIRST_HOUR + values.indexOf(best)) % 24;
+    expect([at(RAX, Math.max(...RAX)), at(RAX, Math.min(...RAX))]).toEqual([0, 13]);
+    expect([at(NEUSTADT, Math.max(...NEUSTADT)), at(NEUSTADT, Math.min(...NEUSTADT))]).toEqual([
+      17, 7,
+    ]);
+    const windier = NEUSTADT.flatMap((v, i) => (v > RAX[i]! ? [(FIRST_HOUR + i) % 24] : []));
+    expect([...new Set(windier)].sort((a, b) => a - b)).toEqual([
+      10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+    ]);
+    expect(text(article('hu', 'mountain-weather'))).toContain('Délelőtt tíztől este hétig');
+    expect(text(article('en', 'mountain-weather'))).toContain('From 10:00 to 19:00');
   });
 
   test('both languages of an article have the same numbers, its sources and the notice', () => {
@@ -684,6 +703,8 @@ test.describe('the Worker', () => {
     '/en/learn/freezing-rain',
     '/hu/tudastar/fon-es-bora',
     '/en/learn/foehn-and-bora',
+    '/hu/tudastar/eso-es-szel-a-hegyen',
+    '/en/learn/mountain-rain-and-wind',
     '/hu/map?d=2026-12-26',
   ])
     test(`${path} is readable on a phone and a desktop, in light and dark`, async ({ page }) => {

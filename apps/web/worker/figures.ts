@@ -1,4 +1,4 @@
-/** A tudásbázis cikkeinek közös ábrája: két hely óránkénti hőmérséklete. */
+/** A tudásbázis cikkeinek közös ábrája: két hely óránkénti hőmérséklete vagy szele. */
 
 /** `+1,6°`, `−5,0°` */
 export const signed = (value: number, point: string) =>
@@ -15,9 +15,13 @@ interface TwoLines {
   low: Series;
   /** A megjelölt óra; a két név és érték ide kerül, ezért jelmagyarázat nem kell. */
   marked: number;
-  /** A függőleges tengely két vége és a vízszintes vonalai, °C. */
+  /** Az alsó név a pont bal oldalára kerül, ha jobbra a vonalra írna. */
+  lowLeft?: boolean;
+  /** A függőleges tengely két vége és a vízszintes vonalai. */
   range: readonly [number, number];
   levels: readonly number[];
+  /** A függőleges tengely számai után. */
+  unit?: string;
   /** Függőleges vonal és felirat helye, óra; üres felirat nem jelenik meg. */
   ticks: readonly (readonly [number, number, string])[];
   number: (value: number) => string;
@@ -37,7 +41,7 @@ export function twoLines(f: TwoLines): string {
   const levels = f.levels.map(
     (v) =>
       `<path class="${v ? 'grid' : 'zero'}" d="M${left} ${y(v)}H${right}"/>` +
-      `<text x="${left - 5}" y="${y(v) + 4}" text-anchor="end">${String(v).replace('-', '−')}°</text>`,
+      `<text x="${left - 5}" y="${y(v) + 4}" text-anchor="end">${String(v).replace('-', '−')}${f.unit ?? '°'}</text>`,
   );
   const ticks = f.ticks.map(
     ([hour, center, text]) =>
@@ -50,6 +54,6 @@ ${levels.join('')}${ticks.join('')}
 <path class="line low" d="${line(f.low.values)}"/><path class="line high" d="${line(f.high.values)}"/>
 <circle class="dot high" cx="${at}" cy="${y(high)}" r="4"/><circle class="dot low" cx="${at}" cy="${y(low)}" r="4"/>
 <text class="name" x="${Number(at) - 7}" y="${y(high) - 6}" text-anchor="end">${f.high.name} ${f.number(high)}</text>
-<text class="name" x="${Number(at) + 2}" y="${y(low) + 20}">${f.low.name} ${f.number(low)}</text>
+<text class="name" x="${Number(at) + (f.lowLeft ? -7 : 2)}" y="${y(low) + 20}"${f.lowLeft ? ' text-anchor="end"' : ''}>${f.low.name} ${f.number(low)}</text>
 </svg>`;
 }
