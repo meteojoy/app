@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.26.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.25.0...meteojoy-app-v0.26.0) (2027-01-02)
+
+
+### Features
+
+* **web:** an article about rain and wind on mountains ([7db6cac](https://github.com/meteojoy/app/commit/7db6cac14fc85bc63f4e32d8aab4d9d66c9af9a8))
+
+
+### Bug Fixes
+
+* **infra:** a deploy waits for an image the registry does not serve yet ([854f503](https://github.com/meteojoy/app/commit/854f5036f6b0072ff618d8b431b4b08a175361f9))
+* **web:** no best start is named on a day with an index of 0 ([d694c32](https://github.com/meteojoy/app/commit/d694c3267d5651dfe4843f7f583fddf021ec66c0))
+* **web:** the details of a peak show the numbers of the summit ([a324087](https://github.com/meteojoy/app/commit/a3240878109e71510725bb2de78996826c74849d))
+* **web:** the source list names the terrain and forest data of the peaks ([dea66fd](https://github.com/meteojoy/app/commit/dea66fd448c5f4d36dbb2aea16ff39a1ea00f86e))
+
 ## [0.25.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.24.0...meteojoy-app-v0.25.0) (2026-12-31)
 
 
