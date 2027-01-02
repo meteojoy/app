@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.28.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.27.0...meteojoy-app-v0.28.0) (2027-01-02)
+
+
+### Features
+
+* **web:** scientific mode compares two models for the chosen day ([0f0be48](https://github.com/meteojoy/app/commit/0f0be487ced5ffad88202288fc74dffa1e8e8772))
+* **web:** weather layers on the map instead of the index ([3a90306](https://github.com/meteojoy/app/commit/3a903065bd25cb4ffd4dd2e376c15a42afaf98c8))
+
 ## [0.27.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.26.0...meteojoy-app-v0.27.0) (2027-01-02)
 
 
