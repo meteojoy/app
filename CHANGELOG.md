@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.27.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.26.0...meteojoy-app-v0.27.0) (2027-01-02)
+
+
+### Features
+
+* **web:** the details tell apart the other forecasts from the factors on the median days ([6fac726](https://github.com/meteojoy/app/commit/6fac726ffaaa4af3234f03c7e0c5a95f54c191dc))
+
+
+### Performance Improvements
+
+* **web:** the chart of the past year loads only the chosen activity ([f70ffe5](https://github.com/meteojoy/app/commit/f70ffe5a0c2c13e8efa1ae66d81b8c97e895a6f3))
+
 ## [0.26.0](https://github.com/meteojoy/app/compare/meteojoy-app-v0.25.0...meteojoy-app-v0.26.0) (2027-01-02)
 
 
