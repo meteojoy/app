@@ -113,6 +113,7 @@ export const PointField = z
         'cutoff',
         'day_mean',
         'past_day_mean',
+        'other_model',
         'best_window',
         'best_window_start',
         'predictability',
@@ -132,6 +133,9 @@ export const PointField = z
           'variable); for precipitation the raw ensemble range, not shifted. ' +
           'past_day_mean: day_mean as an earlier run of the last five days had it, one field per ' +
           'run, oldest first; runs with another version of the activity are left out. ' +
+          'other_model: what the model of the field alone gives for a day that the run takes ' +
+          'from another model (see the model of the day layer), nodata on the other days: the ' +
+          'daily index for an activity; for a variable the value of its raw day layer. ' +
           'warning: 1 where the warning of the activity applies. counted: 1 where the step makes ' +
           'up the daily value; only when that is not simply every step in daylight.',
       ),
@@ -139,6 +143,7 @@ export const PointField = z
     activity: z.string().min(1).optional().describe('For every field except variables.'),
     factor: z.string().min(1).optional().describe('For score fields.'),
     run: z.iso.datetime().optional().describe('For past_day_mean fields: time of that run.'),
+    model: Model.optional().describe('For other_model fields.'),
     type: z.enum(['i16', 'u8']).describe('Little-endian.'),
     scale: z.number().positive(),
     offset: z.number(),

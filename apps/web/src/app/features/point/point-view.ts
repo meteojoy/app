@@ -292,7 +292,7 @@ const INTERVALS: ReadonlySet<RawVariable> = new Set(['precip', 'gust10m']);
  */
 export function rawValue(
   series: PointSeries,
-  frame: IndexLayer,
+  frame: Pick<IndexLayer, 'time'>,
   variable: RawVariable,
 ): number | null {
   const values = series.values.get(variable);
@@ -316,6 +316,43 @@ export function rawValue(
   const sum = hours.reduce((a, b) => a + b, 0);
   if (variable === 'precip') return sum;
   return variable === 'cloud' ? sum / hours.length : Math.max(...hours);
+}
+
+/** Egy nap két modellben: a térképé (`shown`) és a másiké. */
+export interface ModelDay {
+  shown: string;
+  other: string;
+  /** Az index (`index`), majd a változók a pipeline sorrendjében. */
+  rows: { id: string; unit: string; shown: number; other: number }[];
+}
+
+/** A nap indexe és fő változói a két modellben; `null`, ha a napra csak egy van (`other_model`). */
+export function modelDay(
+  manifest: Manifest,
+  series: PointSeries,
+  activity: string,
+  day: string,
+): ModelDay | null {
+  const d = series.pack.days.indexOf(day);
+  const fields = (manifest.points?.fields ?? []).filter(
+    (f) => f.kind === 'other_model' && (f.variable || f.activity === activity),
+  );
+  const rows = fields.flatMap((f) => {
+    const shown = f.variable
+      ? rawValue(series, { time: { type: 'day', date: day } }, f.variable as RawVariable)
+      : series.values.get(`${activity}/day_mean`)?.[d];
+    const other = series.values.get(f.id)?.[d];
+    return shown == null || other == null
+      ? []
+      : [{ id: f.variable ?? 'index', unit: f.unit, shown, other }];
+  });
+  rows.sort((a, b) => Number(b.id === 'index') - Number(a.id === 'index'));
+  const layer = manifest.layers.find(
+    (l) =>
+      l.kind === 'index' && l.activity === activity && l.time.type === 'day' && l.time.date === day,
+  );
+  const other = fields[0]?.model;
+  return layer && other && rows.length ? { shown: layer.model, other, rows } : null;
 }
 
 /**

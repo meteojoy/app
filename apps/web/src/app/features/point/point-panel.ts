@@ -25,10 +25,11 @@ import { IndexBreakdown } from './breakdown';
 import { NOTABLE, frameBreakdown, indexLosses, reasons } from './breakdown-view';
 import { DayMatrix } from './day-matrix';
 import { Meteogram } from './meteogram';
+import { ModelComparison } from './model-comparison';
 import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
 import { formatValue, peakView, ratedView } from './peak-view';
-import { bestStart, dayRevisions, sunshineHours, worthNaming } from './point-view';
+import { bestStart, dayRevisions, modelDay, sunshineHours, worthNaming } from './point-view';
 import { Revisions } from './revisions';
 import { ShareButton } from './share-button';
 import { SunLine } from './sun-line';
@@ -65,6 +66,7 @@ export function pointSubtitle(point: LatLon, lang: string): string {
     DayMatrix,
     IndexBreakdown,
     Meteogram,
+    ModelComparison,
     Outlook,
     PeakTable,
     Revisions,
@@ -228,6 +230,9 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                       [point]="point()"
                       [lang]="lang()"
                     />
+                    @if (compared(); as compared) {
+                      <mj-model-comparison [compared]="compared" [day]="day()" [lang]="lang()" />
+                    }
                   } @placeholder {
                     <p>{{ t('chartLoading') }}</p>
                   }
@@ -533,6 +538,11 @@ export class PointPanel {
   protected readonly revisions = computed(() => {
     const series = this.loaded();
     return series ? dayRevisions(this.manifest(), series, this.activity(), this.day()) : [];
+  });
+  /** A nap a másik modellben is; `null`: arra a napra csak egy van. */
+  protected readonly compared = computed(() => {
+    const series = this.loaded();
+    return series && modelDay(this.manifest(), series, this.activity(), this.day());
   });
   protected readonly sunshine = computed(() => {
     const series = this.loaded();

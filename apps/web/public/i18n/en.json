@@ -303,6 +303,13 @@
       "worst": "Biggest loss:",
       "note": "The index is the product of the factors; the loss is shared among them in proportion to their logarithms. The bars show it hour by hour, the numbers are for the selected day or hour. Point at a bar for the values of that hour."
     },
+    "models": {
+      "title": "Two models for the same day",
+      "difference": "Difference",
+      "close": "The index of the two models is close.",
+      "far": "The index of the two models is far apart, so the forecast is less certain for this day.",
+      "note": "For the next days the map shows the data of {{ model }}."
+    },
     "year": {
       "title": "The past year here",
       "day": "{{ day }}: index {{ value }}",

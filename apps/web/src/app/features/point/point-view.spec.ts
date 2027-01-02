@@ -5,6 +5,7 @@ import {
   bestStart,
   dayRevisions,
   inDarkness,
+  modelDay,
   pointView,
   rawValue,
   sunshineHours,
@@ -283,6 +284,55 @@ describe('dayRevisions', () => {
   it('leaves out the runs that did not reach the day, and gives nothing outside the pack', () => {
     expect(dayRevisions(runs, said, 'hiking', '2026-12-10').map((r) => r.value)).toEqual([70, 60]);
     expect(dayRevisions(runs, said, 'hiking', '2026-12-11')).toEqual([]);
+  });
+});
+
+describe('modelDay', () => {
+  const other = (id: string, about: Partial<PointField>) =>
+    field({ id, kind: 'other_model', model: 'ifs', ...about });
+  const merged = {
+    layers: [
+      { kind: 'index', activity: 'hiking', model: 'icon-eu', time: day('2026-12-09').time },
+      { kind: 'index', activity: 'hiking', model: 'ifs', time: day('2026-12-10').time },
+    ],
+    points: {
+      fields: [
+        other('t2m/ifs', { variable: 't2m', unit: '°C' }),
+        other('hiking/ifs', { activity: 'hiking', unit: 'index' }),
+        other('cycling/ifs', { activity: 'cycling', unit: 'index' }),
+      ],
+    },
+  } as unknown as Manifest;
+  const series: PointSeries = {
+    pack: {
+      ...pack,
+      steps: ['2026-12-09T00:00:00Z', '2026-12-10T00:00:00Z'],
+      days: ['2026-12-09', '2026-12-10'],
+    },
+    values: new Map<string, (number | null)[]>([
+      ['t2m', [6, 6]],
+      ['t2m/ifs', [3, null]],
+      ['hiking/day_mean', [70, 50]],
+      ['hiking/ifs', [45, null]],
+      ['cycling/ifs', [10, null]],
+    ]),
+  };
+
+  it('puts the day of the other model beside the one on the map, the index first', () => {
+    expect(modelDay(merged, series, 'hiking', '2026-12-09')).toEqual({
+      shown: 'icon-eu',
+      other: 'ifs',
+      rows: [
+        { id: 'index', unit: 'index', shown: 70, other: 45 },
+        { id: 't2m', unit: '°C', shown: 6, other: 3 },
+      ],
+    });
+  });
+
+  it('gives nothing for a day of one model, or for a run without the fields', () => {
+    expect(modelDay(merged, series, 'hiking', '2026-12-10')).toBeNull();
+    const single = { ...merged, points: { fields: [] } } as unknown as Manifest;
+    expect(modelDay(single, series, 'hiking', '2026-12-09')).toBeNull();
   });
 });
 

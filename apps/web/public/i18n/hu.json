@@ -303,6 +303,13 @@
       "worst": "Legnagyobb veszteség:",
       "note": "Az index a tényezők szorzata; a veszteség a logaritmusuk arányában oszlik meg köztük. A sávok óránként mutatják, a számok a kijelölt napra vagy órára szólnak. Mutass egy sávra az óra értékeiért."
     },
+    "models": {
+      "title": "Két modell ugyanarra a napra",
+      "difference": "Eltérés",
+      "close": "A két modell indexe közel van egymáshoz.",
+      "far": "A két modell indexe messze van egymástól, ezért ezen a napon bizonytalanabb az előrejelzés.",
+      "note": "A térkép a közeli napokon az {{ model }} adatait mutatja."
+    },
     "year": {
       "title": "Az elmúlt év itt",
       "day": "{{ day }}: index {{ value }}",

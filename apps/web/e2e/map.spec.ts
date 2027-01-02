@@ -564,6 +564,43 @@ test('a day with the median of the members does not blame the factors for the di
   expect(Math.abs(lost - index)).toBeLessThanOrEqual(3);
 });
 
+test('scientific mode puts the day of the other model beside the one on the map', async ({
+  page,
+}) => {
+  // a minta egyetlen modellből van: a napi ENS-sáv két széle áll a másik modell helyén
+  const ofOther: Record<string, object> = {
+    'hiking/day_low': { id: 'hiking/ifs' },
+    'hiking/day_high': { id: 't2m/ifs', variable: 't2m', unit: '°C' },
+  };
+  await page.route('**/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    for (const layer of manifest.layers) if (layer.kind === 'index') layer.model = 'icon-eu';
+    for (const field of manifest.points.fields)
+      if (ofOther[field.id])
+        Object.assign(field, { kind: 'other_model', model: 'ifs' }, ofOther[field.id]);
+    await route.fulfill({ json: manifest });
+  });
+  await page.goto(
+    `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3&m=sci`,
+  );
+  const table = page.locator('mj-model-comparison table');
+  await expect(table.getByRole('columnheader')).toHaveText(['ICON-EU', 'ECMWF IFS', 'Difference'], {
+    timeout: 30_000,
+  });
+  const [shown, other, difference] = (
+    await table
+      .getByRole('row', { name: /^Index/ })
+      .getByRole('cell')
+      .allInnerTexts()
+  ).map((n) => Number(n.replace('−', '-')));
+  await expect(page.locator('mj-point-summary .value')).toHaveText(String(shown));
+  expect(shown! + difference!).toBe(other);
+  await expect(table.getByRole('row', { name: /^Highest temperature °C/ })).toHaveCount(1);
+  await expect(page.locator('mj-model-comparison')).toContainText(
+    Math.abs(difference!) < 20 ? 'is close' : 'far apart',
+  );
+});
+
 test('the details show how the forecast of the day has changed', async ({ page }) => {
   // a mintafutásnak nincs előzménye: a napi ENS-sáv két széle áll két korábbi futás helyén
   const past: Record<string, string> = {
