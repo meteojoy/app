@@ -82,6 +82,7 @@
         "length": "Hány órára mész?",
         "hours": "{{ hours }} óra",
         "best": "Legjobb indulás {{ from }}, vége {{ to }} (index: {{ value }})",
+        "poor": "Ezen a napon egyik indulás sem jó, az index végig 0 körül marad.",
         "none": "Ennyi idő világosban nem fér bele ebbe a napba."
       },
       "why": "Miért? {{ activity }}, {{ time }}",

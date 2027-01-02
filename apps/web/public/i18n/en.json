@@ -82,6 +82,7 @@
         "length": "How long will you be out?",
         "hours": "{{ hours }} hours",
         "best": "Best start {{ from }}, back by {{ to }} (index: {{ value }})",
+        "poor": "No start is good on this day, the index stays around 0.",
         "none": "There is not enough daylight on this day for a trip that long."
       },
       "why": "Why? {{ activity }} at {{ time }}",

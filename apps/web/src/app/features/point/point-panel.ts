@@ -28,7 +28,7 @@ import { Meteogram } from './meteogram';
 import { Outlook } from './outlook';
 import { PeakTable } from './peak-table';
 import { formatValue, peakView, ratedView } from './peak-view';
-import { bestStart, dayRevisions, sunshineHours } from './point-view';
+import { bestStart, dayRevisions, sunshineHours, worthNaming } from './point-view';
 import { Revisions } from './revisions';
 import { ShareButton } from './share-button';
 import { SunLine } from './sun-line';
@@ -165,11 +165,13 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                   <p role="status">
                     @if (start(); as start) {
                       {{
-                        t('start.best', {
-                          from: time(start.start),
-                          to: time(start.end),
-                          value: format(start.value, 0),
-                        })
+                        worthNaming(start.value)
+                          ? t('start.best', {
+                              from: time(start.start),
+                              to: time(start.end),
+                              value: format(start.value, 0),
+                            })
+                          : t('start.poor')
                       }}
                     } @else {
                       {{ t('start.none') }}
@@ -529,6 +531,7 @@ export class PointPanel {
       this.manifest().activities.find((a) => a.id === this.activity())?.daily?.best_window_hours ??
       4,
   );
+  protected readonly worthNaming = worthNaming;
   protected readonly start = computed(() => {
     const view = this.view();
     return (
