@@ -38,7 +38,7 @@ const DAY_GAP = 0.12;
         @for (row of rows(); track row.id) {
           <tr>
             <th scope="row">
-              {{ row.id === 'cutoff' ? t('breakdown.cutoff') : t('point.factors.' + row.id) }}
+              {{ t(itemKey(row.id)) }}
             </th>
             <td>
               <svg
@@ -59,7 +59,7 @@ const DAY_GAP = 0.12;
                 <path [attr.d]="row.path" />
               </svg>
             </td>
-            <td>{{ row.points === null ? '–' : row.points ? '−' + row.points : 0 }}</td>
+            <td>{{ row.points === null ? '–' : signed(row.points) }}</td>
           </tr>
         }
       </tbody>
@@ -95,9 +95,7 @@ const DAY_GAP = 0.12;
       <p>
         @if (worst(); as worst) {
           {{ t('breakdown.worst') }}
-          <strong>{{
-            worst.factor ? t('point.factors.' + worst.factor) : t('breakdown.cutoff')
-          }}</strong>
+          <strong>{{ t(itemKey(worst.id)) }}</strong>
           ({{ worst.detail }})
         } @else {
           {{ shown() ? t('point.reason.none') : t('point.nightNote') }}
@@ -243,16 +241,21 @@ export class IndexBreakdown {
 
   protected readonly rows = computed(() => {
     const bars = this.bars();
-    const { factors } = this.losses();
+    const { items } = this.losses();
     const points = this.shown()?.points;
-    const ids = factors.map((f) => f.factor ?? f.id);
-    // kizárás ritkán van: csak akkor kap sort, ha az előrejelzésben valahol előfordul
-    if (bars.some(({ step }) => step.losses[factors.length])) ids.push('cutoff');
-    return ids.map((id, item) => ({
-      id,
-      points: points?.[item] ?? null,
-      path: bars.map((b) => `M${b.x} 0h${b.w}v${b.step.losses[item]}h${-b.w}z`).join(''),
-    }));
+    return (
+      items
+        .map((id, item) => ({
+          id,
+          points: points?.[item] ?? null,
+          // amit a többi előrejelzés hozzáad, annak nincs sávja, csak száma
+          path: bars
+            .map((b) => `M${b.x} 0h${b.w}v${Math.max(0, b.step.losses[item]!)}h${-b.w}z`)
+            .join(''),
+        }))
+        // kizárás ritkán van: csak akkor kap sort, ha az előrejelzésben valahol előfordul
+        .filter(({ id }, item) => id !== 'cutoff' || bars.some(({ step }) => step.losses[item]))
+    );
   });
 
   /** A mutatott lépés vagy az órás kocka időpontja; napi nézetben `null`. */
@@ -291,11 +294,15 @@ export class IndexBreakdown {
       typeof value === 'number' &&
       `${value.toLocaleString(this.lang(), { maximumFractionDigits: unit === 'mm/h' ? 1 : 0 })} ${unit}`;
     return {
-      factor: field?.factor,
+      id: this.losses().items[item]!,
       detail: [amount, this.clock(step.at)].filter(Boolean).join(', '),
     };
   });
 
+  protected readonly itemKey = (item: string): string =>
+    item === 'cutoff' || item === 'members' ? `breakdown.${item}` : `point.factors.${item}`;
+  protected readonly signed = (lost: number): string =>
+    lost ? `${lost > 0 ? '−' : '+'}${Math.abs(lost)}` : '0';
   protected readonly color = indexColor;
   protected readonly round = Math.round;
 

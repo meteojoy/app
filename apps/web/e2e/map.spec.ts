@@ -452,6 +452,32 @@ test('scientific mode splits the index into points that add up, and lives in the
   await expect(page).not.toHaveURL(/m=sci/);
 });
 
+test('a day with the median of the members does not blame the factors for the difference', async ({
+  page,
+}) => {
+  // a minta napja a tagok mediánja lesz, feleakkora indexszel, mint ami a tényezőkből kijön
+  await page.route('**/manifest.json', async (route) => {
+    const manifest = await (await route.fetch()).json();
+    for (const layer of manifest.layers) if (layer.kind === 'index') layer.model = 'ifs-ens';
+    for (const field of manifest.points.fields)
+      if (/^hiking\/(index|day_mean)$/.test(field.id)) field.scale /= 2;
+    await route.fulfill({ json: manifest });
+  });
+  await page.goto(
+    `/?a=hiking&d=2026-12-09&lat=${VIEW.lat}&lon=${VIEW.lon}&z=${VIEW.z}&p=47.5,20.3&m=sci`,
+  );
+  const panel = page.locator('mj-point-panel');
+  await expect(panel.locator('.note').first()).toContainText('middle value of 50 forecasts', {
+    timeout: 30_000,
+  });
+  await expect(panel.locator('.reason')).toContainText('the other forecasts');
+  const members = page.getByRole('row', { name: /^Other forecasts −\d+$/ });
+  const index = Number(await page.locator('mj-point-summary .value').innerText());
+  // a futás indexe a kétszerese volt: a különbség a többi előrejelzésé, kerekítéssel
+  const lost = Number((await members.getByRole('cell').last().innerText()).slice(1));
+  expect(Math.abs(lost - index)).toBeLessThanOrEqual(3);
+});
+
 test('the details show how the forecast of the day has changed', async ({ page }) => {
   // a mintafutásnak nincs előzménye: a napi ENS-sáv két széle áll két korábbi futás helyén
   const past: Record<string, string> = {

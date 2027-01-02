@@ -90,6 +90,7 @@
         "main": "Az indexet leginkább {{ what }} húzza le",
         "also": "Emellett {{ what }} is",
         "none": "Egyik tényező sem rontja érdemben.",
+        "raised": "A többi előrejelzés viszont javít rajta.",
         "what": {
           "temperature": "a hőérzet ({{ value }})",
           "precipitation": "a csapadék (legfeljebb {{ value }})",
@@ -98,7 +99,8 @@
           "wind": "a szél ({{ value }})",
           "water": "a víz hőmérséklete (kb. {{ value }})",
           "wet_road": "a vizes út (előtte {{ value }} eső)",
-          "cutoff": "egy túllépett határérték"
+          "cutoff": "egy túllépett határérték",
+          "members": "a többi előrejelzés"
         },
         "all": "egész nap",
         "from": "{{ from }}-tól",
@@ -178,6 +180,7 @@
       "predictability": "Megbízhatóság: {{ value }}%",
       "atSummit": "a csúcson",
       "summitNote": "Az indoklás és az ENS-sáv a környező felszínre szól, nem a csúcsra.",
+      "medianNote": "Ezen a napon az index 50 előrejelzés középértéke, az időjárási adatok viszont egyetlen előrejelzésből jönnek, ezért a kettő eltérhet.",
       "matrix": {
         "title": "Legjobb nap tevékenységenként",
         "best": "legjobb nap",
@@ -280,6 +283,7 @@
       "ideal": "Ideális",
       "index": "Index",
       "cutoff": "Kizárás",
+      "members": "Többi előrejelzés",
       "worst": "Legnagyobb veszteség:",
       "note": "Az index a tényezők szorzata; a veszteség a logaritmusuk arányában oszlik meg köztük. A sávok óránként mutatják, a számok a kijelölt napra vagy órára szólnak. Mutass egy sávra az óra értékeiért."
     },

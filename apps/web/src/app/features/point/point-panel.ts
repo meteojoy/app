@@ -22,7 +22,7 @@ import type { FavoriteForecast } from '../favorites/favorite-days';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
 import { IndexBreakdown } from './breakdown';
-import { frameBreakdown, indexLosses, reasons } from './breakdown-view';
+import { NOTABLE, frameBreakdown, indexLosses, reasons } from './breakdown-view';
 import { DayMatrix } from './day-matrix';
 import { Meteogram } from './meteogram';
 import { Outlook } from './outlook';
@@ -136,9 +136,14 @@ export function pointSubtitle(point: LatLon, lang: string): string {
                   } @empty {
                     {{ reasons() ? t('reason.none') : t('nightNote') }}
                   }
+                  @if (raised()) {
+                    {{ t('reason.raised') }}
+                  }
                 </p>
                 @if (view.summitAt) {
                   <p class="note">{{ t('summitNote') }}</p>
+                } @else if (frame().model === 'ifs-ens') {
+                  <p class="note">{{ t('medianNote') }}</p>
                 }
                 <mj-day-matrix
                   [manifest]="manifest()"
@@ -481,21 +486,35 @@ export class PointPanel {
       : null;
   });
 
-  /** A magyarázó mondatok: mi húzza le az indexet és mikor; `null`: sötétben nincs mit magyarázni. */
-  protected readonly reasons = computed(() => {
+  private readonly losses = computed(() => {
     const series = this.loaded();
-    if (!series) return null;
-    const losses = indexLosses(this.manifest(), series, this.activity(), this.point());
-    const shown = frameBreakdown(losses, series, this.frame(), this.activity());
+    return series && indexLosses(this.manifest(), series, this.activity(), this.point());
+  });
+  /** A kocka indexének boncolása; `null`: sötétben nincs mit magyarázni. */
+  private readonly explained = computed(() => {
+    const [series, losses] = [this.loaded(), this.losses()];
+    return series && losses && frameBreakdown(losses, series, this.frame(), this.activity());
+  });
+
+  /** A tagok mediánja érezhetően jobb annál, ami a részletezett egyetlen futásból kijönne. */
+  protected readonly raised = computed(() => {
+    const members = this.losses()?.items.indexOf('members') ?? -1;
+    return (this.explained()?.points[members] ?? 0) <= -NOTABLE;
+  });
+  /** A magyarázó mondatok: mi húzza le az indexet és mikor. */
+  protected readonly reasons = computed(() => {
+    const [series, losses, shown] = [this.loaded(), this.losses(), this.explained()];
     const fields = this.manifest().points?.fields ?? [];
     return (
+      series &&
+      losses &&
       shown &&
       reasons(shown).map(({ item, step, when, from, to }) => {
-        const { factor, variable } = losses.factors[item] ?? {};
+        const { variable } = losses.factors[item] ?? {};
         const unit = fields.find((f) => f.id === variable)?.unit;
         const value = (variable && series.values.get(variable)?.[step.k]) ?? null;
         return {
-          id: factor ?? 'cutoff',
+          id: losses.items[item]!,
           value: `${formatValue(value || 0, this.lang(), unit?.startsWith('mm') ? 1 : 0)} ${unit}`,
           when,
           from: this.time(new Date(from)),

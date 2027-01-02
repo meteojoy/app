@@ -8,6 +8,19 @@ const score = (factor: string) =>
 const manifest = {
   activities: [{ id: 'hiking', daily: { hours: 'daylight', best_window_hours: 4 } }],
   points: { fields: [score('temperature'), score('gust')] },
+  layers: [],
+} as unknown as Manifest;
+/** Ugyanaz, de a nap indexe az ENS tagjainak mediánja. */
+const ofMembers = {
+  ...manifest,
+  layers: [
+    {
+      kind: 'index',
+      activity: 'hiking',
+      model: 'ifs-ens',
+      time: { type: 'day', date: '2026-12-09' },
+    },
+  ],
 } as unknown as Manifest;
 
 const BUDAPEST = { lat: 47.5, lon: 19.05 };
@@ -34,8 +47,8 @@ const day = { time: { type: 'day', date: '2026-12-09' } } as IndexLayer;
 const hour = (h: string) =>
   ({ time: { type: 'hour', valid: `2026-12-09T${h}:00:00Z` } }) as IndexLayer;
 
-const at = (frame: IndexLayer, point = BUDAPEST, data = series()) =>
-  frameBreakdown(indexLosses(manifest, data, 'hiking', point, 'UTC'), data, frame, 'hiking');
+const at = (frame: IndexLayer, point = BUDAPEST, data = series(), run = manifest) =>
+  frameBreakdown(indexLosses(run, data, 'hiking', point, 'UTC'), data, frame, 'hiking');
 
 describe('index breakdown', () => {
   it('splits the loss of an hour by the logarithm of the scores', () => {
@@ -72,7 +85,14 @@ describe('index breakdown', () => {
   it('names what holds the index back and in which part of the day', () => {
     // óránként a két tényező és a kizárás vesztesége
     const steps = (...losses: number[][]) =>
-      losses.map((l, k) => ({ k, at: k, day: '', index: 100 - l[0]! - l[1]!, losses: [...l, 0] }));
+      losses.map((l, k) => ({
+        k,
+        at: k,
+        day: '',
+        index: 100 - l[0]! - l[1]!,
+        median: false,
+        losses: [...l, 0],
+      }));
     const told = (...losses: number[][]) => {
       const hours: LossStep[] = steps(...losses);
       const mean = hours.reduce((a, s) => a + s.index, 0) / hours.length;
@@ -88,6 +108,29 @@ describe('index breakdown', () => {
     expect(told([0, 0], [0, 40], [0, 0])).toEqual([[1, 'at', 1, 1]]);
     expect(told([30, 4])).toEqual([[0, null, 0, 0]]); // egyetlen óra; a 4 pont nem említésre méltó
     expect(told([2, 3], [1, 0])).toEqual([]);
+  });
+
+  it('keeps the factors to their own run where the index is the median of the members', () => {
+    // 09 UTC: a futásból 0,8 · 1 = 80 jönne ki; 12 UTC: 1 · 1 = 100; a medián mindkét órában 60
+    const calm = {
+      'hiking/index': [60, 60, 60, 60],
+      'hiking/score/temperature': [1, 0.8, 1, 1],
+      'hiking/score/gust': [1, 1, 1, 1],
+      'hiking/cutoff': [0, 0, 0, 0],
+    };
+    const told = (frame: IndexLayer, value = 60, changes: Parameters<typeof series>[1] = calm) =>
+      at(frame, BUDAPEST, series(value, changes), ofMembers)!;
+    expect(told(hour('09')).points).toEqual([20, 0, 0, 20]);
+    expect(told(hour('12')).points).toEqual([0, 0, 0, 40]);
+    expect(told(day).points).toEqual([10, 0, 0, 30]);
+    expect(reasons(told(day)).map((r) => [r.item, r.when])).toEqual([
+      [3, null], // a többi előrejelzésnek nincs napszaka
+      [0, 'at'],
+    ]);
+    // a medián jobb is lehet, mint amit a futás mutat; kizárásnál a futás indexe 0 körüli
+    expect(told(day, 95).points).toEqual([10, 0, 0, -5]);
+    const closed = told(hour('12'), 60, { ...calm, 'hiking/cutoff': [0, 0, 1, 0] });
+    expect(closed.points).toEqual([0, 0, 100, -60]);
   });
 
   it('survives a zero score and an ideal hour', () => {

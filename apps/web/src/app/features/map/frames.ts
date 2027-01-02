@@ -24,6 +24,17 @@ export function framesOf(manifest: Manifest, activity: string, view: View): Inde
 }
 
 /**
+ * Azok a napok, amelyeken az index az ENS tagjainak mediánja. A részpontszámok és a változók ott is
+ * egyetlen futáséi, ezért nem adják ki az indexet.
+ */
+export const medianDays = (manifest: Manifest, activity: string): ReadonlySet<string> =>
+  new Set(
+    framesOf(manifest, activity, 'day')
+      .filter((l) => l.model === 'ifs-ens')
+      .map(frameKey),
+  );
+
+/**
  * A napi index változása tegnap óta (pont), a kocka kulcsa szerint. Csak az ingyenes napokra van, és
  * csak ha volt egy nappal korábbi futás.
  */

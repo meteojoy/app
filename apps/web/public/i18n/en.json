@@ -90,6 +90,7 @@
         "main": "The index is held back mostly by {{ what }}",
         "also": "Also by {{ what }}",
         "none": "No factor lowers it noticeably.",
+        "raised": "The other forecasts raise it, though.",
         "what": {
           "temperature": "the feels-like temperature ({{ value }})",
           "precipitation": "precipitation (up to {{ value }})",
@@ -98,7 +99,8 @@
           "wind": "the wind ({{ value }})",
           "water": "the water temperature (about {{ value }})",
           "wet_road": "the wet road ({{ value }} of rain before)",
-          "cutoff": "an exceeded limit"
+          "cutoff": "an exceeded limit",
+          "members": "the other forecasts"
         },
         "all": "all day",
         "from": "from {{ from }}",
@@ -178,6 +180,7 @@
       "predictability": "Predictability: {{ value }}%",
       "atSummit": "at the summit",
       "summitNote": "The explanation and the ENS range are for the terrain around the summit, not for the summit.",
+      "medianNote": "On this day the index is the middle value of 50 forecasts, but the weather data come from a single one, so the two may differ.",
       "matrix": {
         "title": "Best day for each activity",
         "best": "best day",
@@ -280,6 +283,7 @@
       "ideal": "Ideal",
       "index": "Index",
       "cutoff": "Cutoff",
+      "members": "Other forecasts",
       "worst": "Biggest loss:",
       "note": "The index is the product of the factors; the loss is shared among them in proportion to their logarithms. The bars show it hour by hour, the numbers are for the selected day or hour. Point at a bar for the values of that hour."
     },
