@@ -126,6 +126,34 @@
   --mj-certainty-50: light-dark(#a89bd0, #6f62a3);
   --mj-certainty-75: light-dark(#8069b5, #9b8fd0);
   --mj-certainty-100: light-dark(#593a94, #cfc7f2);
+
+  // Nyers időjárás. Mennyiségnél egy árnyalat, egyenletes világosságlépcsőkkel: a kevés a háttérhez
+  // közelít, a sok a feltűnő vég (sötétben a világos). A hőmérséklet két ága a fagypontnál ér össze.
+  --mj-temperature-0: light-dark(#1f4f9c, #a9cdf8);
+  --mj-temperature-25: light-dark(#8db4e2, #3f70b0);
+  --mj-temperature-50: light-dark(#f2f2f2, #333a42);
+  --mj-temperature-75: light-dark(#ec8f6e, #b0503c);
+  --mj-temperature-100: light-dark(#a11d22, #ffb9a5);
+  --mj-rain-0: light-dark(#eaf2fb, #1b2735);
+  --mj-rain-25: light-dark(#a9cdf0, #27507f);
+  --mj-rain-50: light-dark(#5b9bdb, #3b7cc4);
+  --mj-rain-75: light-dark(#2563b0, #7db0ea);
+  --mj-rain-100: light-dark(#0b2f6b, #d3e6fb);
+  --mj-wind-0: light-dark(#fdeef4, #2e1f29);
+  --mj-wind-25: light-dark(#f6b3cf, #6b2a52);
+  --mj-wind-50: light-dark(#e26aa3, #b04484);
+  --mj-wind-75: light-dark(#b02a77, #e283b4);
+  --mj-wind-100: light-dark(#6b0f4b, #fbd5e6);
+  --mj-cloud-0: light-dark(#f4f6f8, #1d242c);
+  --mj-cloud-25: light-dark(#cbd2d9, #3d4752);
+  --mj-cloud-50: light-dark(#9ba5b0, #66727f);
+  --mj-cloud-75: light-dark(#6b7682, #98a3ae);
+  --mj-cloud-100: light-dark(#3f4853, #d5dbe1);
+  --mj-cape-0: light-dark(#fff6dc, #2b2416);
+  --mj-cape-25: light-dark(#f8d488, #6a4a17);
+  --mj-cape-50: light-dark(#e59a35, #b27a1e);
+  --mj-cape-75: light-dark(#b3600f, #e9b04e);
+  --mj-cape-100: light-dark(#6b3205, #ffe6b0);
 }
 
 // Kézi témaváltás (a beállításokból) felülírja a rendszerét.

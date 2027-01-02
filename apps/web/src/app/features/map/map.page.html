@@ -48,6 +48,9 @@
           [thunder]="!!thunder()"
           [warning]="warning() && warningText()"
           [replacement]="replacement()?.id"
+          [unit]="rawShown()?.unit"
+          [view]="view()"
+          [lang]="lang()"
         />
       </div>
     </div>
@@ -67,6 +70,7 @@
               [activity]="activity() ?? ''"
               [activities]="activities()"
               [lang]="lang()"
+              [raw]="rawShown()"
               [expanded]="expanded()"
               (closed)="selected.set(null)"
               (toggled)="expanded.set(!expanded())"

@@ -1,5 +1,6 @@
 import type { Layer, Manifest } from '@meteojoy/contracts';
 import { localDay, wallClock } from '../../core/time/local-day';
+import type { RawVariable } from './scales';
 
 export type IndexLayer = Extract<Layer, { kind: 'index' }>;
 export type PredictabilityLayer = Extract<Layer, { kind: 'predictability' }>;
@@ -72,11 +73,11 @@ export function predictabilityOf(
 /**
  * Egy tevékenységtől független változó rétegei a kocka kulcsa szerint. Nem minden kockának van:
  * a `thunder` (zivatar esélye) kimarad, ahol a futás területén sehol nincs esély, a `sunshine`
- * (napsütéses órák) pedig csak naponta egy.
+ * (napsütéses órák) pedig csak naponta egy. A nyers időjárás csak az ingyenes napokra van meg.
  */
 export function rawOf(
   manifest: Manifest,
-  variable: 'thunder' | 'sunshine',
+  variable: 'thunder' | 'sunshine' | RawVariable,
 ): ReadonlyMap<string, RawLayer> {
   return new Map(
     manifest.layers

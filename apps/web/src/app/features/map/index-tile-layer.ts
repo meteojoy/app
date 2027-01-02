@@ -115,15 +115,21 @@ export function indexTileLayer(o: IndexTileLayerOptions) {
   return new TileLayer<TileIndex>(props);
 }
 
-/** A színskála textúrája a CSS-tokenekből (`--mj-index-0` … `--mj-index-100`), 256 × 1 px. */
-export function colormapCanvas(stops: readonly string[]): HTMLCanvasElement {
+/**
+ * A színskála textúrája a CSS-tokenekből (`--mj-index-0` … `--mj-index-100`), 256 × 1 px. A
+ * `positions` a színek helye 0–1 között; alapból egyenletes.
+ */
+export function colormapCanvas(
+  stops: readonly string[],
+  positions = stops.map((_, i) => i / (stops.length - 1)),
+): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 1;
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const gradient = ctx.createLinearGradient(0, 0, 256, 0);
-    stops.forEach((color, i) => gradient.addColorStop(i / (stops.length - 1), color));
+    stops.forEach((color, i) => gradient.addColorStop(positions[i]!, color));
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 256, 1);
   }

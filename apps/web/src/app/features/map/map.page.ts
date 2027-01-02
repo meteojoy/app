@@ -56,12 +56,22 @@ import { cssColor, cssRgb } from './css-color';
 import { emptyTile } from './data-tile';
 import { colormapCanvas, indexTileLayer } from './index-tile-layer';
 import { LayerSelector } from './layer-selector';
-import { Legend, REPLACEMENTS, REPLACEMENT_DOMAIN, type Replacement } from './legend';
+import { Legend } from './legend';
 import { MAP_LAYERS, defaultVisibleLayers } from './map-layers';
 import { addNightLayer, showNight } from './night';
 import { PEAKS_LAYER, addPeaksLayer, peakAt, peakLabel } from './peaks';
 import { RasterIndexFallback } from './raster-fallback';
 import { type Bounds, DETAIL_SHARE, contains, viewShare } from './region';
+import {
+  REPLACEMENTS,
+  type Replacement,
+  SCALES,
+  type Scale,
+  domainOf,
+  isRaw,
+  positionsOf,
+  tokensOf,
+} from './scales';
 import { modelNames } from './sources';
 import { SunPath } from './sun-path';
 import { stripeTileLayer } from './stripe-tile-layer';
@@ -352,15 +362,23 @@ export default class MapPage implements MapHost {
     const manifest = this.manifest();
     return manifest ? rawOf(manifest, 'thunder') : new Map<string, never>();
   });
-  /** Az index helyett kapcsolható rétegek; órás kockája csak a megbízhatóságnak van. */
+  /** Az index helyett kapcsolható rétegek; a változásnak és a napsütésnek nincs órás kockája. */
   private readonly replacements = computed(
     (): Record<Replacement, ReadonlyMap<string, ReplacementLayer>> => {
       const manifest = this.manifest();
       const activity = this.activity();
+      const raw = (variable: Parameters<typeof rawOf>[1]) =>
+        manifest ? rawOf(manifest, variable) : new Map();
       return {
         change: manifest && activity ? changeOf(manifest, activity) : new Map(),
-        sunshine: manifest ? rawOf(manifest, 'sunshine') : new Map(),
+        sunshine: raw('sunshine'),
         certainty: this.predictability(),
+        t2m: raw('t2m'),
+        precip: raw('precip'),
+        wind10m: raw('wind10m'),
+        gust10m: raw('gust10m'),
+        cloud: raw('cloud'),
+        cape: raw('cape'),
       };
     },
   );
@@ -374,6 +392,13 @@ export default class MapPage implements MapHost {
     const from = layers?.get(frameKey(blend.from));
     const to = layers?.get(frameKey(blend.to));
     return id && from && to ? { id, blend: { from, to, mix: blend.mix } } : undefined;
+  });
+  /** A nyers réteg változója és mértékegysége: a buborék a pont értékét is kiírja belőle. */
+  protected readonly rawShown = computed(() => {
+    const shown = this.replacement();
+    return shown && isRaw(shown.id)
+      ? { variable: shown.id, unit: shown.blend.from.encoding.unit }
+      : undefined;
   });
   private readonly warningLayers = computed(() => {
     const manifest = this.manifest();
@@ -475,12 +500,12 @@ export default class MapPage implements MapHost {
   private readonly shownDetail = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownThunder = new Map<string, readonly (ImageBitmap | null)[]>();
   private readonly shownWarning = new Map<string, readonly (ImageBitmap | null)[]>();
-  private readonly shownReplacement: Record<
+  private readonly shownReplacement = new Map<
     Replacement,
     Map<string, readonly (ImageBitmap | null)[]>
-  > = { change: new Map(), sunshine: new Map(), certainty: new Map() };
+  >(REPLACEMENTS.map((id) => [id, new Map()]));
   private colormap?: HTMLCanvasElement;
-  private replacementColormaps?: Record<Replacement, HTMLCanvasElement>;
+  private readonly replacementColormaps = new Map<Scale, HTMLCanvasElement>();
   private noTile?: HTMLCanvasElement;
   private stripe: Record<'thunder' | 'warning', [number, number, number]> = {
     thunder: [1, 0, 0],
@@ -497,7 +522,7 @@ export default class MapPage implements MapHost {
     });
 
     effect(() => this.renderLayers());
-    // éjszaka: órás nézetben, ha a tevékenységhez nappal kell
+    // éjszaka: órás nézetben, ha a tevékenységhez nappal kell; a nyers időjárás sötétben is érvényes
     effect(() => {
       const map = this.map();
       const time = this.frame()?.time;
@@ -505,7 +530,9 @@ export default class MapPage implements MapHost {
       const daily = this.manifest()?.activities.find((a) => a.id === this.activity())?.daily;
       showNight(
         map,
-        time?.type === 'hour' && daily?.hours === 'daylight' ? new Date(time.valid) : null,
+        time?.type === 'hour' && daily?.hours === 'daylight' && !this.rawShown()
+          ? new Date(time.valid)
+          : null,
       );
     });
     effect(() => {
@@ -736,14 +763,14 @@ export default class MapPage implements MapHost {
   }
 
   private createMap(): void {
-    const ramp = (name: string) =>
-      colormapCanvas([0, 25, 50, 75, 100].map((v) => cssColor(`--mj-${name}-${v}`)));
-    this.colormap = ramp('index');
-    this.replacementColormaps = {
-      change: ramp('change'),
-      sunshine: ramp('sunshine'),
-      certainty: ramp('certainty'),
-    };
+    const ramp = (scale: Scale) =>
+      colormapCanvas(tokensOf(scale).map(cssColor), positionsOf(scale));
+    this.colormap = ramp({ ramp: 'index', stops: [0, 25, 50, 75, 100] });
+    for (const id of REPLACEMENTS) {
+      for (const scale of Object.values(SCALES[id])) {
+        this.replacementColormaps.set(scale, ramp(scale));
+      }
+    }
     this.noTile = emptyTile();
     this.stripe = { thunder: cssRgb('--mj-thunder'), warning: cssRgb('--mj-warning') };
     const dark = matchMedia('(prefers-color-scheme: dark)').matches;
@@ -821,6 +848,7 @@ export default class MapPage implements MapHost {
     const frames = this.frames();
     const certainty = this.certainty();
     const replacement = this.replacement();
+    const scale = replacement && SCALES[replacement.id][this.view()];
     const showIndex = this.visibleLayers().has('index') && !this.premium() && !replacement;
     if (this.fallback) {
       const frame = this.frame();
@@ -871,16 +899,17 @@ export default class MapPage implements MapHost {
           shown: this.shownDetail,
         }),
       replacement &&
+        scale &&
         indexTileLayer({
           ...index,
           ...replacement,
           tiles: manifest.tiles,
-          colormap: this.replacementColormaps![replacement.id],
-          domain: REPLACEMENT_DOMAIN[replacement.id],
+          colormap: this.replacementColormaps.get(scale)!,
+          domain: domainOf(scale),
           prefetch: [next && this.replacements()[replacement.id].get(frameKey(next))?.path].filter(
             (p) => p !== undefined,
           ),
-          shown: this.shownReplacement[replacement.id],
+          shown: this.shownReplacement.get(replacement.id)!,
         }),
       warning &&
         stripeTileLayer({

@@ -73,7 +73,14 @@ const layerBase = {
 
 export const Layer = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('index'), activity: z.string().min(1), ...layerBase }),
-  z.object({ kind: z.literal('raw'), variable: z.string().min(1), ...layerBase }),
+  z
+    .object({ kind: z.literal('raw'), variable: z.string().min(1), ...layerBase })
+    .describe(
+      'A variable of the forecast, the same for every activity. For a day: the highest value of ' +
+        't2m, wind10m, gust10m and cape, the sum of precip, the mean of cloud, the hours of ' +
+        'sunshine, and the chance of thunder in daylight. These are only for free days, except ' +
+        'sunshine and thunder.',
+    ),
   z
     .object({ kind: z.literal('predictability'), activity: z.string().min(1), ...layerBase })
     .describe(

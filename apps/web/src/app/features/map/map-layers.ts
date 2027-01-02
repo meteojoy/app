@@ -1,6 +1,8 @@
+import { RAW_VARIABLES } from './scales';
+
 /**
- * A rétegválasztó elemei. Új réteg (T1: nyers változók, T2: bizonytalanság-átlátszóság) itt kap egy
- * leírót, a térképoldal `renderLayers`-e pedig egy rajzolót; a választó felülete magától bővül.
+ * A rétegválasztó elemei. Új réteg itt kap egy leírót, a térképoldal `renderLayers`-e pedig egy
+ * rajzolót; a választó felülete magától bővül.
  */
 export interface MapLayerOption {
   id: string;
@@ -9,6 +11,8 @@ export interface MapLayerOption {
   visibleByDefault: boolean;
   /** Az index színei helyett látszik; ezekből egyszerre csak egy lehet bekapcsolva. */
   replacesIndex?: true;
+  /** Nyers időjárás: a választóban közös legördülő listában van. */
+  raw?: true;
 }
 
 export const MAP_LAYERS: readonly MapLayerOption[] = [
@@ -25,6 +29,14 @@ export const MAP_LAYERS: readonly MapLayerOption[] = [
   { id: 'sunshine', label: 'sunshine', visibleByDefault: false, replacesIndex: true },
   // az előrejelzés megbízhatósága színnel; ugyanaz az érték, mint a bizonytalanság-átlátszóságé
   { id: 'certainty', label: 'certainty', visibleByDefault: false, replacesIndex: true },
+  // az előrejelzés változói (pipeline: `RAW_LAYERS`), skálájuk a `scales.ts`-ben
+  ...RAW_VARIABLES.map((id): MapLayerOption => ({
+    id,
+    label: id,
+    visibleByDefault: false,
+    replacesIndex: true,
+    raw: true,
+  })),
   { id: 'peaks', label: 'peaks', visibleByDefault: false },
   // a futás részletes régiója (Alpok) finomabb rácson; csak akkor választható, ha a futásban van
   { id: 'detail', label: 'detail', visibleByDefault: false },

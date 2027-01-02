@@ -1,5 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
-import { decodePng, indexAt, indexColor, overWhite, project } from './reference';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { SAMPLE, decodePng, indexAt, indexColor, overWhite, project, rampColor } from './reference';
 import { stubApi } from './api';
 
 const VIEW = { lon: 19.5, lat: 47.15, z: 6 };
@@ -124,6 +126,90 @@ test('blends two days by value, not by colour', async ({ page }) => {
     const p = ((await indexAt(P_DAY0, lon, lat)) + (await indexAt(P_DAY1, lon, lat))) / 2;
     expectColor(at(lon, lat), overWhite(await indexColor(value), certainty(p)), 4);
   }
+});
+
+/**
+ * A mintában nincs nyers réteg: az index csempéi állnak a helyükön, más skálával (az 50 pont itt
+ * 5 mm/h, napi nézetben 25 mm, illetve 5 °C).
+ */
+async function stubRawLayers(page: Page) {
+  const path = join(SAMPLE, 'free/runs/2026120900/manifest.json');
+  const manifest = JSON.parse(await readFile(path, 'utf8'));
+  const raw = (variable: string, type: string, scale: number, offset: number, unit: string) =>
+    manifest.layers
+      .filter((l: { kind: string; time: { type: string } }) => l.kind === 'index')
+      .filter((l: { time: { type: string } }) => l.time.type === type)
+      .map((l: { id: string }) => ({
+        ...l,
+        id: `${variable}/${l.id}`,
+        kind: 'raw',
+        activity: undefined,
+        variable,
+        encoding: { scale, offset, nodata: 255, unit },
+      }));
+  manifest.layers.push(
+    ...raw('precip', 'hour', 0.1, 0, 'mm/h'),
+    ...raw('precip', 'day', 0.5, 0, 'mm'),
+    ...raw('t2m', 'day', 0.5, -20, '°C'),
+  );
+  await page.route('**/manifest.json', (r) => r.fulfill({ json: manifest }));
+}
+
+test('shows the weather instead of the index, at night too', async ({ page }) => {
+  await stubRawLayers(page);
+  const errors = await open(page, '2026-12-09T03');
+  await mapPixels(page);
+  await page.locator('summary', { hasText: 'Layers' }).click();
+  const weather = page.getByRole('combobox', { name: 'Weather instead of the index' });
+  // csak az van a listában, amire a nézetnek van kockája
+  await expect(weather.getByRole('option')).toHaveText(['none', 'Precipitation']);
+  await weather.selectOption('Precipitation');
+  const legend = page.locator('mj-legend');
+  await expect(legend).toContainText('Precipitation, mm/h');
+  await expect(legend.locator('.ticks span')).toHaveText(['0', '0.5', '2', '5', '10+']);
+  await page.waitForTimeout(500);
+  let at = await mapPixels(page);
+  const HOUR3 = 'free/runs/2026120900/hiking/hour/2026-12-09T03.pmtiles';
+  for (const [lon, lat] of POINTS) {
+    const value = 0.1 * (await indexAt(HOUR3, lon, lat));
+    const expected = overWhite(await rampColor('rain', value, [0, 0.5, 2, 5, 10]), OPACITY);
+    expectColor(at(lon, lat), expected, 5);
+  }
+
+  // napi nézetben ugyanaz a változó a nap összege, más skálával
+  await page.getByRole('button', { name: 'Daily', exact: true }).click();
+  await expect(legend).toContainText('Precipitation of the day, mm');
+  await page.waitForTimeout(500);
+  at = await mapPixels(page);
+  for (const [lon, lat] of POINTS) {
+    const value = 0.5 * (await indexAt(DAY0, lon, lat));
+    const expected = overWhite(await rampColor('rain', value, [0, 2, 10, 25, 50]), OPACITY);
+    expectColor(at(lon, lat), expected, 5);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('reads the weather layer at a point, one layer at a time', async ({ page }) => {
+  await stubRawLayers(page);
+  await page.goto('/?a=hiking&d=2026-12-09&lat=47.15&lon=19.5&z=6&p=47.5,19.05');
+  const bubble = page.locator('mj-point-summary');
+  await expect(bubble.locator('.score')).toBeVisible({ timeout: 30_000 });
+  await expect(bubble.locator('.reading')).toHaveCount(0);
+
+  await page.locator('summary', { hasText: 'Layers' }).click();
+  const weather = page.getByRole('combobox', { name: 'Weather instead of the index' });
+  await weather.selectOption('Temperature');
+  await expect(bubble.locator('.reading')).toHaveText(/^\s*Highest temperature: −?-?\d+ °C\s*$/);
+  await expect(page.locator('mj-legend .ticks span')).toHaveText(['−20', '−10', '0', '20', '40+']);
+
+  // a másik „az index helyett” réteg leváltja, az üres választás pedig visszahozza az indexet
+  await page.getByRole('checkbox', { name: 'Predictability' }).check();
+  await expect(weather).toHaveValue('');
+  await expect(bubble.locator('.reading')).toHaveCount(0);
+  await weather.selectOption('Precipitation');
+  await expect(page.getByRole('checkbox', { name: 'Predictability' })).not.toBeChecked();
+  await weather.selectOption('none');
+  await expect(page.locator('mj-legend')).toContainText('Hiking index');
 });
 
 test('hides the index from the layer selector', async ({ page }) => {

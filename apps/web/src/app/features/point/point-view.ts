@@ -2,6 +2,7 @@ import type { Manifest } from '@meteojoy/contracts';
 import type { PointSeries } from '../../core/data/points';
 import { localDay, localDayBounds } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
+import type { RawVariable } from '../map/scales';
 import { solarElevation } from './sun';
 
 export interface FactorView {
@@ -278,6 +279,43 @@ export function sunshineHours(
     clear += 1 - (before + weight * (after - before)) / 100;
   }
   return (clear * SUNSHINE_SAMPLE) / HOUR;
+}
+
+/** Az előző lépés óta eltelt időre szóló változók; a többi pillanatnyi érték. */
+const INTERVALS: ReadonlySet<RawVariable> = new Set(['precip', 'gust10m']);
+
+/**
+ * A térkép nyers rétegének értéke a pontban a kockára, a pontcsomagból: órás nézetben a lépésé,
+ * napi nézetben az UTC-nap 24 órájából ugyanúgy, mint a pipeline napi rétege (`RAW_LAYERS`).
+ * ponytail: az utolsó ingyenes nap végén a következő lépés már a Premium csomagé, ezért ott a nap
+ * utolsó két órája kimarad
+ */
+export function rawValue(
+  series: PointSeries,
+  frame: IndexLayer,
+  variable: RawVariable,
+): number | null {
+  const values = series.values.get(variable);
+  if (!values) return null;
+  const steps = series.pack.steps.map((s) => Date.parse(s));
+  const at = (time: number): number | null => {
+    const next = steps.findIndex((step) => step >= time);
+    if (next < 0 || time < steps[0]!) return null;
+    const k = Math.max(next, 1); // mint a pipeline `hourly`-ja: a 0. óra is az első két lépés közé esik
+    const [before, after] = [values[k - 1], values[k]];
+    if (INTERVALS.has(variable)) return after ?? null;
+    if (before == null || after == null) return null;
+    return before + ((time - steps[k - 1]!) / (steps[k]! - steps[k - 1]!)) * (after - before);
+  };
+  if (frame.time.type === 'hour') return at(Date.parse(frame.time.valid));
+  const start = Date.parse(`${frame.time.date}T00:00:00Z`);
+  const hours = Array.from({ length: 24 }, (_, h) => at(start + h * HOUR)).filter(
+    (v) => v !== null,
+  );
+  if (!hours.length) return null;
+  const sum = hours.reduce((a, b) => a + b, 0);
+  if (variable === 'precip') return sum;
+  return variable === 'cloud' ? sum / hours.length : Math.max(...hours);
 }
 
 /**

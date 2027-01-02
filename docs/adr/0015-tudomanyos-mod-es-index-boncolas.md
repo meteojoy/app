@@ -13,7 +13,7 @@ A tudományos mód célja, hogy egy külső olvasó el tudja magyarázni, miért
 - **A tagok mediánja (2027-01-02).** A távolabbi napokon az index 50 előrejelzés középértéke (a réteg `model` mezője `ifs-ens`), a részpontszámok viszont egyetlen futáséi, ezért nem adják ki az indexet. Ott a tényezők vesztesége a futásé marad, a különbség pedig külön tétel, a „Többi előrejelzés”; ez pontot adhat is. Így a tábla összege továbbra is az index, és a magyarázó mondat nem a tényezőkre fogja a különbséget. A részleteknél egy mondat jelzi, hogy az index és az adatok eltérhetnek.
 - **Forma.** Tényezőnként egy sáv, egyetlen színnel. Közös grafikonon a csapadék kékje és a széllökés lilája színtévesztéssel nem különböztethető meg.
 - **Adat.** Minden a meglévő pontcsomagból jön, a szerződés nem változik. Küszöbérték nem kerül a böngészőbe.
-- **Kapcsoló.** A részletek panelén van, a „miért” alatt. A fejlécbe akkor kerül, amikor a térképen is van hatása (nyers rétegek); addig ott látszólag nem csinálna semmit.
+- **Kapcsoló.** A részletek panelén van, a „miért” alatt. A fejlécben látszólag nem csinálna semmit, mert a térképen nincs hatása; az időjárási rétegek mindenkinek elérhetők (ADR-0026).
 - **Állapot.** Csak az URL-ben van (`m=sci`), így újratöltés után és megosztva is megmarad. A böngésző nem tárolja: az adatkezelési tájékoztató szerint belépés nélkül semmit nem teszünk el.
 
 ## Következmények

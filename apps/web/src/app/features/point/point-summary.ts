@@ -10,11 +10,13 @@ import { Clock } from '../../core/time/clock';
 import { clockFormat } from '../../core/time/local-day';
 import { type IndexLayer, frameDay } from '../map/frames';
 import { indexColor } from '../map/legend';
+import { type RawVariable, rawLabel } from '../map/scales';
 import { THUNDER_FROM } from '../map/thunder';
 import { type LatLon, pointSubtitle } from './point-panel';
 import { compass, formatValue, peakView, ratedView } from './peak-view';
 import {
   inDarkness,
+  rawValue,
   sunshineHours,
   thunderChance,
   verdict,
@@ -77,6 +79,11 @@ import { WindArrow } from './wind-arrow';
       } @else if (view()?.premium) {
         <p>{{ t('premium') }}</p>
       } @else if (score(); as score) {
+        @if (reading(); as reading) {
+          <p class="reading">
+            {{ reading.label }}: <strong>{{ reading.value }}</strong>
+          </p>
+        }
         <div class="score">
           <div class="ring">
             <svg viewBox="0 0 36 36" aria-hidden="true">
@@ -352,6 +359,9 @@ import { WindArrow } from './wind-arrow';
         line-height: 1;
       }
     }
+    .reading {
+      font-variant-numeric: tabular-nums;
+    }
     .track {
       stroke: var(--mj-chart-grid);
     }
@@ -473,6 +483,8 @@ export class PointSummary {
   readonly activities = input.required<readonly { id: string; name: string }[]>();
   readonly lang = input.required<string>();
   /** A részletes panel nyitva van (a gomb `aria-expanded` állapota). */
+  /** A térképen az index helyett látszó nyers réteg. */
+  readonly raw = input<{ variable: RawVariable; unit: string }>();
   readonly expanded = input(false);
   readonly closed = output();
   readonly toggled = output();
@@ -500,6 +512,19 @@ export class PointSummary {
           this.point(),
         )
       : null;
+  });
+
+  /** A térkép nyers rétegének értéke itt. Csúcson nem: ott a csúcs időjárása van kiírva. */
+  protected readonly reading = computed(() => {
+    const raw = this.raw();
+    const series = this.loaded();
+    if (!raw || !series || this.view()?.summitAt) return null;
+    const value = rawValue(series, this.frame(), raw.variable);
+    const label = rawLabel(raw.variable, this.frame().time.type);
+    return {
+      label: this.transloco.translate<string>(label, {}, this.lang()),
+      value: `${formatValue(value, this.lang(), raw.variable === 'precip' ? 1 : 0)} ${raw.unit}`,
+    };
   });
 
   /** A zivatar esélye, ha a térképen is látszik (5% fölött). */

@@ -6,6 +6,7 @@ import {
   dayRevisions,
   inDarkness,
   pointView,
+  rawValue,
   sunshineHours,
   thunderChance,
   warningAt,
@@ -282,6 +283,39 @@ describe('dayRevisions', () => {
   it('leaves out the runs that did not reach the day, and gives nothing outside the pack', () => {
     expect(dayRevisions(runs, said, 'hiking', '2026-12-10').map((r) => r.value)).toEqual([70, 60]);
     expect(dayRevisions(runs, said, 'hiking', '2026-12-11')).toEqual([]);
+  });
+});
+
+describe('rawValue', () => {
+  // the free pack of a run at 00 UTC: 3-hourly steps, the day ends at the last one
+  const steps = Array.from({ length: 9 }, (_, k) =>
+    new Date(Date.UTC(2026, 11, 9, 3 * k)).toISOString().replace('.000', ''),
+  );
+  const weather = (values: Record<string, (number | null)[]>): PointSeries => ({
+    pack: { ...pack, steps },
+    values: new Map(Object.entries(values)),
+  });
+  const noon = [0, 0, 0, 0, 1, 0, 0, 0, 0];
+
+  it('gives the value of the step in the hourly view', () => {
+    const at = weather({ t2m: noon.map((v) => 8 * v - 2), gust10m: [null, 30, ...noon.slice(2)] });
+    expect(rawValue(at, hour('2026-12-09T12:00:00Z'), 't2m')).toBe(6);
+    // the first step has no interval before it: the map shows the next one
+    expect(rawValue(at, hour('2026-12-09T00:00:00Z'), 'gust10m')).toBe(30);
+    expect(rawValue(at, hour('2026-12-11T00:00:00Z'), 't2m')).toBeNull();
+    expect(rawValue(at, hour('2026-12-09T12:00:00Z'), 'cape')).toBeNull();
+  });
+
+  it('gives the highest value, the sum or the mean of the day like the daily layer', () => {
+    const at = weather({
+      t2m: noon.map((v) => 8 * v - 2),
+      precip: [null, ...noon.slice(1).map((v) => 2 * v)],
+      cloud: steps.map(() => 40),
+    });
+    expect(rawValue(at, day('2026-12-09'), 't2m')).toBe(6);
+    expect(rawValue(at, day('2026-12-09'), 'precip')).toBe(6); // 3 hours, 2 mm each
+    expect(rawValue(at, day('2026-12-09'), 'cloud')).toBeCloseTo(40);
+    expect(rawValue(at, day('2026-12-11'), 't2m')).toBeNull();
   });
 });
 

@@ -107,13 +107,22 @@ export async function indexAt(layerPath: string, lon: number, lat: number, z = 4
 }
 
 /** A színskála (`--mj-index-*` tokenek) színe egy indexértékre, a 256 elemű textúra szerint. */
-export async function indexColor(value: number): Promise<[number, number, number]> {
+export const indexColor = (value: number) => rampColor('index', value, [0, 25, 50, 75, 100]);
+
+/** Egy színskála világos témájú színe; a `scale` az öt token értéke, növekvő sorrendben. */
+export async function rampColor(
+  ramp: string,
+  value: number,
+  scale: readonly number[],
+): Promise<[number, number, number]> {
   const tokens = await readFile(join(WEB, 'src/styles/_tokens.scss'), 'utf8');
-  const stops = [...tokens.matchAll(/--mj-index-(\d+): #([0-9a-f]{6});/g)].map(([, at, hex]) => ({
-    at: +at / 100,
+  const [from, to] = [scale[0], scale[scale.length - 1]];
+  const token = new RegExp(`--mj-${ramp}-\\d+: (?:light-dark\\()?#([0-9a-f]{6})`, 'g');
+  const stops = [...tokens.matchAll(token)].map(([, hex], i) => ({
+    at: (scale[i] - from) / (to - from),
     rgb: [0, 2, 4].map((k) => parseInt(hex.slice(k, k + 2), 16)),
   }));
-  const t = Math.min(Math.max(value / 100, 0), 1);
+  const t = Math.min(Math.max((value - from) / (to - from), 0), 1);
   const x = (t * 255 + 0.5) / 256; // a textúra texelközepei
   const k = Math.max(stops.findIndex((s) => s.at >= x) - 1, 0);
   const [a, b] = [stops[k], stops[k + 1]];

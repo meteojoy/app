@@ -40,7 +40,15 @@
       "sunshine": "Napsütés (becslés)",
       "fullSun": "{{ hours }}+ óra",
       "certainty": "Az előrejelzés megbízhatósága",
-      "leastCertain": "{{ value }}% vagy kevesebb"
+      "leastCertain": "{{ value }}% vagy kevesebb",
+      "day": {
+        "t2m": "Legmagasabb hőmérséklet",
+        "precip": "Napi csapadék",
+        "wind10m": "Legerősebb szél",
+        "gust10m": "Legerősebb széllökés",
+        "cloud": "Átlagos felhőzet",
+        "cape": "Legnagyobb zivatarenergia (CAPE)"
+      }
     },
     "play": "Lejátszás",
     "unsupported": "A böngésződ nem tudja megjeleníteni a térképet (nem érhető el a WebGL). Próbáld a Chrome, az Edge, a Firefox vagy a Safari friss verziójával.",
@@ -54,7 +62,15 @@
       "change": "Változás tegnap óta (az index helyett)",
       "sunshine": "Napsütéses órák (az index helyett)",
       "certainty": "Megbízhatóság (az index helyett)",
-      "detail": "Részletes Alpok (2 km)"
+      "detail": "Részletes Alpok (2 km)",
+      "raw": "Időjárás az index helyett",
+      "none": "nincs",
+      "t2m": "Hőmérséklet",
+      "precip": "Csapadék",
+      "wind10m": "Szél",
+      "gust10m": "Széllökés",
+      "cloud": "Felhőzet",
+      "cape": "Zivatarenergia (CAPE)"
     },
     "detail": {
       "alps": "Alpok: részletes, 2 km-es előrejelzés"

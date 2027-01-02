@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { MapLayerOption } from './map-layers';
 
@@ -11,10 +11,23 @@ import type { MapLayerOption } from './map-layers';
       <summary>{{ t('title') }}</summary>
       <fieldset>
         <legend class="visually-hidden">{{ t('title') }}</legend>
-        @for (layer of layers(); track layer.id) {
+        @for (layer of switches(); track layer.id) {
           <label>
             <input type="checkbox" [checked]="visible().has(layer.id)" (change)="toggle(layer)" />
             {{ t(layer.label) }}
+          </label>
+        }
+        @if (raws().length) {
+          <label class="raw">
+            {{ t('raw') }}
+            <select (change)="pickRaw($any($event.target).value)">
+              <option value="" [selected]="!rawShown()">{{ t('none') }}</option>
+              @for (layer of raws(); track layer.id) {
+                <option [value]="layer.id" [selected]="visible().has(layer.id)">
+                  {{ t(layer.label) }}
+                </option>
+              }
+            </select>
           </label>
         }
       </fieldset>
@@ -51,6 +64,22 @@ import type { MapLayerOption } from './map-layers';
       min-block-size: var(--mj-touch-target);
       white-space: nowrap;
     }
+    /* a felirat a lista fölött: egymás mellett telefonon nem férnének el */
+    .raw {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--mj-space-1);
+      padding-block: var(--mj-space-2);
+    }
+    select {
+      min-block-size: var(--mj-touch-target);
+      padding-inline: var(--mj-space-2);
+      border: 1px solid var(--mj-text-muted);
+      border-radius: var(--mj-radius-s);
+      background: var(--mj-surface-raised);
+      color: inherit;
+      font: inherit;
+    }
     input {
       inline-size: 1.25rem;
       block-size: 1.25rem;
@@ -69,12 +98,27 @@ export class LayerSelector {
   readonly layers = input.required<readonly MapLayerOption[]>();
   readonly visible = model.required<ReadonlySet<string>>();
 
+  protected readonly switches = computed(() => this.layers().filter((l) => !l.raw));
+  protected readonly raws = computed(() => this.layers().filter((l) => l.raw));
+  protected readonly rawShown = computed(() => this.raws().some((l) => this.visible().has(l.id)));
+
   protected toggle({ id, replacesIndex }: MapLayerOption): void {
-    const next = new Set(this.visible());
-    if (!next.delete(id)) {
-      if (replacesIndex) for (const l of this.layers()) if (l.replacesIndex) next.delete(l.id);
-      next.add(id);
-    }
+    const next = replacesIndex ? this.withIndex() : new Set(this.visible());
+    if (this.visible().has(id)) next.delete(id);
+    else next.add(id);
     this.visible.set(next);
+  }
+
+  /** Nyers időjárás az index helyett; az üres érték visszahozza az indexet. */
+  protected pickRaw(id: string): void {
+    const next = this.withIndex();
+    if (id) next.add(id);
+    this.visible.set(next);
+  }
+
+  /** A látható rétegek az index helyett kapcsolhatók nélkül: azokból egyszerre egy lehet. */
+  private withIndex(): Set<string> {
+    const replacing = new Set(this.layers().flatMap((l) => (l.replacesIndex ? [l.id] : [])));
+    return new Set([...this.visible()].filter((id) => !replacing.has(id)));
   }
 }

@@ -40,7 +40,15 @@
       "sunshine": "Sunshine (estimate)",
       "fullSun": "{{ hours }}+ h",
       "certainty": "Predictability of the forecast",
-      "leastCertain": "{{ value }}% or less"
+      "leastCertain": "{{ value }}% or less",
+      "day": {
+        "t2m": "Highest temperature",
+        "precip": "Precipitation of the day",
+        "wind10m": "Strongest wind",
+        "gust10m": "Strongest gust",
+        "cloud": "Average cloud cover",
+        "cape": "Highest thunderstorm energy (CAPE)"
+      }
     },
     "play": "Play",
     "unsupported": "Your browser cannot display the map (WebGL is not available). Please try a current version of Chrome, Edge, Firefox or Safari.",
@@ -54,7 +62,15 @@
       "change": "Change since yesterday (instead of the index)",
       "sunshine": "Sunshine hours (instead of the index)",
       "certainty": "Predictability (instead of the index)",
-      "detail": "Detailed Alps (2 km)"
+      "detail": "Detailed Alps (2 km)",
+      "raw": "Weather instead of the index",
+      "none": "none",
+      "t2m": "Temperature",
+      "precip": "Precipitation",
+      "wind10m": "Wind",
+      "gust10m": "Wind gusts",
+      "cloud": "Cloud cover",
+      "cape": "Thunderstorm energy (CAPE)"
     },
     "detail": {
       "alps": "Alps: detailed 2 km forecast"
