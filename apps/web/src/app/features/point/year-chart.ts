@@ -120,11 +120,17 @@ export class YearChart {
   private readonly history = httpResource(() => `${this.run.baseUrl}free/history/latest.json`, {
     parse: checked<History>(SCHEMA_VERSION),
   });
+  /** Csak a tevékenység saját csomagja (vagy a régi, közös): egy blokk kb. 50 kB. */
+  private readonly points = computed(() => {
+    const points = this.history.hasValue() ? this.history.value().points : undefined;
+    const pack = points?.packs.find((p) => !p.activity || p.activity === this.activity());
+    return points && pack && { ...points, packs: [pack] };
+  });
   private readonly series = resource({
-    params: () =>
-      this.history.hasValue()
-        ? { points: this.history.value().points, lat: this.lat(), lon: this.lon() }
-        : undefined,
+    params: () => {
+      const points = this.points();
+      return points && { points, lat: this.lat(), lon: this.lon() };
+    },
     loader: ({ params: { points, lat, lon } }) =>
       this.run.pointReader.at(points, points.packs[0]!, lat, lon),
   });

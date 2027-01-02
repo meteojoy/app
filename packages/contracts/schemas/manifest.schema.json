@@ -820,7 +820,7 @@
                 "description": "UTC days of the day fields."
               },
               "activity": {
-                "description": "The pack holds the fields of this activity. Missing: every field whose activity has no pack of its own with the same access (always so for the peaks and the past year).",
+                "description": "The pack holds the fields of this activity. Missing: every field whose activity has no pack of its own with the same access (always so for the peaks).",
                 "type": "string",
                 "minLength": 1
               }
@@ -939,7 +939,7 @@
                 "description": "UTC days of the day fields."
               },
               "activity": {
-                "description": "The pack holds the fields of this activity. Missing: every field whose activity has no pack of its own with the same access (always so for the peaks and the past year).",
+                "description": "The pack holds the fields of this activity. Missing: every field whose activity has no pack of its own with the same access (always so for the peaks).",
                 "type": "string",
                 "minLength": 1
               }

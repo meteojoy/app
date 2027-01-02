@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { type Manifest } from '@meteojoy/contracts';
+import type { History, Manifest } from '@meteojoy/contracts';
 import { expect, test } from '@playwright/test';
 import { PMTiles } from 'pmtiles';
 import { locate, readPoint } from '../src/app/core/data/points';
+import { stubApi } from './api';
 import { FileSource, SAMPLE, indexAt } from './reference';
 
 /**
@@ -85,3 +86,35 @@ for (const [type, id, field, time] of [
     expect(compared).toBeGreaterThan(30);
   });
 }
+
+test('the chart of the past year loads the pack of the chosen activity only', async ({ page }) => {
+  await stubApi(page);
+  const history = JSON.parse(
+    readFileSync(join(SAMPLE, 'free/history/latest.json'), 'utf8'),
+  ) as History;
+  const { fields, packs } = history.points;
+  const [field, past] = [fields.find((f) => f.activity === 'hiking')!, packs[0]!];
+  const split: History = {
+    ...history,
+    points: {
+      ...history.points,
+      fields: [{ ...field, id: 'cycling/index', activity: 'cycling' }, field],
+      packs: [
+        { ...past, activity: 'cycling', path: 'free/history/cycling.pmtiles' },
+        { ...past, activity: 'hiking' },
+      ],
+    },
+  };
+  await page.route('**/free/history/latest.json', (r) => r.fulfill({ json: split }));
+  const loaded: string[] = [];
+  page.on('request', (r) => {
+    const file = /history\/(.+\.pmtiles)/.exec(r.url())?.[1];
+    if (file) loaded.push(file);
+  });
+
+  await page.goto('/?a=hiking&d=2026-12-09T12&lat=47.15&lon=19.5&z=8&p=47.5,20.3');
+  await page.getByRole('button', { name: 'Details' }).click({ timeout: 30_000 });
+  await page.locator('mj-year-chart').scrollIntoViewIfNeeded({ timeout: 30_000 });
+  await expect(page.locator('mj-year-chart canvas')).toBeVisible({ timeout: 30_000 });
+  expect(new Set(loaded)).toEqual(new Set([past.path.split('/').at(-1)]));
+});

@@ -156,7 +156,7 @@ export const PointPack = z.object({
     .optional()
     .describe(
       'The pack holds the fields of this activity. Missing: every field whose activity has no ' +
-        'pack of its own with the same access (always so for the peaks and the past year).',
+        'pack of its own with the same access (always so for the peaks).',
     ),
 });
 export type PointPack = z.infer<typeof PointPack>;
@@ -349,9 +349,9 @@ export const History = z
     points: Points,
   })
   .describe(
-    'free/history/latest.json: the index of the past year, independent of the runs. The point ' +
-      'pack has one index field per activity on a coarser grid (IFS 0.25°), every 3 hours, from ' +
-      'the first 12 hours of each run. The steps are evenly spaced; a missing run is nodata.',
+    'free/history/latest.json: the index of the past year, independent of the runs. One point ' +
+      'pack per activity, each with one index field on a coarser grid (IFS 0.25°), every 3 hours, ' +
+      'from the first 12 hours of each run. The steps are evenly spaced; a missing run is nodata.',
   );
 export type History = z.infer<typeof History>;
 
