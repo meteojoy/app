@@ -18,12 +18,14 @@ describe('data sources', () => {
     expect(modelNames(RUN)).toBe('ECMWF, DWD, MeteoSwiss, Some new model');
   });
 
-  it('lists each source once, with the basemap and the licence links', () => {
+  it('lists each source once, with the fixed ones and the licence links', () => {
     const sources = allSources(RUN);
     expect(sources.map((s) => s.name)).toEqual([
       ...RUN.map((s) => s.name),
       'OpenMapTiles',
       'OpenFreeMap',
+      expect.stringContaining('ESA WorldCover'),
+      expect.stringContaining('Terrain Tiles'),
     ]);
     expect(sources[0]?.licenseUrl).toBe('https://creativecommons.org/licenses/by/4.0/');
     expect(sources[3]?.licenseUrl).toBeUndefined();

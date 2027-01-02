@@ -7,8 +7,11 @@ const LICENSE_URLS: Record<string, string> = {
   'ODbL-1.0': 'https://opendatacommons.org/licenses/odbl/1-0/',
 };
 
-/** Az alaptérkép forrásai; a futástól függetlenül mindig kellenek. */
-const BASEMAP: readonly Source[] = [
+/**
+ * Az alaptérkép és a csúcslista forrásai; nem a futáshoz tartoznak, ezért nincsenek a manifestben.
+ * A domborzatnál és az erdőborításnál a kiadók kérik a névsort és a feliratot.
+ */
+const FIXED: readonly Source[] = [
   {
     name: 'OpenStreetMap contributors',
     license: 'ODbL-1.0',
@@ -16,11 +19,23 @@ const BASEMAP: readonly Source[] = [
   },
   { name: 'OpenMapTiles', license: 'CC-BY-4.0', url: 'https://www.openmaptiles.org/' },
   { name: 'OpenFreeMap', license: 'MIT', url: 'https://openfreemap.org' },
+  {
+    name: '© ESA WorldCover project 2021, contains modified Copernicus Sentinel data (2021)',
+    license: 'CC-BY-4.0',
+    url: 'https://esa-worldcover.org/',
+  },
+  {
+    name:
+      'Terrain Tiles: EU-DEM (Copernicus, European Union), © offene Daten Österreichs, ' +
+      '© Kartverket, © Environment Agency, USGS, NOAA',
+    license: 'open data',
+    url: 'https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
+  },
 ];
 
-/** Minden forrás egyszer, a licence címével: a futásé, majd az alaptérképé. */
+/** Minden forrás egyszer, a licence címével: a futásé, majd az állandóké. */
 export function allSources(run: readonly Source[]): (Source & { licenseUrl?: string })[] {
-  const byUrl = new Map([...run, ...BASEMAP].map((s) => [s.url, s]));
+  const byUrl = new Map([...run, ...FIXED].map((s) => [s.url, s]));
   return [...byUrl.values()].map((s) => ({ ...s, licenseUrl: LICENSE_URLS[s.license] }));
 }
 
